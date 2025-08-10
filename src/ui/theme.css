@@ -1,0 +1,303 @@
+/*
+ * Global stylesheet for PC Tycoon Lite — Modular Edition.
+ *
+ * Extracted from the original monolithic HTML file and lightly reorganised.
+ * Responsive rules have been kept intact.  Colour variables live on `:root`
+ * so they can be easily customised or themed.
+ */
+
+:root {
+  --panel: #0f172a;
+  --panel2: #0b1222;
+  --glass: #111827cc;
+  --text: #e5ecff;
+  --muted: #9bb0d4;
+  --accent: #60a5fa;
+  --ok: #22c55e;
+  --warn: #f59e0b;
+  --bad: #ef4444;
+  --radius: 14px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: #000;
+  color: var(--text);
+  font: 14px/1.35 Inter, system-ui, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* Layout containers */
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  background: linear-gradient(180deg, #0a1222e0, #0a122290);
+  backdrop-filter: blur(6px);
+}
+
+.stats {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pill {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  background: #0b1325;
+  border: 1px solid #ffffff1a;
+  border-radius: 999px;
+  padding: 6px 10px;
+}
+
+.pill .k {
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+
+.pill .v {
+  font-weight: 700;
+}
+
+.btn {
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.btn.secondary {
+  background: #0b1325;
+  border: 1px solid #ffffff24;
+  color: var(--text);
+}
+
+.stage {
+  position: relative;
+  flex: 1;
+}
+
+.bg {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
+  opacity: .96;
+}
+
+.dock-wrap {
+  position: sticky;
+  bottom: 0;
+  background: linear-gradient(0deg, #0a1222f0, #0a122290);
+  backdrop-filter: blur(6px);
+}
+
+.dock {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  padding: 14px 12px;
+}
+
+.iconbtn {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  border: 1px solid #ffffff18;
+  background: #0c1528;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.icon {
+  font-size: 22px;
+}
+
+.hint {
+  font-size: 10px;
+  color: var(--muted);
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: #0008;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-backdrop.active {
+  display: flex;
+}
+
+.modal {
+  width: min(1000px, calc(100vw - 28px));
+  max-height: min(760px, calc(100vh - 140px));
+  overflow: auto;
+  background: var(--panel);
+  border: 1px solid #ffffff18;
+  border-radius: var(--radius);
+  box-shadow: 0 20px 70px #000a;
+  padding: 14px;
+}
+
+.modal header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+/* Grid layout for side‑by‑side panels */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 12px;
+}
+
+.card {
+  background: var(--panel2);
+  border: 1px solid #ffffff14;
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 8px 0;
+}
+
+.small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.progress {
+  height: 6px;
+  background: #ffffff12;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.progress .bar {
+  height: 100%;
+  background: var(--accent);
+  width: 0;
+  transition: width .4s ease;
+}
+
+/* Media queries for small screens */
+@media (max-width: 640px) {
+  .grid {
+    grid-template-columns: 1fr !important;
+  }
+  .iconbtn {
+    width: 64px;
+    height: 64px;
+  }
+  input,
+  select,
+  .btn {
+    font-size: 16px;
+  }
+  .modal {
+    width: 100vw;
+    max-height: calc(100vh - 90px);
+    border-radius: 16px 16px 0 0;
+  }
+}
+
+input,
+select {
+  width: 100%;
+  background: #0b1325;
+  color: var(--text);
+  border: 1px solid #ffffff24;
+  border-radius: 10px;
+  padding: 8px;
+}
+
+hr {
+  border: none;
+  border-top: 1px solid #ffffff14;
+  margin: 10px 0;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+
+.tile {
+  background: #0b1325;
+  border: 1px solid #ffffff18;
+  border-radius: 10px;
+  padding: 8px;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.token {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  font-size: 12px;
+  background: #ffffff20;
+  border-radius: 999px;
+  padding: 2px 6px;
+}
+
+.effects {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.eff {
+  background: #0b1325;
+  border: 1px solid #ffffff20;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 12px;
+}
+
+.toast {
+  position: absolute;
+  right: 12px;
+  bottom: 88px;
+  background: #0c1422;
+  border: 1px solid #ffffff24;
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: none;
+}
