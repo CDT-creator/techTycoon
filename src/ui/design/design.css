@@ -1,0 +1,804 @@
+/* The phone designer. The 3D view shows through wherever there is no control. */
+.screen > .design {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.design > :is(.design-views, .k-sheet, .design-side),
+.design-top :is(button, a) {
+  pointer-events: auto;
+}
+
+/* Top bar and live figures: type set straight on the backdrop. In a close-up the
+   phone runs under them, so the backdrop covers it there. */
+.design-top::before {
+  content: '';
+  position: absolute;
+  inset: 0 -50vw -22px;
+  z-index: -1;
+  background: var(--set);
+  mask-image: linear-gradient(#000 calc(100% - 30px), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.design[data-close] .design-top::before {
+  opacity: 1;
+}
+.design-top {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 5;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: calc(var(--safe-top) + 4px) 8px 6px;
+  color: var(--on-set);
+  --focus: var(--on-set);
+}
+.design-bar {
+  display: flex;
+  align-items: center;
+}
+.design-top .k-icon-plain:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--on-set) 12%, transparent);
+}
+.design-name {
+  display: grid;
+  flex: 1;
+  justify-items: start;
+  min-height: 48px;
+  align-content: center;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.design-name h1 {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.design-name > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--text-s);
+  line-height: 1.3;
+}
+.design-stats {
+  position: relative;
+  padding: 0 4px;
+  /* Green and red cannot be trusted on every backdrop. The arrows say which way is better. */
+  --muted: var(--on-set);
+  --good: var(--on-set);
+  --bad: var(--on-set);
+}
+.design-stats button {
+  position: absolute;
+  inset: -2px 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  cursor: pointer;
+}
+.design-stats .k-strip {
+  gap: 0;
+}
+.design-stats .k-stat {
+  min-width: 0;
+  padding: 2px 4px;
+}
+@media (max-width: 380px) {
+  .design-stats {
+    padding: 0;
+  }
+  .design-stats .k-stat {
+    padding: 2px;
+  }
+}
+
+/* View buttons ride on the sheet, one thumb-length from it. */
+.design-views {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 4;
+  display: grid;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  transition: opacity 0.2s;
+}
+.design-views .k-icon {
+  border-radius: 0;
+  outline-offset: -3px;
+}
+.design-views[data-away] {
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.2s,
+    visibility 0s 0.2s;
+}
+
+/* Little height: two by two takes less of it. */
+@media (max-height: 660px) and (max-aspect-ratio: 1/1) {
+  .design-views {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Sections, with the next step always in sight at the end of the row. */
+.design-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  padding-right: 10px;
+}
+.design-next {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  width: 78px;
+  height: 72px;
+  margin-bottom: 6px;
+  padding: 4px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: var(--shadow-key);
+  cursor: pointer;
+  transition: transform 0.14s var(--ease);
+}
+/* A hairline keeps the shape when the company colour matches the panel. */
+.design-next::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px currentColor;
+  opacity: 0.13;
+}
+.design-next:active {
+  transform: translateY(1px) scale(0.985);
+  box-shadow: none;
+}
+.design-next span {
+  font-size: var(--text-s);
+  font-weight: 600;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.design-tile {
+  display: block;
+  overflow: hidden;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  box-shadow: var(--outline);
+}
+.design-tile svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.design-hair {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1;
+  opacity: 0.5;
+}
+.design-rule {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.design-ring {
+  fill: none;
+  stroke: var(--panel-3);
+  stroke-width: 4;
+}
+.design-ring-on {
+  stroke: var(--accent-line);
+  stroke-linecap: round;
+}
+.design-score,
+.design-mono {
+  fill: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  font-stretch: 80%;
+}
+.design-mono {
+  fill: inherit;
+}
+
+/* Panels */
+.design-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  animation: arrive 0.25s var(--ease);
+}
+/* A panel split by tabs that stay in reach at its top. */
+.design-part {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+}
+.design-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.design-lead {
+  color: var(--muted);
+  font-size: var(--text-m);
+}
+.design-year {
+  margin-top: 4px;
+  font-size: var(--text-m);
+  line-height: 1.4;
+}
+
+/* Dialogs */
+.design-menu {
+  display: grid;
+  margin: 0 -8px -8px;
+}
+.design-menu button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 60px;
+  padding: 8px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  font-size: var(--text-l);
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+.design-menu svg {
+  flex: none;
+}
+.design-menu small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--text-s);
+  font-weight: 400;
+}
+.design-starters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+.design-starters button {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 12px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--set);
+  color: var(--on-set);
+  text-align: left;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.design-photo {
+  display: block;
+  aspect-ratio: 4 / 5;
+  margin-bottom: 8px;
+}
+.design-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  animation: arrive 0.3s;
+}
+.design-starter-name {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: var(--text-m);
+  font-weight: 600;
+}
+.design-starters small {
+  font-size: var(--text-s);
+}
+.design-gone {
+  display: grid;
+  place-content: center;
+  height: 100%;
+  background: var(--panel);
+}
+
+/* Wide screens: the panel stands beside the phone, and the photo set takes the rest. */
+.design[data-wide] {
+  --side: clamp(330px, 42vw, 460px);
+}
+:root:has(.design[data-wide]) .studio {
+  right: auto;
+  width: calc(100% - clamp(330px, 42vw, 460px));
+}
+.design[data-wide] .design-top {
+  right: var(--side);
+}
+.design[data-wide] .design-views {
+  right: calc(var(--side) + 16px);
+  bottom: 16px;
+}
+.design-side {
+  position: absolute;
+  z-index: 6;
+  inset: 0 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  width: var(--side);
+  padding-top: calc(var(--safe-top) + 8px);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+.design-side[data-desk] .design-head {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0;
+}
+.design-side[data-desk] .k-rail {
+  gap: 0;
+  padding: 0 8px;
+}
+.design-side[data-desk] .k-rail button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-inline: 0;
+}
+.design-side[data-desk] .design-next {
+  grid-auto-flow: column;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  width: auto;
+  height: 54px;
+  margin: 12px 16px calc(16px + var(--safe-bottom));
+}
+.design-side[data-desk] .design-next span {
+  font-size: var(--text-l);
+}
+.design-side-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  border-top: 1px solid var(--line);
+  padding: 16px 16px calc(24px + var(--safe-bottom));
+}
+
+/* Photographed samples */
+.design-shot {
+  display: block;
+  overflow: hidden;
+}
+.design-shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: arrive 0.25s;
+}
+.design-colours {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+.design-colours > .k-swatches {
+  width: 100%;
+}
+/* The kit pads small cards even when the picture should fill them. */
+.design-panel .k-card-pic[data-fill] {
+  padding: 0;
+}
+
+/* Shape: drawings to scale and edges cut through */
+.design-scale {
+  display: block;
+  width: 100%;
+  max-height: 164px;
+  border-radius: var(--radius);
+  background: var(--panel-2);
+}
+.design-scale-edge {
+  stroke: var(--muted);
+  stroke-width: 0.5;
+}
+.design-scale-floor {
+  stroke: var(--line);
+  stroke-width: 0.8;
+}
+.design-scale-card {
+  fill: var(--panel);
+  stroke: var(--muted);
+  stroke-width: 0.8;
+}
+.design-scale-stripe {
+  fill: var(--panel-3);
+}
+.design-scale-size path {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 0.8;
+}
+.design-scale-size text {
+  fill: var(--ink);
+  font-size: 8.5px;
+  text-anchor: middle;
+}
+.design-cut-air {
+  fill: var(--panel);
+}
+.design-cut-battery {
+  fill: var(--panel-3);
+  stroke: var(--muted);
+  stroke-width: 0.12;
+}
+.design-cut-line {
+  stroke: var(--ink);
+  stroke-opacity: 0.4;
+  stroke-width: 0.1;
+}
+.design-why {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: var(--text-m);
+  line-height: 1.4;
+}
+.design-why p {
+  flex: 1;
+}
+.design-why .k-btn {
+  flex: none;
+}
+.design-why[data-bad] strong {
+  color: var(--bad);
+}
+.design-cut {
+  overflow: hidden;
+  aspect-ratio: 5 / 2;
+  border-radius: var(--radius);
+  background: var(--photo);
+}
+.design-cut svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Logo: whole backs need upright pictures */
+.design-uprights .design-shot img {
+  object-fit: contain;
+}
+.design-uprights .k-card-compact .k-card-pic {
+  aspect-ratio: 0.68;
+  padding: 8px 0;
+}
+.design-notice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--panel-2);
+  font-size: var(--text-m);
+  line-height: 1.35;
+}
+.design-notice svg {
+  flex: none;
+  color: var(--warn);
+}
+.design-notice p {
+  flex: 1;
+}
+.design-notice .k-btn {
+  flex: none;
+  background: var(--panel);
+}
+
+/* Report */
+.design-verdict {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px 18px;
+  align-items: center;
+}
+.design-verdict h2 {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.design-verdict p {
+  margin: 6px 0 10px;
+  color: var(--muted);
+  font-size: var(--text-m);
+  line-height: 1.4;
+}
+.design-verdict > .k-reasons {
+  grid-column: 1 / -1;
+}
+.design-clear {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.design-clear svg {
+  flex: none;
+  color: var(--good);
+}
+.design-fixes,
+.design-costs,
+.design-pack-key {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.design-fixes {
+  display: grid;
+  gap: 20px;
+}
+.design-fixes li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+}
+.design-fixes li > svg {
+  color: var(--muted);
+}
+.design-fixes [data-level='stop'] > svg {
+  color: var(--bad);
+}
+.design-fixes [data-level='warn'] > svg {
+  color: var(--warn);
+}
+.design-fixes h3 {
+  font-size: var(--text-m);
+  font-weight: 600;
+  line-height: 1.45;
+}
+.design-fixes p {
+  color: var(--muted);
+  font-size: var(--text-m);
+  line-height: 1.4;
+}
+.design-fix-actions:not(:empty) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.design-total {
+  font-size: 26px;
+  line-height: 1;
+}
+.design-total[data-bad] {
+  color: var(--bad);
+}
+.design-score-row > button {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) 30px 20px;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--text-m);
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.design-score-row + .design-score-row {
+  border-top: 1px solid var(--line);
+}
+.design-score-row b {
+  font-size: var(--text-l);
+  text-align: right;
+}
+.design-score-row svg {
+  color: var(--muted);
+  transition: transform 0.2s var(--ease);
+}
+.design-score-row[data-open] svg {
+  transform: rotate(180deg);
+}
+.design-score-row > div:not(:empty) {
+  padding: 0 0 12px;
+}
+.design-score-row button > i,
+.design-costs i {
+  position: relative;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--panel-3);
+}
+.design-score-row button > i::before,
+.design-costs i::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+  background: var(--accent-line);
+  transform: translateX(calc(-100% + 100% * var(--at)));
+  transition: transform 0.5s var(--ease);
+}
+.design-costs li > * {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 12px;
+  align-items: baseline;
+  width: 100%;
+  min-height: 48px;
+  padding: 7px 0;
+  border: 0;
+  background: none;
+  font-size: var(--text-m);
+  text-align: left;
+}
+.design-costs button {
+  cursor: pointer;
+}
+.design-costs b {
+  font-size: var(--text-l);
+}
+.design-costs i {
+  grid-column: 1 / -1;
+  height: 6px;
+  background: none;
+}
+.design-pack {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.design-pack-shell {
+  fill: var(--panel-2);
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+.design-pack-part,
+.design-pack-key i {
+  fill: color-mix(in srgb, var(--ink) var(--tone, 74%), var(--panel));
+}
+.design-pack [data-step='0'] {
+  fill: var(--accent-line);
+}
+.design-pack [data-step='2'],
+.design-pack-key [data-step='2'] {
+  --tone: 56%;
+}
+.design-pack [data-step='3'],
+.design-pack-key [data-step='3'] {
+  --tone: 47%;
+}
+.design-pack [data-step='4'],
+.design-pack-key [data-step='4'] {
+  --tone: 39%;
+}
+.design-pack [data-step='5'],
+.design-pack-key [data-step='5'] {
+  --tone: 32%;
+}
+.design-pack [data-step='6'],
+.design-pack-key [data-step='6'] {
+  --tone: 26%;
+}
+.design-pack [data-step='7'],
+.design-pack-key [data-step='7'] {
+  --tone: 20%;
+}
+.design-pack-over {
+  stroke: var(--bad);
+  stroke-width: 1;
+}
+.design-pack-on {
+  stroke: var(--focus);
+  stroke-width: 1.8;
+}
+.design-pack-end {
+  stroke: var(--bad);
+  stroke-width: 1.4;
+  stroke-dasharray: 4 2.5;
+}
+.design-pack text {
+  fill: var(--panel);
+  font-size: 6.4px;
+  font-weight: 600;
+  pointer-events: none;
+}
+.design-pack text[data-step='0'] {
+  fill: var(--on-accent);
+}
+.design-pack-key {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 156px), 1fr));
+  column-gap: 20px;
+}
+.design-pack-key button {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--text-s);
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+}
+.design-pack-key [aria-pressed='true'] span {
+  font-weight: 600;
+}
+.design-pack-key i {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ink) var(--tone, 74%), var(--panel));
+}
+.design-pack-key i[data-step='0'] {
+  background: var(--accent-line);
+}
+.design-usual {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-m);
+}
+.design-usual :is(th, td) {
+  padding: 9px 0;
+  font-weight: 400;
+  text-align: right;
+}
+.design-usual tr > :first-child {
+  text-align: left;
+}
+.design-usual thead th {
+  max-width: 120px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--text-s);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.design-usual tbody tr {
+  border-top: 1px solid var(--line);
+}
+.design-usual td.figure {
+  font-size: var(--text-l);
+}
+.design-usual td:last-child {
+  color: var(--muted);
+  font-weight: 500;
+}

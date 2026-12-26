@@ -1,0 +1,614 @@
+/* The comparison: phones on the photo set, then a page of figures. */
+.compare {
+  position: absolute;
+  inset: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  background: var(--set);
+  color: var(--on-set);
+  transition: background-color 0.6s var(--ease);
+}
+.compare-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: calc(var(--safe-top) + 8px) 16px 6px 5px;
+  background: var(--set);
+  --focus: var(--on-set);
+  transition: background-color 0.6s var(--ease);
+}
+.compare-bar .k-icon-plain:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.compare-bar h1 {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+/* Level with the bar, but it scrolls away with the phones. */
+.compare-views {
+  position: absolute;
+  top: calc(var(--safe-top) + 8px);
+  right: 8px;
+  z-index: 6;
+  color: var(--on-set);
+  --focus: var(--on-set);
+}
+
+/* Side by side */
+.compare-lineup {
+  display: grid;
+  grid-template-columns: repeat(var(--count), 1fr);
+  gap: 0 10px;
+  margin: 0;
+  padding: 0 14px 12px;
+  list-style: none;
+  container-type: inline-size;
+  --focus: var(--on-set);
+  /* What the gaps and the empty place take from the width. */
+  --lost: calc((var(--count) - 1) * 10px);
+}
+.compare-lineup[data-room] {
+  grid-template-columns: repeat(var(--count), 1fr) 52px;
+  --lost: calc(var(--count) * 10px + 52px);
+}
+/* Shared rows, so every phone stands on the same line and at the same scale. */
+.compare-lineup > li {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+}
+.compare-stand {
+  position: relative;
+  /* As tall as the width allows, up to a share of the screen. */
+  height: min(
+    max(210px, 42svh),
+    (100cqi - var(--lost)) / var(--count) / var(--broad) * var(--tall)
+  );
+  container-type: size;
+  --mm: min(100cqh / var(--tall), 100cqw / var(--broad));
+}
+.compare-stand img {
+  filter: drop-shadow(5px 10px 10px color-mix(in srgb, var(--scrim) 55%, transparent));
+}
+.compare-label {
+  padding: 12px 2px 0;
+  text-align: center;
+  font-size: var(--text-s);
+  line-height: 1.35;
+}
+.compare-label h2 {
+  margin-bottom: 3px;
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.compare-lineup:not([data-room]) h2 {
+  font-size: var(--text-l);
+}
+.compare-label p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.compare-tools {
+  display: flex;
+  justify-content: center;
+}
+.compare-tools .k-icon {
+  color: inherit;
+}
+@media (hover: hover) {
+  .compare-tools .k-icon:hover {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+  }
+}
+.compare-add button {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  height: 70%;
+  padding: 0;
+  border: 1.5px dashed currentColor;
+  border-radius: 12px;
+  background: none;
+  font-size: var(--text-s);
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+/* The page of figures */
+.compare-panel {
+  position: relative;
+  display: grid;
+  gap: 38px;
+  padding: 24px 16px calc(var(--safe-bottom) + 32px);
+  border-radius: 22px 22px 0 0;
+  background: var(--panel);
+  color: var(--ink);
+}
+.compare-section {
+  display: grid;
+  gap: 14px;
+}
+.compare-section .k-heading h2,
+.compare-shelf .k-heading h2 {
+  font-size: 24px;
+  letter-spacing: -0.02em;
+}
+.compare-verdict {
+  color: var(--muted);
+  font-size: var(--text-l);
+  line-height: 1.45;
+}
+.compare-verdict strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.compare-note,
+.compare-text {
+  color: var(--muted);
+  font-size: var(--text-m);
+  line-height: 1.4;
+}
+
+/* One score or figure: who wins it, and a bar for each phone */
+.compare-rounds {
+  display: grid;
+  gap: 22px;
+}
+.compare-round h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 7px;
+  font-size: var(--text-m);
+  font-weight: 600;
+}
+.compare-round h3 span + span {
+  text-align: right;
+}
+.compare-round dl {
+  display: grid;
+  grid-template-columns: minmax(0, 32%) 1fr auto;
+  align-items: center;
+  grid-auto-flow: row dense;
+  gap: 5px 12px;
+  margin: 0;
+}
+.compare-round dl > div {
+  display: contents;
+}
+.compare-round dt {
+  color: var(--muted);
+  font-size: var(--text-s);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.compare-round dd {
+  grid-column: 3;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-m);
+  text-align: right;
+}
+.compare-round i {
+  grid-column: 2;
+  height: 10px;
+  border-radius: 0 4px 4px 0;
+  background: linear-gradient(var(--muted), var(--muted)) 0 / max(3px, 100% * var(--at)) 100%
+    no-repeat var(--panel-2);
+}
+.compare-round [data-wins] :is(dt, dd) {
+  color: var(--ink);
+  font-weight: 600;
+}
+.compare-round [data-wins] i {
+  background-image: linear-gradient(var(--accent-line), var(--accent-line));
+}
+.compare-round[data-round='overall'] {
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.compare-round[data-round='overall'] h3 {
+  font-size: var(--text-xl);
+  letter-spacing: -0.01em;
+}
+.compare-round[data-round='overall'] i {
+  height: 16px;
+}
+.compare-round[data-round='overall'] dd {
+  font-size: var(--text-xl);
+}
+.compare-why {
+  display: grid;
+  gap: 6px;
+  font-size: var(--text-m);
+  line-height: 1.4;
+}
+.compare-why + .compare-why {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.compare-why h3 {
+  font-size: var(--text-l);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.compare-why p {
+  color: var(--muted);
+}
+.compare-why strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Outlines to one scale. Each phone has its own kind of line as well as its own colour. */
+.compare-overlay {
+  display: block;
+  width: 100%;
+  max-height: 380px;
+  overflow: visible;
+}
+.compare-overlay path,
+.compare-key path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+.compare-overlay [data-line='0'] path {
+  fill: var(--panel-2);
+}
+[data-line='1'] path {
+  stroke: var(--accent-line);
+  stroke-dasharray: 7 4;
+}
+[data-line='2'] path {
+  stroke: var(--muted);
+  stroke-dasharray: 2 4;
+}
+.compare-overlay text {
+  fill: var(--ink);
+  font-size: 8.5px;
+  font-stretch: 80%;
+  font-weight: 600;
+}
+.compare-key {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.compare-key li {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 12px;
+  font-size: var(--text-m);
+  line-height: 1.35;
+}
+.compare-key svg {
+  margin-top: 4px;
+}
+.compare-key span {
+  color: var(--muted);
+}
+.compare-key strong {
+  display: block;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* The table */
+.compare-head {
+  position: sticky;
+  top: calc(var(--safe-top) + 58px);
+  z-index: 2;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.compare-table [role='row'] {
+  display: grid;
+  grid-template-columns: repeat(var(--count), 1fr);
+  gap: 0 12px;
+}
+.compare-table [role='rowheader'],
+.compare-head [role='columnheader']:first-child {
+  grid-column: 1 / -1;
+}
+.compare-head strong {
+  align-self: end;
+  padding: 10px 0;
+  font-size: var(--text-m);
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.compare-group strong {
+  padding: 24px 0 6px;
+  font-size: var(--text-l);
+  font-weight: 600;
+}
+.compare-table [role='row']:not(.compare-head > *, .compare-group) {
+  padding: 9px 0 11px;
+  border-top: 1px solid var(--line);
+}
+.compare-table span[role='rowheader'] {
+  margin-bottom: 2px;
+  color: var(--muted);
+  font-size: var(--text-s);
+}
+.compare-table [role='cell'] {
+  font-size: var(--text-m);
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+.compare-table [data-same] [role='cell'] {
+  grid-column: 1 / -1;
+  color: var(--muted);
+}
+.compare-table [data-best] {
+  font-weight: 600;
+}
+.compare-ticked {
+  white-space: nowrap;
+}
+.compare-table [data-best] svg {
+  margin-left: 4px;
+  color: var(--good);
+  vertical-align: -3px;
+}
+
+/* Choosing */
+.compare-picker {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  color: var(--ink);
+  animation: compare-up 0.32s var(--ease);
+}
+@keyframes compare-up {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+.compare-picker > header {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: calc(var(--safe-top) + 8px) 16px 6px 5px;
+}
+.compare-picker h1 {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  outline: none;
+  overflow-wrap: anywhere;
+}
+.compare-choices {
+  flex: 1;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: 4px 16px calc(var(--safe-bottom) + 24px);
+}
+.compare-shelf {
+  margin-top: 22px;
+}
+.compare-shelf ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.compare-poster {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 116px;
+  width: 100%;
+  height: 100%;
+  min-height: 156px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 18px;
+  background: var(--set);
+  color: var(--on-set);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.16s var(--ease);
+}
+.compare-poster:active:not([aria-disabled]) {
+  transform: scale(0.985);
+}
+.compare-poster-text {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 15px 0 16px 16px;
+}
+.compare-poster-name {
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+.compare-poster-maker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-s);
+  font-weight: 500;
+}
+.compare-poster-about {
+  margin-top: 5px;
+  font-size: var(--text-s);
+  line-height: 1.4;
+}
+/* The top of the phone, with the rest running off the edge. */
+.compare-poster-photo {
+  position: relative;
+  --mm: 1.34px;
+}
+.compare-poster-photo .device-scale {
+  top: calc(18px - (var(--h) - var(--body)) / 2 * var(--mm));
+  bottom: auto;
+}
+.compare-poster-photo img {
+  filter: drop-shadow(4px 8px 8px color-mix(in srgb, var(--scrim) 50%, transparent));
+}
+.compare-poster-score {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  min-width: 34px;
+  padding: 3px 7px;
+  border-radius: 9px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: var(--text-l);
+  text-align: center;
+}
+.compare-poster[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 3px var(--panel),
+    0 0 0 6px var(--ink);
+}
+.compare-poster-check {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 30px;
+  min-height: 30px;
+  padding: 0 6px;
+  border-radius: 15px;
+  background: var(--ink);
+  color: var(--panel);
+  font-size: var(--text-s);
+  font-weight: 500;
+}
+.compare-poster[aria-disabled] {
+  cursor: default;
+}
+.compare-tray {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px calc(var(--safe-bottom) + 12px);
+  border-top: 1px solid var(--line);
+}
+.compare-tray ul {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.compare-tray li,
+.compare-tray li button {
+  position: relative;
+  width: 44px;
+  height: 54px;
+}
+.compare-tray li button {
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--photo);
+  cursor: pointer;
+  --mm: 0.265px;
+}
+.compare-tray li .device-scale {
+  bottom: calc(50% - var(--h) / 2 * var(--mm));
+}
+.compare-tray [data-empty] {
+  border: 1.5px dashed var(--line);
+  border-radius: 10px;
+}
+.compare-tray .k-btn {
+  flex: 1;
+}
+
+/* Side by side on a wide screen: the phones stay put while the figures scroll. */
+.compare[data-wide] {
+  display: grid;
+  --side: clamp(330px, 44vw, 560px);
+  grid-template: auto 1fr / 1fr var(--side);
+  overflow: hidden;
+}
+.compare[data-wide] .compare-views {
+  right: calc(var(--side) + 10px);
+}
+.compare[data-wide] .compare-bar {
+  position: relative;
+}
+.compare[data-wide] .compare-lineup {
+  grid-row: 2;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  min-height: 0;
+}
+.compare[data-wide] .compare-stand {
+  height: auto;
+  min-height: 60px;
+}
+.compare[data-wide] .compare-panel {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  align-content: start;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: calc(var(--safe-top) + 24px) 24px calc(var(--safe-bottom) + 32px);
+  border-radius: 22px 0 0 22px;
+}
+.compare[data-wide] .compare-head {
+  top: calc(var(--safe-top) * -1 - 24px);
+}
+@media (max-height: 480px) {
+  .compare[data-wide] .compare-label h2 {
+    font-size: var(--text-m);
+  }
+  .compare[data-wide] .compare-label p:not(.figure) {
+    display: none;
+  }
+  .compare[data-wide] .compare-panel {
+    padding-inline: 16px;
+  }
+}
+@media (max-width: 360px) {
+  .compare-bar h1 {
+    font-size: var(--text-l);
+  }
+  .compare-views button {
+    padding: 0 8px;
+  }
+  .compare-lineup:not([data-room]) .device-mark {
+    display: none;
+  }
+  .compare-head strong {
+    font-size: var(--text-s);
+  }
+}

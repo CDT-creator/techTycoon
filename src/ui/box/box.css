@@ -1,0 +1,274 @@
+/* The packaging studio. The frame is the phone designer's (design.css); this is what goes in it. */
+.box-name {
+  cursor: default;
+}
+/* Parts of a section stay close to the switch between them. */
+.box .design-panel > .k-seg + * {
+  margin-top: -12px;
+}
+
+/* The cover behind the title reaches past its own column. */
+.box .design-side {
+  z-index: 6;
+}
+/* The size is long, and needs air round it. */
+.box .design-stats .k-strip {
+  gap: 6px;
+}
+
+/* Rail pictures */
+.box-hair {
+  fill: none;
+  stroke: rgb(127 127 127 / 0.45);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+.box-count {
+  fill: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  font-stretch: 80%;
+}
+
+/* Photographs on cards. The row is as tall as the card, or a picture would push it taller. */
+.box .k-card-pic {
+  grid-template: 100% / 100%;
+}
+.box .k-card-pic[data-fill]:has(> .box-photo) {
+  background: var(--set);
+}
+.box-photo {
+  animation: arrive 0.3s;
+}
+/* Whole fronts stand in a taller card, so that nothing is cut off. */
+.k-card-pic:has(.box-proof) {
+  aspect-ratio: 0.8;
+  padding: 10px;
+}
+.k-card-pic > .box-proof {
+  object-fit: contain;
+  filter: drop-shadow(0 2px 5px rgb(0 0 0 / 0.22));
+}
+.box-set {
+  display: block;
+  background: var(--backdrop);
+}
+.box-set img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.box-looks .k-heading {
+  flex-wrap: wrap;
+}
+.box-looks .k-heading > div {
+  flex: 1 1 210px;
+}
+.box-looks .k-heading .k-btn {
+  flex: none;
+}
+:is(.box-looks, .box-build) .k-card-pic {
+  aspect-ratio: 1;
+}
+
+/* How much space the box leaves */
+.box-room {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 20px;
+}
+.box-plan {
+  width: 84px;
+  height: 132px;
+}
+.box-room dl {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+.box-room dt {
+  color: var(--muted);
+  font-size: var(--text-s);
+}
+.box-room dd {
+  margin: 0;
+  font-size: var(--text-xl);
+  line-height: 1.25;
+}
+
+/* The colour that was picked, turning into the one the paper gives back. */
+.box-printed {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: var(--text-s);
+  line-height: 1.4;
+}
+.box-printed i {
+  width: 56px;
+  height: 28px;
+  border-radius: 8px;
+  background: linear-gradient(to right, var(--from) 50%, var(--to) 50%);
+  box-shadow: var(--outline);
+}
+
+/* Lines to borrow */
+.box-lines,
+.box-messages,
+.box-expected,
+.box-notices {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.box-lines button {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  text-align: left;
+  font-size: var(--text-m);
+  cursor: pointer;
+}
+.box-lines [aria-pressed='true'] {
+  font-weight: 600;
+}
+/* Each idea is a small lid in the colours of the lining. */
+.box-messages {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  gap: 10px;
+}
+.box-messages li {
+  display: grid;
+}
+.box-messages button {
+  min-height: 96px;
+  padding: 12px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--lid);
+  color: var(--words);
+  box-shadow: var(--outline);
+  font-size: var(--text-l);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  cursor: pointer;
+}
+.box-messages [aria-pressed='true'] {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* What buyers expect */
+.box-expected li {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+.box-expected-pic {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 52px;
+  border-radius: var(--radius-s);
+  background: var(--photo);
+}
+.box-expected-pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.box-expected li:not([data-there]) img {
+  opacity: 0.45;
+}
+.box-expected-text {
+  display: grid;
+  font-size: var(--text-m);
+  line-height: 1.3;
+}
+.box-expected-text strong {
+  font-weight: 600;
+}
+.box-expected-text small {
+  color: var(--muted);
+  font-size: var(--text-s);
+}
+.box-expected-tick {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  color: var(--good);
+}
+.box-expected button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 14px 0 10px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--panel-2);
+  font-size: var(--text-m);
+  font-weight: 600;
+  cursor: pointer;
+}
+.box-expected li[data-must] button {
+  background: var(--ink);
+  color: var(--panel);
+}
+
+.box-total {
+  position: sticky;
+  z-index: 2;
+  top: -16px;
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin: 0 -16px;
+  padding: 10px 16px;
+  background: var(--panel);
+  font-size: var(--text-l);
+  font-weight: 600;
+}
+.box-total span:first-child {
+  flex: 1;
+}
+
+.box-notices {
+  display: grid;
+  gap: 16px;
+}
+.box-notices li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  font-size: var(--text-m);
+  line-height: 1.4;
+}
+.box-notices svg {
+  margin-top: 1px;
+  color: var(--warn);
+}
+.box-notices .k-btn {
+  margin-top: 8px;
+}
+
+@media (max-width: 350px) {
+  .box .k-seg button {
+    font-size: var(--text-s);
+  }
+}

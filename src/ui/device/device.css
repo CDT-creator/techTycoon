@@ -1,0 +1,637 @@
+/* The product page. Lettering sits straight on the photo set; figures sit in the panel. */
+.device {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+.device > * {
+  pointer-events: auto;
+}
+
+/* The headline */
+.device-top {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 30;
+  padding: calc(var(--safe-top) + 8px) 16px 0;
+  color: var(--on-set);
+  container-type: inline-size;
+  pointer-events: none;
+  --focus: var(--on-set);
+}
+/* The icons line up with the words under them. */
+.device-bar {
+  display: flex;
+  align-items: center;
+  margin: 0 -11px;
+}
+.device-bar .k-icon-plain:hover:not(:disabled) {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.device-bar > button {
+  pointer-events: auto;
+}
+.device-bar-name {
+  flex: 1;
+  overflow: hidden;
+  font-weight: 600;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.device-top[data-away] .device-bar-name {
+  opacity: 1;
+}
+.device-title {
+  padding-top: 8px;
+  transition: opacity 0.2s;
+}
+.device-top[data-away] .device-title {
+  opacity: 0;
+}
+.device-maker {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--text-m);
+  font-weight: 500;
+}
+.device-mark {
+  flex: none;
+  fill: currentColor;
+}
+.device-mark text {
+  font-size: 84px;
+  font-weight: 700;
+}
+/* As large as fits on one line, and no smaller than reads well on two. */
+.device-title h1 {
+  margin: 2px 0 0 -0.04em;
+  font-size: clamp(30px, calc(100cqi / var(--length) * 1.72), 64px);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.device-tagline {
+  max-width: 34ch;
+  margin-top: 7px;
+  font-size: var(--text-m);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+/* What is in the picture, and where to stand */
+.device-tools {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 10;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 0 12px 12px;
+  color: var(--on-set);
+  pointer-events: none;
+  transition: opacity 0.18s;
+  --focus: var(--on-set);
+}
+.device-tools[data-away] {
+  opacity: 0;
+  visibility: hidden;
+}
+.device-caption {
+  font-size: var(--text-m);
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: center;
+}
+.device-caption span {
+  display: block;
+  animation: device-in 0.4s var(--ease);
+}
+@keyframes device-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+.device-views {
+  display: flex;
+  pointer-events: auto;
+}
+/* Close up, the phone runs behind these, so they bring the backdrop with them. */
+.device-caption,
+.device-views {
+  border-radius: 24px;
+  transition: background-color 0.3s;
+}
+.device-caption {
+  padding: 3px 12px;
+}
+.device-tools[data-close] :is(.device-caption, .device-views) {
+  background: var(--set);
+}
+.device-views button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 clamp(8px, 3.2vw, 13px);
+  border: 0;
+  border-radius: 22px;
+  background: none;
+  font-size: var(--text-m);
+  font-weight: 500;
+  cursor: pointer;
+}
+.device-views [aria-pressed='true'] {
+  background: var(--on-set);
+  color: var(--set);
+}
+
+/* Always in view */
+.device-score {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 14px;
+}
+.device-word {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.device-line {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: var(--text-m);
+  line-height: 1.35;
+}
+.device-actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  padding: 0 16px 14px;
+}
+.device-actions button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 5px;
+  min-height: 62px;
+  padding: 6px 2px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--panel-2);
+  box-shadow: var(--shadow-key);
+  font-size: var(--text-s);
+  font-weight: 600;
+  line-height: 1.1;
+  cursor: pointer;
+  transition: transform 0.14s var(--ease);
+}
+.device-actions button:active {
+  transform: scale(0.97);
+}
+/* The hairline keeps the shape when the company colour matches the panel. */
+.device-actions [data-main] {
+  background: var(--accent);
+  box-shadow:
+    var(--shadow-key),
+    inset 0 0 0 1px color-mix(in srgb, currentColor 13%, transparent);
+  color: var(--on-accent);
+}
+
+/* The page itself */
+.device-details {
+  display: grid;
+  gap: 38px;
+}
+.device-score {
+  margin-bottom: -14px;
+}
+.device-sheet {
+  display: grid;
+  gap: 38px;
+}
+.device-section {
+  display: grid;
+  gap: 14px;
+}
+.device-section .k-heading h2 {
+  font-size: 24px;
+  letter-spacing: -0.02em;
+}
+.device-unfinished {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--panel-2);
+}
+.device-unfinished h2 {
+  color: var(--bad);
+  font-size: var(--text-l);
+  font-weight: 600;
+}
+.device-unfinished p {
+  margin-bottom: 4px;
+  font-size: var(--text-m);
+}
+.device-unfinished .k-btn {
+  background: var(--panel);
+}
+
+.device-remarks h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 2px;
+  font-size: var(--text-m);
+  font-weight: 600;
+}
+.device-remarks[data-tone='good'] h3 {
+  color: var(--good);
+}
+.device-remarks[data-tone='bad'] h3 {
+  color: var(--bad);
+}
+.device-remarks ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.device-remarks li {
+  display: grid;
+  gap: 2px;
+  padding: 9px 0 10px;
+}
+.device-remarks li + li {
+  border-top: 1px solid var(--line);
+}
+.device-remarks strong {
+  font-size: var(--text-l);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.device-remarks li span {
+  color: var(--muted);
+  font-size: var(--text-m);
+  line-height: 1.4;
+}
+
+.device-score-row > button {
+  display: grid;
+  grid-template-columns: 74px 1fr 30px 18px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--text-m);
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.device-score-row > button i {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(var(--accent-line), var(--accent-line)) 0 / calc(100% * var(--at))
+    100% no-repeat var(--panel-3);
+}
+.device-score-row > button .figure {
+  font-size: var(--text-l);
+  text-align: right;
+}
+.device-score-row > button svg {
+  color: var(--muted);
+  transition: transform 0.2s var(--ease);
+}
+.device-score-row [aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.device-score-row > div:not([hidden]) {
+  padding: 2px 0 14px;
+  animation: device-in 0.25s var(--ease);
+}
+
+/* The specification */
+.device-lead[data-picture] {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 22px;
+}
+.device-headline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 26px;
+}
+.device-lead[data-picture] .device-headline {
+  flex-direction: column;
+}
+.device-headline p,
+.device-total {
+  display: grid;
+}
+.device-headline strong,
+.device-total strong {
+  font-size: 34px;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.device-headline span,
+.device-total span {
+  color: var(--muted);
+  font-size: var(--text-m);
+}
+.device-palette {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.device-palette li {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: var(--text-s);
+  line-height: 1.3;
+}
+.device-palette i {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  box-shadow: var(--outline);
+}
+.device-palette strong {
+  display: block;
+  color: var(--ink);
+  font-size: var(--text-m);
+  font-weight: 600;
+}
+.device-specs {
+  margin: 0;
+}
+.device-specs > div {
+  display: grid;
+  grid-template-columns: 38% 1fr;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  font-size: var(--text-m);
+  line-height: 1.4;
+}
+.device-specs dt {
+  color: var(--muted);
+}
+.device-specs dd {
+  margin: 0;
+  font-weight: 500;
+}
+.device-specs [data-without] dd {
+  color: var(--muted);
+  font-weight: 400;
+}
+.device-swatches {
+  display: inline-flex;
+  gap: 4px;
+  margin-right: 8px;
+  vertical-align: -4px;
+}
+.device-swatches i {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  box-shadow: var(--outline);
+}
+
+/* Pictures */
+.device-photo {
+  position: relative;
+  display: block;
+  flex: none;
+}
+.device-photo[data-framed] {
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--photo);
+}
+.device-photo img,
+.device-scale img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: device-appear 0.35s;
+}
+@keyframes device-appear {
+  from {
+    opacity: 0;
+  }
+}
+/* Shows a fixed number of millimetres, standing on the bottom edge of what it is in. */
+.device-scale {
+  position: absolute;
+  bottom: calc((var(--body) - var(--h)) / 2 * var(--mm));
+  left: calc(50% - var(--w) / 2 * var(--mm));
+  width: calc(var(--w) * var(--mm));
+  height: calc(var(--h) * var(--mm));
+  pointer-events: none;
+}
+.device-scale svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+  opacity: 0.1;
+}
+.device-scale:has(img) svg {
+  display: none;
+}
+
+.device-drawing {
+  max-width: 100%;
+  height: auto;
+  color: var(--ink);
+  overflow: visible;
+}
+.device-drawing text {
+  fill: var(--ink);
+  font-stretch: 80%;
+  font-weight: 600;
+}
+.device-drawing path,
+.device-drawing circle {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 0.5;
+}
+.device-drawing .device-drawing-body {
+  fill: var(--panel-2);
+  stroke: var(--ink);
+  stroke-width: 0.9;
+}
+.device-drawing .device-drawing-fill {
+  fill: var(--panel-3);
+  stroke: none;
+}
+.device-drawing .device-drawing-line {
+  stroke: var(--muted);
+  stroke-width: 0.6;
+}
+
+/* Cost and history */
+.device-costs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.device-costs li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px 12px;
+  padding: 8px 0;
+  font-size: var(--text-m);
+}
+.device-costs i {
+  grid-column: 1 / -1;
+  width: calc(100% * var(--at));
+  min-width: 4px;
+  height: 6px;
+  border-radius: 0 3px 3px 0;
+  background: var(--accent-line);
+}
+.device-diary {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.device-diary li {
+  display: grid;
+  gap: 1px;
+  padding: 8px 0 8px 18px;
+  border-left: 2px solid var(--line);
+  font-size: var(--text-m);
+  position: relative;
+}
+.device-diary li::before {
+  content: '';
+  position: absolute;
+  top: 15px;
+  left: -5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-line);
+}
+.device-diary time {
+  color: var(--muted);
+  font-size: var(--text-s);
+}
+.device-gone {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--panel);
+}
+
+/* Little height: the phone gets it, and the words step back. */
+@media (max-height: 700px) {
+  .device-maker {
+    display: none;
+  }
+  .device-title {
+    padding-top: 2px;
+  }
+  .device-title h1 {
+    font-size: clamp(26px, calc(100cqi / var(--length) * 1.72), 46px);
+  }
+  .device-tagline {
+    max-width: none;
+    margin-top: 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+@media (max-height: 600px) {
+  .device-tagline {
+    display: none;
+  }
+}
+@media (max-height: 480px) {
+  .device-title {
+    display: grid;
+    align-content: center;
+    height: 44px;
+    margin-top: -44px;
+    padding: 0 84px 0 38px;
+  }
+  .device-title h1 {
+    font-size: 22px;
+    letter-spacing: -0.02em;
+  }
+  .device-tools {
+    padding-bottom: 6px;
+  }
+  .device-caption {
+    display: none;
+  }
+}
+@media (max-width: 340px) {
+  .device-actions {
+    gap: 6px;
+    padding-inline: 12px;
+    letter-spacing: -0.01em;
+  }
+}
+
+/* Beside the phone instead of under it */
+#root:has(.device-wide) {
+  --device-side: clamp(330px, 41vw, 500px);
+}
+/* The 3D view runs a little way under the panel, so no edge shows. */
+#root:has(.device-wide) .studio {
+  width: calc(100% - var(--device-side) + 24px);
+}
+.device-wide .device-top,
+.device-wide .device-tools {
+  right: var(--device-side);
+}
+@media (min-width: 1000px) {
+  .device-wide .device-top {
+    padding: 24px 32px 0;
+  }
+  .device-wide .device-title h1 {
+    font-size: clamp(44px, calc(100cqi / var(--length) * 1.72), 84px);
+  }
+  .device-wide .device-tools {
+    padding-bottom: 24px;
+  }
+}
+.device-side {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: var(--device-side);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: calc(var(--safe-top) + 16px) 8px calc(var(--safe-bottom) + 24px);
+  border-radius: 22px 0 0 22px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+.device-side .device-details {
+  padding: 18px 16px 0;
+}
