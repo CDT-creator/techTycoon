@@ -1,40 +1,27 @@
 import '@fontsource-variable/instrument-sans/standard.css';
-import { useEffect, useRef, useState } from 'react';
+import '../ui/tokens.css';
+import './app.css';
 import { createRoot } from 'react-dom/client';
-import { newPhone } from '../design/defaults';
-import { PhoneModel } from '../three/phone/model';
-import { Studio } from '../three/studio';
+import { type Screen, useGame } from '../state/store';
+import { App } from './App';
 
-function Probe() {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const [line, setLine] = useState('Starting the 3D view');
-  useEffect(() => {
-    try {
-      const studio = new Studio(canvas.current!);
-      const model = new PhoneModel(newPhone());
-      studio.setSubject(model.group);
-      let t = 0;
-      studio.onFrame = (dt) => {
-        model.group.rotation.y = Math.PI + (t += dt) * 0.6;
-        return true;
-      };
-      studio.onStats = (s) =>
-        setLine(`${s.fps} frames per second, ${Math.round(s.triangles / 1000)}k triangles, ${s.pixelRatio}x sharpness`);
-      Object.assign(window, { studio, model });
-      return () => studio.dispose();
-    } catch (e) {
-      setLine(`3D did not start: ${String(e)}`);
-      return undefined;
-    }
-  }, []);
-  return (
-    <>
-      <canvas ref={canvas} style={{ position: 'fixed', inset: 0, width: '100%', height: '100%' }} />
-      <p id="stats" style={{ position: 'fixed', left: 20, bottom: 20, margin: 0 }}>{line}</p>
-    </>
-  );
+/** The preview page can reload us when it is updated; this keeps the player's place. */
+interface Hot {
+  snapshot(read: () => unknown): void;
+  ready?(start: (data: unknown) => void): void;
+  data?: unknown;
+}
+const hot = (window as { claude?: { hot?: Hot } }).claude?.hot;
+
+function start(data: unknown) {
+  const stack = (data as { stack?: Screen[] } | undefined)?.stack;
+  const { company, designs } = useGame.getState();
+  const known = (s: Screen) => !('id' in s) || designs.some((d) => d.id === s.id);
+  if (company && Array.isArray(stack) && stack.length && stack.every(known))
+    useGame.setState({ stack });
+  createRoot(document.getElementById('root')!).render(<App />);
 }
 
-document.body.style.cssText =
-  'margin:0;background:#e9b9a4;color:#17181a;font:500 16px "Instrument Sans Variable",sans-serif';
-createRoot(document.getElementById('root')!).render(<Probe />);
+hot?.snapshot(() => ({ stack: useGame.getState().stack }));
+if (hot?.ready) hot.ready(start);
+else start(hot?.data);

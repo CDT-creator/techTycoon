@@ -1,0 +1,179 @@
+import type { Chip } from './types';
+
+type Row = [
+  id: string,
+  name: string,
+  tier: NonNullable<Chip['tier']>,
+  year: number,
+  cost: number,
+  node: number,
+  cores: number,
+  clock: number,
+  single: number,
+  multi: number,
+  graphics: number,
+  power: number,
+  maxRam: number,
+  blurb: string,
+];
+
+function line(maker: string, rows: Row[]): Chip[] {
+  return rows.map(
+    ([
+      id,
+      name,
+      tier,
+      year,
+      cost,
+      node,
+      cores,
+      clock,
+      single,
+      multi,
+      graphics,
+      power,
+      maxRam,
+      blurb,
+    ]) => ({
+      id,
+      name,
+      maker,
+      tier,
+      year,
+      cost,
+      node,
+      cores,
+      clock,
+      single,
+      multi,
+      graphics,
+      power,
+      maxRam,
+      blurb,
+    }),
+  );
+}
+
+// Columns: id, name, tier, year, cost, nm, cores, GHz, single, multi, graphics, watts, max GB of RAM.
+
+/** Small, cheap and simple. Never fast, never hot. */
+// prettier-ignore
+const shorewell = line('Shorewell', [
+  ['minnow1', 'Minnow 1', 'budget', 2007, 6, 65, 1, 0.3, 0.3, 0.3, 0.3, 0.4, 0.125, 'Makes calls, shows photos and little more. Very cheap to buy.'],
+  ['minnow2', 'Minnow 2', 'budget', 2009, 7, 65, 1, 0.5, 0.5, 0.4, 0.4, 0.5, 0.25, 'Runs simple apps. Web pages take their time.'],
+  ['minnow3', 'Minnow 3', 'budget', 2012, 8, 40, 1, 1.0, 1.2, 0.8, 0.9, 1.0, 1, 'Fine for messages and music. One core means one thing at a time.'],
+  ['minnow4', 'Minnow 4', 'budget', 2014, 9, 28, 4, 1.2, 2.4, 2.6, 2.0, 1.7, 2, 'Four small cores for the price of a sandwich. Games run at low settings.'],
+  ['minnow5', 'Minnow 5', 'budget', 2017, 10, 28, 4, 1.4, 3.4, 4.0, 3.0, 2.1, 3, 'Keeps a phone under budget. Heavy apps open slowly.'],
+  ['minnow6', 'Minnow 6', 'budget', 2019, 12, 12, 8, 2.0, 4.9, 8.5, 5.0, 2.5, 4, 'A big step for cheap phones, still well behind the rest.'],
+  ['minnow7', 'Minnow 7', 'budget', 2021, 14, 12, 8, 2.3, 9.0, 12, 8.0, 2.9, 6, 'Scrolls smoothly and lasts all day. Large photos take a moment.'],
+  ['minnow8', 'Minnow 8', 'budget', 2023, 18, 6, 8, 2.2, 17, 17, 13, 3.3, 8, 'Good enough for most people. Demanding games are out of reach.'],
+  ['minnow9', 'Minnow 9', 'budget', 2025, 23, 6, 8, 2.5, 23, 25, 19, 3.5, 12, 'Years behind the best chips, at a sixth of the price.'],
+]);
+
+/** Low power first, speed second. */
+// prettier-ignore
+const eastmere = line('Eastmere', [
+  ['lark1', 'Lark 1', 'budget', 2008, 9, 65, 1, 0.4, 0.4, 0.35, 0.3, 0.4, 0.25, 'Sips power, so a small battery goes far. Slow with pictures.'],
+  ['lark2', 'Lark 2', 'budget', 2011, 11, 45, 1, 0.8, 1.1, 0.7, 0.8, 0.7, 0.5, 'Runs cool all day. Too slow for video in high definition.'],
+  ['lark3', 'Lark 3', 'mid', 2013, 14, 28, 4, 1.2, 2.2, 3.2, 2.2, 1.3, 2, 'Four gentle cores. Long battery life, modest speed.'],
+  ['lark4', 'Lark 4', 'mid', 2016, 19, 14, 8, 2.0, 5.6, 9.0, 5.0, 2.0, 4, 'Famous for two-day phones. Graphics are the weak spot.'],
+  ['lark5', 'Lark 5', 'mid', 2018, 24, 12, 8, 2.2, 10.5, 14, 9.0, 2.5, 6, 'Quick in daily use and hard to heat up. Not made for games.'],
+  ['lark6', 'Lark 6', 'mid', 2020, 32, 7, 8, 2.4, 16, 20, 16, 3.0, 8, 'Smooth without a cooling system. Loading is slower than on a top chip.'],
+  ['lark7', 'Lark 7', 'mid', 2022, 38, 6, 8, 2.5, 22, 27, 20, 3.2, 12, 'Holds full speed for hours, because full speed is modest.'],
+  ['lark8', 'Lark 8', 'mid', 2024, 46, 4, 8, 2.7, 32, 34, 30, 3.8, 16, 'The coolest chip in its class. Rivals at this price draw faster graphics.'],
+  ['lark9', 'Lark 9', 'mid', 2026, 58, 3, 8, 3.2, 52, 52, 44, 4.3, 16, 'Half the speed of the best, for less than half the power.'],
+]);
+
+/** Balanced, sensibly priced, no surprises. */
+// prettier-ignore
+const quillon = line('Quillon', [
+  ['tern20', 'Tern 20', 'mid', 2007, 11, 65, 1, 0.4, 0.45, 0.35, 0.4, 0.6, 0.25, 'A fair balance of speed and price for a first touchscreen.'],
+  ['tern30', 'Tern 30', 'mid', 2010, 13, 45, 1, 0.8, 0.9, 0.55, 0.8, 0.9, 0.5, 'Handles email, maps and music. Struggles with busy web pages.'],
+  ['tern40', 'Tern 40', 'mid', 2012, 15, 28, 2, 1.2, 2.0, 1.9, 1.9, 1.4, 1, 'Two cores keep the screen moving while apps load. Average graphics.'],
+  ['tern50', 'Tern 50', 'mid', 2015, 20, 28, 8, 1.5, 4.0, 6.8, 4.5, 2.8, 4, 'Eight small cores share the work well. No single one is quick.'],
+  ['tern60', 'Tern 60', 'mid', 2017, 25, 14, 8, 2.2, 9.0, 12, 9.0, 3.1, 6, 'Feels close to a flagship until you open a large game.'],
+  ['tern70', 'Tern 70', 'mid', 2019, 30, 8, 8, 2.3, 14.5, 17, 14, 3.6, 8, 'Quick and cheap to cool. Photo processing is a step behind.'],
+  ['tern80', 'Tern 80', 'mid', 2021, 37, 6, 8, 2.4, 20.5, 26, 22, 4.3, 12, 'Plenty for a good mid-price phone. Shows its age sooner than a top chip.'],
+  ['tern90', 'Tern 90', 'mid', 2023, 47, 4, 8, 2.9, 38, 38, 38, 5.8, 16, 'Close to a flagship from three years before, at half the price. Warm in long games.'],
+  ['tern100', 'Tern 100', 'mid', 2025, 58, 4, 8, 3.3, 50, 56, 55, 6.6, 16, 'Fast enough for anything today. Cooling and price stay reasonable.'],
+]);
+
+/** More cores and more watts than anyone else. */
+// prettier-ignore
+const tolvane = line('Tolvane', [
+  ['anvil1', 'Anvil 1', 'flagship', 2007, 16, 65, 1, 0.6, 0.6, 0.5, 0.5, 0.9, 0.25, 'The fastest phone chip you can buy. Drains a small battery quickly.'],
+  ['anvil2', 'Anvil 2', 'flagship', 2009, 18, 65, 1, 1.0, 1.0, 0.6, 0.7, 1.4, 0.5, 'First to reach one gigahertz. Runs warm to get there.'],
+  ['anvilduo', 'Anvil Duo', 'flagship', 2011, 21, 45, 2, 1.4, 1.5, 1.8, 1.6, 2.1, 1, 'Two cores, so apps update while you browse. Needs a bigger battery.'],
+  ['anvilquad', 'Anvil Quad', 'flagship', 2012, 26, 28, 4, 1.5, 2.6, 4.3, 2.8, 3.3, 2, 'Four cores for heavy multitasking. Most apps only use two.'],
+  ['anvilocta', 'Anvil Octa', 'flagship', 2014, 38, 20, 8, 1.9, 6.5, 10.5, 8.0, 5.6, 3, 'Eight cores and huge scores. Slows down when hot, and it gets hot.'],
+  ['anvil6', 'Anvil 6', 'flagship', 2016, 47, 14, 8, 2.3, 12.5, 19, 14, 5.0, 6, 'Strong at everything at once. Cooler than the Octa, still thirsty.'],
+  ['anvil7', 'Anvil 7', 'flagship', 2018, 63, 10, 8, 2.8, 20, 29, 24, 5.8, 8, 'Best when many apps are busy together. Wants good cooling.'],
+  ['anvil8', 'Anvil 8', 'flagship', 2020, 80, 7, 8, 2.9, 30, 40, 36, 6.8, 16, 'Edits long videos quickly. Costs battery life to do it.'],
+  ['anvil9', 'Anvil 9', 'flagship', 2022, 98, 4, 8, 3.2, 44, 56, 56, 9.6, 16, 'Very fast for a minute or two. Needs a vapour chamber to keep going.'],
+  ['anvil10', 'Anvil 10', 'flagship', 2024, 126, 3, 8, 4.1, 71, 83, 78, 13.2, 24, 'Laptop speed in a phone. Also close to laptop heat.'],
+  ['anvil11', 'Anvil 11', 'flagship', 2026, 146, 2, 10, 4.4, 88, 100, 90, 14.2, 24, 'The strongest chip for heavy work. The hardest one to keep cool.'],
+]);
+
+/** Tolvane's cheap line: many small cores that share the work. */
+// prettier-ignore
+const tolvaneBudget = line('Tolvane', [
+  ['rivet1', 'Rivet 1', 'budget', 2010, 9, 65, 1, 0.7, 0.75, 0.5, 0.5, 0.8, 0.25, 'Quicker than other cheap chips. Warm for something so small.'],
+  ['rivet2', 'Rivet 2', 'budget', 2013, 10, 28, 2, 1.3, 1.7, 1.8, 1.4, 1.5, 1, 'Two cores at a one-core price. Uses more battery than it should.'],
+  ['rivet3', 'Rivet 3', 'budget', 2016, 12, 28, 8, 1.5, 3.2, 6.2, 2.6, 2.7, 3, 'Eight cores look good on the box. One at a time, they are slow.'],
+  ['rivet4', 'Rivet 4', 'budget', 2018, 13, 16, 8, 1.8, 4.2, 7.8, 4.0, 3.0, 4, 'Copes with many apps at once. Games stay on the lowest settings.'],
+  ['rivet5', 'Rivet 5', 'budget', 2020, 16, 12, 8, 2.0, 7.0, 12.5, 6.5, 3.3, 6, 'Good for downloads and music while you browse. Drains faster than a Minnow.'],
+  ['rivet6', 'Rivet 6', 'budget', 2022, 19, 7, 8, 2.2, 12.5, 18, 10, 3.6, 8, 'Strong when busy, average when opening a single app.'],
+  ['rivet7', 'Rivet 7', 'budget', 2024, 24, 6, 8, 2.4, 19.5, 25, 16, 3.9, 12, 'Close to a mid-range chip in heavy use. Weak graphics.'],
+  ['rivet8', 'Rivet 8', 'budget', 2026, 30, 4, 8, 2.7, 29, 35, 25, 4.2, 16, 'The quickest budget chip so far. Costs a third more than a Minnow.'],
+]);
+
+/** Graphics first: made for games. */
+// prettier-ignore
+const lucerna = line('Lucerna', [
+  ['flare1', 'Flare 1', 'flagship', 2008, 15, 65, 1, 0.5, 0.55, 0.4, 0.9, 1.0, 0.25, 'Draws 3D games no other phone can. Ordinary at everything else.'],
+  ['flare2', 'Flare 2', 'flagship', 2011, 22, 40, 2, 1.0, 1.3, 1.5, 2.4, 2.2, 1, 'Console-style graphics in your hand. Noticeably hungry.'],
+  ['flare3', 'Flare 3', 'flagship', 2013, 29, 28, 4, 2.0, 4.7, 5.9, 6.4, 4.2, 3, 'Smooth 3D on a sharp screen. Gets warm within ten minutes.'],
+  ['flare4', 'Flare 4', 'flagship', 2015, 39, 16, 4, 2.1, 9.8, 11.5, 15, 4.8, 4, 'The best chip of its year for games. Only four cores for other work.'],
+  ['flare5', 'Flare 5', 'flagship', 2017, 53, 10, 8, 2.4, 14.5, 21, 25, 5.4, 8, 'High settings without stutter. Costs more than an all-round chip.'],
+  ['flare6', 'Flare 6', 'flagship', 2019, 71, 7, 8, 2.8, 23, 31, 38, 6.4, 12, 'Fills a fast screen with frames. Plan for a larger battery.'],
+  ['flare7', 'Flare 7', 'flagship', 2021, 88, 5, 8, 2.9, 34, 41, 53, 8.4, 16, 'Realistic lighting in games. Hot unless you cool it well.'],
+  ['flare8', 'Flare 8', 'flagship', 2023, 112, 4, 8, 3.3, 51, 59, 76, 10.8, 24, 'Far ahead in graphics. Other chips open apps faster for less.'],
+  ['flare9', 'Flare 9', 'flagship', 2025, 137, 3, 8, 4.3, 79, 87, 94, 13.0, 24, 'Plays the largest games at full detail. Big, hot and expensive.'],
+  ['flare10', 'Flare 10', 'flagship', 2026, 152, 2, 8, 4.5, 91, 95, 100, 13.8, 24, 'The best graphics in any phone. Also the highest price on this list.'],
+]);
+
+/** Lucerna's mid-price line: good graphics, ordinary cores. */
+// prettier-ignore
+const lucernaMid = line('Lucerna', [
+  ['glint1', 'Glint 1', 'mid', 2014, 18, 28, 4, 1.6, 2.9, 4.2, 4.4, 2.6, 2, 'Plays popular games smoothly for a fair price. Not much else stands out.'],
+  ['glint2', 'Glint 2', 'mid', 2016, 25, 14, 6, 1.9, 6.6, 9.2, 10.5, 3.6, 4, 'Twice the graphics of other mid-price chips. Shorter battery life.'],
+  ['glint3', 'Glint 3', 'mid', 2019, 36, 8, 8, 2.4, 14, 17.5, 21, 4.6, 8, 'A gaming phone on a budget. Needs better cooling than its rivals.'],
+  ['glint4', 'Glint 4', 'mid', 2021, 44, 6, 8, 2.5, 20, 27, 31, 5.3, 12, 'High frame rates at medium settings. Apps open no faster than on a Tern.'],
+  ['glint5', 'Glint 5', 'mid', 2023, 58, 4, 8, 3.0, 37, 40, 52, 7.0, 16, 'Graphics close to last year’s flagships for just over half the money. Runs warm.'],
+  ['glint6', 'Glint 6', 'mid', 2025, 70, 4, 8, 3.4, 51, 58, 71, 8.2, 16, 'Handles any game well. The dearest and hungriest mid-price chip.'],
+]);
+
+/** Fewer, faster cores that stay cool. The premium choice. */
+// prettier-ignore
+const halden = line('Halden', [
+  ['vela1', 'Vela 1', 'flagship', 2010, 22, 45, 1, 1.0, 1.3, 0.7, 1.0, 1.1, 0.5, 'Makes touch feel instant. Expensive for a single core.'],
+  ['vela2', 'Vela 2', 'flagship', 2012, 28, 28, 2, 1.3, 4.4, 3.6, 3.7, 1.9, 1, 'Two very fast cores feel quicker than four slow ones. Limited to 1 GB of memory.'],
+  ['vela3', 'Vela 3', 'flagship', 2014, 37, 20, 2, 1.4, 11, 8.0, 9.0, 2.4, 2, 'Opens apps faster than anything else. Less memory than its rivals.'],
+  ['vela4', 'Vela 4', 'flagship', 2016, 50, 16, 4, 2.3, 22, 16, 19, 3.8, 4, 'Nearly twice the single-core speed of its rivals. Priced to match.'],
+  ['vela5', 'Vela 5', 'flagship', 2018, 73, 7, 6, 2.5, 33, 28, 32, 4.6, 8, 'The first 7 nm chip. Very fast, cool and costly.'],
+  ['vela6', 'Vela 6', 'flagship', 2020, 88, 5, 6, 3.1, 50, 39, 45, 5.6, 12, 'Quick at every task without much heat. A large share of the parts bill.'],
+  ['vela7', 'Vela 7', 'flagship', 2022, 102, 4, 6, 3.5, 63, 53, 63, 7.2, 16, 'Will feel fast for many years. Buyers pay for that up front.'],
+  ['vela8', 'Vela 8', 'flagship', 2024, 118, 3, 6, 4.0, 83, 73, 81, 8.8, 16, 'Instant at almost everything. Costs as much as a good screen and camera together.'],
+  ['vela9', 'Vela 9', 'flagship', 2026, 148, 2, 8, 4.6, 100, 93, 97, 10.4, 24, 'The fastest single core ever made, and it stays cool. Very expensive.'],
+]);
+
+export const chips: Chip[] = [
+  ...shorewell,
+  ...eastmere,
+  ...quillon,
+  ...tolvaneBudget,
+  ...tolvane,
+  ...lucernaMid,
+  ...lucerna,
+  ...halden,
+];

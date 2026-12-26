@@ -145,7 +145,13 @@ export const useGame = create<GameState>()((set, get) => ({
     const from = get().designs.find((d) => d.id === id);
     if (!from) return null;
     const { id: newId, createdAt, updatedAt } = newPhone();
-    const copy = { ...structuredClone(from), id: newId, createdAt, updatedAt, name: `${from.name} copy` };
+    const copy = {
+      ...structuredClone(from),
+      id: newId,
+      createdAt,
+      updatedAt,
+      name: `${from.name} copy`,
+    };
     set((s) => ({ designs: [copy, ...s.designs] }));
     get().note(`new:${newId}`, `Made a copy of ${from.name}`, newId);
     return newId;
@@ -155,7 +161,8 @@ export const useGame = create<GameState>()((set, get) => ({
     set((s) => ({ designs: s.designs.filter((x) => x.id !== id) }));
     if (d) get().note(`gone:${id}`, `Scrapped ${d.name}`);
   },
-  restore: (design) => set((s) => ({ designs: [design, ...s.designs.filter((d) => d.id !== design.id)] })),
+  restore: (design) =>
+    set((s) => ({ designs: [design, ...s.designs.filter((d) => d.id !== design.id)] })),
 
   note: (key, text, designId) =>
     set((s) => ({
@@ -201,7 +208,12 @@ const flush = () => {
   if (saveFailed !== useGame.getState().saveFailed) useGame.setState({ saveFailed });
 };
 useGame.subscribe((s, p) => {
-  if (s.company === p.company && s.designs === p.designs && s.diary === p.diary && s.settings === p.settings)
+  if (
+    s.company === p.company &&
+    s.designs === p.designs &&
+    s.diary === p.diary &&
+    s.settings === p.settings
+  )
     return;
   timer ??= setTimeout(flush, 600);
 });

@@ -15,6 +15,8 @@ export interface Option {
 
 export interface Chip extends Option {
   maker: string;
+  /** Where it sat in the market when it came out. */
+  tier?: 'budget' | 'mid' | 'flagship';
   /** Manufacturing process in nanometres. */
   node: number;
   cores: number;
@@ -94,6 +96,8 @@ export interface Modem extends Option {
 }
 export interface Amount {
   value: number;
+  /** One plain sentence, like the blurb of an Option. */
+  blurb?: string;
   year: number;
   cost: number;
 }

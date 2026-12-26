@@ -1,0 +1,33 @@
+.screen {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  animation: arrive 0.35s var(--ease);
+}
+/* The 3D view behind stays touchable wherever a screen has nothing. */
+.screen > * {
+  pointer-events: auto;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+.no-3d {
+  position: absolute;
+  inset: calc(var(--safe-top) + 72px) 16px auto;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--ink);
+}
+.broken {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  height: 100%;
+  padding: 24px;
+  background: var(--panel);
+  text-align: center;
+}

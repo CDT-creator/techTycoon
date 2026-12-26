@@ -37,9 +37,14 @@ export function parseSave(text: string | null): SaveData | null {
       version: 1,
       company:
         isObject(c) && typeof c.name === 'string'
-          ? (merge({ founder: '', name: '', logo: 'monogram', colour: '#f2663c' }, c) as SaveData['company'])
+          ? (merge(
+              { founder: '', name: '', logo: 'monogram', colour: '#f2663c' },
+              c,
+            ) as SaveData['company'])
           : null,
-      designs: list(raw.designs).map(repairDesign).filter((d) => d !== null),
+      designs: list(raw.designs)
+        .map(repairDesign)
+        .filter((d) => d !== null),
       diary: list(raw.diary).filter(
         (e) => isObject(e) && typeof e.text === 'string' && typeof e.at === 'number',
       ),

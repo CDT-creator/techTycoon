@@ -4,38 +4,71 @@
   --panel: #ffffff;
   --panel-2: #f3f3f4;
   --panel-3: #e7e7ea;
+  /* The backdrop behind pictures of parts. Black and white parts both have to show on it. */
+  --photo: #eaeaec;
   --ink: #17181a;
   --muted: #62646a;
   --line: #dfdfe3;
   /* The player's company colour; --on-accent is black or white to suit. */
   --accent: #f2663c;
   --on-accent: #17181a;
+  /* The accent, kept dark or light enough to see as a line or fill on a panel. */
+  --accent-line: var(--accent);
+  --focus: var(--ink);
   --good: #177a48;
   --warn: #a35a00;
   --bad: #c0262d;
+  --on-bad: #ffffff;
   /* The photo set. Changes with the design. --on-set is black or white to suit. */
   --set: #f0bfa9;
   --on-set: #17181a;
   --radius: 16px;
   --radius-s: 10px;
+  /* Slider thumbs, switch knobs and moving markers. */
+  --knob: #ffffff;
+  --shadow-knob:
+    0 0 0 1px rgb(0 0 0 / 0.08), 0 1px 1px rgb(0 0 0 / 0.1), 0 3px 8px rgb(0 0 0 / 0.16);
   --shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 8px 28px rgb(0 0 0 / 0.1);
+  /* The lower lip of a button, like a key. */
+  --shadow-key: inset 0 -2px 0 rgb(0 0 0 / 0.1);
+  --shadow-marker: 0 0 0 1px rgb(0 0 0 / 0.06), 0 1px 4px rgb(0 0 0 / 0.14);
+  /* A hairline round samples of colour, so they show on any panel. */
+  --outline: inset 0 0 0 1px rgb(127 127 127 / 0.35);
+  --scrim: rgb(0 0 0 / 0.46);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --font: 'Instrument Sans Variable', system-ui, sans-serif;
+  --text-s: 13px;
+  --text-m: 15px;
+  --text-l: 17px;
+  --text-xl: 20px;
+  /* How far toasts stay off the bottom, to clear a Sheet. The Sheet sets it. */
+  --toast-lift: 0px;
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
   --panel: #1b1b1d;
   --panel-2: #28282b;
   --panel-3: #38383c;
+  --photo: #434347;
   --ink: #f5f5f6;
   --muted: #a9abb1;
   --line: #3a3a3e;
   --good: #58cf90;
   --warn: #f0b04f;
   --bad: #ff7b7b;
+  --on-bad: #17181a;
+  --knob: #f5f5f6;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 28px rgb(0 0 0 / 0.45);
+}
+@supports (color: oklch(from red min(l, 0.5) c h)) {
+  :root {
+    --accent-line: oklch(from var(--accent) min(l, 0.72) c h);
+  }
+  :root[data-theme='dark'] {
+    --accent-line: oklch(from var(--accent) max(l, 0.62) c h);
+  }
 }
 * {
   box-sizing: border-box;
@@ -73,7 +106,7 @@ button {
   touch-action: manipulation;
 }
 :focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 .studio {
