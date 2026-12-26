@@ -1,13 +1,13 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { defaultState } from '../../src/state';
+import { State } from '../../src/state';
 import { sweetSpot, dailyVelocity, produceDay, sellDay, nextDay, searchEmployees } from '../../src/simulation';
 import { createBatch } from '../../src/features/assembly';
 import { Config } from '../../src/config';
 
 describe('simulation', () => {
-  let state: ReturnType<typeof defaultState>;
+  let state: State;
   beforeEach(() => {
-    state = defaultState();
+    state = new State();
   });
 
   it('sweetSpot scales with quality', () => {

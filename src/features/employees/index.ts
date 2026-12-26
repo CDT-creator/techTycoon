@@ -8,6 +8,6 @@ export function searchEmployees(state: GameState, budget: number): void {
 }
 
 /** Wrapper around simulation hireEmployee. */
-export function hireEmployee(state: GameState, id: number): void {
+export function hireEmployee(state: GameState, id: string): void {
   simHireEmployee(state, id);
 }

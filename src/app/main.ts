@@ -129,24 +129,27 @@ function render(): void {
   const dock = document.createElement('div');
   dock.className = 'dock';
   // Build button
-  const buildBtn = document.createElement('button');
+  const buildBtn = document.createElement('div');
   buildBtn.className = 'iconbtn';
-  buildBtn.title = 'Build';
-  buildBtn.textContent = '🛠️';
+  buildBtn.innerHTML = '<div class="icon">🛠️</div><div class="hint">Build</div>';
   buildBtn.onclick = () => openBuild();
+  // Research button
+  const researchBtn = document.createElement('div');
+  researchBtn.className = 'iconbtn';
+  researchBtn.innerHTML = '<div class="icon">🔬</div><div class="hint">R&D</div>';
+  researchBtn.onclick = () => openResearch();
   // Team button
-  const teamBtn = document.createElement('button');
+  const teamBtn = document.createElement('div');
   teamBtn.className = 'iconbtn';
-  teamBtn.title = 'Team';
-  teamBtn.textContent = '👥';
+  teamBtn.innerHTML = '<div class="icon">👥</div><div class="hint">Team</div>';
   teamBtn.onclick = () => openTeam();
   // Settings button
-  const settingsBtn = document.createElement('button');
+  const settingsBtn = document.createElement('div');
   settingsBtn.className = 'iconbtn';
-  settingsBtn.title = 'Settings';
-  settingsBtn.textContent = '⚙️';
+  settingsBtn.innerHTML = '<div class="icon">⚙️</div><div class="hint">Settings</div>';
   settingsBtn.onclick = () => openSettings();
   dock.appendChild(buildBtn);
+  dock.appendChild(researchBtn);
   dock.appendChild(teamBtn);
   dock.appendChild(settingsBtn);
   dockWrap.appendChild(dock);
@@ -158,12 +161,80 @@ function log(message: string): void {
   state.logEntry(message);
 }
 
+/** Research modal for generating RP and unlocking devices. */
+function openResearch(): void {
+  const modal = createModal('R&D');
+  const container = document.createElement('div');
+  container.className = 'card';
+  container.style.display = 'flex';
+  container.style.flexDirection = 'column';
+  container.style.gap = '12px';
+
+  // Info
+  const info = document.createElement('div');
+  info.innerHTML = `<strong>Research Points (RP): ${state.research.toFixed(1)}</strong><br><small>Fund R&D to unlock new devices.</small>`;
+  container.appendChild(info);
+
+  // Fund RP button
+  const fundBtn = document.createElement('button');
+  fundBtn.className = 'btn success';
+  fundBtn.textContent = 'Fund R&D ($10,000 for 100 RP)';
+  fundBtn.onclick = () => {
+    if (state.money >= 10000) {
+      state.money -= 10000;
+      state.research += 100;
+      log('Invested $10,000 in R&D.');
+      closeModal(modal);
+      openResearch(); // re-open to refresh
+      render();
+    } else {
+      alert('Not enough money!');
+    }
+  };
+  container.appendChild(fundBtn);
+
+  container.appendChild(document.createElement('hr'));
+
+  // Unlockable devices
+  const unlockCosts: Record<string, number> = { phone: 200, tablet: 400, watch: 600, laptop: 1000 };
+  for (const d of Config.devices) {
+    if (d.key === 'pc' || state.marketsUnlocked[d.key]) continue; // Already unlocked
+
+    const cost = unlockCosts[d.key] || 500;
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML = `<span><strong>Unlock ${d.label}</strong> (Cost: ${cost} RP)</span>`;
+    
+    const unlockBtn = document.createElement('button');
+    unlockBtn.className = 'btn';
+    unlockBtn.textContent = 'Unlock';
+    unlockBtn.onclick = () => {
+      if (state.research >= cost) {
+        state.research -= cost;
+        state.marketsUnlocked[d.key] = true;
+        log(`Unlocked ${d.label} production!`);
+        closeModal(modal);
+        openResearch();
+        render();
+      } else {
+        alert('Not enough RP!');
+      }
+    };
+    row.appendChild(unlockBtn);
+    container.appendChild(row);
+  }
+
+  modal.body.appendChild(container);
+  showModal(modal);
+}
+
 /** Build modal allowing the player to initiate production batches. */
 function openBuild(): void {
   const modal = createModal('Build');
   // Device selector
   const deviceSelect = document.createElement('select');
   for (const d of Config.devices) {
+    if (!state.marketsUnlocked[d.key]) continue;
     const opt = document.createElement('option');
     opt.value = d.key;
     opt.textContent = d.label;

@@ -54,8 +54,14 @@ export function createBatch(
   // Remove parts from inventory
   const usedIds = new Set(Object.values(slots).filter(Boolean).map((it) => (it as InventoryItem).id + ':' + (it as InventoryItem).paid));
   state.inventory = state.inventory.filter((it) => !usedIds.has(it.id + ':' + it.paid));
+  // Apply partCost modifier
+  let partCostMultiplier = 1;
+  for (const e of state.effects) {
+    if (e.modifiers?.partCost) partCostMultiplier *= e.modifiers.partCost;
+  }
+  const actualCost = Math.round(cost * partCostMultiplier);
   // Deduct cost and push production batch
-  state.money -= cost;
+  state.money -= actualCost;
   const pb: ProductionBatch = {
     id: `${Date.now()}`,
     device,

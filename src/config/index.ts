@@ -39,12 +39,15 @@ export interface Part {
  * multiplicatively.
  */
 export interface Modifiers {
+  [key: string]: number | undefined;
   demand?: number;
   partCost?: number;
   repPerDay?: number;
   sweet?: number;
   phoneDemand?: number;
   tabletDemand?: number;
+  laptopDemand?: number;
+  watchDemand?: number;
   velocity?: number;
 }
 
@@ -93,6 +96,8 @@ export const Config: ConfigType = {
     { key: 'pc', label: 'PC', slots: ['cpu', 'gpu', 'ram', 'case', 'psu'] },
     { key: 'phone', label: 'Phone', slots: ['soc', 'ram', 'screen', 'battery', 'case'] },
     { key: 'tablet', label: 'Tablet', slots: ['soc', 'ram', 'screen', 'battery', 'case'] },
+    { key: 'laptop', label: 'Laptop', slots: ['cpu', 'gpu', 'ram', 'screen', 'battery', 'case'] },
+    { key: 'watch', label: 'Smartwatch', slots: ['soc', 'screen', 'battery', 'case'] },
   ],
   // A small sample of available parts.  Future tiers or variations can be
   // appended here.  Each part belongs to a specific device and slot.
@@ -115,20 +120,36 @@ export const Config: ConfigType = {
     { id: 'tb_screen_10', name: 'Screen 10"', device: 'tablet', slot: 'screen', price: 50, q: 5, tier: 1 },
     { id: 'tb_batt_7k', name: 'Battery 7000mAh', device: 'tablet', slot: 'battery', price: 25, q: 4, tier: 1 },
     { id: 'tb_case_slim', name: 'Slim Case', device: 'tablet', slot: 'case', price: 16, q: 3, tier: 1 },
+    // Laptop parts
+    { id: 'lp_cpu_m1', name: 'Mobile CPU M1', device: 'laptop', slot: 'cpu', price: 90, q: 8, tier: 1 },
+    { id: 'lp_gpu_m1', name: 'Mobile GPU M1', device: 'laptop', slot: 'gpu', price: 80, q: 7, tier: 1 },
+    { id: 'lp_ram_16', name: 'RAM 16GB', device: 'laptop', slot: 'ram', price: 40, q: 6, tier: 1 },
+    { id: 'lp_screen_15', name: 'Screen 15"', device: 'laptop', slot: 'screen', price: 60, q: 6, tier: 1 },
+    { id: 'lp_batt_50w', name: 'Battery 50Wh', device: 'laptop', slot: 'battery', price: 35, q: 5, tier: 1 },
+    { id: 'lp_case_alu', name: 'Aluminum Shell', device: 'laptop', slot: 'case', price: 45, q: 8, tier: 1 },
+    // Watch parts
+    { id: 'wt_soc_w1', name: 'Wearable SoC', device: 'watch', slot: 'soc', price: 25, q: 5, tier: 1 },
+    { id: 'wt_screen_1', name: 'OLED 1.2"', device: 'watch', slot: 'screen', price: 15, q: 6, tier: 1 },
+    { id: 'wt_batt_300', name: 'Battery 300mAh', device: 'watch', slot: 'battery', price: 8, q: 4, tier: 1 },
+    { id: 'wt_case_sport', name: 'Sport Band', device: 'watch', slot: 'case', price: 10, q: 4, tier: 1 },
   ],
-  // A simplified board with some sample events.  Effects stack multiplicatively.
+  // A massively expanded board with many dynamic events for a chaotic market.
   boardTiles: [
     { key: 'expo', label: 'Tech Expo (Demand +20%)', modifiers: { demand: 1.2 }, days: 5 },
-    { key: 'short', label: 'Supply Shortage (Part +10%)', modifiers: { partCost: 1.1 }, days: 5 },
-    { key: 'surge', label: 'Marketing Surge (Rep +2/wk)', modifiers: { repPerDay: 0.3 }, days: 7 },
-    { key: 'press', label: 'Press Buzz (+10% demand)', modifiers: { demand: 1.1 }, days: 5 },
-    { key: 'patent', label: 'Patent Dispute (-10% demand)', modifiers: { demand: 0.9 }, days: 5 },
-    { key: 'pricewar', label: 'Price War (-5% sweet spot)', modifiers: { sweet: 0.95 }, days: 7 },
-    { key: 'trend', label: 'Trend Shift (+Phones)', modifiers: { phoneDemand: 1.2 }, days: 7 },
-    { key: 'trend2', label: 'Trend Shift (+Tablets)', modifiers: { tabletDemand: 1.2 }, days: 7 },
-    { key: 'none', label: 'Calm Week', modifiers: {}, days: 7 },
-    { key: 'eff', label: 'Efficiency (+5% sales/day)', modifiers: { velocity: 1.05 }, days: 7 },
-    { key: 'none', label: 'Stable Week', modifiers: {}, days: 7 },
-    { key: 'none', label: 'Stable Week', modifiers: {}, days: 7 },
+    { key: 'short', label: 'Global Chip Shortage', modifiers: { partCost: 1.3, velocity: 0.8 }, days: 10 },
+    { key: 'surge', label: 'Marketing Surge (Rep ++)', modifiers: { repPerDay: 0.5 }, days: 7 },
+    { key: 'press', label: 'Influencer Endorsement', modifiers: { demand: 1.15, sweet: 1.05 }, days: 5 },
+    { key: 'patent', label: 'Patent Troll Lawsuit', modifiers: { demand: 0.85 }, days: 7 },
+    { key: 'pricewar', label: 'Competitor Price War', modifiers: { sweet: 0.85, velocity: 1.2 }, days: 7 },
+    { key: 'trend_ph', label: 'Mobile Gaming Trend', modifiers: { phoneDemand: 1.3 }, days: 7 },
+    { key: 'trend_tb', label: 'E-Learning Boom', modifiers: { tabletDemand: 1.3 }, days: 7 },
+    { key: 'trend_lp', label: 'Remote Work Shift', modifiers: { laptopDemand: 1.4 }, days: 10 },
+    { key: 'trend_wt', label: 'Fitness Craze', modifiers: { watchDemand: 1.5 }, days: 7 },
+    { key: 'none1', label: 'Calm Week', modifiers: {}, days: 7 },
+    { key: 'eff', label: 'Logistics Breakthrough', modifiers: { velocity: 1.15, partCost: 0.9 }, days: 7 },
+    { key: 'recession', label: 'Economic Downturn', modifiers: { demand: 0.75, sweet: 0.9 }, days: 14 },
+    { key: 'boom', label: 'Economic Boom', modifiers: { demand: 1.3, sweet: 1.1 }, days: 10 },
+    { key: 'none2', label: 'Stable Week', modifiers: {}, days: 7 },
+    { key: 'scandal', label: 'Competitor Scandal', modifiers: { demand: 1.2 }, days: 7 },
   ],
 };

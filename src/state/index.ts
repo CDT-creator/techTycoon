@@ -54,7 +54,7 @@ export interface Candidate extends Employee {}
 export interface Effect {
   key: string;
   label: string;
-  modifiers: Record<string, number>;
+  modifiers: Record<string, number | undefined>;
   daysLeft: number;
 }
 
@@ -100,6 +100,8 @@ export interface GameState {
   backgroundKey: string;
   tutorialDone: boolean;
   pauseInMenus: boolean;
+  logEntry(msg: string): void;
+  addReview(stars: number, message: string): void;
 }
 
 const SAVE_KEY = 'pctycoon_modular';
@@ -117,13 +119,15 @@ export function defaultState(): GameState {
     research: 0,
     day: 1,
     week: 1,
-    marketsUnlocked: { pc: true, phone: false, tablet: false },
+    marketsUnlocked: { pc: true, phone: false, tablet: false, laptop: false, watch: false },
     inventory: [],
     assembly: { device: 'pc', slots: {} },
     partUpgrades: {
       pc: { cpu: 0, gpu: 0, ram: 0, case: 0, psu: 0 },
       phone: { soc: 0, ram: 0, screen: 0, battery: 0, case: 0 },
       tablet: { soc: 0, ram: 0, screen: 0, battery: 0, case: 0 },
+      laptop: { cpu: 0, gpu: 0, ram: 0, screen: 0, battery: 0, case: 0 },
+      watch: { soc: 0, screen: 0, battery: 0, case: 0 },
     },
     batches: [],
     inProduction: [],
@@ -143,6 +147,8 @@ export function defaultState(): GameState {
     backgroundKey: 'warm',
     tutorialDone: false,
     pauseInMenus: true,
+    logEntry: () => {},
+    addReview: () => {},
   };
 }
 
@@ -154,30 +160,30 @@ export function defaultState(): GameState {
  * separate from side effects.
  */
 export class State implements GameState {
-  money: number;
-  rep: number;
-  research: number;
-  day: number;
-  week: number;
-  marketsUnlocked: Record<string, boolean>;
-  inventory: InventoryItem[];
-  assembly: AssemblyState;
-  partUpgrades: Record<string, Record<string, number>>;
-  batches: Batch[];
-  inProduction: ProductionBatch[];
-  employees: Employee[];
-  employeeCandidates: Candidate[];
-  officeLevel: number;
-  playerStats: { speed: number; failure: number; speedLvl: number; failureLvl: number };
-  reviews: Review[];
-  log: string[];
-  effects: Effect[];
-  boardPos: Record<string, number>;
-  competitors: Competitor[];
-  dayLengthMs: number;
-  backgroundKey: string;
-  tutorialDone: boolean;
-  pauseInMenus: boolean;
+  money!: number;
+  rep!: number;
+  research!: number;
+  day!: number;
+  week!: number;
+  marketsUnlocked!: Record<string, boolean>;
+  inventory!: InventoryItem[];
+  assembly!: AssemblyState;
+  partUpgrades!: Record<string, Record<string, number>>;
+  batches!: Batch[];
+  inProduction!: ProductionBatch[];
+  employees!: Employee[];
+  employeeCandidates!: Candidate[];
+  officeLevel!: number;
+  playerStats!: { speed: number; failure: number; speedLvl: number; failureLvl: number };
+  reviews!: Review[];
+  log!: string[];
+  effects!: Effect[];
+  boardPos!: Record<string, number>;
+  competitors!: Competitor[];
+  dayLengthMs!: number;
+  backgroundKey!: string;
+  tutorialDone!: boolean;
+  pauseInMenus!: boolean;
 
   constructor(obj?: Partial<GameState>) {
     Object.assign(this, defaultState(), obj || {});
@@ -205,9 +211,15 @@ export class State implements GameState {
       if (!Array.isArray(obj.log)) obj.log = [];
       if (!obj.partUpgrades) {
         obj.partUpgrades = defaultState().partUpgrades;
+      } else {
+        if (!obj.partUpgrades.laptop) obj.partUpgrades.laptop = { cpu: 0, gpu: 0, ram: 0, screen: 0, battery: 0, case: 0 };
+        if (!obj.partUpgrades.watch) obj.partUpgrades.watch = { soc: 0, screen: 0, battery: 0, case: 0 };
       }
       if (!obj.marketsUnlocked) {
-        obj.marketsUnlocked = { pc: true, phone: false, tablet: false };
+        obj.marketsUnlocked = { pc: true, phone: false, tablet: false, laptop: false, watch: false };
+      } else {
+        if (obj.marketsUnlocked.laptop === undefined) obj.marketsUnlocked.laptop = false;
+        if (obj.marketsUnlocked.watch === undefined) obj.marketsUnlocked.watch = false;
       }
       if (obj.tutorialDone === undefined) obj.tutorialDone = false;
       if (obj.pauseInMenus === undefined) obj.pauseInMenus = true;

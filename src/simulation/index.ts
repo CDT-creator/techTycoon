@@ -15,6 +15,8 @@ export function demandMultiplier(state: GameState, device: string): number {
     if (e.modifiers?.demand) d *= e.modifiers.demand;
     if (device === 'phone' && e.modifiers?.phoneDemand) d *= e.modifiers.phoneDemand;
     if (device === 'tablet' && e.modifiers?.tabletDemand) d *= e.modifiers.tabletDemand;
+    if (device === 'laptop' && e.modifiers?.laptopDemand) d *= e.modifiers.laptopDemand;
+    if (device === 'watch' && e.modifiers?.watchDemand) d *= e.modifiers.watchDemand;
   }
   return d;
 }
@@ -210,7 +212,7 @@ export function searchEmployees(state: GameState, budget: number): void {
     const cost = 8000 + speed * 400 + (12 - failure) * 600;
     const names = ['Mark', 'Ada', 'Sam', 'Ira', 'Noah', 'Maya', 'Liam', 'Jo', 'Kim', 'Alex'];
     const name = `${names[Math.floor(Math.random() * names.length)]} #${Math.floor(Math.random() * 90 + 10)}`;
-    state.employeeCandidates.push({ id: Date.now() + i, name, speed, failure, cost });
+    state.employeeCandidates.push({ id: String(Date.now() + i), name, speed, failure, cost });
   }
 }
 
@@ -218,7 +220,7 @@ export function searchEmployees(state: GameState, budget: number): void {
  * Hire a candidate into the employee roster.  Does nothing if the
  * candidate cannot be found or the player lacks funds.  Mutative on state.
  */
-export function hireEmployee(state: GameState, id: number): void {
+export function hireEmployee(state: GameState, id: string): void {
   const candidate = state.employeeCandidates.find((c) => c.id === id);
   if (!candidate) return;
   if (state.money < candidate.cost) return;
