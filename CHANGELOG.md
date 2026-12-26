@@ -51,4 +51,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-Planned features and improvements will be tracked here.
+### Fixed
+
+* `index.html` now lives at the project root, so `npm run build` succeeds and
+  the dev server responds at `/`.
+* The game log and reviews record entries again.  `defaultState()` no longer
+  carries empty functions that hid the real methods on `State`.
+* Modals are no longer covered by the top bar and dock on small screens, so
+  the close button can always be reached.
+* Dock items are real buttons again and can be used from the keyboard.
+* The R&D modal stays open after funding research or unlocking a device.
+* The end‑to‑end tests build the app first, so they work on a clean checkout.

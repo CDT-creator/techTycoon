@@ -56,8 +56,7 @@ src/
     screens/    Individual screens (Build, Shop, Research, Market, Team, Press, Settings)
     theme.css   Shared variables and responsive rules
   app/          Application entry point and routing
-public/
-  index.html    Thin shell; loads the app entry point
+index.html      Thin shell; loads the app entry point
 tests/
   unit/         Pure unit tests for simulation and state
   e2e/          End‑to‑end smoke tests using Playwright

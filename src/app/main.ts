@@ -95,7 +95,7 @@ function render(): void {
   controls.appendChild(nextBtn);
   top.appendChild(controls);
   app.appendChild(top);
-  // Stage area where logs and modals live
+  // Stage area where the background and log live
   const stage = document.createElement('div');
   stage.className = 'stage';
   // Background element (uses CSS gradients via backgroundKey)
@@ -129,31 +129,37 @@ function render(): void {
   const dock = document.createElement('div');
   dock.className = 'dock';
   // Build button
-  const buildBtn = document.createElement('div');
-  buildBtn.className = 'iconbtn';
-  buildBtn.innerHTML = '<div class="icon">🛠️</div><div class="hint">Build</div>';
-  buildBtn.onclick = () => openBuild();
+  const buildBtn = dockButton('🛠️', 'Build', openBuild);
   // Research button
-  const researchBtn = document.createElement('div');
-  researchBtn.className = 'iconbtn';
-  researchBtn.innerHTML = '<div class="icon">🔬</div><div class="hint">R&D</div>';
-  researchBtn.onclick = () => openResearch();
+  const researchBtn = dockButton('🔬', 'R&D', openResearch);
   // Team button
-  const teamBtn = document.createElement('div');
-  teamBtn.className = 'iconbtn';
-  teamBtn.innerHTML = '<div class="icon">👥</div><div class="hint">Team</div>';
-  teamBtn.onclick = () => openTeam();
+  const teamBtn = dockButton('👥', 'Team', openTeam);
   // Settings button
-  const settingsBtn = document.createElement('div');
-  settingsBtn.className = 'iconbtn';
-  settingsBtn.innerHTML = '<div class="icon">⚙️</div><div class="hint">Settings</div>';
-  settingsBtn.onclick = () => openSettings();
+  const settingsBtn = dockButton('⚙️', 'Settings', openSettings);
   dock.appendChild(buildBtn);
   dock.appendChild(researchBtn);
   dock.appendChild(teamBtn);
   dock.appendChild(settingsBtn);
   dockWrap.appendChild(dock);
   app.appendChild(dockWrap);
+}
+
+/** Create a dock button.  Uses a real <button> so it is keyboard accessible. */
+function dockButton(icon: string, label: string, onClick: () => void): HTMLButtonElement {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'iconbtn';
+  btn.title = label;
+  btn.setAttribute('aria-label', label);
+  const iconEl = document.createElement('span');
+  iconEl.className = 'icon';
+  iconEl.textContent = icon;
+  const hintEl = document.createElement('span');
+  hintEl.className = 'hint';
+  hintEl.textContent = label;
+  btn.append(iconEl, hintEl);
+  btn.onclick = onClick;
+  return btn;
 }
 
 /** Append a message to the state log and refresh the display. */
@@ -184,9 +190,9 @@ function openResearch(): void {
       state.money -= 10000;
       state.research += 100;
       log('Invested $10,000 in R&D.');
-      closeModal(modal);
-      openResearch(); // re-open to refresh
+      // render() clears the app root, including this modal, so re-open afterwards.
       render();
+      openResearch();
     } else {
       alert('Not enough money!');
     }
@@ -213,9 +219,8 @@ function openResearch(): void {
         state.research -= cost;
         state.marketsUnlocked[d.key] = true;
         log(`Unlocked ${d.label} production!`);
-        closeModal(modal);
-        openResearch();
         render();
+        openResearch();
       } else {
         alert('Not enough RP!');
       }
@@ -468,11 +473,13 @@ function createModal(title: string): { wrapper: HTMLDivElement; body: HTMLDivEle
   return { wrapper: backdrop, body };
 }
 
-/** Show a modal by appending it to the stage element. */
+/**
+ * Show a modal by appending it to the app root.  It must not go inside the
+ * stage: that is its own stacking context, so the top bar and dock would
+ * cover the modal on small screens.
+ */
 function showModal(modal: { wrapper: HTMLDivElement; body: HTMLDivElement }): void {
-  const stage = app.querySelector('.stage');
-  if (!stage) return;
-  stage.appendChild(modal.wrapper);
+  app.appendChild(modal.wrapper);
 }
 
 /** Close and remove a modal from the DOM. */

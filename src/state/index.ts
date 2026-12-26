@@ -111,8 +111,10 @@ const SAVE_KEY = 'pctycoon_modular';
  * original game: \$10,000 starting cash, day 1, week 1 and PC market
  * unlocked by default.  Use this function rather than directly
  * constructing the object to ensure all fields are populated consistently.
+ * Holds data only: the `State` constructor copies these fields onto the
+ * instance, so a method here would hide the real one on the class.
  */
-export function defaultState(): GameState {
+export function defaultState(): Omit<GameState, 'logEntry' | 'addReview'> {
   return {
     money: 10000,
     rep: 0,
@@ -147,8 +149,6 @@ export function defaultState(): GameState {
     backgroundKey: 'warm',
     tutorialDone: false,
     pauseInMenus: true,
-    logEntry: () => {},
-    addReview: () => {},
   };
 }
 

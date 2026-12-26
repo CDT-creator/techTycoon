@@ -58,6 +58,14 @@ describe('simulation', () => {
     expect(state.employeeCandidates.length).toBe(3);
   });
 
+  it('records log entries and reviews when a batch sells out', () => {
+    state.batches.push({ id: 'b', device: 'pc', name: '', quality: 5, price: 250, units: 1, unitsRemaining: 1 });
+    sellDay(state);
+    expect(state.reviews).toHaveLength(1);
+    state.logEntry('hello');
+    expect(state.log).toEqual(['[Day 1] hello']);
+  });
+
   it('nextDay triggers weekly events every 7 days', () => {
     let weeklyCount = 0;
     for (let i = 0; i < Config.weekLength * 2; i++) {
