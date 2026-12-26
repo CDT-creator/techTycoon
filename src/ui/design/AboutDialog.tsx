@@ -61,11 +61,11 @@ export function AboutDialog({ design, edit, onClose }: AboutDialogProps) {
         </>
       }
     >
-      <form
+      {/* Not a form: the frame the game may run in does not let forms be sent. */}
+      <div
         className="design-stack"
-        onSubmit={(e) => {
-          e.preventDefault();
-          save();
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && e.target instanceof HTMLInputElement && called) save();
         }}
       >
         <TextField
@@ -100,8 +100,7 @@ export function AboutDialog({ design, edit, onClose }: AboutDialogProps) {
             />
           )}
         </div>
-        <button type="submit" hidden />
-      </form>
+      </div>
     </Dialog>
   );
 }
