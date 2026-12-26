@@ -1,0 +1,206 @@
+/**
+ * The design of a phone and its box, as plain data. Everything else (the 3D
+ * model, the figures, the thumbnails, the shelf) is worked out from this, so a
+ * saved design never needs to store anything derived.
+ *
+ * Lengths are millimetres. Colours are `#rrggbb`.
+ */
+export type Hex = `#${string}`;
+
+export type FrameProfile = 'flat' | 'round' | 'chamfer' | 'waterfall' | 'bevel';
+export type Finish = 'matte' | 'satin' | 'gloss' | 'brushed' | 'polished';
+export type BackPattern =
+  | 'solid'
+  | 'gradient'
+  | 'twotone'
+  | 'stripe'
+  | 'pinstripe'
+  | 'grid'
+  | 'waves'
+  | 'dots'
+  | 'facets'
+  | 'aurora'
+  | 'terrazzo'
+  | 'circuit';
+export type Cutout =
+  | 'none'
+  | 'notch'
+  | 'smallNotch'
+  | 'teardrop'
+  | 'punchLeft'
+  | 'punchCentre'
+  | 'punchRight'
+  | 'pill'
+  | 'under';
+export type FrontButton = 'none' | 'round' | 'pill' | 'touch' | 'trackball' | 'keys';
+export type CameraArrangement =
+  | 'single'
+  | 'row'
+  | 'column'
+  | 'square'
+  | 'triangle'
+  | 'diagonal'
+  | 'ring'
+  | 'bar'
+  | 'scattered';
+export type CameraHousing = 'none' | 'pill' | 'squircle' | 'circle' | 'bar' | 'step' | 'islands';
+export type CameraPlace = 'left' | 'centre' | 'right';
+export type LogoPlace = 'none' | 'centre' | 'upper' | 'lower' | 'side';
+export type LogoFinish = 'print' | 'mirror' | 'engraved' | 'foil' | 'glow';
+export type Port = 'barrel' | 'mini' | 'micro' | 'reversible' | 'magnetic' | 'none';
+export type Grille = 'dots' | 'slots' | 'mesh' | 'single';
+export type Unlock = 'pin' | 'home' | 'rear' | 'side' | 'underScreen' | 'face' | 'faceAndUnder';
+export type SideKey = 'none' | 'mute' | 'action' | 'camera' | 'both';
+export type Wallpaper =
+  | 'ribbon'
+  | 'dunes'
+  | 'bloom'
+  | 'orbit'
+  | 'paper'
+  | 'peaks'
+  | 'prism'
+  | 'ink'
+  | 'lagoon'
+  | 'grid'
+  | 'halo'
+  | 'plain';
+
+export interface PhoneDesign {
+  schema: 1;
+  kind: 'phone';
+  id: string;
+  name: string;
+  tagline: string;
+  /** Technology year: options that arrive later are locked. */
+  year: number;
+  createdAt: number;
+  updatedAt: number;
+  /** Colour of the photo set behind the phone. */
+  backdrop: Hex;
+
+  body: {
+    width: number;
+    height: number;
+    thickness: number;
+    /** Corner radius of the outline seen from the front. */
+    radius: number;
+    profile: FrameProfile;
+    /** 0 = flat back, 1 = strongly curved towards the edges. */
+    backCurve: number;
+  };
+  frame: { material: string; finish: Finish; colour: Hex };
+  back: {
+    material: string;
+    finish: Finish;
+    colour: Hex;
+    colour2: Hex;
+    pattern: BackPattern;
+    /** 0 to 1, how strongly the pattern shows. */
+    patternStrength: number;
+  };
+  display: {
+    panel: string;
+    resolution: string;
+    refresh: number;
+    /** Peak brightness in nits. */
+    brightness: number;
+    glass: string;
+    cutout: Cutout;
+    bezelSide: number;
+    bezelTop: number;
+    bezelBottom: number;
+    /** 0 = flat, 1 = glass falls away at the sides. */
+    curve: number;
+    wallpaper: Wallpaper;
+    wallpaperColour: Hex;
+  };
+  front: { button: FrontButton; colour: Hex; selfie: string };
+  camera: {
+    /** Main lens first. Ids from the lens catalogue. One to five. */
+    lenses: string[];
+    arrangement: CameraArrangement;
+    housing: CameraHousing;
+    place: CameraPlace;
+    /** Height of the housing above the back. */
+    bump: number;
+    /** 0.7 to 1.4, size of the lens rings. */
+    scale: number;
+    colour: Hex;
+    ring: Hex;
+    flash: 'none' | 'single' | 'dual' | 'ring';
+  };
+  details: {
+    port: Port;
+    headphone: boolean;
+    grille: Grille;
+    sideKey: SideKey;
+    keyColour: Hex;
+    antennaLines: boolean;
+    simTray: boolean;
+    stylus: boolean;
+  };
+  inside: {
+    chip: string;
+    ram: number;
+    storage: number;
+    /** mAh */
+    battery: number;
+    cooling: string;
+    /** Watts, 0 for none. */
+    charge: number;
+    wireless: number;
+    modem: string;
+    unlock: Unlock;
+    speakers: 'mono' | 'stereo' | 'quad';
+    haptics: 'none' | 'basic' | 'precise';
+    water: 'none' | 'splash' | 'ip67' | 'ip68';
+    nfc: boolean;
+    infrared: boolean;
+  };
+  brand: {
+    place: LogoPlace;
+    finish: LogoFinish;
+    colour: Hex;
+    /** 0.5 to 2 */
+    size: number;
+    wordmark: boolean;
+    smallPrint: string;
+  };
+  box: BoxDesign;
+}
+
+export type BoxStyle = 'lid' | 'magnetic' | 'sleeve' | 'drawer' | 'slim' | 'tube';
+export type BoxArt = 'device' | 'pair' | 'logo' | 'pattern' | 'wordmark' | 'blank';
+export type BoxPattern = 'none' | 'lines' | 'dots' | 'waves' | 'blocks' | 'rays' | 'contour';
+
+export interface BoxDesign {
+  style: BoxStyle;
+  /** Paper stock id from the catalogue. */
+  stock: string;
+  colour: Hex;
+  accent: Hex;
+  inside: Hex;
+  art: BoxArt;
+  pattern: BoxPattern;
+  print: 'flat' | 'foil' | 'emboss' | 'spotGloss';
+  /** Empty space around the phone, 0 snug to 1 roomy. */
+  room: number;
+  tray: 'pulp' | 'card' | 'foam' | 'velvet';
+  trayColour: Hex;
+  /** Printed under the lid. */
+  message: string;
+  sideText: string;
+  ribbon: boolean;
+  seal: 'none' | 'sticker' | 'band' | 'wrap';
+  /** Ids from the box contents catalogue. */
+  contents: string[];
+}
+
+/** Who the player is. Shared by every design. */
+export interface Company {
+  founder: string;
+  name: string;
+  /** Id from the logo set, or 'monogram'. */
+  logo: string;
+  colour: Hex;
+}

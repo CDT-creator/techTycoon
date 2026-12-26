@@ -1,0 +1,107 @@
+/* The look of the interface. Every screen uses these names and no raw colours. */
+:root {
+  color-scheme: light;
+  --panel: #ffffff;
+  --panel-2: #f3f3f4;
+  --panel-3: #e7e7ea;
+  --ink: #17181a;
+  --muted: #62646a;
+  --line: #dfdfe3;
+  /* The player's company colour; --on-accent is black or white to suit. */
+  --accent: #f2663c;
+  --on-accent: #17181a;
+  --good: #177a48;
+  --warn: #a35a00;
+  --bad: #c0262d;
+  /* The photo set. Changes with the design. --on-set is black or white to suit. */
+  --set: #f0bfa9;
+  --on-set: #17181a;
+  --radius: 16px;
+  --radius-s: 10px;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 8px 28px rgb(0 0 0 / 0.1);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --font: 'Instrument Sans Variable', system-ui, sans-serif;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --panel: #1b1b1d;
+  --panel-2: #28282b;
+  --panel-3: #38383c;
+  --ink: #f5f5f6;
+  --muted: #a9abb1;
+  --line: #3a3a3e;
+  --good: #58cf90;
+  --warn: #f0b04f;
+  --bad: #ff7b7b;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 28px rgb(0 0 0 / 0.45);
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--set);
+  color: var(--ink);
+  font: 400 16px/1.45 var(--font);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.6s var(--ease);
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  touch-action: manipulation;
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.studio {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+/* Figures: condensed and lined up. */
+.figure {
+  font-variant-numeric: tabular-nums;
+  font-stretch: 80%;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
