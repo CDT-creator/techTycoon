@@ -2,11 +2,6 @@
 .screen > .lab[data-place='sheet'] {
   --side: clamp(340px, calc(48 * var(--vw)), 620px);
 }
-/* The stage counts this column as taken, so the phone stands clear of the figures. */
-.lab[data-place='sheet'] .lab-readouts {
-  width: 204px;
-  padding-right: 82px;
-}
 /* The lab strips its buttons bare. These keep their looks. */
 .flight .k-btn-primary {
   background: var(--accent);

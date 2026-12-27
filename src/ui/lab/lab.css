@@ -382,6 +382,18 @@
   background: var(--panel-3);
   color: var(--ink);
 }
+@container app (width < 800px) {
+  .lab-side-top {
+    gap: 4px;
+    padding: 7px 8px 5px 14px;
+  }
+  .lab-side-top h2 {
+    font-size: 16px;
+  }
+  .lab-depth button {
+    padding: 0 5px;
+  }
+}
 .lab-pages {
   display: flex;
   gap: 2px;
