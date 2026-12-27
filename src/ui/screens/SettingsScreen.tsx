@@ -1,9 +1,13 @@
 import { ArrowLeft, Pencil } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { useAppSize } from '../../app/turn';
 import { sound } from '../../audio';
 import type { Company } from '../../design/types';
 import { useGame } from '../../state/store';
 import { blankPhone, LAST_YEAR } from '../home/blank';
+import { floorShadow } from '../home/floorShadow';
+import { benchView, overBench } from '../home/garage/bench';
+import { placesIn } from '../home/garage/place';
 import { Mark } from '../home/LogoPicker';
 import { CompanyEditor } from '../home/settings/CompanyEditor';
 import { MusicSettings } from '../home/settings/MusicSettings';
@@ -35,21 +39,28 @@ function Main({ company, onEdit }: { company: Company | null; onEdit(): void }) 
     [designs],
   );
   const model = usePhoneModel(phone);
-  useTurntable(model, model && model.viewOf('whole'), { turn: 0 });
-  useRoom('garage');
   const { run, live, result } = useSpeedCheck(model);
   const checking = live !== null;
+  // On the bench, as at home. For the speed check it comes close, as it does in the lab.
+  useTurntable(model, model && (checking ? model.viewOf('whole') : benchView(phone)), {
+    turn: 0,
+    floor: () => floorShadow(phone.body),
+  });
+  useRoom('garage');
+  const size = useAppSize();
+  const bench = useMemo(() => overBench(placesIn(size).foot), [size]);
 
   return (
     <Stage
       label="Settings"
       tall
       away={checking}
+      place={bench}
       top={
         checking ? (
           <div role="status" aria-label="Counting frames">
             <h1 className="home-count figure">{live || 'Go'}</h1>
-            <p>frames a second</p>
+            <p>frames a second. Tap to stop.</p>
           </div>
         ) : (
           <div className="home-bar">

@@ -1,22 +1,20 @@
-import { Lock, LockOpen, PenLine, RotateCcw, Wrench } from 'lucide-react';
-import { type ReactNode, useMemo, useState } from 'react';
+import { Lock, PenLine, RotateCcw, Wrench } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { sound } from '../../../audio';
 import type { PhoneDesign } from '../../../design/types';
 import { useGame } from '../../../state/store';
 import { figuresOf } from '../../design/figures';
 import { mend } from '../../design/mend';
-import { CompanyMark } from '../../device/CompanyMark';
 import { Button } from '../../kit';
+import { NotSaved } from '../../saves';
 import { Ink } from './Ink';
-import type { Stroke } from './ink';
+import { Paper, useFounder } from './Paper';
 import { signatureOf } from './script';
 import type { SheetProps } from './sections';
+import { type Drawing, isName, signWith } from './signature';
 import { SignaturePad } from './SignaturePad';
-import './sign.css';
+import { Signed } from './Signed';
 import { useSpin } from './useSpin';
-
-/** What was drawn on each sheet, while the game is open. Later visits see the name written out. */
-const signatures = new Map<string, Stroke[]>();
 
 /** The line to sign on. A signed design is locked until somebody changes their mind. */
 export function Signing({ design, edit }: SheetProps) {
@@ -27,40 +25,38 @@ export function Signing({ design, edit }: SheetProps) {
   return <Unsigned key={design.id} design={design} />;
 }
 
-const useFounder = () => useGame((s) => s.company?.founder || 'The founder');
-
 function Unsigned({ design }: { design: PhoneDesign }) {
   const founder = useFounder();
-  const [strokes, setStrokes] = useState<Stroke[]>([]);
+  const [drawn, setDrawn] = useState<Drawing | null>(null);
   const [written, setWritten] = useState(false);
   const spin = useSpin();
   const script = useMemo(() => signatureOf(founder), [founder]);
-  const signed = written || strokes.length > 0;
+  const signed = written || (!!drawn && isName(drawn.strokes));
 
   const seal = () => {
-    if (written) signatures.delete(design.id);
-    else signatures.set(design.id, strokes);
+    const { edit, lock } = useGame.getState();
+    edit(design.id, (d) => signWith(d, written ? null : drawn), 'sign');
     sound('lock');
     spin();
-    useGame.getState().lock(design.id);
+    lock(design.id);
   };
   return (
     <>
-      <Paper design={design} founder={founder}>
+      <Paper design={design}>
         {written ? (
           <Ink strokes={script} written />
         ) : (
-          <SignaturePad strokes={strokes} onChange={setStrokes} />
+          <SignaturePad strokes={drawn?.strokes ?? []} onChange={setDrawn} />
         )}
-        {!signed && <span className="sign-hint">Sign here with a finger</span>}
+        {!written && !drawn && <span className="sign-hint">Sign here with a finger</span>}
       </Paper>
       <div className="sign-keys">
-        {signed ? (
+        {written || drawn ? (
           <Button
             icon={RotateCcw}
             onClick={() => {
               sound('undo');
-              setStrokes([]);
+              setDrawn(null);
               setWritten(false);
             }}
           >
@@ -81,42 +77,11 @@ function Unsigned({ design }: { design: PhoneDesign }) {
           Lock the design
         </Button>
       </div>
+      <NotSaved />
       <p className="flight-note">
         Your name locks the design. Development, testing and the launch arrive with the next step of
         the game. Until then you can reopen it whenever you like.
       </p>
-    </>
-  );
-}
-
-/** Signed, sealed and waiting for the rest of the company to be built. */
-function Signed({ design }: { design: PhoneDesign }) {
-  const founder = useFounder();
-  const drawn = signatures.get(design.id);
-  return (
-    <>
-      <Paper design={design} founder={founder} sealed>
-        {drawn ? <SignaturePad strokes={drawn} /> : <Ink strokes={signatureOf(founder)} />}
-      </Paper>
-      <div className="flight-says">
-        <h3>{design.name} is signed off</h3>
-        <p>
-          The design is locked and this is as far as it goes for now. Development, testing and the
-          launch arrive with the next step of the game, and will start from this sheet.
-        </p>
-        <p>Changing anything opens it again, and then it needs a new signature.</p>
-      </div>
-      <div className="sign-keys">
-        <Button
-          icon={LockOpen}
-          onClick={() => {
-            sound('open');
-            useGame.getState().unlock(design.id);
-          }}
-        >
-          Reopen the design
-        </Button>
-      </div>
     </>
   );
 }
@@ -152,35 +117,5 @@ function Refused({ design, edit, reasons }: RefusedProps) {
         </div>
       )}
     </>
-  );
-}
-
-interface PaperProps {
-  design: PhoneDesign;
-  founder: string;
-  sealed?: boolean;
-  children: ReactNode;
-}
-
-function Paper({ design, founder, sealed, children }: PaperProps) {
-  const company = useGame((s) => s.company);
-  return (
-    <div className="sign-paper" data-sealed={sealed || undefined}>
-      <p>
-        I have read this sheet and want <strong>{design.name}</strong> built the way it stands.
-      </p>
-      <div className="sign-line">{children}</div>
-      <footer>
-        <span>
-          {founder}
-          {company && <>, {company.name}</>}
-        </span>
-      </footer>
-      {sealed && company && (
-        <span className="sign-seal">
-          <CompanyMark company={company} size={34} />
-        </span>
-      )}
-    </div>
   );
 }

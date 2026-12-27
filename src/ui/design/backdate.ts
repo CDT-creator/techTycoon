@@ -1,12 +1,20 @@
 import { catalog, choices, pick } from '../../design/catalog';
 import type { Amount, Material } from '../../design/catalog/types';
 import { typical } from '../../design/engineering';
+import { partsOf } from '../../design/engineering/problems/rules';
 import type { BoxDesign, PhoneDesign } from '../../design/types';
+import { factsOf } from './figures';
 import { mend } from './mend';
 import { remake } from './paint';
 
 /** What engineering calls a part from the future. */
 export const TOO_NEW = 'Not invented yet';
+
+/** The parts of a phone that arrive after a year, so nobody could build it then. */
+export const tooNewFor = (design: PhoneDesign, year: number): string[] =>
+  partsOf(factsOf(design))
+    .filter(([, , arrives]) => arrives > year)
+    .map(([, name]) => name);
 
 interface Dated {
   id: string;

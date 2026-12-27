@@ -35,7 +35,6 @@ export const highest = (list: Amount[], year: number, atMost = Infinity) =>
   );
 export const small = (name: string) =>
   /^[A-Z][A-Z0-9]/.test(name) ? name : name[0]!.toLowerCase() + name.slice(1);
-export const gigabytes = (n: number) => (n < 1 ? `${Math.round(n * 1024)} MB` : `${n} GB`);
 export const on = (value: number, { min, max, step }: { min: number; max: number; step: number }) =>
   Number(Math.min(max, Math.max(min, Math.round(value / step) * step)).toFixed(2));
 

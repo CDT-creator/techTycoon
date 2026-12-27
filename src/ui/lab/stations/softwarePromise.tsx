@@ -1,3 +1,4 @@
+import { mostSupport, versionOf } from '../../../design/selwick';
 import type { PhoneDesign } from '../../../design/types';
 import { factsOf, figuresOf } from '../../design/figures';
 import { cx, money, onColour } from '../../kit';
@@ -5,16 +6,9 @@ import { Dial } from '../Dial';
 import { Meter } from '../Meter';
 import type { StationProps } from '../station';
 import { Buyers } from './featuresBuyers';
-import {
-  APPS_REACH_BACK,
-  DAYS,
-  stillInUse,
-  upkeepOf,
-  usualPromise,
-  versionOf,
-} from './softwareVersions';
+import { APPS_REACH_BACK, DAYS, stillInUse, upkeepOf, usualPromise } from './softwareVersions';
 
-const YEARS = [1, 2, 3, 4];
+const upTo = (most: number) => Array.from({ length: most }, (_, i) => i + 1);
 const inYears = (n: number) => `${n} year${n > 1 ? 's' : ''}`;
 const promising = (support: number) => (d: PhoneDesign) => ({ ...d, software: { support } });
 /** Enough phones to see what a promise costs, and the size of a good first run. */
@@ -25,30 +19,28 @@ export function PromisePage({ design, edit, expert }: StationProps) {
   const { year, name } = design;
   const each = figuresOf(design).cost.total - figuresOf(promising(1)(design)).cost.total;
   const upkeep = upkeepOf(support, SOLD);
+  // A phone brought back to an earlier year keeps its promise until the player changes it.
+  const most = Math.max(mostSupport(year), support);
   return (
     <>
       <Dial
-        label="Support promise"
+        label="Support"
         dial="support"
         design={design}
         edit={edit}
         note={`Changed how long ${name} is supported`}
         value={support}
-        stops={YEARS.map((value) => ({ value, label: inYears(value) }))}
+        stops={upTo(most).map((value) => ({ value, label: inYears(value) }))}
         format={inYears}
       />
       <Label design={design} />
-      <Buyers
-        title="Points it wins, against one year"
-        before={promising(1)(design)}
-        after={design}
-      />
+      <Buyers against="one year" before={promising(1)(design)} after={design} />
       <h3>What you sign up for</h3>
-      <Autumns support={support} year={year} />
+      <Autumns support={support} most={most} year={year} />
       <Meter
         label={`Upkeep for every ${SOLD.toLocaleString('en-GB')} sold`}
         value={upkeep}
-        max={upkeepOf(4, SOLD)}
+        max={upkeepOf(most, SOLD)}
         text={money(Math.round(upkeep / 100) * 100)}
         note={`Paid after the launch, month by month. ${each > 0.005 ? `The promise also adds ${money(each)} to each phone.` : 'The first year is part of the licence.'}`}
       />
@@ -83,13 +75,13 @@ function Label({ design }: { design: PhoneDesign }) {
 }
 
 /** The autumns ahead: a version to fit in each one, until the promise runs out and apps move on. */
-function Autumns({ support, year }: { support: number; year: number }) {
+function Autumns({ support, most, year }: { support: number; most: number; year: number }) {
   const first = versionOf(year);
   const last = support + APPS_REACH_BACK;
   return (
     <>
       <ol className="autumns">
-        {Array.from({ length: 4 + APPS_REACH_BACK }, (_, i) => i + 1).map((n) => (
+        {upTo(most + APPS_REACH_BACK).map((n) => (
           <li key={n} className={cx(n <= support && 'autumn-kept', n > last && 'autumn-gone')}>
             <b className="figure">{first + n}</b>
             <span className="figure">{year + n - 1}</span>

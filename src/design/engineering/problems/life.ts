@@ -2,7 +2,7 @@ import { limits } from '../limits';
 import { round, up } from '../maths';
 import { BENDS, CHARGES_THROUGH, measure } from '../measure';
 import { SQUARE, TWO_HANDS } from '../scores/hand';
-import { coolingName, hoursOf, inline, mAh, mm, NBSP, percent, watts } from '../words';
+import { coolingName, grams, hoursOf, inline, mAh, mm, NBSP, percent, watts } from '../words';
 import { fix, set } from './change';
 import {
   betterCooling,
@@ -106,7 +106,7 @@ export const lifeAdvice: Check[] = [
         'tip',
         f.frame.density > 5 ? 'frame' : 'body',
         'It is heavy',
-        `It weighs ${round(f.weight)}${NBSP}g. Most phones of ${f.year} weigh about ${round(f.usual.weight)}${NBSP}g.`,
+        `It weighs ${grams(f.weight)}. Most phones of ${f.year} weigh about ${grams(f.usual.weight)}.`,
         lighter(f, most),
       )
     );

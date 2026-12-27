@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { catalog } from '../../design/catalog';
 import { newPhone } from '../../design/defaults';
-import { distance, materialsOf, named, paint, partners, remake, showColour } from './paint';
+import { distance, materialsOf, named, paint, partners, remake } from './paint';
 
 const phone = newPhone();
 
@@ -33,10 +33,18 @@ describe('remake', () => {
     expect(remake('back', 'walnut')(phone).back.colour).toBe('#614230');
     expect(remake('frame', 'brass')(phone).frame.colour).toBe('#bf9640');
   });
-  it('keeps a colour that suits, or finds the nearest', () => {
-    expect(remake('back', 'glassTough')(phone).back.colour).toBe('#e0780f');
+  it('keeps the colour on what can be painted, or finds the nearest', () => {
+    const own = paint('back', '#8c1329')(phone);
+    for (const id of ['plasticRibbed', 'glassTough', 'ceramic', 'aluminium', 'wool'])
+      expect(remake('back', id)(own).back.colour).toBe('#8c1329');
+    expect(remake('back', 'leather')(own).back.colour).toBe('#521620');
+    expect(remake('back', 'slate')(own).back.colour).toBe('#5d646d');
     const navy = paint('back', '#182c52')(phone);
     expect(remake('back', 'leather')(navy).back.colour).toBe('#182c52');
+  });
+  it('leaves the paint alone when the material stays', () => {
+    const own = paint('back', '#123456')(phone);
+    expect(remake('back', own.back.material)(own)).toBe(own);
   });
 });
 
@@ -52,9 +60,5 @@ describe('colours', () => {
       expect(found.length).toBeGreaterThan(2);
       for (const p of found) expect(distance(p, hex)).toBeGreaterThan(60);
     }
-  });
-  it('shows every material in one of its own colours', () => {
-    for (const m of [...catalog.backs, ...catalog.frames])
-      expect(m.colours).toContain(showColour(m));
   });
 });

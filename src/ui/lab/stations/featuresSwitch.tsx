@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { cx, measure, signed, money } from '../../kit';
 import { useUnits } from '../../design/units';
 import { usePeek } from '../../kit/peek';
-import type { Draw } from './featuresSums';
+import { type Draw, workIn } from './featuresSums';
 import './features.css';
 
 interface FeatureProps {
@@ -47,6 +47,9 @@ export function Feature(p: FeatureProps) {
         <span className="feature-draw figure">
           {Math.abs(space) >= 0.005 && <span>{signed(space, (n) => measure(n, 0.01, 'cm³'))}</span>}
           <span>{Math.abs(cost) < 0.005 ? 'Free' : signed(cost, money)}</span>
+          {workIn(p.draw).map((text) => (
+            <span key={text}>{text}</span>
+          ))}
           {thicker > 0.05 && <span data-over>{`body +${thick(thicker)}`}</span>}
         </span>
       </span>

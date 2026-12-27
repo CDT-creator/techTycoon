@@ -135,7 +135,8 @@
 }
 .autumns {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
   gap: 5px;
   margin: 0;
   padding: 0;

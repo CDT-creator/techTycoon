@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { gigabytes } from '../../../design/engineering';
 import { makerMark } from '../../../three/phone/board';
 import { blank } from './painted';
 
@@ -21,9 +22,6 @@ export function MakerMark({ maker, size }: { maker: string; size: number }) {
     />
   );
 }
-
-export const gigabytes = (gb: number) =>
-  gb < 1 ? `${gb * 1024} MB` : gb >= 1024 ? `${gb / 1024} TB` : `${gb} GB`;
 
 /** Memory is made of thin slices, stacked. More of them hold more. */
 export const MemoryPicture = memo(function MemoryPicture({

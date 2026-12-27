@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { calmMotion } from '../../kit/shared';
-import { boundsOf, inkOf, type Stroke } from './ink';
+import { boundsOf, inkOf, type Stroke } from './strokes';
 
 /** How thick the pen looks beside the height of the writing. */
 const NIB = 0.052;

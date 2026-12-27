@@ -25,7 +25,7 @@ export function speedScore(f: Facts): Score {
   const kept = percent(heat.held);
   return tally([
     [
-      Math.max(0, 12 + 34 * pace),
+      Math.max(0, 11 + 30 * pace),
       say(
         pace,
         [0.95, `The ${chip.name} is as quick as any phone chip of ${year}.`],
@@ -45,7 +45,7 @@ export function speedScore(f: Facts): Score {
       ),
     ],
     [
-      Math.max(0, 4 + 14 * play),
+      Math.max(0, 4 + 20 * play),
       say(
         play,
         [0.93, `Its graphics match the best of ${year}, so any game runs.`],
@@ -56,7 +56,7 @@ export function speedScore(f: Facts): Score {
       ),
     ],
     [
-      along(memory, [-2, 0], [0, 8], [1, 12], [2, 14]),
+      along(memory, [-4, -20], [-1, 1], [0, 8], [1, 12], [2, 14]),
       say(
         memory,
         [0.43, `${gigabytes(ram)} of memory keeps more apps open than most phones of ${year}.`],
@@ -66,7 +66,7 @@ export function speedScore(f: Facts): Score {
       ),
     ],
     [
-      along(room, [-3, 0], [0, 5], [1, 7], [2, 8]),
+      along(room, [-6, -12], [-2, 0], [0, 5], [1, 7], [2, 8]),
       say(
         room,
         [0.93, `${gigabytes(storage)} of storage is hard to fill.`],

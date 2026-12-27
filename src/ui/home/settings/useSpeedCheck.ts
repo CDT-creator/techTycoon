@@ -24,6 +24,21 @@ export function useSpeedCheck(model: PhoneModel | null) {
   const [result, setResult] = useState<SpeedResult | null>(null);
   const stop = useRef(() => {});
   useEffect(() => () => stop.current(), [model]);
+  const checking = live !== null;
+  // Six seconds are long for somebody who pressed the wrong button.
+  useEffect(() => {
+    if (!checking) return undefined;
+    const began = performance.now();
+    // The tap that started it is still on its way up the page.
+    const tap = (e: MouseEvent) => e.timeStamp > began && stop.current();
+    const keys = (e: KeyboardEvent) => e.key === 'Escape' && stop.current();
+    addEventListener('click', tap);
+    addEventListener('keydown', keys);
+    return () => {
+      removeEventListener('click', tap);
+      removeEventListener('keydown', keys);
+    };
+  }, [checking]);
 
   const run = useCallback(() => {
     if (!studio || !model) return;

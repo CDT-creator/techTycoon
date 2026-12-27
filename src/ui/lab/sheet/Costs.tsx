@@ -28,7 +28,7 @@ const DECIDED_AT: Record<string, StationId> = {
 };
 
 /** What one phone costs to make, part by part, and what that means for its price. */
-export function Costs({ design, goTo }: SheetProps) {
+export function Costs({ design, edit, goTo }: SheetProps) {
   const pricing = pricingOf(design);
   const lines = [...figuresOf(design).cost.lines].sort((a, b) => b.amount - a.amount);
   const most = lines[0]!.amount;
@@ -47,7 +47,7 @@ export function Costs({ design, goTo }: SheetProps) {
         </h3>
         <PriceRuler pricing={pricing} design={design} />
         <p>{adviceOn(design, pricing)}</p>
-        {saving && <HelpLine help={saving} design={design} />}
+        {saving && <HelpLine help={saving} {...{ design, edit }} />}
       </div>
       <ul className="flight-costs">
         {lines.map(({ label, amount }) => {

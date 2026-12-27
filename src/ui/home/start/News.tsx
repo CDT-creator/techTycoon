@@ -19,7 +19,7 @@ export const News = memo(function News({ year }: { year: number }) {
       <ul ref={row} className="k-scroller">
         {seen.map((a) => (
           <li key={`${year} ${a.id}`} title={a.blurb}>
-            <Photo design={a.design} company={null} view={viewOf(a)} width={240} height={180} />
+            <Photo {...newsShot(a)} />
             <b>{a.name}</b>
             <small>{a.kind}</small>
           </li>
@@ -35,6 +35,15 @@ export const News = memo(function News({ year }: { year: number }) {
       </dl>
     </section>
   );
+});
+
+/** A picture of something new. Nobody's name is on it yet. */
+export const newsShot = (a: Arrival) => ({
+  design: a.design,
+  company: null,
+  view: viewOf(a),
+  width: 240,
+  height: 180,
 });
 
 const close = (d: PhoneDesign, view: Partial<View>): View => ({

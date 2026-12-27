@@ -96,5 +96,5 @@ export function useShow(design: PhoneDesign, company: Company | null) {
     model?.finish();
   }, [model]);
 
-  return { ready: !!model, stage, play, skip };
+  return { model, stage, play, skip };
 }

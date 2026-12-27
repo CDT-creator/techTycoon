@@ -1,10 +1,11 @@
 import { catalog } from '../../catalog';
-import type { Chip, Cooling, Lens } from '../../catalog/types';
+import type { Chip, Cooling, Lens, Modem } from '../../catalog/types';
 import { type EdgeKind, edgeLayout } from '../../layout';
+import { leastFor } from '../../selwick';
 import type { PhoneDesign } from '../../types';
 import { limits } from '../limits';
 import { clamp, round, up } from '../maths';
-import { BATTERY_WEIGHT, faceArea, type Facts, measure } from '../measure';
+import { BATTERY_WEIGHT, type Facts, measure } from '../measure';
 import { choice, find } from '../parts';
 import { article, inline, mAh, mm } from '../words';
 import { type Change, each, type Fix, fix, inBox, remake, set } from './change';
@@ -97,12 +98,11 @@ export function smallerCamera(f: Facts): Fix {
 
 /** The cheapest cooling that keeps enough of the chip's speed and still fits. */
 export function betterCooling(f: Facts, goal: number): Cooling | undefined {
-  const spread = 0.7 + (0.3 * faceArea(f.body.width, f.body.height, f.body.radius)) / 10800;
   const need = f.load * goal ** 2;
   const sealed = ['ip67', 'ip68'].includes(f.d.inside.water);
   return catalog.coolings
     .filter((c) => c.year <= f.year && !(c.id === 'fan' && sealed))
-    .filter((c) => f.carry + (c.watts - f.cooling.watts) * spread >= need)
+    .filter((c) => f.carry + (c.watts - f.cooling.watts) * f.coolerShare >= need)
     .sort((p, q) => p.cost - q.cost)
     .find((c) => measure(set('inside', { cooling: c.id })(f.d)).fits);
 }
@@ -110,9 +110,17 @@ export function betterCooling(f: Facts, goal: number): Cooling | undefined {
 export function coolerChip(f: Facts, goal: number): Chip | undefined {
   const most = f.carry / goal ** 2 - f.modem.power * 0.3;
   return catalog.chips
-    .filter((c) => c.year <= f.year && c.power <= most)
+    .filter((c) => c.year <= f.year && c.power <= most && c.maxRam >= leastFor(f.year).ram)
     .reduce<Chip | undefined>((top, c) => (top && top.single >= c.single ? top : c), undefined);
 }
+/** The last year in which the masts of an old network still answered. */
+export const LAST_CALL: Record<string, number> = { '2g': 2019, '3g': 2023, '3gFast': 2023 };
+/** The cheapest radio that nobody would call old. */
+export const currentModem = (f: Facts): Modem =>
+  catalog.modems
+    .filter((m) => m.year <= f.year && m.generation >= f.usual.generation - 0.6)
+    .reduce((low, m) => (m.cost < low.cost ? m : low));
+
 /** Below this share of its speed the chip counts as overheating; above the second it is fine. */
 export const HOT = 0.62;
 export const COOL = 0.86;
@@ -207,7 +215,7 @@ export function lighter(f: Facts, most: number): Fix | false {
   return !!works && works[1];
 }
 
-export const runsFlat = (f: Facts) => f.hours < f.usual.hours * 0.72;
+export const runsFlat = (f: Facts) => f.days < 1;
 
 /** Things buyers would complain about, and things that could be better. */
 

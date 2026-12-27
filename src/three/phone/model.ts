@@ -1,7 +1,8 @@
 import { Box3, Group, Material, Mesh, type Object3D, Texture, Vector3 } from 'three';
 import { catalog, pick } from '../../design/catalog';
-import { cameraLayout, edgeLayout } from '../../design/layout';
-import type { Company, PhoneDesign } from '../../design/types';
+import { calmMotion } from '../../app/motion';
+import { cameraLayout, edgeLayout, frontLayout } from '../../design/layout';
+import type { Company, Hex, PhoneDesign } from '../../design/types';
 import { fontReady, loadFont } from '../logo';
 import { solid } from '../solid';
 import { aim, type View } from '../studio';
@@ -12,7 +13,7 @@ import { buildCameras } from './camera';
 import { buildDetails } from './details';
 import { buildInside, type Inside } from './inside';
 import { backMaterial, isClear } from './pattern';
-import { buildScreen } from './screen';
+import { buildScreen, lightScreen } from './screen';
 import { type BodyShape, bodyShape } from './shape';
 
 export type Focus =
@@ -78,6 +79,14 @@ function showWall({ geometry }: Mesh, on: boolean) {
   geometry.setDrawRange(0, on ? Infinity : geometry.userData.outside);
 }
 
+/** 0 for anything with a colour to show, up to 1 for a phone that is black all over. */
+function darkness({ back, frame }: PhoneDesign): number {
+  const light = (hex: Hex) =>
+    Math.max(...[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255));
+  const lightest = Math.max(light(back.colour), light(frame.colour));
+  return Math.min(1, Math.max(0, 1.5 - lightest * 3.75));
+}
+
 /** The 3D phone for a design. One unit is a centimetre. */
 export class PhoneModel {
   readonly group = new Group();
@@ -110,6 +119,7 @@ export class PhoneModel {
     this.design = design;
     this.company = company;
     this.shape = bodyShape(design);
+    this.group.userData.dark = darkness(design);
     this.build();
     this.redraw();
   }
@@ -119,7 +129,9 @@ export class PhoneModel {
   }
   set apart(t: number) {
     this.goal = Math.min(1, Math.max(0, t));
+    if (calmMotion()) this.at = this.goal;
     this.buildInside();
+    this.spread();
     this.redraw();
   }
 
@@ -171,10 +183,15 @@ export class PhoneModel {
       glass.position.z = -0.05;
       return glass;
     });
-    this.section('screen', this.front, [outer, display, front, inside.unlock, year, lit], () =>
+    // How bright and how smooth it is changes no shape, and is dragged along a dial.
+    const { brightness: _nits, refresh: _hertz, ...screen } = display;
+    this.section('screen', this.front, [outer, screen, front, inside.unlock, year, lit], () =>
       buildScreen(design, shape, lit),
     );
-    this.section('details', this.group, [outer, display, front, frame, details, inside], () =>
+    if (lit) lightScreen(this.sections.get('screen')!.object, design);
+    // The layouts say where everything is, so a larger battery or a sharper screen builds nothing.
+    const places = [edgeLayout(design), frontLayout(design), display.cutout];
+    this.section('details', this.group, [outer, places, front, frame, details, inside.unlock], () =>
       buildDetails(design, shape),
     );
     this.section('panel', this.rear, [outer], () => new Mesh(backPanel(shape)));
@@ -198,7 +215,16 @@ export class PhoneModel {
       this.inside = null;
       return;
     }
-    const { body, display, camera, details, frame, front, inside, name, year } = design;
+    const { body, camera, details, frame, front, inside, name, year } = design;
+    // What the screen shows, and how, is not seen from in here.
+    const {
+      brightness: _nits,
+      refresh: _hertz,
+      resolution: _dots,
+      wallpaper: _picture,
+      wallpaperColour: _tint,
+      ...display
+    } = design.display;
     this.section(
       'inside',
       this.group,
@@ -317,15 +343,19 @@ export class PhoneModel {
       case 'back':
         return aim(at(0, 0), Math.PI + side * 0.42, 0.1, w + t + 1, h * 1.07);
       case 'profile':
-        return aim(at(w / 2, h / 2 - 1.6), 1.02, 0.34, 4.4, 5.4);
+        return this.edgeOn(h / 2 - 2.3, 1);
       case 'camera': {
         const { x, y, width, height } = cameraLayout(design).bounds;
-        const point = at(-x, y, -shape.half).multiplyScalar(MM);
+        const turn = 0.52;
+        // From the far side of the lenses to the near edge of the phone, so that the
+        // phone has an outline and is not a wall of colour from one end to the other.
+        const [far, near] = [x * MM * side - (width / 2) * MM, w / 2];
+        const wide = (near - far) * Math.cos(turn) + t * Math.sin(turn) + 1;
         return aim(
-          point,
-          Math.PI + side * 0.38,
-          0.2,
-          Math.max(3.6, width * MM + 1.8),
+          at((-side * (far + near)) / 2, y * MM, -t / 2),
+          Math.PI + side * turn,
+          0.16,
+          Math.max(3.6, wide),
           Math.max(3.6, height * MM + 1.6),
         );
       }
@@ -340,7 +370,7 @@ export class PhoneModel {
         const right = keys.find((p) => p.kind === 'power')?.side !== 'left';
         const near = keys.filter((p) => (p.side === 'right') === right).map((p) => p.at);
         const middle = near.length ? (Math.min(...near) + Math.max(...near)) / 2 : 20;
-        return aim(at(right ? w / 2 : -w / 2, middle * MM), right ? 1.1 : -1.1, 0.16, 5, 6.4);
+        return this.edgeOn(middle * MM, right ? 1 : -1);
       }
       case 'logo': {
         const { point, width } = this.markSpot();
@@ -354,6 +384,19 @@ export class PhoneModel {
         return aim(at(0, 0, (ahead - behind) * 0.56), Math.PI + side * turn, 0.26, wide, h * 1.2);
       }
     }
+  }
+
+  /**
+   * Along a side of the phone at some height. The front is only a sliver, so the edge is
+   * what counts. Turned a little less, the glass would mirror one of the strip lights.
+   */
+  private edgeOn(y: number, side: 1 | -1): View {
+    const turn = 1.42;
+    const { width, half } = this.shape;
+    const wide = width * MM * Math.cos(turn) + half * 2 * MM * Math.sin(turn);
+    const view = aim(new Vector3(0, y, 0), side * turn, 0.24, wide + 1.1, 5.2);
+    // The near side looks larger, so the middle of the picture is nearer to it.
+    return { ...view, x: view.x + side * 0.3 };
   }
 
   /** How far the back travels when the phone is apart, in millimetres. */

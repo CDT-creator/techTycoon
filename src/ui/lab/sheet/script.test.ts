@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { boundsOf, inkOf, smooth } from './ink';
+import { boundsOf, inkOf, smooth } from './strokes';
 import { signatureOf } from './script';
 
 describe('signature', () => {

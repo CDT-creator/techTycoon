@@ -2,7 +2,7 @@ import type { Lens } from '../../catalog/types';
 import { along } from '../maths';
 import type { Facts } from '../measure';
 import type { Score } from '../types';
-import { lensName, say } from '../words';
+import { lensName, NBSP, say } from '../words';
 import { against, type Points, tally } from './tally';
 
 type LensType = Lens['type'];
@@ -21,6 +21,30 @@ export function bestLens(f: Facts, ...types: LensType[]): Lens | undefined {
 export const fillers = (f: Facts) =>
   f.lenses.filter((l) => l.type in HELPER && l.quality < 10 && f.year >= 2018);
 
+/** Share of the main camera's points that comes from detail by day. The rest is light. */
+const DETAIL = 0.18;
+/** Under this quality a front camera is only good for calls, however new it is. */
+const CALLS_ONLY = 5;
+const PLAIN = 20;
+
+/** What the front camera does for a face. The lens decides the words, its year the points. */
+function faceOf({ selfie, year, d }: Facts, level: number): string {
+  if (d.display.cutout === 'under')
+    return 'The front camera looks through the screen, so faces are soft.';
+  const camera = `The ${selfie.name} front camera`;
+  if (selfie.quality < CALLS_ONLY)
+    return level > 0.8
+      ? `${camera} makes video calls. Faces are blocky, as on every phone of ${year}.`
+      : `${camera} makes video calls, and faces are blocky.`;
+  if (selfie.quality < PLAIN) return `${camera} is good enough for calls and quick posts.`;
+  return say(
+    level,
+    [0.8, `${camera} is sharp and flattering.`],
+    [0.5, `${camera} is good enough for calls and quick posts.`],
+    [0, `${camera} is soft next to the newer ones of ${year}.`],
+  );
+}
+
 export function cameraScore(f: Facts): Score {
   const { usual, year, selfie, d } = f;
   const main = bestLens(f, 'wide');
@@ -35,10 +59,14 @@ export function cameraScore(f: Facts): Score {
       along(zoom.zoom, [2, 0.75], [3, 0.92], [5, 1], [10, 1.12])
     : 0;
   const face = against(selfie.quality, usual.best.selfie, 0.25);
+  const detail = main ? against(main.megapixels, usual.best.megapixels, 0.3) : 0;
+  /** Points for the everyday camera. Light counts most, and detail is what is left. */
+  const worth = along(year, [2007, 80], [2015, 79], [2018, 58], [2022, 52], [2026, 48]);
   return tally([
     main
       ? [
-          along(year, [2007, 84], [2015, 79], [2018, 58], [2022, 52], [2026, 48]) *
+          worth *
+            (1 - DETAIL) *
             along(
               Math.log2(Math.max(level, 0.01)),
               [-4, 0],
@@ -68,6 +96,15 @@ export function cameraScore(f: Facts): Score {
               ),
         ]
       : [8, 'There is no everyday camera, only special lenses.'],
+    !!main && [
+      worth * DETAIL * detail,
+      say(
+        detail,
+        [0.85, `With ${main.megapixels}${NBSP}MP there is detail to crop into and print large.`],
+        [0.4, `With ${main.megapixels}${NBSP}MP there is enough detail for a good print.`],
+        [0, `With only ${main.megapixels}${NBSP}MP there is nothing to crop into.`],
+      ),
+    ],
     wide
       ? [
           14 * wideLevel,
@@ -97,17 +134,7 @@ export function cameraScore(f: Facts): Score {
       ? [along(helper.quality, [10, 1], [45, 4]), `The ${lensName(helper)} ${HELPER[helper.type]}.`]
       : spare > 0 && [-spare, `The ${lensName(fillers(f)[0]!)} is only there to raise the count.`],
     selfie.megapixels
-      ? [
-          10 * face * (d.display.cutout === 'under' ? 0.6 : 1),
-          d.display.cutout === 'under'
-            ? 'The front camera looks through the screen, so faces are soft.'
-            : say(
-                face,
-                [0.8, `The ${selfie.name} front camera is sharp and flattering.`],
-                [0.5, `The ${selfie.name} front camera is good enough for calls and quick posts.`],
-                [0, `Faces look blocky on the ${selfie.name} front camera.`],
-              ),
-        ]
+      ? [10 * face * (d.display.cutout === 'under' ? 0.6 : 1), faceOf(f, face)]
       : [
           along(year, [2009, 0], [2013, -5]),
           year < 2010

@@ -25,10 +25,10 @@ import {
 } from './camera';
 import { frontCamera, sensor } from './details';
 import { paintFace } from './screenFace';
-import { canvas } from './screenPapers';
+import { canvas, paintWallpaper } from './screenPapers';
 import { type BodyShape, insetAt } from './shape';
 
-export { paintWallpaper } from './screenPapers';
+export { paintWallpaper };
 
 /** Older panels have washed-out colour and black that glows. On a test bench you look harder. */
 function throughPanel(c: CanvasRenderingContext2D, w: number, h: number, design: PhoneDesign) {
@@ -71,10 +71,36 @@ export interface Show {
   close?: boolean;
 }
 let show: Show | null = null;
+let bare = false;
 
 /** Changes what the phones under an object show, until it is called again with null. */
 export function putOnScreen(next: Show | null, root: Object3D) {
   show = next;
+  repaint(root);
+}
+
+/**
+ * Leaves only a dim wallpaper on the lock screen, while an edge of the phone is what
+ * matters. A large clock seen from the side reads as one more figure of the lab.
+ */
+export function bareScreen(on: boolean, root: Object3D) {
+  if (on === bare) return;
+  bare = on;
+  repaint(root);
+}
+
+/** Runs something with the ordinary lock screen, for phones that are not on the bench. */
+export function asUsual<T>(run: () => T): T {
+  const [was, wasBare] = [show, bare];
+  [show, bare] = [null, false];
+  try {
+    return run();
+  } finally {
+    [show, bare] = [was, wasBare];
+  }
+}
+
+function repaint(root: Object3D) {
   root.traverse((o) => {
     const design = o.userData.screenOf as PhoneDesign | undefined;
     const material = (o as Mesh).material as MeshPhysicalMaterial;
@@ -92,6 +118,7 @@ function paintPicture(design: PhoneDesign): HTMLCanvasElement {
   const c = canvas(seen, Math.round((seen * h) / w));
   const [pw, ph] = [c.canvas.width, c.canvas.height];
   if (show?.paint) show.paint(c, pw, ph, design);
+  else if (bare) paintBare(c, pw, ph, design);
   else c.drawImage(paintFace(design, pw, ph).canvas, 0, 0);
   throughPanel(c, pw, ph, design);
   const zoom = Math.floor(w / seen);
@@ -102,6 +129,12 @@ function paintPicture(design: PhoneDesign): HTMLCanvasElement {
   large.drawImage(c.canvas, 0, 0, pw * zoom, ph * zoom);
   show?.over?.(large, pw * zoom, ph * zoom, design);
   return large.canvas;
+}
+
+function paintBare(c: CanvasRenderingContext2D, w: number, h: number, { display }: PhoneDesign) {
+  paintWallpaper(c, w, h, display.wallpaper, display.wallpaperColour);
+  c.fillStyle = 'rgb(0 0 0 / 0.45)';
+  c.fillRect(0, 0, w, h);
 }
 
 const KEPT = 8;
@@ -115,7 +148,8 @@ function screenTexture(design: PhoneDesign): CanvasTexture {
   const { w, h } = pictureSize(design);
   const side = cutout === 'punchLeft' || cutout === 'punchRight' ? cutout : '';
   const finger = design.inside.unlock === 'underScreen' || design.inside.unlock === 'faceAndUnder';
-  const what = show ? [show.name, show.close, show.by?.(design)].join() : '';
+  const shown = show && [show.name, show.close, show.by?.(design)].join();
+  const what = `${shown ?? ''}${bare && !show?.paint ? ' bare' : ''}`;
   const key = [wallpaper, wallpaperColour, panel, resolution, side, era, finger, w, h, what].join();
   const old = pictures.get(key);
   if (old) {
@@ -126,7 +160,7 @@ function screenTexture(design: PhoneDesign): CanvasTexture {
   }
   const picture = paintPicture(design);
   const texture = new CanvasTexture(picture);
-  if (!show)
+  if (!show && !bare)
     paintAgainWithFont(texture, () =>
       picture.getContext('2d')!.drawImage(paintPicture(design), 0, 0),
     );
@@ -196,8 +230,7 @@ function screenGeometry(design: PhoneDesign, shape: BodyShape): BufferGeometry {
 const glowOf = (nits: number) => 0.62 + 0.39 * Math.log10(Math.max(nits, 100) / 100);
 
 function panelMaterial(design: PhoneDesign, on: boolean): MeshPhysicalMaterial {
-  const { panel, brightness } = design.display;
-  const { kind } = pick(catalog.panels, panel);
+  const { kind } = pick(catalog.panels, design.display.panel);
   const m = new MeshPhysicalMaterial({
     // Switched off, an LCD is a dark grey sheet; an OLED is as black as its border.
     color: kind === 'lcd' ? 0x0f1013 : 0x030304,
@@ -211,8 +244,14 @@ function panelMaterial(design: PhoneDesign, on: boolean): MeshPhysicalMaterial {
   m.emissiveMap = screenTexture(design);
   // The base would add a second reflection under the clear coat and turn black to grey.
   m.specularIntensity = 0;
-  m.emissiveIntensity = glowOf(brightness);
   return m;
+}
+
+/** How bright a lit screen is. Quick enough for every step of a dial. */
+export function lightScreen(screen: Object3D, design: PhoneDesign) {
+  const lit = screen.children[0] as Mesh<BufferGeometry, MeshPhysicalMaterial>;
+  lit.userData.screenOf = design;
+  lit.material.emissiveIntensity = glowOf(design.display.brightness);
 }
 
 /** Glass over a notch, in the colour of the front. Follows the curve of the screen. */

@@ -1,0 +1,121 @@
+/* Alternatives side by side */
+.lab-family {
+  position: relative;
+  display: grid;
+  gap: 10px;
+}
+.lab-family-says {
+  min-height: 62px;
+  padding-left: 11px;
+  border-left: 3px solid var(--glow);
+  line-height: 1.35;
+}
+/* Far down a list, what a finger rests on is still put into words. */
+.lab-family-says[data-resting] {
+  position: sticky;
+  top: -13px;
+  z-index: 4;
+  background: var(--panel);
+  box-shadow: 0 10px 14px -4px var(--panel);
+}
+/* The sorting stands beside the name, so the pictures start higher. */
+.lab-family .k-options-tools {
+  position: absolute;
+  top: -9px;
+  right: 0;
+}
+.lab-family .k-sort select {
+  color: var(--muted);
+  font-size: var(--text-s);
+}
+.lab-family-says b {
+  font-size: var(--text-m);
+}
+.lab-family-says p {
+  color: var(--muted);
+  font-size: var(--text-s);
+}
+.lab-family-says ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 3px 0 0;
+  padding: 0;
+  color: var(--glow);
+  font-size: var(--text-s);
+  list-style: none;
+}
+.lab .k-grid-compact {
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 7px;
+}
+.lab .k-card {
+  background: var(--panel-2);
+}
+.lab .k-card::after {
+  box-shadow: inset 0 0 0 2.5px var(--glow);
+}
+.lab .k-card-badge {
+  background: var(--glow);
+  color: var(--room);
+  box-shadow: none;
+}
+.lab .k-card-compact {
+  border-radius: 12px;
+}
+.lab .k-card-compact .k-card-pic {
+  aspect-ratio: 1.32;
+  border-radius: 12px 12px 0 0;
+}
+.lab .k-card-compact .k-card-pic[data-fill] {
+  padding: 0;
+}
+.lab .k-card-compact .k-card-text {
+  gap: 1px 6px;
+  padding: 6px 8px 7px;
+}
+.lab .k-card-compact .k-card-name {
+  font-size: var(--text-s);
+  line-height: 1.2;
+}
+.lab .k-card-compact :is(.k-card-figure, .k-card-cost) {
+  color: var(--glow);
+  font-size: var(--text-s);
+}
+.lab .k-card-compact .k-card-badge {
+  top: 5px;
+  right: 5px;
+  width: 20px;
+  height: 20px;
+}
+.lab-family-says [data-worry] {
+  color: var(--bad);
+  font-size: var(--text-s);
+}
+.lab-family-says[data-resting] {
+  border-color: var(--ink);
+}
+.lab .lab-flagged {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+}
+.lab-flagged > :first-child {
+  width: 100%;
+  height: 100%;
+  object-fit: inherit;
+}
+.lab-flagged > i {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--bad);
+  color: var(--on-bad);
+}

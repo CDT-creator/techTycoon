@@ -39,6 +39,22 @@ describe('signing a design off', () => {
     expect(first()).toMatchObject({ stage: 'locked', tagline: '' });
   });
 
+  it('stays signed while only its box, its buyers or the wall behind it change', () => {
+    const { id } = first();
+    get().lock(id);
+    get().edit(
+      id,
+      (d) => ({ ...d, box: { ...d.box, style: 'drawer' } }),
+      'box',
+      'Gave it a drawer',
+    );
+    get().edit(id, (d) => ({ ...d, aim: 'business', backdrop: '#101010' }));
+    expect(first()).toMatchObject({ stage: 'locked', aim: 'business', box: { style: 'drawer' } });
+    expect(texts()).not.toContain('Reopened the design of Nightjar');
+    get().edit(id, (d) => ({ ...d, body: { ...d.body, width: 70 } }));
+    expect(first().stage).toBe('draft');
+  });
+
   it('stays locked when an edit changes nothing', () => {
     get().lock(first().id);
     get().edit(first().id, (d) => d);
@@ -65,6 +81,46 @@ describe('signing a design off', () => {
     expect(first()).toMatchObject({ name: 'Nightjar copy', stage: 'draft' });
     get().start({ ...first(), id: 'new', stage: 'locked' });
     expect(first().stage).toBe('draft');
+  });
+});
+
+describe('the diary and undo', () => {
+  const paint = (colour: `#${string}`, note: string) =>
+    get().edit(first().id, (d) => ({ ...d, back: { ...d.back, colour } }), 'back', note);
+
+  it('forgets what was undone, and remembers it again', () => {
+    get().lock(first().id);
+    const before = get().diary;
+    get().edit(first().id, (d) => ({ ...d, tagline: 'Hello' }), 'tagline', 'Wrote a line');
+    const after = get().diary;
+    get().undo();
+    expect(get().diary).toEqual(before);
+    get().redo();
+    expect(get().diary).toEqual(after);
+    get().undo();
+    expect(texts()[0]).toBe('Signed off the design of Nightjar');
+  });
+
+  it('takes back a whole slide in one go, and brings back the line it replaced', () => {
+    paint('#111111', 'Painted it black');
+    get().edit(first().id, (d) => ({ ...d, tagline: 'Hello' }));
+    paint('#222222', 'Painted it grey');
+    paint('#333333', 'Painted it light grey');
+    expect(texts()).toContain('Painted it light grey');
+    expect(texts()).not.toContain('Painted it black');
+    get().undo();
+    expect(first().back.colour).toBe('#111111');
+    expect(texts()).toContain('Painted it black');
+    expect(texts()).not.toContain('Painted it grey');
+    expect(texts()).not.toContain('Painted it light grey');
+  });
+
+  it('keeps what was written about other things in between', () => {
+    paint('#111111', 'Painted it black');
+    get().setCompany({ name: 'Moth' });
+    get().undo();
+    expect(texts()).toContain('Renamed Moth & Lamp to Moth');
+    expect(texts()).not.toContain('Painted it black');
   });
 });
 

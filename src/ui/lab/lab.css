@@ -1,11 +1,17 @@
 /* The phone lab, held sideways: a rail of benches, the phone in its pool of light,
    and the controls on the dark side of the room. */
-.screen > .lab {
+.app:has(.lab) {
   --rail: clamp(98px, calc(11.8 * var(--vw)), 148px);
   --side: clamp(300px, calc(40 * var(--vw)), 480px);
+  /* The column of figures. */
+  --column: 122px;
+}
+.screen > .lab {
+  /* A bench has one light. The company keeps its mark on the rail and its main button. */
+  --accent-line: var(--glow);
   position: absolute;
   inset: 0;
-  overflow: hidden;
+  overflow: clip;
   pointer-events: none;
   color: var(--ink);
 }
@@ -21,13 +27,13 @@
   user-select: none;
   -webkit-user-select: none;
 }
-/* Shade along the left, where the rail and the figures stand. It covers the phone's
-   edge in close-ups and keeps the words clear of bright lamps in the room. */
+/* Shade along the left, where the rail and the figures stand, to keep the words clear
+   of bright lamps in the room. */
 .lab::before {
   content: '';
   position: absolute;
   inset: 0 auto 0 0;
-  width: calc(var(--rail) + var(--safe-left) + 200px);
+  width: calc(var(--rail) + var(--safe-left) + var(--column) + 78px);
   background: linear-gradient(
     90deg,
     color-mix(in srgb, var(--room), transparent 12%) 45%,
@@ -36,15 +42,8 @@
   );
   pointer-events: none;
 }
-/* Close up, the phone fills the stage and lies under the figures as well. */
-.lab:is(
-    [data-focus='profile'],
-    [data-focus='camera'],
-    [data-focus='keys'],
-    [data-focus='logo'],
-    [data-focus='top'],
-    [data-focus='bottom']
-  )::before {
+/* Close to the logo there is nothing but the back, and it lies under the figures as well. */
+.lab[data-focus='logo']::before {
   background: linear-gradient(
     90deg,
     color-mix(in srgb, var(--room), transparent 7%) 56%,
@@ -70,7 +69,7 @@
   display: grid;
   grid-auto-rows: minmax(33px, 1fr);
   min-height: 100%;
-  padding: 3px 0;
+  padding: calc(3px + var(--safe-top)) 0 calc(3px + var(--safe-bottom));
 }
 .lab-rail button {
   position: relative;
@@ -78,7 +77,7 @@
   align-items: center;
   gap: 6px;
   padding: 0 2px 0 8px;
-  font-size: 13px;
+  font-size: var(--text-s);
   font-weight: 500;
   text-align: left;
   white-space: nowrap;
@@ -123,7 +122,7 @@
   inset: 9px auto 9px 0;
   width: 4px;
   border-radius: 0 4px 4px 0;
-  background: var(--accent-line);
+  background: var(--company-line);
 }
 .lab-rail [data-place='sheet'] {
   border-top: 1px solid rgb(255 255 255 / 0.16);
@@ -142,69 +141,59 @@
   background: var(--bad);
 }
 
-/* The name of what is on the bench */
+/* The name of what is on the bench, no wider than the figures under it */
 .lab-bar {
   position: absolute;
-  top: 3px;
+  top: calc(3px + var(--safe-top));
   left: calc(var(--rail) + var(--safe-left));
   display: flex;
   align-items: center;
+  width: calc(var(--column) + 32px);
   height: 46px;
   text-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
 }
 .lab-bar .k-icon {
-  width: 40px;
+  width: 36px;
 }
 .lab-bar h1 {
   overflow: hidden;
-  max-width: calc(24 * var(--vw));
-  font-size: 17px;
+  font-size: var(--text-l);
   font-weight: 650;
   line-height: 1.15;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.lab-bar p {
-  display: flex;
-  gap: 10px;
-}
-.lab .lab-bar p button {
+.lab .lab-bar div button {
   position: relative;
   display: flex;
   align-items: center;
   gap: 2px;
   padding: 0;
   color: var(--glow);
-  font-size: 14px;
+  font-size: var(--text-m);
   line-height: 1.25;
 }
-/* Where the phone stands close to the figures, the words keep clear of it. */
+/* Where the phone stands close to the figures, the name keeps clear of it. */
 @container app (width < 980px) {
-  .lab-bar .aim-dot,
-  .lab-bar p button + button > svg:last-child {
-    display: none;
+  .lab-bar {
+    width: calc(var(--column) + 10px);
   }
 }
-@container app (width < 800px) {
-  .lab .lab-bar p button {
-    font-size: 13px;
-  }
-}
-/* Small words, full-sized targets. */
-.lab-bar p button::before {
+/* Small words, a full-sized target. */
+.lab-bar div button::before {
   content: '';
   position: absolute;
-  inset: -12px -5px;
+  inset: -12px -14px;
 }
 
 /* What the design means, in real units */
 .lab-readouts {
   position: absolute;
-  inset: 50px auto 6px calc(var(--rail) + var(--safe-left) + 6px);
+  inset: calc(50px + var(--safe-top)) auto calc(6px + var(--safe-bottom))
+    calc(var(--rail) + var(--safe-left) + 6px);
   display: grid;
   grid-auto-rows: minmax(0, 1fr);
-  width: 122px;
-  max-height: 460px;
+  width: var(--column);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -236,17 +225,17 @@
   line-height: 1.08;
 }
 .lab-readouts b {
-  font-size: 19px;
+  font-size: var(--text-xl);
   font-weight: 650;
   white-space: nowrap;
 }
 .lab-readouts b small {
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 550;
   opacity: 0.8;
 }
 .lab-readouts span > i {
-  font-size: 11.5px;
+  font-size: var(--text-xs);
   font-style: normal;
   opacity: 0.72;
   white-space: nowrap;
@@ -264,16 +253,10 @@
   padding: 2px 7px;
   border-radius: 8px;
   background: rgb(0 0 0 / 0.5);
-  font-size: 14px;
+  font-size: var(--text-s);
   font-style: normal;
   white-space: nowrap;
   animation: change 0.35s var(--ease);
-}
-.lab-readouts em[data-tone='good'] {
-  color: var(--good);
-}
-.lab-readouts em[data-tone='bad'] {
-  color: var(--warn);
 }
 .lab-readouts[data-peek] b {
   color: var(--glow);
@@ -288,21 +271,27 @@
 /* Ways to look at it */
 .lab-tools {
   position: absolute;
-  inset: 4px calc(var(--side) + var(--safe-right) + 1px) 5px auto;
+  inset: calc(4px + var(--safe-top)) calc(var(--side) + var(--safe-right))
+    calc(5px + var(--safe-bottom)) auto;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   isolation: isolate;
   pointer-events: none;
 }
-/* The words here still have to be read beside a close, pale phone. */
+/* The words here still have to be read beside a close, pale phone. The shade deepens
+   until it is the panel itself, so the two never meet in a line. */
 .lab-tools::before {
-  --shade: color-mix(in srgb, var(--room), transparent 30%);
   content: '';
   position: absolute;
   z-index: -1;
-  inset: -4px -36px -5px;
-  background: linear-gradient(90deg, transparent, var(--shade) 42px);
+  inset: calc(-4px - var(--safe-top)) 0 calc(-5px - var(--safe-bottom)) -36px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--panel), transparent 34%) 40px,
+    var(--panel)
+  );
 }
 .lab-tools button {
   display: grid;
@@ -312,7 +301,7 @@
   width: 48px;
   height: 44px;
   border-radius: 11px;
-  font-size: 11.5px;
+  font-size: var(--text-xs);
   font-weight: 500;
   text-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
   opacity: 0.85;
@@ -335,11 +324,7 @@
   flex-direction: column;
   width: calc(var(--side) + var(--safe-right));
   padding-right: var(--safe-right);
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--panel), transparent 24%),
-    var(--panel) 34px
-  );
+  background: var(--panel);
   animation: side 0.4s var(--ease);
 }
 @keyframes side {
@@ -351,13 +336,17 @@
 .lab-side-top {
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 7px 14px 5px 16px;
+  gap: 0 9px;
+  padding: calc(5px + var(--safe-top)) 14px 3px 16px;
+}
+/* On a bench there is a second row: what the buyers want from it. */
+.lab-side-top:has(.lab-aim) {
+  flex-wrap: wrap;
 }
 .lab-side-top h2 {
   flex: 1;
   overflow: hidden;
-  font-size: 17px;
+  font-size: var(--text-l);
   font-weight: 650;
   line-height: 1.15;
   text-overflow: ellipsis;
@@ -375,20 +364,64 @@
   padding: 0 8px;
   border-radius: 8px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 550;
 }
 .lab-depth [aria-checked='true'] {
   background: var(--panel-3);
   color: var(--ink);
 }
+.lab .lab-aim {
+  position: relative;
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  max-width: 100%;
+  margin-right: auto;
+  padding: 0;
+  color: var(--muted);
+  font-size: var(--text-s);
+  line-height: 1.3;
+  text-align: left;
+}
+.lab-aim::before {
+  content: '';
+  position: absolute;
+  inset: -4px -10px;
+}
+.lab-aim .aim-dot {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-right: 5px;
+}
+.lab-aim > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lab-aim b {
+  color: var(--ink);
+  font-size: var(--text-m);
+}
+.lab-aim[data-met] b {
+  color: var(--good);
+}
+.lab-aim em {
+  margin-left: 4px;
+  font-style: normal;
+  animation: change 0.35s var(--ease);
+}
+.lab [data-tone='good'] {
+  color: var(--good);
+}
+.lab [data-tone='bad'] {
+  color: var(--warn);
+}
 @container app (width < 800px) {
   .lab-side-top {
-    gap: 4px;
-    padding: 7px 8px 5px 14px;
-  }
-  .lab-side-top h2 {
-    font-size: 16px;
+    gap: 0 4px;
+    padding: calc(5px + var(--safe-top)) 8px 3px 14px;
   }
   .lab-depth button {
     padding: 0 5px;
@@ -406,7 +439,7 @@
   min-height: 36px;
   padding: 0 6px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--text-s);
   font-weight: 550;
   white-space: nowrap;
   outline-offset: -3px;
@@ -436,7 +469,7 @@
 }
 .lab-side-body h3 {
   margin-top: 4px;
-  font-size: 14px;
+  font-size: var(--text-s);
   font-weight: 600;
 }
 .lab-next {
@@ -447,12 +480,9 @@
   padding: 6px 14px 6px 10px;
   border-radius: var(--radius);
   background: var(--panel-2);
-  font-size: 15px;
+  font-size: var(--text-m);
   font-weight: 600;
   text-align: left;
-}
-.lab-side-body > .lab-next {
-  background: var(--panel-2);
 }
 .lab-next img {
   width: 34px;
@@ -466,7 +496,7 @@
 .lab-next small {
   display: block;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 500;
 }
 
@@ -476,194 +506,107 @@
   gap: 8px;
 }
 .lab .lab-preset {
-  display: grid;
-  gap: 3px;
-  padding: 11px 14px 12px;
+  position: relative;
+  display: flex;
+  gap: 12px;
+  min-height: 80px;
+  padding: 0;
+  overflow: hidden;
   border-radius: var(--radius);
   background: var(--panel-2);
   text-align: left;
 }
-.lab-preset > span {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-}
-.lab-preset b {
-  font-size: 15px;
-}
-.lab-preset .figure {
-  color: var(--glow);
-}
-.lab-preset small {
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.35;
-}
-
-/* A dial: a ruler that also shows the market */
-.dial-top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  height: 27px;
-  font-size: 15px;
-  font-weight: 550;
-}
-.lab .dial-top button,
-.dial-top input {
-  padding: 0 0 0 10px;
-  font-size: 23px;
-  font-weight: 650;
-  line-height: 1.1;
-}
-.dial-top button:disabled {
-  color: inherit;
-  cursor: default;
-}
-.dial-top input {
-  width: 6ch;
-  padding: 0 6px;
-  border: 0;
-  border-bottom: 2px solid var(--glow);
-  background: transparent;
-  text-align: right;
-}
-.dial[data-over] .dial-top button {
-  color: var(--bad);
-}
-.dial-area {
-  padding: 7px 11px;
-  margin: 0 -11px;
-  touch-action: var(--pan-y);
-  cursor: pointer;
-}
-.dial-track {
-  position: relative;
-  height: 30px;
-  margin: 0 11px;
-  border-radius: 9px;
-  background: var(--panel-2);
-}
-/* Graduations, every fifth one longer. */
-.dial-ruler {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: inherit;
-  background: repeating-linear-gradient(
-      90deg,
-      var(--muted) 0 1px,
-      transparent 1px calc(100% / var(--steps))
-    )
-    0 100% / calc(100% - 1px) 9px no-repeat;
-  opacity: 0.5;
-}
-.dial-fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: calc(var(--at) * 100%);
-  border-radius: 9px 0 0 9px;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--glow), transparent 88%),
-    color-mix(in srgb, var(--glow), transparent 48%)
-  );
-}
-.dial-stop {
-  position: absolute;
-  inset: 0 auto;
-  border-radius: 9px;
-  background: repeating-linear-gradient(
-    -45deg,
-    color-mix(in srgb, var(--bad), transparent 62%) 0 3px,
-    transparent 3px 8px
-  );
-}
-.dial-thumb {
-  position: absolute;
-  top: -4px;
-  bottom: -4px;
-  left: calc(var(--at) * 100%);
-  width: 14px;
-  margin-left: -7px;
-  border-radius: 7px;
-  background: var(--knob);
-  box-shadow: var(--shadow-knob);
-  transition: transform 0.18s var(--ease);
-}
-.dial-thumb::after {
+.lab-preset[aria-checked='true']::after {
   content: '';
   position: absolute;
-  inset: 9px 6px;
-  border-radius: 1px;
-  background: rgb(0 0 0 / 0.28);
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2.5px var(--glow);
 }
-.dial[data-held] .dial-thumb {
-  transform: scale(1.12, 1.14);
+.lab-preset[aria-checked='true'] .k-card-badge {
+  top: auto;
+  right: 9px;
+  bottom: 9px;
+  width: 20px;
+  height: 20px;
+  opacity: 1;
+  transform: none;
 }
-.dial-rival {
-  position: absolute;
-  top: -5px;
-  width: 0;
-  height: 0;
-  margin-left: -5px;
-  border: 5px solid transparent;
-  border-top: 7px solid var(--glow);
-}
-.lab .dial-band {
-  display: flex;
-  width: 100%;
-  padding: 0 0 4px;
-  gap: 2px;
-}
-.dial-band span {
-  flex-basis: 0;
-  min-width: 3px;
-  overflow: hidden;
-  padding-top: 5px;
-  border-top: 3px solid var(--panel-3);
-  color: var(--muted);
-  font-size: 11.5px;
-  line-height: 1.1;
-  text-align: left;
-}
-.dial-band b {
-  font-weight: 550;
-}
-.dial-band [data-wanted] {
-  border-color: color-mix(in srgb, var(--glow), transparent 40%);
-}
-.dial-band [data-here] {
-  border-color: var(--glow);
-  color: var(--ink);
-}
-.dial-why {
-  margin-top: 4px;
-  color: var(--bad);
-  font-size: 13px;
-  line-height: 1.35;
-}
-.dial-card {
+.lab-preset-pic {
+  flex: none;
   display: grid;
-  gap: 1px;
-  margin-top: 6px;
+  place-items: center;
+  width: 84px;
   overflow: hidden;
-  border-radius: 12px;
-  background: var(--line);
-  animation: arrive 0.25s var(--ease);
+  background: var(--photo);
 }
-.lab .dial-card button {
-  padding: 8px 12px 9px;
-  background: var(--panel-2);
-  font-size: 13.5px;
-  line-height: 1.3;
-  text-align: left;
+.lab-preset-pic > * {
+  width: 100%;
+  height: 100%;
 }
-.dial-card small {
-  display: block;
+.lab-preset-pic :is(canvas, img) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* The magnifying glass over a screen stands on the right. */
+.lab-preset-pic canvas {
+  object-position: 92% 50%;
+}
+.lab-preset-text {
+  flex: 1;
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  align-content: center;
+  align-items: baseline;
+  gap: 1px 12px;
+  padding: 8px 12px 9px 0;
+}
+.lab-preset-text b {
+  grid-column: 1 / 4;
+  font-size: var(--text-m);
+}
+.lab-preset-text > .figure {
   color: var(--glow);
-  font-size: 12.5px;
+}
+.lab-preset-text small {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: var(--text-s);
+  line-height: 1.3;
+}
+.lab-preset-text em {
+  font-size: var(--text-s);
+  font-style: normal;
+  white-space: nowrap;
+}
+
+/* The sum behind a score */
+.lab-sums {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.lab-sums b {
+  color: var(--glow);
+}
+.lab-sums :is(p, .k-reason-text) {
+  font-size: var(--text-s);
+}
+.lab-sums p {
+  color: var(--muted);
+}
+
+/* Said until it has been done once */
+.lab-hint {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--glow);
+  font-size: var(--text-s);
+  line-height: 1.3;
+}
+.lab-hint svg {
+  flex: none;
 }
 
 /* A result with a thin bar */
@@ -672,7 +615,7 @@
   grid-template-columns: 1fr auto;
   align-items: baseline;
   gap: 5px 10px;
-  font-size: 13.5px;
+  font-size: var(--text-s);
 }
 .lab-meter > i {
   grid-column: 1 / -1;
@@ -689,294 +632,73 @@
   transition: width 0.3s var(--ease);
 }
 .lab-meter b {
-  font-size: 16px;
+  font-size: var(--text-m);
 }
 .lab-meter small {
   grid-column: 1 / -1;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: var(--text-s);
   line-height: 1.35;
 }
 
-/* A day on one charge */
-.lab-day {
-  margin: 0;
+/* Messages stand on the stage, under the product, and never over a figure or a control. */
+:root:has(.lab) .k-toasts {
+  left: calc(var(--rail) + var(--safe-left) + var(--column) + 10px);
+  right: calc(var(--side) + var(--safe-right) + 50px);
+  bottom: calc(8px + var(--safe-bottom));
+  padding: 0;
 }
-.lab-day > div {
-  position: relative;
-  height: 34px;
-  overflow: hidden;
-  border-radius: 10px;
-  /* Morning, noon, evening and night, from seven to seven. */
+:root:has(.flight) .k-toasts {
+  right: calc(clamp(340px, 48 * var(--vw), 620px) + var(--safe-right) + 8px);
+}
+:root:has(.lab) .k-toast {
+  max-width: min(100%, 360px);
+  padding: 2px 13px;
+  font-size: var(--text-s);
+}
+/* Under the words there is room for the remedy from edge to edge. */
+:root:has(.lab) .k-toast div > button {
+  margin-right: -34px;
+}
+
+/* Thin sliders look like the dials, only without a market. */
+.lab .k-slider-area {
+  height: auto;
+  padding: 7px;
+}
+.lab .k-slider-track {
+  height: 30px;
+}
+.lab .k-slider-track::before,
+.lab .k-slider-fill {
+  top: 2px;
+  height: 26px;
+  border-radius: 9px;
+}
+.lab .k-slider-track::before {
+  inset-inline: -7px;
+  background: var(--panel-2);
+}
+.lab .k-slider-fill {
+  left: -7px;
+  width: calc(7px + 100% * var(--at));
+  border-radius: 9px 0 0 9px;
   background: linear-gradient(
     90deg,
-    #f3b27a,
-    #ffe2a6 12%,
-    #bfe0ea 26%,
-    #e9c48f 42%,
-    #b0604f 50%,
-    #2c3157 60%,
-    #171a33 78%,
-    #4c4468 94%,
-    #f3b27a
+    color-mix(in srgb, var(--glow), transparent 88%),
+    color-mix(in srgb, var(--glow), transparent 48%)
   );
 }
-.lab-day i {
-  position: absolute;
-  inset: 0 0 0 auto;
-  width: calc((1 - var(--gone)) * 100%);
-  background: rgb(0 0 0 / 0.68);
-  border-left: 3px solid var(--knob);
-  transition: width 0.35s var(--ease);
+.lab .k-slider-tick {
+  top: 19px;
 }
-.lab-day b {
-  position: absolute;
-  inset: 0 auto;
-  left: calc(var(--usual) * 100%);
-  border-left: 2px dashed rgb(255 255 255 / 0.75);
+.lab .k-slider-thumb {
+  top: -1px;
+  left: calc(100% * var(--at) - 7px);
+  width: 14px;
+  height: 32px;
+  border-radius: 7px;
 }
-.lab-day figcaption {
-  margin-top: 7px;
-  font-size: 13.5px;
-  line-height: 1.4;
-}
-
-/* Where a figure comes from */
-.lab-breakdown {
-  position: absolute;
-  inset: 52px auto auto calc(var(--rail) + var(--safe-left) + 8px);
-  width: min(330px, calc(100% - var(--rail) - var(--side) - 20px));
-  max-height: calc(100% - 60px);
-  padding: 10px 14px 12px;
-  overflow: var(--one-way) auto;
-  border-radius: 16px;
-  background: var(--panel);
-  box-shadow: var(--shadow);
-  animation: arrive 0.2s var(--ease);
-}
-.lab-breakdown header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.lab-breakdown h2 {
-  font-size: 16px;
-}
-.lab-breakdown p {
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.4;
-}
-.lab-breakdown ul {
-  display: grid;
-  gap: 7px;
-  margin: 10px 0;
-  padding: 0;
-  list-style: none;
-}
-.lab-breakdown li {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 3px 10px;
-  font-size: 13.5px;
-}
-.lab-breakdown li i {
-  grid-column: 1 / -1;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--glow);
-}
-.lab-breakdown footer {
-  display: flex;
-  gap: 8px;
-}
-.lab .lab-breakdown footer button {
-  flex: 1;
-  min-height: 38px;
-  border-radius: 10px;
-  background: var(--panel-2);
-  font-size: 13.5px;
-  font-weight: 600;
-}
-
-/* Not yet */
-.k-later {
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--panel-2), transparent 45%);
-}
-.k-later > button {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 48px;
-  padding: 6px 12px 6px 10px;
-  border: 0;
-  background: none;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.k-later img {
-  width: 30px;
-  height: 30px;
-  object-fit: contain;
-}
-.k-later button > span {
-  flex: 1;
-  line-height: 1.25;
-}
-.k-later b {
-  font-size: 14px;
-}
-.k-later small {
-  display: block;
-  color: var(--muted);
-  font-size: 12.5px;
-  line-height: 1.35;
-}
-.k-later[data-open] button > svg {
-  transform: rotate(180deg);
-}
-.k-later ul {
-  display: grid;
-  gap: 9px;
-  margin: 0;
-  padding: 2px 14px 14px;
-  list-style: none;
-}
-.k-later li {
-  display: grid;
-  grid-template-columns: 38px 1fr;
-  font-size: 14px;
-}
-.k-later li b {
-  color: var(--glow);
-}
-
-/* Alternatives side by side */
-.lab-family {
-  position: relative;
-  display: grid;
-  gap: 10px;
-}
-.lab-family-says {
-  min-height: 62px;
-  padding-left: 11px;
-  border-left: 3px solid var(--glow);
-  line-height: 1.35;
-}
-/* Far down a list, what a finger rests on is still put into words. */
-.lab-family-says[data-resting] {
-  position: sticky;
-  top: -13px;
-  z-index: 4;
-  background: var(--panel);
-  box-shadow: 0 10px 14px -4px var(--panel);
-}
-/* The sorting stands beside the name, so the pictures start higher. */
-.lab-family .k-options-tools {
-  position: absolute;
-  top: -9px;
-  right: 0;
-}
-.lab-family .k-sort {
-  font-size: 12.5px;
-}
-.lab-family-says b {
-  font-size: 15px;
-}
-.lab-family-says p {
-  color: var(--muted);
-  font-size: 13px;
-}
-.lab-family-says ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 14px;
-  margin: 3px 0 0;
-  padding: 0;
-  color: var(--glow);
-  font-size: 14px;
-  list-style: none;
-}
-.lab .k-grid-compact {
-  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
-  gap: 7px;
-}
-.lab .k-card {
-  background: var(--panel-2);
-}
-.lab .k-card::after {
-  box-shadow: inset 0 0 0 2.5px var(--glow);
-}
-.lab .k-card-badge {
-  background: var(--glow);
-  color: var(--room);
-  box-shadow: none;
-}
-.lab .k-card-compact {
-  border-radius: 12px;
-}
-.lab .k-card-compact .k-card-pic {
-  aspect-ratio: 1.32;
-  border-radius: 12px 12px 0 0;
-}
-.lab .k-card-compact .k-card-pic[data-fill] {
-  padding: 0;
-}
-.lab .k-card-compact .k-card-text {
-  gap: 1px 6px;
-  padding: 6px 8px 7px;
-}
-.lab .k-card-compact .k-card-name {
-  font-size: 12.5px;
-  line-height: 1.2;
-}
-.lab .k-card-compact :is(.k-card-figure, .k-card-cost) {
-  color: var(--glow);
-  font-size: 13px;
-}
-.lab .k-card-compact .k-card-badge {
-  top: 5px;
-  right: 5px;
-  width: 20px;
-  height: 20px;
-}
-/* Messages stay between the rail and the controls. */
-:root:has(.lab) .k-toasts {
-  left: calc(var(--safe-left) + max(108px, 12%));
-  right: calc(var(--safe-right) + max(352px, 40% + 52px));
-  bottom: 8px;
-}
-.lab-family-says [data-worry] {
-  color: var(--bad);
-  font-size: 13px;
-}
-.lab-family-says[data-resting] {
-  border-color: var(--ink);
-}
-.lab .lab-flagged {
-  position: relative;
-  display: grid;
-  width: 100%;
-  height: 100%;
-  padding: 0;
-}
-.lab-flagged > :first-child {
-  width: 100%;
-  height: 100%;
-  object-fit: inherit;
-}
-.lab-flagged > i {
-  position: absolute;
-  top: 5px;
-  left: 5px;
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--bad);
-  color: var(--on-bad);
+.lab .k-slider-bubble {
+  bottom: 38px;
 }

@@ -1,37 +1,21 @@
-/* The story behind a figure. It stands beside the column, so the figure can be seen to move. */
+/* The story behind a figure. It lies over the controls, so the phone and its figures stay in sight. */
 .tale {
-  --column: calc(var(--rail) + var(--safe-left) + 132px);
   position: absolute;
-  top: calc(8px + var(--safe-top));
-  left: var(--column);
+  inset: 0 0 0 auto;
   z-index: 8;
   display: flex;
   flex-direction: column;
-  width: min(520px, calc(100% - var(--column) - 8px - var(--safe-right)));
-  max-height: calc(100% - 16px);
-  border-radius: 16px;
+  width: calc(var(--side) + var(--safe-right));
+  padding: var(--safe-top) var(--safe-right) 0 0;
   background: var(--panel);
-  box-shadow:
-    0 0 0 1px var(--line),
-    var(--shadow);
-  animation: tale 0.24s var(--ease);
-}
-.tale[data-low] {
-  top: auto;
-  /* On a tall screen the column of figures ends long before the screen does. */
-  bottom: max(calc(8px + var(--safe-bottom)), calc(100% - 530px));
-}
-@keyframes tale {
-  from {
-    opacity: 0;
-    transform: translateX(-10px);
-  }
+  box-shadow: -1px 0 0 var(--line);
+  animation: side 0.24s var(--ease);
 }
 .tale header {
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 7px 4px 3px 13px;
+  padding: 7px 4px 3px 16px;
 }
 .tale header img {
   width: 32px;
@@ -55,13 +39,14 @@
   line-height: 1.38;
 }
 .tale > p {
-  padding: 0 15px 4px;
+  padding: 0 16px 6px;
 }
 .tale-body {
+  flex: 1;
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
-  gap: 18px;
-  padding: 4px 14px 14px;
+  align-content: start;
+  gap: 14px;
+  padding: 2px 16px calc(14px + var(--safe-bottom));
   overflow: var(--one-way) auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
@@ -85,18 +70,19 @@
 }
 .tale-lines li {
   display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: baseline;
-  gap: 2px 10px;
+  grid-template-columns: minmax(0, 1fr) 24% 58px;
+  align-items: center;
+  gap: 10px;
   font-size: 13px;
   line-height: 1.25;
 }
 .tale-lines b {
   font-size: 14px;
+  text-align: right;
 }
 .tale-lines i {
-  grid-column: 1 / -1;
-  height: 4px;
+  width: calc(100% * var(--share));
+  height: 6px;
   border-radius: 2px;
   background: var(--glow);
 }

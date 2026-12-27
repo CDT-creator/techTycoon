@@ -20,8 +20,8 @@ export function Rounds({ phones, units }: { phones: Phone[]; units: Units }) {
   return (
     <section className="compare-section">
       <SectionHeading
-        title="Performance"
-        hint={tally(phones, mode === 'scores' ? scores.slice(1) : raw)}
+        title={mode === 'scores' ? 'Score by score' : 'Figure by figure'}
+        hint={tally(phones, rounds)}
       />
       <SegmentedControl
         label="How to compare"

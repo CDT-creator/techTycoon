@@ -22,7 +22,7 @@ export function SystemPage({ design, expert }: StationProps) {
   return (
     <>
       <header className="selwick">
-        <SelwickMark shiny={year < 2013} />
+        <SelwickMark shiny={lookOf(year) === 0} />
         <div>
           <h3>Selwick {now.number}</h3>
           <p>The system you license, like nearly everybody else.</p>

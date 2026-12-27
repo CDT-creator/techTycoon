@@ -142,14 +142,40 @@
 .aim-line .figure {
   font-size: 15px;
 }
-@container app (max-height: 420px) {
-  .aim-words {
-    display: none;
-  }
-}
 .aim-foot {
   margin-top: 8px;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.35;
+}
+/* On a phone the figure stands without its bar, and who said it follows what was said. */
+@container app (max-height: 420px) {
+  .aim-cards {
+    grid-template-rows: repeat(6, auto);
+  }
+  .aim-card {
+    grid-row: span 6;
+  }
+  .aim-fact:has(.aim-bar) {
+    display: none;
+  }
+  .aim-wish {
+    display: block;
+  }
+  .aim-wish small {
+    margin-left: 4px;
+    white-space: nowrap;
+  }
+}
+/* The smallest ones show what is needed to choose, and no more. */
+@container app (max-height: 370px) {
+  .aim-photo {
+    height: 70px;
+  }
+  .aim-card {
+    padding-bottom: 7px;
+  }
+  .aim-foot {
+    display: none;
+  }
 }

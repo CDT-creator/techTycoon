@@ -1,6 +1,5 @@
-import { Ban, CircleCheck, Lightbulb, TriangleAlert, Wrench } from 'lucide-react';
-import { type CSSProperties, useRef } from 'react';
-import { sound } from '../../../audio';
+import { Ban, CircleCheck, Lightbulb, TriangleAlert } from 'lucide-react';
+import type { CSSProperties } from 'react';
 import type { Problem } from '../../../design/engineering';
 import { stationOf } from '../../../design/stations';
 import { backdate, TOO_NEW } from '../../design/backdate';
@@ -8,12 +7,12 @@ import { figuresOf } from '../../design/figures';
 import type { EditPhone } from '../../design/panel';
 import { useUnits } from '../../design/units';
 import { inline } from '../../design/words';
-import { Button, Icon } from '../../kit';
-import { usePeek } from '../../kit/peek';
+import { Icon } from '../../kit';
 import { type Budget, budgetsOf } from './budgets';
 import { newParts } from './newParts';
 import type { SheetProps } from './sections';
 import { StationLink } from './StationLink';
+import { TryButton } from './TryButton';
 
 const LEVELS = [
   { level: 'stop', title: 'Cannot be built', icon: Ban },
@@ -108,13 +107,13 @@ function Fault({ problem, name, edit, goTo }: FaultProps) {
       <p>{detail}</p>
       <div>
         {fix && (
-          <Remedy
+          <TryButton
             label={fix.label}
             run={() => edit(fix.apply, `fix:${title}`, `Fixed ${name}: ${inline(fix.label)}`)}
           />
         )}
         {title === TOO_NEW && (
-          <Remedy
+          <TryButton
             label="Use older parts"
             run={() =>
               edit(
@@ -132,32 +131,6 @@ function Fault({ problem, name, edit, goTo }: FaultProps) {
         )}
       </div>
     </li>
-  );
-}
-
-/** One tap puts it right. Resting a finger on it shows what that would do. */
-function Remedy({ label, run }: { label: string; run(): void }) {
-  const { skipClick, ...peek } = usePeek(run);
-  // Asked as the finger lifts: by the time of the click it has left, and the rest is forgotten.
-  const rested = useRef(false);
-  return (
-    <Button
-      size="s"
-      icon={Wrench}
-      {...peek}
-      onPointerUpCapture={() => {
-        rested.current = skipClick?.() ?? false;
-      }}
-      onClick={() => {
-        const onlyLooking = rested.current;
-        rested.current = false;
-        if (onlyLooking) return;
-        sound('success');
-        run();
-      }}
-    >
-      {label}
-    </Button>
   );
 }
 

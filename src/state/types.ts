@@ -1,5 +1,6 @@
 import type { Company, PhoneDesign } from '../design/types';
 import type { Quality } from '../three/studio';
+import type { Step } from './steps';
 
 export type Screen =
   | { name: 'welcome' }
@@ -108,8 +109,8 @@ export type Cloud = 'looking' | 'on' | 'trouble' | 'off';
 
 export interface GameState extends SaveData {
   stack: Screen[];
-  past: PhoneDesign[];
-  future: PhoneDesign[];
+  past: Step[];
+  future: Step[];
   /** When the previous visit ended; the recap covers entries up to then. */
   previousVisit: number;
   /** True while nothing keeps the game once the page is closed. */
@@ -132,8 +133,9 @@ export interface GameState extends SaveData {
   start(design?: Partial<PhoneDesign>): string;
   /**
    * Change a design. Calls with the same `group` within a second share one undo
-   * step, so dragging a slider is undone in one go. `note` goes in the diary.
-   * A locked design becomes a draft again.
+   * step, so dragging a slider is undone in one go. `note` goes in the diary, and
+   * undo takes it out again. A locked design becomes a draft, unless only its box,
+   * its buyers or the wall behind it changed.
    */
   edit(id: string, change: (d: PhoneDesign) => PhoneDesign, group?: string, note?: string): void;
   undo(): void;

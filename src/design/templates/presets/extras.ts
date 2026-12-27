@@ -1,4 +1,5 @@
 import { catalog, pick } from '../../catalog';
+import { mostSupport } from '../../selwick';
 import type { PhoneDesign } from '../../types';
 import { template } from '../build';
 import { type Klass, klasses } from '../usual';
@@ -95,34 +96,45 @@ export function features(d: PhoneDesign): Idea[] {
 function opensWith(d: PhoneDesign, wanted: PhoneDesign['inside']['unlock']) {
   const possible: Partial<Record<PhoneDesign['inside']['unlock'], boolean>> = {
     home: d.front.button === 'round' || d.front.button === 'pill',
-    underScreen: pick(catalog.panels, d.display.panel).flexible,
+    underScreen: pick(catalog.panels, d.display.panel).kind === 'oled',
     face: ['notch', 'smallNotch', 'pill'].includes(d.display.cutout) || d.display.bezelTop >= 6,
   };
   if (possible[wanted] !== false) return wanted;
   return d.year >= 2015 ? 'side' : d.year >= 2014 ? 'rear' : 'pin';
 }
 
-/** The promise on the box. */
-export function software(): Idea[] {
-  const blurbs: [name: string, blurb: string][] = [
-    ['One year', 'Nothing extra to pay. After twelve months the owners are on their own.'],
-    [
-      'Two years',
-      'As long as most people keep a phone. A little money and a second round of updates.',
-    ],
-    [
-      'Three years',
-      'Buyers feel looked after. Your engineers will be busy with old phones for longer.',
-    ],
-    [
-      'Four years',
-      'Companies sign for hundreds of phones. Your engineers sign for four years of work.',
-    ],
-  ];
-  return blurbs.map(([name, blurb], i) => ({
-    id: `support${i + 1}`,
-    name,
-    blurb,
-    change: (d) => ({ ...d, software: { support: i + 1 } }),
-  }));
+/** Every promise worth a card, with what it asks of the engineers. */
+const PROMISES: Record<number, [name: string, blurb: string]> = {
+  1: ['One year', 'Nothing extra to pay. After twelve months the owners are on their own.'],
+  2: ['Two years', 'A little money and a second round of updates. Careful buyers will want more.'],
+  3: [
+    'Three years',
+    'Buyers feel looked after. Your engineers will be busy with old phones for longer.',
+  ],
+  4: [
+    'Four years',
+    'Companies sign for hundreds of phones. Your engineers sign for four years of work.',
+  ],
+  5: [
+    'Five years',
+    'A phone that outlives its battery. So does the work of keeping it up to date.',
+  ],
+  7: [
+    'Seven years',
+    'Nobody will ask twice. Somebody will be fitting updates to it when they are a parent.',
+  ],
+};
+
+/** The promise on the box, up to the longest that anyone would believe in the year. */
+export function software({ year }: PhoneDesign): Idea[] {
+  const most = mostSupport(year);
+  return Object.entries(PROMISES)
+    .map(([years, [name, blurb]]) => ({ support: Number(years), name, blurb }))
+    .filter(({ support }) => support <= most && !(most === 7 && support === 4))
+    .map(({ support, name, blurb }) => ({
+      id: `support${support}`,
+      name,
+      blurb,
+      change: (d) => ({ ...d, software: { support } }),
+    }));
 }

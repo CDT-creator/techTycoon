@@ -1,35 +1,32 @@
-import { FIRST_YEAR } from '../../../design/years';
-
-/** Selwick makes the system for everybody who does not make their own. Its first one is from 2007. */
-export const versionOf = (year: number) => Math.round(year) - FIRST_YEAR + 1;
+import { versionOf } from '../../../design/selwick';
 
 /** What each September brought: one thing people noticed. */
 const NEWS: [title: string, about: string][] = [
   ['Real web pages', 'The whole page at once, and a finger to move it. Before this it was menus.'],
-  ['A shop for apps', 'Anyone can write one now. Most of the first thousand are torches.'],
-  ['Copy and paste', 'Two years late, and people cheered.'],
   ['Several apps at once', 'Music keeps playing. So does the battery meter, downwards.'],
-  [
-    'Messages without texts',
-    'Free over the network, with a tick when it has been read. Rows followed.',
-  ],
   ['Maps that talk', 'Turn left in two hundred metres. Paper maps go in the drawer.'],
-  ['A flat new look', 'The leather and the shine are gone. Half the users want them back.'],
-  ['Reads your pulse', 'Steps, sleep and heartbeat in one place, with a nudge at eleven at night.'],
-  ['A battery saver', 'One switch for the last twenty per cent.'],
-  ['Answer from the lock screen', 'Reply without opening anything. Fewer looks, more replies.'],
-  ['Swipes instead of buttons', 'Up for home, down for news. The front no longer needs a button.'],
-  ['Counts your hours', 'It says how long you looked at it today. Nobody likes the answer.'],
-  ['A dark side', 'Black behind everything. Easy on eyes, and on an OLED battery.'],
-  ['Asks before it tells', 'An app has to say what it wants to know about you. Many go quiet.'],
-  ['Work and home apart', 'Two sets of apps on one phone, and one of them sleeps at weekends.'],
+  ['A shop for apps', 'Anyone can write one now. Most of the first thousand are torches.'],
+  ['Copies ten things', 'Not just the last one. It also keeps the sentence you thought better of.'],
   [
-    'A lock screen of your own',
-    'Pick the clock, the colours and what it shows before you open it.',
+    'A drawer of tools',
+    'Torch, timer and shopping list on the lock screen. The torch shops close.',
   ],
+  ['A guest mode', 'Hand it to a child, and they get a clock, a game and none of your letters.'],
+  ['A dark side', 'Black behind everything. Easy on eyes, and on an OLED battery.'],
+  [
+    'One search for everything',
+    'Apps, people and that photograph of the boiler. One box finds it.',
+  ],
+  ['A log of the day', 'What every app did today, and at what hour. Several had been busy.'],
+  ['Paper mode', 'Grey, still and quiet, for reading. The battery likes books as well.'],
+  ['Asks before it tells', 'An app has to say what it wants to know about you. Many go quiet.'],
+  ['Shrinks for old phones', 'The same system in half the memory. Old phones keep their jobs.'],
+  ['Work and home apart', 'Two sets of apps on one phone, and one of them sleeps at weekends.'],
+  ['A loan mode', 'Lend it for an evening. At midnight it locks itself and asks to go home.'],
   ['Calls you can read', 'It writes down what a caller says while the phone still rings.'],
-  ['Sums up long messages', 'Twelve paragraphs become two lines, worked out on the phone itself.'],
   ['Speaks forty languages', 'Two people, one call, and each hears their own.'],
+  ['Mends itself', 'An app that falls over gets up where it was. Its maker gets a stern note.'],
+  ['Sums up long messages', 'Twelve paragraphs become two lines, worked out on the phone itself.'],
   ['Does errands', 'Book it, pay it, put it in the calendar. It asks before it spends.'],
 ];
 export interface Version {
@@ -74,8 +71,9 @@ export function upkeepOf(years: number, sold: number): number {
 /** Share of the owners who still use a phone after some years. */
 export const stillInUse = (years: number) => (1 - LEAVE) ** (years * 12);
 
+const WORDS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven'];
 /** Years of support people are used to, for a line under the dial. */
-export const usualPromise = (usual: number) =>
-  usual < 1.5
-    ? 'one year'
-    : `${['two', 'three', 'four'][Math.min(2, Math.round(usual) - 2)]} years`;
+export function usualPromise(usual: number): string {
+  const years = Math.min(WORDS.length, Math.max(1, Math.round(usual)));
+  return `${WORDS[years - 1]} year${years > 1 ? 's' : ''}`;
+}

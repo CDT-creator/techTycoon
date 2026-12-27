@@ -1,7 +1,7 @@
-import { Copy } from 'lucide-react';
-import { useId, useRef } from 'react';
+import { Check, Copy } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { sound } from '../../../audio';
-import { Button, toast } from '../../kit';
+import { Button } from '../../kit';
 
 interface CopyableProps {
   label: string;
@@ -11,14 +11,23 @@ interface CopyableProps {
   action: string;
 }
 
+/** How long the button says what it did. */
+const SAID = 2600;
+
 /** Text to take elsewhere. If the browser will not copy it, it is selected ready to be copied by hand. */
 export function Copyable({ label, text, rows, action }: CopyableProps) {
   const id = useId();
   const field = useRef<HTMLTextAreaElement>(null);
+  const [told, setTold] = useState<'copied' | 'refused' | null>(null);
+  useEffect(() => {
+    if (told !== 'copied') return undefined;
+    const timer = setTimeout(() => setTold(null), SAID);
+    return () => clearTimeout(timer);
+  }, [told]);
   const copy = async () => {
     const done = await put(text, field.current!);
     sound(done ? 'success' : 'error');
-    toast({ text: done ? 'Copied.' : 'This browser would not copy it. Hold the text to copy it.' });
+    setTold(done ? 'copied' : 'refused');
   };
   return (
     <div className="home-copy">
@@ -34,9 +43,19 @@ export function Copyable({ label, text, rows, action }: CopyableProps) {
         value={text}
         onFocus={(e) => e.target.select()}
       />
-      <Button icon={Copy} kind="primary" onClick={() => void copy()}>
-        {action}
+      <Button
+        icon={told === 'copied' ? Check : Copy}
+        kind="primary"
+        disabled={!text}
+        onClick={() => void copy()}
+      >
+        <span role="status">{told === 'copied' ? 'Copied' : action}</span>
       </Button>
+      {told === 'refused' && (
+        <p className="k-hint" role="alert">
+          This browser would not copy it. Hold the text to copy it.
+        </p>
+      )}
     </div>
   );
 }

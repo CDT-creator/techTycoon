@@ -6,6 +6,6 @@ const shelf = import.meta.glob<string>('./samples/*.webp', {
   import: 'default',
   query: '?url',
 });
-/** A material in the colour and finish it is best known for. Nothing for one that was added since. */
+/** A material in grey, with the finish it is best known for. Nothing for one that was added since. */
 export const shelfPhoto = (part: Part, id: string): string | undefined =>
   shelf[`./samples/${part}-${id}.webp`];

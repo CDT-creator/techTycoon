@@ -1,13 +1,15 @@
 import { useMemo } from 'react';
 import { catalog, pick, priceIn } from '../../../design/catalog';
 import type { Amount } from '../../../design/catalog/types';
-import type { DialId } from '../../../design/market';
-import { gigabytes, MemoryPicture } from '../../design/pictures/parts';
+import { gigabytes } from '../../../design/engineering';
+import { bandOf, type DialId } from '../../../design/market';
+import { leastFor, versionOf } from '../../../design/selwick';
+import { MemoryPicture } from '../../design/pictures/parts';
 import { measure, money, NotYet } from '../../kit';
 import { Dial } from '../Dial';
 import { Meter } from '../Meter';
 import type { StationProps } from '../station';
-import { whatFits } from './coreSums';
+import { standingOf, whatFits } from './coreSums';
 
 const stopsOf = (list: Amount[], year: number) =>
   list
@@ -33,6 +35,11 @@ export function MemoryPage(props: StationProps) {
     [year],
   );
   const fits = whatFits(design);
+  const least = leastFor(year);
+  const needs = (gb: number) => ({
+    value: gb,
+    why: `Selwick ${versionOf(year)} does not run on less than ${gigabytes(gb)}.`,
+  });
   const limit = `The ${chip.name} can use ${gigabytes(chip.maxRam)} and no more. Another chip may take more.`;
   return (
     <>
@@ -41,13 +48,20 @@ export function MemoryPage(props: StationProps) {
         dial="ram"
         label="Memory"
         list={catalog.ram}
-        limit={{ value: chip.maxRam, why: limit }}
+        most={{ value: chip.maxRam, why: limit }}
+        least={needs(least.ram)}
       >
+        {catalog.ram.find((a) => a.value === inside.ram)?.blurb}
         {inside.ram === chip.maxRam && ` The ${chip.name} cannot use more.`}
         {inside.ram < chip.maxRam && ` The ${chip.name} takes up to ${gigabytes(chip.maxRam)}.`}
       </Amounts>
-      <Amounts {...props} dial="storage" label="Storage" list={catalog.storage}>
-        {' '}
+      <Amounts
+        {...props}
+        dial="storage"
+        label="Storage"
+        list={catalog.storage}
+        least={needs(least.storage)}
+      >
         Room for <b className="figure">{measure(fits.photos)}</b> photos from its camera, or{' '}
         <b className="figure">{measure(fits.songs)}</b> songs, or{' '}
         <b className="figure">{measure(fits.films)}</b> film{fits.films === 1 ? '' : 's'}.
@@ -66,14 +80,14 @@ interface AmountsProps extends StationProps {
   dial: Extract<DialId, 'ram' | 'storage'>;
   label: string;
   list: Amount[];
-  limit?: { value: number; why: string };
+  most?: { value: number; why: string };
+  least: { value: number; why: string };
   children: React.ReactNode;
 }
 
 /** One dial, the slices of silicon it stacks up, and what that much is good for. */
-function Amounts({ design, edit, dial, label, list, limit, children }: AmountsProps) {
+function Amounts({ design, edit, dial, label, list, most, least, children }: AmountsProps) {
   const value = design.inside[dial];
-  const { blurb } = list.find((a) => a.value === value) ?? {};
   return (
     <section className="core-amount">
       <Dial
@@ -84,14 +98,14 @@ function Amounts({ design, edit, dial, label, list, limit, children }: AmountsPr
         note={`Changed the ${label.toLowerCase()} of ${design.name}`}
         value={value}
         stops={stopsOf(list, design.year)}
-        most={limit}
+        most={most}
+        least={least}
         format={gigabytes}
       />
       <div className="core-stack">
         <MemoryPicture kind={dial} gb={value} />
         <p>
-          {blurb}
-          {children}
+          {children} {standingOf(value, bandOf(dial, design.year), design.year)}
         </p>
       </div>
     </section>

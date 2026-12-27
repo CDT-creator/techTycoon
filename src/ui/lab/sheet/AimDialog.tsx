@@ -38,8 +38,8 @@ export function AimDialog({ design, onPick, onClose }: AimDialogProps) {
         ))}
       </div>
       <p className="aim-foot">
-        What people pay, and how many of them buy, is for {design.year}. Their wishes are marked on
-        every dial. You settle on a group for good when you set the price.
+        Prices and numbers are for {design.year}. Their wishes are marked on every dial, and you
+        settle on a group when you set the price.
       </p>
     </Dialog>
   );

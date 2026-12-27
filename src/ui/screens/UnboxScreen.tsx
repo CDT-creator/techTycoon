@@ -8,8 +8,9 @@ import { usePosterType } from '../box/unbox/posterType';
 import { useRoom } from '../box/unbox/useRoom';
 import { useShow } from '../box/unbox/useShow';
 import '../box/unbox/unbox.css';
+import { useTap } from '../home/useTap';
 import { Button, IconButton } from '../kit';
-import { useBackdrop, useTap } from '../usePhone';
+import { useBackdrop } from '../usePhone';
 
 export function UnboxScreen({ id }: { id: string }) {
   const design = useGame((s) => s.designs.find((d) => d.id === id));
@@ -26,15 +27,15 @@ function Unboxing({ design }: { design: PhoneDesign }) {
     if (stack.at(-2)?.name === 'box') back();
     else replace({ name: 'box', id });
   };
-  const { ready, stage, play, skip } = useShow(design, company);
+  const { model, stage, play, skip } = useShow(design, company);
   useBackdrop(design.backdrop);
   const type = usePosterType(design.name);
-  useRoom(design, stage === 'done' ? type : null);
+  useRoom(design, model, stage === 'done' ? type : null);
   const start = () => {
     useGame.getState().note(`unbox:${id}`, `Unboxed ${design.name}`, id);
     play();
   };
-  useTap(null, stage === null && ready ? start : null);
+  useTap(null, stage === null && model ? start : null);
 
   const caption = stage && captionOf(stage, design);
   return (
@@ -57,7 +58,7 @@ function Unboxing({ design }: { design: PhoneDesign }) {
         )}
       </div>
       {stage === null && (
-        <button type="button" className="unbox-prompt" disabled={!ready} onClick={start}>
+        <button type="button" className="unbox-prompt" disabled={!model} onClick={start}>
           {promptFor(design)}
         </button>
       )}

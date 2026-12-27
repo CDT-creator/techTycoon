@@ -17,7 +17,7 @@ import { selfies } from './selfies';
 import { stocks } from './stocks';
 
 export { type ChoiceGroup, choices } from './choices';
-export { priceIn, pricedIn } from './prices';
+export { priceIn, pricedIn, shortageOf } from './prices';
 
 /** Notes on every part which rule its price follows over the years. */
 const falling = <T extends Priced>(fall: FallKind, list: T[]): T[] =>
@@ -35,7 +35,7 @@ export const catalog = {
   coolings: falling('small', coolings),
   modems: falling('radio', modems),
   ram: falling('memory', ram),
-  storage: falling('memory', storage),
+  storage: falling('storage', storage),
   refresh: falling('screen', refresh),
   charge: falling('small', charge),
   wireless: falling('small', wireless),

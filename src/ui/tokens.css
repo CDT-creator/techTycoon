@@ -16,8 +16,13 @@
   /* The player's company colour; --on-accent is black or white to suit. */
   --accent: #f2663c;
   --on-accent: #17181a;
-  /* The accent, kept light enough to see as a line or fill on a panel. */
-  --accent-line: var(--accent);
+  /* The accent, kept light enough to see as a line on a panel. */
+  --company-line: var(--accent);
+  /* The colour of what is on, of bars and of fills. A place with a light of its own takes that. */
+  --accent-line: var(--company-line);
+  /* The accent under words or a mark in --on-accent. A company in black still needs a
+     button that can be found in a dark room, so there it is lifted. */
+  --accent-fill: var(--accent);
   --focus: var(--ink);
   --good: #7fdca4;
   --warn: #ffc55c;
@@ -45,10 +50,12 @@
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
   --font: 'Instrument Sans Variable', system-ui, sans-serif;
+  --text-xs: 12px;
   --text-s: 13px;
   --text-m: 15px;
   --text-l: 17px;
   --text-xl: 20px;
+  --text-xxl: 23px;
   /* How far toasts stay off the bottom, to clear a Sheet. The Sheet sets it. */
   --toast-lift: 0px;
   /* One hundredth of the game's own width and height. Set by the frame. */
@@ -74,10 +81,13 @@
 }
 @supports (color: oklch(from red min(l, 0.5) c h)) {
   :root {
-    --accent-line: oklch(from var(--accent) max(l, 0.66) c h);
+    --company-line: oklch(from var(--accent) max(l, 0.66) c h);
+    /* Three to one on every room, and still dark enough for white words. */
+    --accent-fill: oklch(from var(--accent) max(l, 0.54) c h);
   }
   :root[data-look='bright'] {
-    --accent-line: oklch(from var(--accent) min(l, 0.72) c h);
+    --company-line: oklch(from var(--accent) min(l, 0.72) c h);
+    --accent-fill: var(--accent);
   }
 }
 * {
@@ -88,6 +98,7 @@ html,
 body,
 #root {
   height: 100%;
+  overscroll-behavior: none;
 }
 body {
   margin: 0;
@@ -118,6 +129,10 @@ button {
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
+}
+/* Headings only take the focus so that keys and screen readers go on from there. */
+:is(h1, h2, h3)[tabindex='-1'] {
+  outline: none;
 }
 .studio {
   position: absolute;

@@ -4,6 +4,7 @@ import type { Amount, Option } from './catalog/types';
 import { figures, limits } from './engineering';
 import { rivals, starters } from './presets';
 import type { PhoneDesign } from './types';
+import { YEARS } from './years';
 
 const all: [string, PhoneDesign][] = [...starters, ...rivals.map((r) => r.design)].map((d) => [
   d.name,
@@ -176,6 +177,15 @@ describe('rivals', () => {
       ).toContain(c.logo);
       expect(c.colour).toMatch(HEX);
     }
+  });
+
+  it('leave no year without at least two of them on sale, from two makers', () => {
+    for (const year of YEARS) {
+      const onSale = rivals.filter((r) => r.design.year <= year && r.design.year >= year - 2);
+      expect(new Set(onSale.map((r) => r.company)).size, String(year)).toBeGreaterThanOrEqual(2);
+    }
+    const years = rivals.map((r) => r.design.year);
+    expect(years).toEqual(years.toSorted((a, b) => a - b));
   });
 
   it('say something about each phone in a sentence or two', () => {

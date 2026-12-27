@@ -1,4 +1,5 @@
-import { overlay } from '../../app/overlay';
+import { useBack } from '../../app/back';
+import { overlay, switchOffBehind } from '../../app/overlay';
 import { X } from 'lucide-react';
 import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
@@ -7,7 +8,7 @@ import { IconButton } from './IconButton';
 export interface DialogProps {
   open: boolean;
   title: string;
-  /** Escape, the close button or a tap outside. */
+  /** Escape, the close button, the Back button of a phone or a tap outside. */
   onClose(): void;
   children?: ReactNode;
   /** Buttons along the bottom. Put the main one last. */
@@ -25,17 +26,17 @@ function Panel({ title, onClose, children, actions }: DialogProps) {
   const id = useId();
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const root = panel.current!.parentElement!;
     const before = document.activeElement as HTMLElement | null;
-    // Everything behind is switched off, for fingers and screen readers alike.
-    const behind = [...overlay().children].filter((el) => el !== root && !el.hasAttribute('inert'));
-    behind.forEach((el) => el.setAttribute('inert', ''));
+    const switchOn = switchOffBehind(panel.current!.parentElement!);
     panel.current!.focus();
     return () => {
-      behind.forEach((el) => el.removeAttribute('inert'));
+      switchOn();
       before?.focus();
     };
   }, []);
+  useBack(onClose);
+  /** Only a tap that began outside too. A finger may slide off a dial inside. */
+  const outside = useRef(false);
 
   const keys = (e: KeyboardEvent) => {
     if (e.key === 'Escape') {
@@ -56,7 +57,11 @@ function Panel({ title, onClose, children, actions }: DialogProps) {
     <div
       className="k-dialog-back"
       onKeyDown={keys}
-      onPointerDown={(e) => e.target === e.currentTarget && onClose()}
+      onPointerDown={(e) => {
+        outside.current = e.target === e.currentTarget;
+      }}
+      // On the click, not the press, or the click would land on whatever is behind.
+      onClick={(e) => outside.current && e.target === e.currentTarget && onClose()}
     >
       <div
         ref={panel}

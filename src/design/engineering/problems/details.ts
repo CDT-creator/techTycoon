@@ -1,16 +1,17 @@
 import { catalog } from '../../catalog';
+import { leastFor } from '../../selwick';
 import { choice, find, THIRSTY } from '../parts';
 import { dropsOf } from '../scores/hand';
 import { gigabytes, inline, watts } from '../words';
 import { fix, inBox, pack, set } from './change';
-import { logoCrowded, useless } from './remedies';
+import { currentModem, LAST_CALL, logoCrowded, useless } from './remedies';
 import { BULKY, type Check, highest, lowestFrom, problem } from './rules';
 
 /** Memory, network, small features, the finish and the box. */
 export const detailAdvice: Check[] = [
   (f) => {
     const { ram } = f.d.inside;
-    if (ram >= f.usual.ram * 0.4) return false;
+    if (ram >= f.usual.ram * 0.4 || ram < leastFor(f.year).ram) return false;
     const step = lowestFrom(catalog.ram, f.usual.ram * 0.7, f.year) ?? ram;
     const next = Math.min(step, highest(catalog.ram, f.chip.maxRam, f.year));
     return problem(
@@ -26,6 +27,7 @@ export const detailAdvice: Check[] = [
     const next = lowestFrom(catalog.storage, f.usual.storage * 0.5, f.year);
     return (
       storage < f.usual.storage * 0.35 &&
+      storage >= leastFor(f.year).storage &&
       problem(
         'warn',
         'inside',
@@ -37,13 +39,12 @@ export const detailAdvice: Check[] = [
   },
   (f) => {
     if (f.year < 2012 || f.modem.generation > f.usual.generation - 0.9) return false;
-    const next = catalog.modems
-      .filter((m) => m.year <= f.year && m.generation >= f.usual.generation - 0.6)
-      .reduce((low, m) => (m.cost < low.cost ? m : low));
+    if (f.year > (LAST_CALL[f.modem.id] ?? Infinity)) return false;
+    const next = currentModem(f);
     return problem(
       'warn',
       'inside',
-      'The network is a step behind',
+      'The network is out of date',
       `Shops in ${f.year} advertise ${Math.floor(f.usual.generation + 0.2)}G, and this phone has ${f.modem.name}.`,
       fix(`Use ${next.name}`, set('inside', { modem: next.id })),
     );

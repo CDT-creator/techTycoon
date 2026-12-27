@@ -5,8 +5,11 @@
   left: 0;
   contain: layout;
   container: app / size;
-  overflow: hidden;
+  /* Not hidden: that can still be scrolled by a field that takes the focus, and stay so. */
+  overflow: clip;
   transform-origin: 0 0;
+  /* Two fingers would enlarge the whole page, with no way back. The product zooms by itself. */
+  touch-action: pan-x pan-y;
 }
 /* A finger is read along the real screen, not along the game. When the game is drawn
    turned, the two directions change places, and a scroller that hides one of them
@@ -20,6 +23,11 @@
   --pan-x: pan-y;
   --pan-y: pan-x;
   --one-way: auto;
+  /* So do the notch and the gesture bar: the top of the phone is the left of the game. */
+  --safe-left: env(safe-area-inset-top, 0px);
+  --safe-top: env(safe-area-inset-right, 0px);
+  --safe-right: env(safe-area-inset-bottom, 0px);
+  --safe-bottom: env(safe-area-inset-left, 0px);
 }
 .screen {
   position: absolute;
@@ -58,13 +66,23 @@
     transform: scale(1.03);
   }
 }
+/* Where the product would stand, in the free part between the figures and the controls. */
 .no-3d {
   position: absolute;
-  inset: calc(var(--safe-top) + 72px) 16px auto;
-  padding: 12px 16px;
+  top: 50%;
+  left: calc(var(--safe-left) + 27%);
+  z-index: 30;
+  display: flex;
+  align-items: flex-start;
+  width: min(25%, 320px);
+  padding: 10px 4px 12px 14px;
   border-radius: var(--radius);
   background: var(--panel);
+  box-shadow: var(--shadow);
   color: var(--ink);
+  font-size: var(--text-s);
+  line-height: 1.4;
+  transform: translateY(-50%);
 }
 .broken,
 .turn-me {
@@ -78,6 +96,7 @@
   text-align: center;
 }
 .turn-me {
+  outline: none;
   position: absolute;
   inset: 0;
   z-index: 100;

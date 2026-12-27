@@ -2,6 +2,7 @@ import { catalog, pick } from './catalog';
 import type { Amount } from './catalog/types';
 import { figures, limits } from './engineering';
 import { rivals } from './presets';
+import { mostSupport } from './selwick';
 import { klasses, template } from './templates';
 import type { Company, PhoneDesign } from './types';
 
@@ -113,7 +114,10 @@ const dials: Record<DialId, DialRule> = {
   wireless: inside('wireless', catalog.wireless),
   support: {
     get: (d) => d.software.support,
-    set: (d, v) => ({ ...d, software: { support: Math.min(4, Math.max(1, Math.round(v))) } }),
+    set: (d, v) => ({
+      ...d,
+      software: { support: Math.min(mostSupport(d.year), Math.max(1, Math.round(v))) },
+    }),
   },
 };
 

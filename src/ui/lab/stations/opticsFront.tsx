@@ -5,13 +5,7 @@ import type { Selfie } from '../../../design/catalog/types';
 import type { PhoneDesign } from '../../../design/types';
 import type { Show } from '../../../three/phone/screen';
 import { patch } from '../../design/panel';
-import {
-  BackPicture,
-  levelOf,
-  SelfiePicture,
-  verdict,
-  verdicts,
-} from '../../design/pictures/parts';
+import { BackPicture, levelOf, SelfiePicture, useVerdicts } from '../../design/pictures/parts';
 import { inline } from '../../design/words';
 import { Family } from '../Family';
 import type { StationProps } from '../station';
@@ -21,6 +15,7 @@ import { paintViewfinder } from './opticsViewfinder';
 /** Nothing first, then the newest. */
 const inOrder = (a: Selfie, b: Selfie) =>
   Number(!a.quality) - Number(!b.quality) || b.year - a.year;
+const swap = (id: string) => patch('front', { selfie: id });
 const tenths = (share: number) => (share * 10).toFixed(1);
 /** You, on the screen of the phone, as its front camera sees you. */
 const mirror: Show = {
@@ -35,11 +30,7 @@ export function FrontPage({ design, edit, look }: StationProps) {
   const { body, back, camera, front, name, year } = design;
   const selfies = useMemo(() => pricedIn(catalog.selfies, year).toSorted(inOrder), [year]);
   useShow(mirror);
-  const swap = (id: string) => patch('front', { selfie: id });
-  const rules = useMemo(
-    () => verdicts(selfies, (s) => verdict(design, swap(s.id), (d) => d.front.selfie)),
-    [design, selfies],
-  );
+  const rules = useVerdicts(design, selfies, swap, (d) => d.front.selfie);
   return (
     <div className="optics-plain">
       <Family
@@ -47,8 +38,8 @@ export function FrontPage({ design, edit, look }: StationProps) {
         options={selfies}
         value={front.selfie}
         year={year}
-        disabled={(s) => rules.get(s.id)!.blocked}
-        trouble={(s) => rules.get(s.id)!.tag}
+        disabled={(s) => rules(s).blocked}
+        trouble={(s) => rules(s).tag}
         facts={(s) =>
           s.quality
             ? [

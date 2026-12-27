@@ -103,8 +103,10 @@ describe('what stands in the way', () => {
     expect(verdict(phone, hide, (d) => d.display.cutout)).toEqual({});
   });
   it('only warns when something else can give way', () => {
-    const tall = verdict(phone, patch('details', { port: 'mini' }), (d) => d.details.port);
-    const thin = patch('body', { thickness: 6 })(phone);
+    // A mini plug carries 5 W and no more, so nothing but its height is in question.
+    const slow = patch('inside', { charge: 5 })(phone);
+    const tall = verdict(slow, patch('details', { port: 'mini' }), (d) => d.details.port);
+    const thin = patch('body', { thickness: 6 })(slow);
     const mini = verdict(thin, patch('details', { port: 'mini' }), (d) => d.details.port);
     expect(tall).toEqual({});
     expect(mini.blocked).toBeUndefined();

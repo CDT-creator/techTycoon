@@ -1,4 +1,4 @@
-import { catalog, type ChoiceGroup, priceIn } from '../catalog';
+import { catalog, type ChoiceGroup, priceIn, shortageOf } from '../catalog';
 import type { Amount } from '../catalog/types';
 import type { PhoneDesign } from '../types';
 import { along, round, total } from './maths';
@@ -7,8 +7,12 @@ import { amount, choice, find } from './parts';
 import type { Figures } from './types';
 import { energy } from './typical';
 
-/** Selwick, the maker of the system, asks the same for every phone. The first year of support is in it. */
+/** What Selwick asks for each phone. The first year of support is in it. */
 const LICENCE = 8;
+/** It asks half for a phone with little memory, because such a phone gets the small version. */
+const SMALL_LICENCE = 4;
+/** Seals are glued, pressed and then tested in a tank, one phone at a time. */
+const SEALING = { none: 0, splash: 0.5, ip67: 1.6, ip68: 2.2 };
 /** Every further year of support that is promised on the box. */
 const SUPPORT_YEAR = 1;
 
@@ -98,7 +102,7 @@ export function costOf(f: Facts): Figures['cost'] {
         (details.stylus ? 5.5 : 0),
     ],
     ['Cooling and water seals', priceIn(f.cooling, year) + pay('water', inside.water)],
-    ['Selwick system licence', LICENCE],
+    ['Selwick system licence', inside.ram <= usual.ram / 2 ? SMALL_LICENCE : LICENCE],
     ['Longer support', (f.support - 1) * SUPPORT_YEAR],
     [
       'Box, charger and manual',
@@ -115,11 +119,21 @@ export function costOf(f: Facts): Figures['cost'] {
     ],
     [
       'Assembly and factory test',
-      along(year, [2007, 10.2], [2026, 13]) + f.lenses.length * 0.75 + logo,
+      along(year, [2007, 10.2], [2026, 9.4]) +
+        f.lenses.length * 0.75 +
+        SEALING[inside.water] +
+        logo,
     ],
   ];
+  const notes: Record<string, string | undefined> = {
+    Memory: shortageOf('memory', year)?.why,
+    Storage: shortageOf('storage', year)?.why,
+  };
   const rounded = lines
-    .map(([label, n]) => ({ label, amount: round(n, 2) }))
+    .map(([label, n]) => {
+      const note = notes[label];
+      return { label, amount: round(n, 2), ...(note ? { note } : {}) };
+    })
     .filter((l) => l.amount > 0);
   return { total: round(total(rounded.map((l) => l.amount)), 2), lines: rounded };
 }

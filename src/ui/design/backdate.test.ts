@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { newPhone } from '../../design/defaults';
 import { figures } from '../../design/engineering';
 import { starters } from '../../design/presets';
-import { backdate } from './backdate';
+import { backdate, tooNewFor } from './backdate';
 
 const phones = [newPhone(), ...starters.filter((s) => s.year >= 2017)];
 const YEARS = [2007, 2009, 2012, 2015, 2018, 2021, 2024];
@@ -18,6 +18,12 @@ describe('backdate', () => {
           .map((p) => `${year} ${p.title}: ${p.detail}`),
       ).toEqual([]);
     }
+  });
+  it('knows which parts nobody had yet', () => {
+    const d = newPhone({ year: 2026 });
+    expect(tooNewFor(d, 2026)).toEqual([]);
+    expect(tooNewFor(d, 2010).length).toBeGreaterThan(tooNewFor(d, 2020).length);
+    expect(tooNewFor(backdate(d, 2010), 2010)).toEqual([]);
   });
   it('leaves alone what was already there', () => {
     const d = newPhone({ year: 2026 });

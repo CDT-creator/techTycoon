@@ -7,6 +7,7 @@ import { useMedia, WIDE } from '../design/useMedia';
 import { list } from '../device/compare';
 import '../device/device.css';
 import '../device/compare.css';
+import '../device/set.css';
 import { goBack } from '../device/goBack';
 import { Lineup } from '../device/Lineup';
 import type { Side } from '../device/Photo';
@@ -86,6 +87,7 @@ function Comparison({ phones, hidden, onSwap, onRemove }: ComparisonProps) {
   const words = useMemo(() => verdict(phones), [phones]);
   return (
     <div className="compare" data-wide={wide || undefined} inert={hidden}>
+      <div className="photo-set" aria-hidden />
       <header className="compare-bar">
         <IconButton label="Go back" icon={ArrowLeft} onClick={goBack} />
         <h1>

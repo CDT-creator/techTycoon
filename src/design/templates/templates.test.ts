@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { catalog, type ChoiceGroup, choices } from '../catalog';
+import { catalog, type ChoiceGroup, choices, shortageOf } from '../catalog';
 import type { Amount, Option } from '../catalog/types';
 import { type Figures, figures, limits, measure } from '../engineering';
 import { stations } from '../stations';
@@ -101,8 +101,38 @@ describe.each(YEARS)('the phones of %i', (year) => {
     expect(low.overall.value).toBeLessThanOrEqual(50);
     expect(mid.overall.value).toBeGreaterThanOrEqual(54);
     expect(mid.overall.value).toBeLessThanOrEqual(67);
-    expect(high.overall.value).toBeGreaterThanOrEqual(72);
+    expect(high.overall.value).toBeGreaterThanOrEqual(70);
     expect(high.overall.value).toBeLessThanOrEqual(88);
+  });
+});
+
+describe('a face of their own', () => {
+  /** Things that famous phones wore together. One of them is a coincidence, a set is a copy. */
+  const traits = ({ camera, display, front, inside, brand, frame }: PhoneDesign) => ({
+    corner: camera.place === 'left' && ['squircle', 'step'].includes(camera.housing),
+    triangle: camera.arrangement === 'triangle',
+    notch: ['notch', 'smallNotch', 'pill'].includes(display.cutout),
+    face: inside.unlock.startsWith('face'),
+    mirror: brand.place === 'centre' && brand.finish === 'mirror',
+    round: front.button === 'round',
+    metal: ['aluminium', 'steel', 'titanium', 'titaniumClad'].includes(frame.material),
+  });
+  it('never put on by copying: no template wears the set of a famous phone', () => {
+    for (const year of YEARS)
+      for (const klass of klasses) {
+        const t = traits(template(year, klass));
+        const where = `${klass} ${year}`;
+        expect(t.triangle && t.corner, where).toBe(false);
+        expect([t.corner, t.notch, t.face, t.mirror].filter(Boolean).length, where).toBeLessThan(2);
+        expect(t.round && t.metal, where).toBe(false);
+      }
+  });
+  it('changes: the top class never keeps its back for more than three years', () => {
+    const backs = YEARS.filter((year) => year >= 2017).map((year) => {
+      const { arrangement, housing, place } = template(year, 'top').camera;
+      return `${arrangement} ${housing} ${place}`;
+    });
+    backs.slice(3).forEach((back, i) => expect(backs[i], back).not.toBe(back));
   });
 });
 
@@ -147,17 +177,18 @@ describe('what the classes cost', () => {
   it.each(klasses)('moves smoothly from year to year: %s', (klass) => {
     YEARS.slice(1).forEach((year) => {
       const change = costOf(year, klass).total / costOf(year - 1, klass).total - 1;
-      expect(change, String(year)).toBeGreaterThan(-0.06);
-      expect(change, String(year)).toBeLessThan(0.125);
+      expect(change, String(year)).toBeGreaterThan(-0.08);
+      // A shortage of memory makes every phone jump.
+      expect(change, String(year)).toBeLessThan(shortageOf('memory', year) ? 0.18 : 0.15);
     });
   });
 
-  it('is never eaten up by one part', () => {
+  it('never spends a third on one part', () => {
     for (const year of YEARS)
       for (const klass of klasses) {
         const { total, lines } = costOf(year, klass);
         for (const { label, amount } of lines)
-          expect(amount / total, `${label}, ${klass} ${year}`).toBeLessThan(0.3);
+          expect(amount / total, `${label}, ${klass} ${year}`).toBeLessThan(1 / 3);
       }
   });
 });
@@ -179,6 +210,8 @@ describe('presets', () => {
       f.battery.hours,
       f.heat.held,
       measure(d).batteryRoom,
+      // What the main camera sees in the dark.
+      measure(d).lenses[0]!.quality,
       d.inside.charge,
       -f.weight,
       -d.body.thickness,

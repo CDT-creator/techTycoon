@@ -80,21 +80,25 @@
   white-space: nowrap;
 }
 
-/* No room for both names: the one in use stands under this anyway. */
+/* No room for the names of the colours. The one in use stands under this anyway. */
+@container (max-width: 345px) {
+  .parts small {
+    display: none;
+  }
+}
 @container (max-width: 290px) {
   .parts {
     grid-template-columns: 84px 1fr;
+    gap: 10px;
   }
   .lab .parts button {
-    gap: 6px;
+    gap: 5px;
+    padding: 4px 6px;
     font-size: 13px;
   }
   .parts i {
-    width: 20px;
-    height: 20px;
-  }
-  .parts small {
-    display: none;
+    width: 18px;
+    height: 18px;
   }
 }
 
@@ -147,22 +151,20 @@
   font-size: 13px;
   font-weight: 600;
 }
-.paints-suits {
+/* One row to swipe, out to both edges of the panel. */
+.swatches {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
-  gap: 5px;
-}
-/* One row to swipe, where the chart is rolled up. */
-.paints-suits[data-row] {
   grid-auto-columns: 40px;
   grid-auto-flow: column;
-  grid-template-columns: none;
+  justify-content: start;
+  gap: 5px;
   margin: 0 -16px;
   padding: 4px 16px;
   overflow-x: auto;
   scrollbar-width: none;
 }
-.lab .paints-suits button {
+.lab .swatches button {
   height: 40px;
   padding: 0;
   display: grid;
@@ -173,12 +175,12 @@
   box-shadow: var(--outline);
   transition: transform 0.15s var(--ease);
 }
-.lab .paints-suits [aria-checked='true'] {
+.lab .swatches [aria-checked='true'] {
   box-shadow:
     0 0 0 2px var(--panel),
     0 0 0 4px var(--glow);
 }
-.paints-suits button:active {
+.swatches button:active {
   transform: scale(0.92);
 }
 .paints-chart {
@@ -298,21 +300,34 @@
 .idea {
   display: grid;
   grid-template-columns: 1fr auto;
-  align-items: end;
+  align-items: start;
   gap: 8px;
 }
 .lab .idea .k-btn {
+  /* As far down as the label is tall. */
+  margin-top: 29px;
   width: 48px;
   min-height: 48px;
   padding: 0;
   background: var(--panel-2);
 }
 .poster {
-  display: grid;
-  gap: 2px;
+  --lamp: calc(100% - 64px) 42%;
+  position: relative;
+  overflow: clip;
   margin: 0;
-  padding: 14px 16px 12px;
+  padding: 16px 108px 18px 16px;
   border-radius: var(--radius);
+  background: var(--tile);
+  color: var(--on-tile);
+}
+/* It stands lower than the poster ends, as phones on posters do. */
+.poster-phone {
+  position: absolute;
+  top: 9px;
+  right: 14px;
+  width: 100px;
+  aspect-ratio: 2 / 3;
 }
 .poster b {
   font-size: 27px;
@@ -321,9 +336,16 @@
   line-height: 1.1;
   overflow-wrap: anywhere;
 }
+.poster[data-long] b {
+  font-size: 20px;
+}
 .poster p {
   font-size: 14.5px;
   line-height: 1.3;
+}
+.stages {
+  display: grid;
+  gap: 5px;
 }
 .poster figcaption {
   display: flex;

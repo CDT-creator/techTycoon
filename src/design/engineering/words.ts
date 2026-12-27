@@ -4,10 +4,15 @@ import { round } from './maths';
 export const NBSP = '\u00a0';
 export const thousands = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, ',');
 export const mm = (n: number) => `${round(n, 1)}${NBSP}mm`;
+export const grams = (n: number) => `${round(n)}${NBSP}g`;
 export const mAh = (n: number) => `${thousands(n)}${NBSP}mAh`;
 export const watts = (n: number) => `${n}${NBSP}W`;
 export const percent = (n: number) => `${Math.round(n * 100)}%`;
-export const gigabytes = (n: number) => (n < 1 ? `${round(n * 1024)}${NBSP}MB` : `${n}${NBSP}GB`);
+/** "512 MB", "8 GB", "1 TB". The only place that writes an amount of memory. */
+export function gigabytes(n: number): string {
+  if (n < 1) return `${round(n * 1024)}${NBSP}MB`;
+  return n < 1024 ? `${round(n, 1)}${NBSP}GB` : `${round(n / 1024, 1)}${NBSP}TB`;
+}
 export const hoursOf = (n: number) =>
   `${Math.max(1, Math.round(n))} hour${Math.round(n) > 1 ? 's' : ''}`;
 /** A catalogue name in the middle of a sentence: "Flexible OLED" but "IPS LCD". */
@@ -29,3 +34,16 @@ export const coolingName = (c: Cooling) =>
 export function say(n: number, ...steps: [least: number, text: string][]): string {
   return (steps.find(([least]) => n >= least) ?? steps[steps.length - 1]!)[1];
 }
+
+const INCH = 25.4;
+const OUNCE = 28.35;
+/**
+ * The same sentence for a player who reads inches and ounces. Every length and weight in these
+ * rules is written as a number, a space that does not break and its unit, so they can be found.
+ */
+export const imperial = (text: string) =>
+  text.replace(/(\d+(?:\.\d+)?)\u00a0(mm|g)\b/g, (_, n: string, unit: string) =>
+    unit === 'g'
+      ? `${round(Number(n) / OUNCE, 1)}${NBSP}oz`
+      : `${round(Number(n) / INCH, 2)}${NBSP}in`,
+  );

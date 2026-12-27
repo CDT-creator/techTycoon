@@ -1,15 +1,16 @@
-import { Check, LayoutGrid, type LucideIcon, Pipette } from 'lucide-react';
+import { LayoutGrid, type LucideIcon, Pipette } from 'lucide-react';
 import { type CSSProperties, memo, type PointerEvent, useMemo, useRef, useState } from 'react';
 import { boxOf, point } from '../../../app/turn';
 import { sound } from '../../../audio';
 import { catalog } from '../../../design/catalog';
-import type { NamedColour } from '../../../design/catalog/types';
 import type { Hex } from '../../../design/types';
 import { named } from '../../design/paint';
-import { ColourPicker, Icon, onColour } from '../../kit';
+import { ColourPicker, Icon } from '../../kit';
 import { recent } from '../../kit/recent';
-import { groupKeys, useStable } from '../../kit/shared';
+import { useStable } from '../../kit/shared';
+import { trialNow } from '../trying';
 import { chartOf, ROWS } from './brandChart';
+import { paintOf, Swatches } from './brandSwatches';
 
 interface PaintsProps {
   label: string;
@@ -26,8 +27,6 @@ const COLUMNS = Math.ceil(CHART.length / ROWS);
 const NAMES = new Map(catalog.colours.map((c) => [c.hex, c.name]));
 export const colourName = (hex: Hex) => NAMES.get(hex) ?? 'Your own';
 
-const tile = (hex: Hex) => ({ '--tile': hex, '--on-tile': onColour(hex) }) as CSSProperties;
-
 /** Colours that suit, then the whole chart to run a finger over, then anything at all. */
 export function Paints({ label, suits, value, onChange, rolled = false }: PaintsProps) {
   const [mixing, setMixing] = useState(false);
@@ -35,11 +34,6 @@ export function Paints({ label, suits, value, onChange, rolled = false }: Paints
   const few = useMemo(() => named(suits, value).slice(0, 18), [suits, value]);
   const change = useStable(onChange);
   const settle = useStable((hex: Hex) => recent.add(hex));
-  const pick = useStable((hex: Hex) => {
-    sound('pick');
-    change(hex);
-    settle(hex);
-  });
   return (
     <div className="paints">
       <div className="paints-top" data-rolled={rolled || undefined}>
@@ -49,23 +43,17 @@ export function Paints({ label, suits, value, onChange, rolled = false }: Paints
         <Opener icon={Pipette} label="Mix" open={mixing} onOpen={setMixing} />
       </div>
       {mixing && <ColourPicker value={value} onChange={change} onDone={settle} />}
-      <div
-        className="paints-suits"
-        data-row={rolled || undefined}
-        role="radiogroup"
-        aria-label={label}
-        onKeyDown={groupKeys}
-      >
-        {few.map((c, i) => (
-          <Tile
-            key={c.hex}
-            colour={c}
-            on={c.hex === value}
-            tabIndex={c.hex === value || i === 0 ? 0 : -1}
-            onPick={pick}
-          />
-        ))}
-      </div>
+      <Swatches
+        label={label}
+        colours={few}
+        value={value}
+        onPick={(hex) => {
+          sound('pick');
+          change(hex);
+          // Trying a colour on is not using it.
+          if (!trialNow()) settle(hex);
+        }}
+      />
       {chart && <Chart value={value} onChange={change} onDone={settle} />}
     </div>
   );
@@ -91,30 +79,6 @@ function Opener(p: {
     </button>
   );
 }
-
-const Tile = memo(function Tile(p: {
-  colour: NamedColour;
-  on: boolean;
-  tabIndex: number;
-  onPick(hex: Hex): void;
-}) {
-  const { hex, name } = p.colour;
-  return (
-    <button
-      type="button"
-      data-item
-      role="radio"
-      aria-checked={p.on}
-      aria-label={name}
-      title={name}
-      tabIndex={p.tabIndex}
-      style={tile(hex)}
-      onClick={() => p.onPick(hex)}
-    >
-      {p.on && <Icon of={Check} size={18} />}
-    </button>
-  );
-});
 
 interface ChartProps {
   value: Hex;
@@ -185,7 +149,7 @@ const Chart = memo(function Chart({ value, onChange, onDone }: ChartProps) {
       }}
     >
       {CHART.map((c, i) => (
-        <i key={c.hex} style={tile(c.hex)} data-on={i === at || undefined} />
+        <i key={c.hex} style={paintOf(c.hex)} data-on={i === at || undefined} />
       ))}
     </div>
   );

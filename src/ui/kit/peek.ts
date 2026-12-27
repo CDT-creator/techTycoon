@@ -1,4 +1,5 @@
 import { createContext, type PointerEvent, useContext, useEffect, useRef } from 'react';
+import { useStable } from './shared';
 
 /**
  * Rest a finger (or a mouse) on a choice to see what it would do, without making
@@ -15,17 +16,22 @@ export const RestingContext = createContext<((id: string | null) => void) | null
 
 const TOUCH = 340;
 const MOUSE = 160;
-/** A click this soon after a finger's rest belongs to the rest. */
-const AFTER = 500;
 
 export function usePeek(action: () => void, id?: string) {
   const peek = useContext(PeekContext);
   const resting = useContext(RestingContext);
-  const state = useRef({ timer: 0, on: false, finger: false, rested: -AFTER });
-  useEffect(() => {
+  const state = useRef({ timer: 0, on: false, finger: false, rested: false });
+  const end = useStable(() => {
     const s = state.current;
-    return () => clearTimeout(s.timer);
-  }, []);
+    clearTimeout(s.timer);
+    if (!s.on) return;
+    s.on = false;
+    s.rested = s.finger;
+    peek?.stop();
+    resting?.(null);
+  });
+  // A choice can disappear from under a finger, for example when a key opens another page.
+  useEffect(() => end, [end]);
   if (!peek) return {};
   const begin = (wait: number) => {
     clearTimeout(state.current.timer);
@@ -35,17 +41,11 @@ export function usePeek(action: () => void, id?: string) {
       if (id) resting?.(id);
     }, wait);
   };
-  const end = () => {
-    clearTimeout(state.current.timer);
-    if (!state.current.on) return;
-    state.current.on = false;
-    if (state.current.finger) state.current.rested = performance.now();
-    peek.stop();
-    resting?.(null);
-  };
   return {
     onPointerDown: (e: PointerEvent) => {
       state.current.finger = e.pointerType !== 'mouse';
+      // Only the click of the rest itself is skipped. The next tap is an answer, however soon.
+      state.current.rested = false;
       if (state.current.finger) begin(TOUCH);
     },
     onPointerEnter: (e: PointerEvent) => e.pointerType === 'mouse' && begin(MOUSE),
@@ -54,6 +54,6 @@ export function usePeek(action: () => void, id?: string) {
     onPointerLeave: end,
     onContextMenu: (e: { preventDefault(): void }) => e.preventDefault(),
     /** A long rest was a question, not an answer. A mouse always answers. */
-    skipClick: () => performance.now() - state.current.rested < AFTER,
+    skipClick: () => state.current.rested,
   };
 }

@@ -1,4 +1,6 @@
+import { X } from 'lucide-react';
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import { IconButton } from './IconButton';
 
 export interface ToastMessage {
   text: string;
@@ -14,10 +16,19 @@ const show = (next: typeof current) => {
   watchers.forEach((fn) => fn());
 };
 
-/** Show a short message. A new one takes the place of the last. */
-export function toast(message: ToastMessage) {
-  show({ ...message, id: ++count });
+/**
+ * Show a short message. A new one takes the place of the last. Returns what takes
+ * it back, for when it is no longer true.
+ */
+export function toast(message: ToastMessage): () => void {
+  const id = ++count;
+  show({ ...message, id });
+  return () => close(id);
 }
+const close = (id: number) => current?.id === id && show(null);
+
+/** A message belongs to the screen it was said on, and so does its button. */
+export const clearToast = () => current && show(null);
 
 /** Put this once, near the top of the app. */
 export function ToastHost() {
@@ -39,9 +50,8 @@ function Toast({ id, text, action }: ToastMessage & { id: number }) {
   const [paused, setPaused] = useState(false);
   useEffect(() => {
     if (paused) return undefined;
-    const close = () => current?.id === id && show(null);
     // Longer when there is something to press.
-    const timer = setTimeout(close, action ? 8000 : 4000);
+    const timer = setTimeout(() => close(id), action ? 8000 : 4000);
     return () => clearTimeout(timer);
   }, [paused, id, action]);
   return (
@@ -52,18 +62,22 @@ function Toast({ id, text, action }: ToastMessage & { id: number }) {
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
-      <span>{text}</span>
-      {action && (
-        <button
-          type="button"
-          onClick={() => {
-            action.run();
-            show(null);
-          }}
-        >
-          {action.label}
-        </button>
-      )}
+      <div>
+        <span>{text}</span>
+        {action && (
+          <button
+            type="button"
+            onClick={() => {
+              // First, because the button may have something new to say.
+              close(id);
+              action.run();
+            }}
+          >
+            {action.label}
+          </button>
+        )}
+      </div>
+      <IconButton label="Close this message" icon={X} onClick={() => close(id)} />
     </div>
   );
 }

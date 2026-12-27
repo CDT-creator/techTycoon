@@ -8,8 +8,11 @@ import {
   useLayoutEffect,
   useRef,
 } from 'react';
+import { calmMotion } from '../../app/motion';
 import { boxOf } from '../../app/turn';
 import { nextInGroup } from './group';
+
+export { calmMotion };
 
 export const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(' ');
 
@@ -26,8 +29,6 @@ export function useStable<A extends unknown[], R>(fn: (...args: A) => R): (...ar
   });
   return useCallback((...args: A) => latest.current(...args), []);
 }
-
-export const calmMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
  * Pictures are usually written inline, so a new element arrives on every render.
@@ -71,6 +72,16 @@ export function groupKeys(e: KeyboardEvent<HTMLElement>, press = true) {
   if (press && next.getAttribute('aria-disabled') !== 'true') next.click();
 }
 
+/**
+ * When what had the focus is gone, keys and screen readers would start again at the
+ * top of the page. This puts them at the heading of what has come instead.
+ */
+export function focusIfLost(heading: HTMLElement) {
+  if (document.activeElement && document.activeElement !== document.body) return;
+  heading.tabIndex = -1;
+  heading.focus({ preventScroll: true });
+}
+
 /** Marks a sideways scroller with `data-more` so its cut-off edges can fade. */
 export function useEdges(ref: RefObject<HTMLElement | null>) {
   useEffect(() => {
@@ -99,8 +110,11 @@ export function centreIn(scroller: HTMLElement, item: HTMLElement, smooth: boole
   scroller.scrollTo({ left, behavior: smooth && !calmMotion() ? 'smooth' : 'instant' });
 }
 
-/** Scroll the nearest panel, and only that, until an item sits in the middle of it. */
-export function reveal(item: HTMLElement) {
+/**
+ * Scroll the nearest panel, and only that, until an item is in sight: in the middle
+ * of it, or from its top when it is taller than the panel.
+ */
+export function reveal(item: HTMLElement, smooth = false) {
   let panel = item.parentElement;
   while (panel && !/auto|scroll|hidden/.test(getComputedStyle(panel).overflowY)) {
     panel = panel.parentElement;
@@ -109,5 +123,9 @@ export function reveal(item: HTMLElement) {
   const box = boxOf(panel);
   const at = boxOf(item);
   if (at.top >= box.top && at.bottom <= box.top + panel.clientHeight) return;
-  panel.scrollTop += at.top - box.top - (panel.clientHeight - at.height) / 2;
+  const spare = Math.max(0, panel.clientHeight - at.height);
+  panel.scrollTo({
+    top: panel.scrollTop + at.top - box.top - spare / 2,
+    behavior: smooth && !calmMotion() ? 'smooth' : 'instant',
+  });
 }

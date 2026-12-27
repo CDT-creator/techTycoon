@@ -58,7 +58,7 @@ export const modems: Modem[] = [
   {
     id: '4gBasic',
     name: '4G basic',
-    blurb: 'All most people need, for a budget price. Buyers may miss 5G.',
+    blurb: 'Maps, music and messages for a budget price. Slow where many people share it.',
     year: 2018,
     cost: 5.5,
     generation: 3.9,
@@ -67,7 +67,7 @@ export const modems: Modem[] = [
   {
     id: '5gFirst',
     name: 'Early 5G',
-    blurb: 'First with the new network. Runs hot, uses power and covers few cities.',
+    blurb: 'The first try at a new network. Runs hot, and drinks power looking for a mast.',
     year: 2019,
     cost: 28,
     generation: 5,
@@ -112,7 +112,7 @@ export const modems: Modem[] = [
   {
     id: '5gPlus',
     name: '5G+',
-    blurb: 'Quicker replies and lower power. Only the newest networks support it.',
+    blurb: 'Quicker replies and lower power. Not every network has caught up with it.',
     year: 2024,
     cost: 16,
     generation: 5.5,

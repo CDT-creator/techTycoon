@@ -1,5 +1,5 @@
 import { ArrowRight } from 'lucide-react';
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { sound } from '../../audio';
 import { type StationId, stationBy, stationOf, stations } from '../../design/stations';
 import type { PhoneDesign } from '../../design/types';
@@ -8,10 +8,12 @@ import { figuresOf } from '../design/figures';
 import type { EditPhone } from '../design/panel';
 import { Advice, serious } from '../design/pictures/parts';
 import { Icon } from '../kit';
-import { groupKeys } from '../kit/shared';
+import { focusIfLost, groupKeys } from '../kit/shared';
+import { AimLine } from './AimLine';
 import { setDepth, setPage, useLeft } from './depths';
 import { objects } from './objects';
 import { Presets } from './Presets';
+import { ScoreSums } from './ScoreSums';
 import type { Depth } from './station';
 import type { PlaceId } from './StationRail';
 import { stationViews } from './stations';
@@ -37,11 +39,14 @@ export function StationPanel({ id, design, edit, look, goTo }: StationPanelProps
   const depth = useLeft((s) => s.depth[id] ?? 'detailed');
   const pageId = useLeft((s) => s.page[id]);
   const page = pages.find((p) => p.id === pageId) ?? pages[0]!;
+  const heading = useRef<HTMLHeadingElement>(null);
   const body = useRef<HTMLDivElement>(null);
   // A page opens at its top, wherever the last one was scrolled to.
   useLayoutEffect(() => {
     body.current!.scrollTop = 0;
   }, [page.id, depth]);
+  // The button that led here has gone with the last bench.
+  useEffect(() => focusIfLost(heading.current!), []);
 
   const troubles = figuresOf(design).problems.filter(
     (p) => serious(p) && stationOf(p.group, p.title) === id,
@@ -51,7 +56,7 @@ export function StationPanel({ id, design, edit, look, goTo }: StationPanelProps
   return (
     <section id="lab-panel" className="lab-side" role="tabpanel" aria-label={name}>
       <header className="lab-side-top">
-        <h2>{name}</h2>
+        <h2 ref={heading}>{name}</h2>
         <div
           className="lab-depth"
           role="radiogroup"
@@ -75,6 +80,7 @@ export function StationPanel({ id, design, edit, look, goTo }: StationPanelProps
             </button>
           ))}
         </div>
+        <AimLine station={id} design={design} />
       </header>
       {depth !== 'simple' && pages.length > 1 && (
         <div
@@ -109,6 +115,7 @@ export function StationPanel({ id, design, edit, look, goTo }: StationPanelProps
         ) : (
           <Page key={page.id} design={design} edit={edit} look={look} expert={depth === 'expert'} />
         )}
+        {depth === 'expert' && <ScoreSums station={id} design={design} />}
         <button type="button" className="lab-next" onClick={() => goTo(after?.id ?? 'sheet')}>
           <img src={objects[after?.id ?? 'sheet']} alt="" />
           <span>

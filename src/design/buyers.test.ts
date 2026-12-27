@@ -2,15 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { buyerBy, buyers, fitOf, marketOf, peopleIn, wishesOf } from './buyers';
 import { figures, type ScoreId } from './engineering';
 import { klasses, template } from './templates';
-import type { PhoneDesign } from './types';
+import { rivals, starters } from './presets';
+import type { BuyerId, PhoneDesign } from './types';
 import { YEARS } from './years';
 
 const scoresOf = (d: PhoneDesign) =>
   Object.fromEntries(
     Object.entries(figures(d).scores).map(([id, score]) => [id, score.value]),
   ) as Record<ScoreId, number>;
-const fit = (d: PhoneDesign, id: (typeof buyers)[number]['id']) =>
-  fitOf(scoresOf(d), id, d.year).value;
+const fullFit = (d: PhoneDesign, id: BuyerId) =>
+  fitOf(scoresOf(d), id, d.year, figures(d).tastes[id]);
+const fit = (d: PhoneDesign, id: BuyerId) => fullFit(d, id).exact;
 
 describe('the five groups', () => {
   it('have a face, a wish and weights that add up to 1', () => {
@@ -167,16 +169,68 @@ describe('phones and the people they are for', () => {
 
   it('gives each group a class of phone that suits it, in every year', () => {
     for (const year of YEARS) {
-      const of = (klass: (typeof klasses)[number], id: (typeof buyers)[number]['id']) =>
-        fit(template(year, klass), id);
+      const of = (klass: (typeof klasses)[number], id: BuyerId) => fit(template(year, klass), id);
       expect(of('middle', 'everyday'), `everyday ${year}`).toBeGreaterThanOrEqual(2.1);
-      expect(of('entry', 'students'), `students ${year}`).toBeGreaterThanOrEqual(1.9);
+      expect(of('entry', 'students'), `students ${year}`).toBeGreaterThanOrEqual(2.3);
       for (const id of ['creators', 'power', 'business'] as const) {
         expect(of('top', id), `${id} ${year}`).toBeGreaterThanOrEqual(2.6);
         expect(of('top', id), `${id} ${year}`).toBeGreaterThan(of('middle', id));
       }
       expect(of('middle', 'creators'), `creators ${year}`).toBeLessThan(2);
+      // The dearest phone in the shop is not a phone for Mina, however good it is.
+      expect(of('top', 'students'), `students ${year}`).toBeLessThan(of('entry', 'students'));
     }
+  });
+
+  it('suits a phone best to the people it was made for', () => {
+    const ready = [...starters, ...rivals.map((r) => r.design)];
+    const hits = ready.filter((d) => {
+      const all = buyers.map((b) => fit(d, b.id));
+      return fit(d, d.aim) >= Math.max(...all) - 0.1;
+    });
+    expect(hits.length / ready.length).toBeGreaterThanOrEqual(0.75);
+    // Every group is somebody's favourite customer.
+    expect(new Set(hits.map((d) => d.aim)).size).toBe(5);
+  });
+
+  it('asks each group about different things, and says why in its own words', () => {
+    const phone = template(2016, 'middle');
+    const gain = (id: BuyerId, change: (d: PhoneDesign) => PhoneDesign) =>
+      fit(change(phone), id) - fit(phone, id);
+    const pen = (d: PhoneDesign) => ({ ...d, details: { ...d.details, stylus: true } });
+    const socket = (d: PhoneDesign) => ({ ...d, details: { ...d.details, headphone: false } });
+    const promise = (d: PhoneDesign) => ({ ...d, software: { support: 4 } });
+    expect(gain('creators', pen)).toBeGreaterThan(gain('business', pen));
+    expect(gain('students', socket)).toBeLessThan(gain('everyday', socket));
+    expect(gain('business', promise)).toBeGreaterThan(gain('business', pen));
+    for (const d of [...starters, ...rivals.map((r) => r.design)])
+      for (const { id } of buyers) {
+        const { tastes } = fullFit(d, id);
+        expect(new Set(tastes.map((t) => t.text)).size).toBe(tastes.length);
+        for (const { text, effect } of tastes) {
+          expect(text).toMatch(/^[A-Z].+\.$/);
+          expect(Math.abs(effect)).toBeLessThanOrEqual(1.2);
+        }
+      }
+  });
+
+  it('leaves clear plastic to Students, who save by it, and to nobody who looks closely', () => {
+    for (const year of [2007, 2012]) {
+      const glass = template(year, 'middle');
+      const plastic = { ...glass, display: { ...glass.display, glass: 'acrylic' } };
+      const gain = (id: BuyerId) => fit(plastic, id) - fit(glass, id);
+      expect(gain('students'), String(year)).toBeGreaterThan(-0.05);
+      expect(gain('business'), String(year)).toBeLessThan(-0.05);
+      expect(gain('creators'), String(year)).toBeLessThan(-0.2);
+    }
+  });
+
+  it('is not bothered about the price while a phone can be sold for what a group has', () => {
+    const d = template(2007, 'middle');
+    expect(fullFit(d, 'everyday').tastes).toEqual([]);
+    const dear = fullFit(template(2026, 'top'), 'students').tastes[0]!;
+    expect(dear.effect).toBeCloseTo(-1.2, 5);
+    expect(dear.text).toMatch(/^It has to sell for \$[\d,]+, and they stop at \$\d+\.$/);
   });
 
   it('rewards a long promise of support, most of all from Business', () => {
@@ -185,11 +239,7 @@ describe('phones and the people they are for', () => {
     const extras = [1, 2, 3, 4].map((n) => scoresOf(promised(n)).extras);
     expect(extras).toEqual(extras.toSorted((a, b) => a - b));
     expect(extras[3]! - extras[0]!).toBeGreaterThanOrEqual(8);
-    const gain = (id: (typeof buyers)[number]['id']) => {
-      const total = (d: PhoneDesign) =>
-        fitOf(scoresOf(d), id, d.year).lines.reduce((sum, l) => sum + l.effect, 0);
-      return total(promised(4)) - total(promised(1));
-    };
+    const gain = (id: BuyerId) => fit(promised(4), id) - fit(promised(1), id);
     for (const { id } of buyers.filter((b) => b.id !== 'business'))
       expect(gain('business'), id).toBeGreaterThan(gain(id));
     const costs = [1, 2, 3, 4].map((n) => figures(promised(n)).cost.total);

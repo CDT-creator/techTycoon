@@ -15,7 +15,7 @@ import { StationLink } from './StationLink';
 import { useAim } from './useAim';
 
 /** Seven scores beside what the buyers want, and the one that lets them down most. */
-export function Buyers({ design, goTo }: SheetProps) {
+export function Buyers({ design, edit, goTo }: SheetProps) {
   const { ask, dialog } = useAim(design);
   const [open, setOpen] = useState<ScoreId | null>(null);
   const { value, lines } = fitFor(design, design.aim);
@@ -63,7 +63,7 @@ export function Buyers({ design, goTo }: SheetProps) {
         </span>
         <span>Thick bars count most</span>
       </p>
-      <WeakSpot lines={ranked} fit={value} {...{ design, goTo }} />
+      <WeakSpot lines={ranked} fit={value} {...{ design, edit, goTo }} />
       <p className="flight-note">
         This is not a review score, and there cannot be one yet. Fit is only one part of it. The
         rest needs a tested phone and a price, and {design.name} has neither.
@@ -102,7 +102,7 @@ function Score({ line, open, onToggle }: { line: FitLine; open: boolean; onToggl
   );
 }
 
-interface WeakSpotProps extends Pick<SheetProps, 'design' | 'goTo'> {
+interface WeakSpotProps extends SheetProps {
   lines: FitLine[];
   fit: number;
 }
@@ -110,7 +110,7 @@ interface WeakSpotProps extends Pick<SheetProps, 'design' | 'goTo'> {
 /** Above a wish by more than this, nobody notices. */
 const LOST_ON_THEM = 20;
 
-function WeakSpot({ lines, fit, design, goTo }: WeakSpotProps) {
+function WeakSpot({ lines, fit, design, edit, goTo }: WeakSpotProps) {
   const units = useUnits();
   const worst = lines.reduce((a, b) => (b.effect < a.effect ? b : a));
   const [help] = useMemo(() => raises(worst.score, design, units), [worst.score, design, units]);
@@ -144,7 +144,7 @@ function WeakSpot({ lines, fit, design, goTo }: WeakSpotProps) {
         They hope for {worst.wanted} and get {worst.ours}. It counts for {percent(worst.weight)} of
         their choice, so it takes {Math.abs(worst.effect).toFixed(1)} off the fit.
       </p>
-      {help && <HelpLine help={help} design={design} />}
+      {help && <HelpLine {...{ help, design, edit }} />}
       {spare}
     </div>
   );

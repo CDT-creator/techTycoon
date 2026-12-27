@@ -13,7 +13,7 @@ export function Tag({ design, small }: TagProps) {
   const signed = design.stage === 'locked';
   return (
     <span className="garage-tag" data-small={small || undefined}>
-      <b>{design.name}</b>
+      <b dir="auto">{design.name}</b>
       <span className="figure">
         {!small && `${design.year}, `}
         {signed ? 'signed off' : 'draft'}

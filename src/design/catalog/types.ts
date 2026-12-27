@@ -39,7 +39,7 @@ export interface Panel extends Option {
   power: number;
   maxRefresh: number;
   maxBrightness: number;
-  /** Can bend at the edges and hide a camera or fingerprint reader. */
+  /** Can bend at the edges and hide a camera. */
   flexible: boolean;
 }
 export interface Resolution extends Option {

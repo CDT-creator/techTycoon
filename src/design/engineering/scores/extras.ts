@@ -3,6 +3,7 @@ import { along, total } from '../maths';
 import type { Facts } from '../measure';
 import type { Score } from '../types';
 import { say } from '../words';
+import { keysOf, portOf } from './habits';
 import { type Points, tally } from './tally';
 
 const UNLOCK: Record<PhoneDesign['inside']['unlock'], Points> = {
@@ -13,13 +14,6 @@ const UNLOCK: Record<PhoneDesign['inside']['unlock'], Points> = {
   underScreen: [13, 'It reads your fingerprint through the screen.'],
   face: [14, 'It opens as soon as you look at it.'],
   faceAndUnder: [17, 'It opens with a face or a fingerprint, whichever is easier.'],
-};
-const KEYS: Record<PhoneDesign['details']['sideKey'], Points> = {
-  none: [0, ''],
-  mute: [4, 'The mute switch works without looking.'],
-  action: [4, 'The action key opens whatever you choose.'],
-  camera: [4, 'It has a proper camera key.'],
-  both: [6, 'There is a key for the camera and another for anything you like.'],
 };
 /** What each thing in the box is worth to a buyer. */
 const GIFTS: Record<string, number> = {
@@ -54,12 +48,13 @@ const signalOf = (f: Facts) =>
   (1 - f.back.radio) * 0.5 -
   (f.frame.radio < 0.5 ? (f.d.details.antennaLines ? 0.05 : 0.3) : 0);
 
+const COUNTS = ['Two', 'Three', 'Four', 'Five', 'Six', 'Seven'];
 /** What the promise of new versions and repairs to the system is worth. Companies ask for it first. */
 function supportOf({ support, usual, year }: Facts): Points {
   const more = support - usual.support;
-  const time = support === 1 ? 'One year' : `${['Two', 'Three', 'Four'][support - 2]!} years`;
+  const time = support === 1 ? 'One year' : `${COUNTS[support - 2]!} years`;
   return [
-    along(more, [-2, -6], [-1, -3], [0, 0], [1, 4], [2, 7], [3, 9]),
+    along(more, [-4, -10], [-2, -6], [-1, -3], [0, 0], [1, 4], [2, 7], [3, 9]),
     say(
       more,
       [
@@ -97,18 +92,21 @@ function boxOf(f: Facts): Points {
 export function extrasScore(f: Facts): Score {
   const { d, year, modem, usual } = f;
   const { speakers, haptics, unlock, nfc, infrared } = d.inside;
-  const { headphone, sideKey, stylus } = d.details;
-  const socket = headphone ? along(year, [2015, 4], [2018, 6]) : along(year, [2015, -7], [2019, 0]);
+  const { headphone, simTray, stylus } = d.details;
+  const socket = headphone
+    ? along(year, [2015, 4], [2018, 5], [2024, 2])
+    : along(year, [2015, -7], [2019, 0]);
   const loud = {
-    mono: along(year, [2007, 14], [2012, 12], [2018, 6], [2026, 2]),
-    stereo: along(year, [2012, 20], [2020, 15], [2026, 14]),
-    quad: 21,
+    mono: along(year, [2007, 11], [2012, 11], [2018, 6], [2026, 2]),
+    stereo: along(year, [2012, 19], [2020, 13], [2026, 11]),
+    quad: 18,
   }[speakers];
   const voices = { mono: 'One speaker', stereo: 'Stereo speakers', quad: 'Four speakers' }[
     speakers
   ];
   const signal = signalOf(f);
-  const [keyPoints, keyText] = KEYS[sideKey];
+  // A remote control was a party trick until every television had an app.
+  const remote = infrared ? along(year, [2018, 3], [2021, 1]) : 0;
   const [unlockPoints, unlockText] = UNLOCK[unlock];
   const reach = modem.generation - usual.generation;
   return tally([
@@ -124,29 +122,34 @@ export function extrasScore(f: Facts): Score {
     ],
     {
       none: [0, 'It cannot buzz, so silent mode means missed calls.'],
-      basic: [along(year, [2007, 9], [2016, 5], [2026, 2]), 'The buzz is loud and simple.'],
+      basic: [along(year, [2007, 7], [2016, 5], [2026, 2]), 'The buzz is loud and simple.'],
       precise: [10, 'Typing feels crisp, with a precise tap for each key.'],
     }[haptics] as Points,
     unlock === 'pin'
-      ? [along(year, [2007, 8], [2013, 7], [2016, 1], [2026, -4]), unlockText]
+      ? [along(year, [2007, 7], [2013, 7], [2016, 1], [2026, -4]), unlockText]
       : [unlockPoints, unlockText],
     nfc
       ? [
-          along(year, [2007, 4], [2014, 8]) + (infrared ? 3 : 0),
+          along(year, [2007, 4], [2014, 8]) + remote,
           infrared ? 'It pays in shops and works as a remote control.' : 'It can pay in shops.',
         ]
       : [
-          along(year, [2014, 0], [2020, -5]) + (infrared ? 3 : 0),
+          along(year, [2014, 0], [2020, -5]) + remote,
           infrared
             ? 'It works as a remote control, but cannot pay in shops.'
             : 'It cannot pay in shops.',
         ],
-    [
-      keyPoints + (stylus ? 9 : 0),
-      stylus
-        ? 'The stylus is there for notes and drawing.'
-        : keyText || 'There are no extra keys for shortcuts.',
-    ],
+    keysOf(f),
+    stylus &&
+      (f.glass.id === 'paperGlass'
+        ? [14, 'The stylus writes on glass that feels like paper.']
+        : [9, 'The stylus is there for notes and drawing.']),
+    portOf(f),
+    year >= 2018 &&
+      simTray && [
+        along(year, [2018, 3], [2024, 0]),
+        'A SIM card goes in and out, which travellers still ask for.',
+      ],
     [
       along(reach, [-2, -6], [-1, 2], [0, 11], [0.5, 14], [1, 15]) - (1 - signal) * 16,
       signal < 0.72

@@ -22,17 +22,21 @@ const usualLines = {
   front: [[2007, 0.48], [2010, 0.56], [2013, 0.66], [2016, 0.71], [2019, 0.85], [2022, 0.89], [2026, 0.92]],
   feel: [[2007, 0.34], [2012, 0.38], [2016, 0.68], [2019, 0.76], [2026, 0.8]],
   /** Years of support people are used to. */
-  support: [[2007, 1], [2012, 1.6], [2020, 2.6], [2026, 3]],
+  support: [[2007, 1], [2012, 1.6], [2020, 3], [2023, 4], [2025, 5], [2026, 5.5]],
   toughness: [[2007, 0.56], [2012, 0.52], [2018, 0.5], [2026, 0.56]],
   /** Average watts in mixed use. */
   screenDrain: [[2007, 0.2], [2013, 0.33], [2016, 0.38], [2019, 0.46], [2022, 0.55], [2026, 0.62]],
   chipDrain: [[2007, 0.4], [2013, 0.36], [2019, 0.32], [2026, 0.33]],
+  /** Watts at full load of a chip that nobody calls hungry or frugal. */
+  chipPower: [[2007, 0.6], [2010, 0.95], [2013, 1.7], [2016, 2.8], [2019, 3.5], [2022, 4.4], [2026, 6]],
   radioDrain: [[2007, 0.23], [2013, 0.22], [2019, 0.21], [2026, 0.21]],
 } satisfies Record<string, Curve>;
 
 /** Everything else that is always on: touch, sensors, sound. Watts. */
 export const REST = 0.11;
 export const VOLTS = 3.82;
+/** Under this share of the usual hours of use, a phone does not last from morning to night. */
+export const ENOUGH = 0.72;
 /** Watt-hours a battery really gives out. */
 export const energy = (mAh: number) => (mAh * VOLTS * 0.94) / 1000;
 
@@ -69,11 +73,14 @@ function describeYear(year: number) {
       year,
       (l) => l.quality,
     );
+  const hours = energy(line.battery) / (line.screenDrain + line.chipDrain + line.radioDrain + REST);
   return {
     year,
     ...line,
     slow: { pace: slowest(year, paceOf), graphics: slowest(year, (c) => c.graphics) },
-    hours: energy(line.battery) / (line.screenDrain + line.chipDrain + line.radioDrain + REST),
+    hours,
+    /** Hours of use people get through between two nights. Better batteries are soon used up. */
+    day: hours * ENOUGH,
     best: {
       single: best(catalog.chips, year, (c) => c.single),
       multi: best(catalog.chips, year, (c) => c.multi),
@@ -84,6 +91,11 @@ function describeYear(year: number) {
         catalog.lenses.filter((l) => l.type === 'wide' && l.depth <= ORDINARY_DEPTH),
         year,
         (l) => l.quality,
+      ),
+      megapixels: best(
+        catalog.lenses.filter((l) => l.type === 'wide' && l.depth <= ORDINARY_DEPTH),
+        year,
+        (l) => l.megapixels,
       ),
       ultrawide: lens('ultrawide'),
       zoom: best(zooms, year, (l) => l.quality),

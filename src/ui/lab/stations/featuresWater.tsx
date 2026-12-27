@@ -8,7 +8,7 @@ import { Family } from '../Family';
 import type { StationProps } from '../station';
 import { useTrial } from './coreTrial';
 import { Buyers } from './featuresBuyers';
-import { useGroup } from './featuresParts';
+import { Only, useGroup } from './featuresParts';
 import { Tank } from './featuresTank';
 
 type Water = PhoneDesign['inside']['water'];
@@ -29,31 +29,33 @@ export function WaterPage({ design, edit, look }: StationProps) {
   return (
     <PeekContext value={trial.peek}>
       <Tank design={trial.shown} />
-      <Family
-        label="Water resistance"
-        options={group.newest}
-        value={inside.water}
-        year={year}
-        disabled={group.blocked}
-        trouble={group.trouble}
-        facts={(o) => [group.room(o)]}
-        onPick={(o) => {
-          trial.edit(
-            sealed(o.id),
-            'inside.water',
-            `Chose how ${name} copes with water: ${inline(o.name)}`,
-          );
-          look('bottom');
-        }}
-        fill
-        picture={(o) => <WaterPicture kind={o.id as Water} body={body} back={back.colour} />}
-      />
-      <Buyers
-        title="Points it wins, against no seals"
-        before={sealed('none')(design)}
-        after={trial.shown}
-      />
-      <Ways design={design} />
+      {group.only ? (
+        <Only option={group.only} group="water" year={year} />
+      ) : (
+        <>
+          <Family
+            label="Water resistance"
+            options={group.options.toReversed()}
+            value={inside.water}
+            year={year}
+            disabled={group.blocked}
+            trouble={group.trouble}
+            facts={group.bill}
+            onPick={(o) => {
+              trial.edit(
+                sealed(o.id),
+                'inside.water',
+                `Chose how ${name} copes with water: ${inline(o.name)}`,
+              );
+              look('bottom');
+            }}
+            fill
+            picture={(o) => <WaterPicture kind={o.id as Water} body={body} back={back.colour} />}
+          />
+          <Buyers against="no seals" before={sealed('none')(design)} after={trial.shown} />
+          <Ways design={design} />
+        </>
+      )}
     </PeekContext>
   );
 }

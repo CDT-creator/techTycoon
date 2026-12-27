@@ -4,7 +4,7 @@ import { catalog, pick, pricedIn } from '../../../design/catalog';
 import type { Panel } from '../../../design/catalog/types';
 import type { PhoneDesign } from '../../../design/types';
 import { factsOf } from '../../design/figures';
-import { PanelPicture, verdict, verdicts } from '../../design/pictures/parts';
+import { PanelPicture, useVerdicts } from '../../design/pictures/parts';
 import { inline } from '../../design/words';
 import { measure } from '../../kit';
 import { Family } from '../Family';
@@ -22,21 +22,19 @@ const percent = (share: number) => `${Math.round(share * 100)}%`;
 /** Newest first, with the two kinds apart. */
 const byYear = (a: Panel, b: Panel) => b.year - a.year;
 
+const swap = (id: string) => (d: PhoneDesign) => ({
+  ...d,
+  display: withPanel(d.display, pick(catalog.panels, id), d.year),
+});
+
 function PanelPage({ design, edit, look, expert }: StationProps) {
   const { display, name, year } = design;
   const panel = pick(catalog.panels, display.panel);
   useShow(testCard);
   const options = useMemo(() => pricedIn(catalog.panels, year).toSorted(byYear), [year]);
-  const swap = (p: Panel) => (d: PhoneDesign) => ({
-    ...d,
-    display: withPanel(d.display, p, d.year),
-  });
-  const rules = useMemo(
-    () => verdicts(options, (p) => verdict(design, swap(p), (d) => d.display.panel)),
-    [design, options],
-  );
+  const rules = useVerdicts(design, options, swap, (d) => d.display.panel);
   const facts = (p: Panel) => {
-    const next = p.id === panel.id ? design : swap(p)(design);
+    const next = p.id === panel.id ? design : swap(p.id)(design);
     const { refresh, brightness } = next.display;
     return [
       `${percent(p.contrast)} contrast`,
@@ -63,12 +61,12 @@ function PanelPage({ design, edit, look, expert }: StationProps) {
           { id: 'power', label: 'Lowest power', by: (p) => p.power },
           { id: 'thin', label: 'Thinnest', by: (p) => p.thickness },
         ]}
-        disabled={(p) => rules.get(p.id)!.blocked}
-        trouble={(p) => rules.get(p.id)!.tag}
+        disabled={(p) => rules(p).blocked}
+        trouble={(p) => rules(p).tag}
         facts={facts}
         onPick={(p) => {
           sound('pick');
-          edit(swap(p), 'display.panel', `Gave ${name} a ${inline(p.name)} screen`);
+          edit(swap(p.id), 'display.panel', `Gave ${name} a ${inline(p.name)} screen`);
           look('screen');
         }}
         fill

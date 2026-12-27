@@ -11,3 +11,11 @@
   height: 100%;
   object-fit: cover;
 }
+.photo-shelf {
+  mask-position: center;
+  mask-size: cover;
+}
+/* Lighter than grey lights up the colour underneath, and darker shades it. */
+.photo-shelf > img {
+  mix-blend-mode: hard-light;
+}

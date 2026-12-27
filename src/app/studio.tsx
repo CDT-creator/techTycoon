@@ -1,7 +1,14 @@
-import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from 'react';
+import {
+  createContext,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import type { Object3D } from 'three';
-import { Backroom } from '../ui/lab/Backroom';
-import { Studio, type StudioStats, type View } from '../three/studio';
+import { Studio, type View } from '../three/studio';
 
 /**
  * One 3D view for the whole app. Screens put things in front of the camera with
@@ -9,32 +16,48 @@ import { Studio, type StudioStats, type View } from '../three/studio';
  */
 interface StudioValue {
   studio: Studio | null;
-  stats: StudioStats | null;
   /** Why 3D could not start, if it could not. */
   error: string | null;
+  /** The device has taken the 3D view away for a moment, as phones do between apps. */
+  away: boolean;
 }
-const Context = createContext<StudioValue>({ studio: null, stats: null, error: null });
+const Context = createContext<StudioValue>({ studio: null, error: null, away: false });
 export const useStudio = () => useContext(Context);
 
-export function StudioProvider({ children }: { children: ReactNode }) {
+interface StudioProviderProps {
+  /** What is seen behind the product. */
+  behind: ReactNode;
+  children: ReactNode;
+}
+
+export function StudioProvider({ behind, children }: StudioProviderProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [value, setValue] = useState<StudioValue>({ studio: null, stats: null, error: null });
+  const [started, setStarted] = useState<Omit<StudioValue, 'away'>>({ studio: null, error: null });
+  const [away, setAway] = useState(false);
   useEffect(() => {
     try {
       const studio = new Studio(canvas.current!);
-      studio.onStats = (stats) => setValue((v) => ({ ...v, stats }));
-      setValue({ studio, stats: null, error: null });
-      if (import.meta.env.MODE !== 'production') Object.assign(window, { studio });
+      studio.onAway = setAway;
+      setStarted({ studio, error: null });
+      if (import.meta.env.DEV) Object.assign(window, { studio });
       return () => studio.dispose();
     } catch (e) {
-      setValue({ studio: null, stats: null, error: e instanceof Error ? e.message : String(e) });
+      setStarted({ studio: null, error: e instanceof Error ? e.message : String(e) });
       return undefined;
     }
   }, []);
+  const value = useMemo(() => ({ ...started, away }), [started, away]);
   return (
     <Context.Provider value={value}>
-      <Backroom />
-      <canvas ref={canvas} className="studio" aria-label="3D view. Drag to turn." role="img" />
+      {behind}
+      <canvas
+        ref={canvas}
+        className="studio"
+        // Without its picture a canvas is a white hole in the room.
+        style={away ? { visibility: 'hidden' } : undefined}
+        aria-label="3D view. Drag to turn."
+        role="img"
+      />
       {children}
     </Context.Provider>
   );

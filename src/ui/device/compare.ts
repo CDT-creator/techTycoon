@@ -1,8 +1,8 @@
 import type { Facts, Figures, Reason, ScoreId } from '../../design/engineering';
 import { money } from '../kit/format';
 import { factsOf, figuresOf, type Phone, scoreIds, scoreNames } from './phones';
-import { mainFault, mainStrength } from './reviews';
-import { grams, hours, mm, thousands, type Units } from './spec';
+import { mainFault, mainStrength } from './pointsOf';
+import { grams, hours, mm, thousands, toTenth, type Units } from './spec';
 
 /**
  * Two or three phones against each other, in words as well as numbers. Scores
@@ -47,20 +47,13 @@ export function scoreRounds(phones: Phone[]): Round[] {
           : `${phones[winners.indexOf(true)]!.name}, by ${top - Math.max(...rest)}`,
     };
   };
-  return [
+  return scoreIds.map((id) =>
     round(
-      'overall',
-      'Overall',
-      all.map((f) => f.overall.value),
+      id,
+      scoreNames[id],
+      all.map((f) => f.scores[id].value),
     ),
-    ...scoreIds.map((id) =>
-      round(
-        id,
-        scoreNames[id],
-        all.map((f) => f.scores[id].value),
-      ),
-    ),
-  ];
+  );
 }
 
 interface Measure {
@@ -112,9 +105,9 @@ const MEASURES: Measure[] = [
   {
     id: 'hours',
     label: 'Battery life',
-    value: (f) => Math.round(f.hours),
+    value: (f) => toTenth(f.hours),
     show: (n) => hours(n),
-    step: 1,
+    step: 0.1,
     more: ['longer', 'as long'],
   },
   {

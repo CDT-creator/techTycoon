@@ -2,23 +2,26 @@
 
 /* The sheet on the drawing board */
 .sheet {
-  container-type: inline-size;
   position: relative;
-  overflow: hidden;
-  height: clamp(136px, calc(43 * var(--vh)), 230px);
-  border-radius: var(--radius);
-  background: var(--panel-2);
+  margin: 0;
 }
 .sheet > svg {
   display: block;
   width: 100%;
-  height: 100%;
+  height: clamp(136px, calc(43 * var(--vh)), 230px);
+  border-radius: var(--radius);
+  background: var(--panel-2);
+}
+.sheet > figcaption {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
 }
 .sheet > p {
   position: absolute;
   top: 8px;
   right: 12px;
-  width: 118px;
   line-height: 1.05;
   text-align: right;
   pointer-events: none;
@@ -31,18 +34,6 @@
 .sheet > p span {
   color: var(--muted);
   font-size: 12px;
-}
-.sheet > p small {
-  display: block;
-  margin-top: 3px;
-  font-size: 11.5px;
-  line-height: 1.25;
-}
-/* No room beside the side view. The comfort score says the same. */
-@container (max-width: 290px) {
-  .sheet > p small {
-    display: none;
-  }
 }
 .sheet-grid {
   fill: none;
@@ -129,15 +120,19 @@
 }
 .sheet-knob {
   cursor: grab;
+}
+.sheet-touch {
+  height: 100%;
+  border-radius: 50%;
   touch-action: none;
 }
-.sheet-knob circle:last-child {
+.sheet-knob circle {
   fill: var(--glow);
   stroke: var(--room);
   stroke-width: 1.6;
   transition: r 0.15s var(--ease);
 }
-.sheet-knob[data-on] circle:last-child {
+.sheet-knob[data-on] circle {
   r: 8px;
 }
 

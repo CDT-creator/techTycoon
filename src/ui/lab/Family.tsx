@@ -1,6 +1,9 @@
 import { TriangleAlert } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { type Choice, Icon, OptionGrid, type OptionGridProps, RestingContext } from '../kit';
+import { RestHint } from './RestHint';
+import { useEffectsOf } from './useEffectsOf';
+import './family.css';
 
 interface FamilyProps<T extends Choice> extends Omit<
   OptionGridProps<T>,
@@ -30,6 +33,7 @@ export function Family<T extends Choice>({
   const [resting, setResting] = useState<string | null>(null);
   const about = props.options.find((o) => o.id === (resting ?? props.value));
   const worry = about && trouble?.(about);
+  const effects = useEffectsOf(props.options, props.year ?? Infinity, onPick);
   return (
     <div className="lab-family">
       {about && (
@@ -48,9 +52,11 @@ export function Family<T extends Choice>({
           )}
         </div>
       )}
+      <RestHint />
       <RestingContext value={setResting}>
         <OptionGrid
           {...props}
+          effects={(o) => effects.get(o.id)}
           variant="compact"
           quiet
           picture={(o) => <Flagged on={!!trouble?.(o)}>{picture(o)}</Flagged>}

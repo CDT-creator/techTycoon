@@ -1,8 +1,11 @@
 import { Package, PackageOpen, Pencil, Scale } from 'lucide-react';
-import type { Ref } from 'react';
-import type { Figures } from '../../design/engineering';
-import { Icon, ScoreDial } from '../kit';
-import type { Review } from './reviews';
+import type { ReactNode, Ref } from 'react';
+import type { PhoneDesign } from '../../design/types';
+import { Icon } from '../kit';
+import { Face } from '../lab/sheet/Face';
+import { SignedPaper } from '../lab/sheet/Paper';
+import { called, fitFor, fitWords, MOST_FIT } from '../lab/sheet/people';
+import { whenWas } from './dates';
 
 export interface SummaryActions {
   edit(): void;
@@ -11,45 +14,61 @@ export interface SummaryActions {
   compare(): void;
 }
 
+interface ActionsProps {
+  actions: SummaryActions;
+  /** The design is finished, so its box is what is left to do. */
+  signed: boolean;
+}
+
 /** What can be done with this phone. Always in view. */
-export function Actions({ actions }: { actions: SummaryActions }) {
+export function Actions({ actions, signed }: ActionsProps) {
+  const action = (label: string, icon: ReactNode, run: () => void, main = false) => (
+    <button type="button" data-main={main || undefined} onClick={run}>
+      {icon}
+      {label}
+    </button>
+  );
   return (
     <div className="device-actions">
-      <button type="button" data-main onClick={actions.edit}>
-        <Icon of={Pencil} size={22} />
-        Edit
-      </button>
-      <button type="button" onClick={actions.box}>
-        <Icon of={Package} size={22} />
-        Box
-      </button>
-      <button type="button" onClick={actions.unbox}>
-        <Icon of={PackageOpen} size={22} />
-        Unbox
-      </button>
-      <button type="button" onClick={actions.compare}>
-        <Icon of={Scale} size={22} />
-        Compare
-      </button>
+      {action('Edit', <Icon of={Pencil} size={22} />, actions.edit, !signed)}
+      {action('Box', <Icon of={Package} size={22} />, actions.box, signed)}
+      {action('Unbox', <Icon of={PackageOpen} size={22} />, actions.unbox)}
+      {action('Compare', <Icon of={Scale} size={22} />, actions.compare)}
     </div>
   );
 }
 
 interface SummaryProps {
   ref?: Ref<HTMLDivElement>;
-  figures: Figures;
-  review: Review;
+  design: PhoneDesign;
 }
 
-/** How good it is, in a number, a word and a line. */
-export function Summary({ ref, figures, review }: SummaryProps) {
+/** How it suits the people it is for, and the signature once it has one. */
+export function Summary({ ref, design }: SummaryProps) {
+  const { value } = fitFor(design, design.aim);
+  const signed = design.stage === 'locked';
   return (
-    <div ref={ref} className="device-score">
-      <ScoreDial value={figures.overall.value} label="Overall score" size={68} />
-      <div>
-        <p className="device-word">{review.word}</p>
-        <p className="device-line">{review.line}</p>
+    <div ref={ref} className="device-summary">
+      <div className="device-fit">
+        <Face id={design.aim} round />
+        <div>
+          <p className="device-word">
+            <b className="figure">{value.toFixed(1)}</b> fit out of {MOST_FIT}
+          </p>
+          <p className="device-line">
+            For {called(design.aim)}. {fitWords(value)}.
+          </p>
+        </div>
       </div>
+      {signed && (
+        <figure className="device-signed">
+          <SignedPaper design={design} />
+          <figcaption>Signed off {lower(whenWas(design.updatedAt, Date.now()))}</figcaption>
+        </figure>
+      )}
     </div>
   );
 }
+
+/** "Today at 14:02" in the middle of a sentence. Days and months keep their capital. */
+const lower = (text: string) => text.replace(/^(Today|Yesterday)/, (word) => word.toLowerCase());

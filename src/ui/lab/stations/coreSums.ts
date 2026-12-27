@@ -1,7 +1,9 @@
 import { catalog, pick, pricedIn } from '../../../design/catalog';
 import type { Chip } from '../../../design/catalog/types';
+import { gigabytes } from '../../../design/engineering';
+import type { Band } from '../../../design/market';
+import { leastFor } from '../../../design/selwick';
 import type { PhoneDesign } from '../../../design/types';
-import { gigabytes } from '../../design/pictures/parts';
 
 type Inside = PhoneDesign['inside'];
 
@@ -50,6 +52,17 @@ export function chipShelf({ year, klass, maker, chosen }: ShelfFilter) {
   };
 }
 
+/**
+ * What an amount of memory or storage is worth in its year. The same four gigabytes
+ * are the most there is in one year and the least that will do in another.
+ */
+export function standingOf(value: number, { entry, middle, top }: Band, year: number): string {
+  if (value > top) return `More than the dearest phones of ${year} have.`;
+  if (value === top && top > middle) return `As much as the dearest phones of ${year} have.`;
+  if (value >= middle) return `Enough for an ordinary phone of ${year}.`;
+  if (value >= entry) return `Enough for a cheap phone of ${year}.`;
+  return `Less than even the cheapest phones of ${year} have.`;
+}
 /** Another chip. Memory it cannot use comes out again. */
 export const withChip =
   (chip: Chip) =>
@@ -72,9 +85,6 @@ export const degrees = (skin: number) => `${Math.round(Math.round(skin * 10) / 1
 const SONG = 4;
 const photoOf = (megapixels: number) => 0.3 + megapixels * 0.28;
 const filmOf = (year: number) => (year < 2012 ? 1600 : 4000);
-/** The system keeps this much of the storage for itself, in gigabytes. */
-const systemOf = (year: number) => 0.1 * 1.45 ** (Math.min(year, 2022) - 2007);
-
 const roundly = (n: number) => {
   const step = 10 ** Math.max(0, Math.floor(Math.log10(Math.max(1, n))) - 1);
   return Math.floor(n / step) * step;
@@ -82,7 +92,8 @@ const roundly = (n: number) => {
 
 /** What fits on this phone: photos from its own main camera, or songs, or films. */
 export function whatFits({ year, inside, camera }: PhoneDesign) {
-  const free = Math.max(0, inside.storage - Math.min(systemOf(year), inside.storage * 0.4)) * 1000;
+  // The system fills half of the least it runs on.
+  const free = Math.max(0, inside.storage - leastFor(year).storage / 2) * 1000;
   const { megapixels } = pick(catalog.lenses, camera.lenses[0] ?? '');
   return {
     photos: roundly(free / photoOf(megapixels)),

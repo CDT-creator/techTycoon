@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { catalog, choices } from '../../../design/catalog';
+import { catalog, choices, pick } from '../../../design/catalog';
 import type { Lens } from '../../../design/catalog/types';
 import { type Facts, measure } from '../../../design/engineering';
 import { cameraFits } from '../../../design/engineering/problems/rules';
@@ -77,19 +77,30 @@ export function nextLens(lenses: Lens[], room: number, year: number): Lens {
   return byQuality[Math.floor(byQuality.length / 2)]!;
 }
 
+/** The lenses with a sound one more at the end, and how the recap puts it. */
+export function oneMore(design: PhoneDesign): { lenses: string[]; note: string } {
+  const { lenses } = design.camera;
+  const has = lenses.map((id) => pick(catalog.lenses, id));
+  const next = nextLens(has, lensRoom(measure(design)), design.year);
+  return {
+    lenses: [...lenses, next.id],
+    note: `Added ${KINDS[next.type].name} to ${design.name}`,
+  };
+}
+
 /** Ways to lay out more than one lens, the usual one first. */
 const LAYOUTS: CameraArrangement[] = ['column', 'row', 'square', 'triangle', 'bar', 'scattered'];
 
-/** The camera with other lenses. A layout for one lens makes way when a second one comes. */
+/** The camera with other lenses. One lens needs no layout, and a second one asks for one. */
 export function withLenses(design: PhoneDesign, lenses: string[]): PhoneDesign {
-  const camera = { ...design.camera, lenses };
-  const next = { ...design, camera };
-  if (camera.arrangement !== 'single' || lenses.length < 2) return next;
-  const laid = LAYOUTS.filter((id) => arrivalOf(id) <= design.year).map((arrangement) => ({
-    ...next,
-    camera: { ...camera, arrangement },
-  }));
-  return laid.find((d) => cameraFits(measure(d))) ?? laid[0] ?? next;
+  const lay = (arrangement: CameraArrangement) => ({
+    ...design,
+    camera: { ...design.camera, lenses, arrangement },
+  });
+  if (lenses.length < 2) return lay('single');
+  if (design.camera.arrangement !== 'single') return lay(design.camera.arrangement);
+  const laid = LAYOUTS.filter((id) => arrivalOf(id) <= design.year).map(lay);
+  return laid.find((d) => cameraFits(measure(d))) ?? laid[0] ?? lay('single');
 }
 const arrivalOf = (id: CameraArrangement) => choices.arrangement.find((a) => a.id === id)!.year;
 

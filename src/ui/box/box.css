@@ -1,4 +1,4 @@
-/* The packaging studio. The frame is the phone designer's (design.css); this is what goes in it. */
+/* The packaging studio. Its frame is in design.css; this is what goes in it. */
 .box-name {
   cursor: default;
 }
@@ -34,26 +34,6 @@
   background: none;
   color: var(--on-set);
   box-shadow: none;
-}
-.box-views button {
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 2px;
-  width: 48px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: 11px;
-  background: none;
-  font-size: 11.5px;
-  font-weight: 500;
-  line-height: 1.1;
-  text-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
-  cursor: pointer;
-}
-.box-views [aria-pressed='true'] {
-  background: rgb(255 255 255 / 0.18);
 }
 /* The size is long, and needs air round it. */
 .box .design-stats .k-strip {
@@ -321,6 +301,9 @@
   .box .design-panel {
     gap: 18px;
   }
+  .box-looks .k-card-pic {
+    aspect-ratio: 1.36;
+  }
   .box-looks .k-heading > div {
     flex: 1 1 130px;
   }
@@ -332,10 +315,19 @@
     display: none;
   }
   .box .design-side .k-rail button {
-    padding-block: 5px 8px;
+    gap: 2px;
+    padding-block: 4px 8px;
   }
-  .box .design-next {
-    height: 62px;
+  .box .design-side .k-rail-pic {
+    width: 38px;
+    height: 38px;
+  }
+  .box .design-side .k-rail-label {
+    font-size: 11.5px;
+  }
+  .box .design-side .design-next {
+    height: 42px;
+    margin: 7px 14px calc(8px + var(--safe-bottom));
   }
   .box .design-side {
     padding-top: calc(var(--safe-top) + 3px);

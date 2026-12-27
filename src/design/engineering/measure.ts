@@ -49,6 +49,17 @@ const BOARD_DEPTH: Curve = [[2007, 4.4], [2010, 3.8], [2013, 3], [2020, 2.7], [2
 /** Share of the inside that can really be filled. */
 // prettier-ignore
 const PACKING: Curve = [[2007, 0.82], [2013, 0.84], [2026, 0.88]];
+/**
+ * Share of the heat that really finds its way out. One thick board in the middle keeps it in
+ * one spot; stacked boards, shields and gels learned to spread it.
+ */
+// prettier-ignore
+const SPREAD: Curve = [[2007, 0.45], [2012, 0.5], [2014, 0.56], [2016, 0.72], [2018, 0.88], [2020, 1]];
+/** How much more light an early screen threw away than one from 2013. */
+// prettier-ignore
+const BACKLIGHT: Curve = [[2007, 1.55], [2013, 1]];
+/** Metals this heavy are cut thinner: a steel back is a sheet, not a slab. */
+const HEAVY_METAL = 4;
 /** Body thickness each opening needs, in mm. */
 export const PORT_HEIGHT = {
   barrel: 6,
@@ -60,6 +71,15 @@ export const PORT_HEIGHT = {
 };
 const SOCKET_HEIGHT = 5.9;
 export const STYLUS = { height: 6.8, length: 125 };
+/** The most watts each plug can carry. */
+export const PORT_WATTS = {
+  barrel: 10,
+  mini: 5,
+  micro: 18,
+  reversible: 240,
+  magnetic: 45,
+  none: 0,
+};
 
 // prettier-ignore
 const PORT_SPACE = { barrel: 0.6, mini: 0.8, micro: 0.45, reversible: 0.5, magnetic: 0.4, none: 0 };
@@ -91,7 +111,7 @@ function trimmed(d: PhoneDesign, t: number): number {
 }
 
 /** Area of a rectangle with soft corners. */
-export const faceArea = (w: number, h: number, r: number) => w * h - 0.62 * Math.max(r, 0) ** 2;
+const faceArea = (w: number, h: number, r: number) => w * h - 0.62 * Math.max(r, 0) ** 2;
 
 export interface Facts {
   d: PhoneDesign;
@@ -111,7 +131,7 @@ export interface Facts {
   body: { width: number; height: number; thickness: number; radius: number; bump: number };
   /** mAh */
   battery: number;
-  /** Years of support promised, 1 to 4. */
+  /** Years of support promised, 1 to 7. */
   support: number;
   screen: {
     width: number;
@@ -137,9 +157,14 @@ export interface Facts {
   /** Watts at full load, and watts the phone can shed. */
   load: number;
   carry: number;
+  /** What each watt of a cooler is worth in this body: a large back passes on more of it. */
+  coolerShare: number;
   heat: Figures['heat'];
-  drains: { screen: number; chip: number; radio: number };
+  drains: { screen: number; chip: number; radio: number; rest: number };
+  /** Hours of use a full battery gives. */
   hours: number;
+  /** The same in days: 1 lasts exactly from morning to night. */
+  days: number;
 }
 
 /** Below this strength a phone may bend in a pocket. */
@@ -167,7 +192,7 @@ export function measure(d: PhoneDesign): Facts {
   const radius = clamp(d.body.radius, { min: 0, max: width / 2 });
   const bump = clamp(d.camera.bump, limits.bump);
   const battery = clamp(inside.battery, limits.battery);
-  const support = clamp(Math.round(d.software.support), { min: 1, max: 4 });
+  const support = clamp(Math.round(d.software.support), { min: 1, max: 7 });
   const area = faceArea(width, height, radius) / 100;
   const around = 2 * (width + height) - 1.5 * radius;
 
@@ -265,7 +290,7 @@ export function measure(d: PhoneDesign): Facts {
   const weight =
     rim * frame.density +
     ((area * plate) / 10) * 2.7 +
-    ((area * cover) / 10) * back.density +
+    ((area * cover) / 10) * back.density * (back.density > HEAVY_METAL ? 0.7 : 1) +
     ((area * pane) / 10) * (glass.id === 'acrylic' ? 1.2 : 2.5) +
     ((area * panel.thickness) / 10) * 1.35 +
     bulk('battery') * BATTERY_WEIGHT +
@@ -278,12 +303,11 @@ export function measure(d: PhoneDesign): Facts {
 
   // Heat. The watts a phone can shed are what takes its back to its limit.
   const load = chip.power + modem.power * 0.3;
+  const spread = along(year, ...SPREAD);
+  const coolerShare = spread * (0.7 + (0.3 * area) / 108);
   const carry =
-    cooling.watts * (0.7 + (0.3 * area) / 108) +
-    area / 120 +
-    back.heat * 1.2 +
-    frame.heat * 0.5 +
-    (thickness - 8) * 0.12;
+    cooling.watts * coolerShare +
+    spread * (area / 120 + back.heat * 1.2 + frame.heat * 0.5 + (thickness - 8) * 0.12);
   const strain = load / Math.max(carry, 0.3);
   // The last bit of speed costs the most watts, so speed falls more slowly than power.
   const held = Math.min(1, strain ** -0.5);
@@ -297,14 +321,20 @@ export function measure(d: PhoneDesign): Facts {
   const glare = 0.82 + 0.2 * Math.sqrt(clamp(display.brightness, limits.brightness) / 500);
   const drains = {
     screen:
-      lit * 0.0041 * panel.power * resolution.power * refreshCost * glare +
-      (year < 2013 ? 0.09 : 0.03),
-    chip: 0.1 + chip.power * 0.02 + 0.3 * (chip.node / 65) ** 0.6,
+      lit *
+        0.0041 *
+        along(year, ...BACKLIGHT) *
+        panel.power *
+        resolution.power *
+        refreshCost *
+        glare +
+      0.03,
+    // Most of the day a chip only idles, so one that asks for twice the watts drinks less than that.
+    chip: usual.chipDrain * Math.sqrt(chip.power / usual.chipPower),
     radio: 0.03 + modem.power * 0.15,
+    rest: REST + (back.id === 'glassShifting' ? 0.03 : 0),
   };
-  const hours =
-    energy(battery) /
-    (drains.screen + drains.chip + drains.radio + REST + (back.id === 'glassShifting' ? 0.03 : 0));
+  const hours = energy(battery) / (drains.screen + drains.chip + drains.radio + drains.rest);
 
   return {
     d,
@@ -341,9 +371,11 @@ export function measure(d: PhoneDesign): Facts {
     strength: frame.toughness * STIFF[frame.look] * (thickness / 7.5) ** 2 * (150 / height),
     load,
     carry,
+    coolerShare,
     heat: { held, skin },
     drains,
     hours,
+    days: hours / usual.day,
   };
 }
 

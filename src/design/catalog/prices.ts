@@ -12,6 +12,7 @@ interface Fall {
 export const falls = {
   chip: { first: 0.12, keep: 0.93, floor: 0.5 },
   memory: { first: 0.2, keep: 0.88, floor: 0.35 },
+  storage: { first: 0.2, keep: 0.88, floor: 0.35 },
   screen: { first: 0.15, keep: 0.93, floor: 0.5 },
   camera: { first: 0.15, keep: 0.92, floor: 0.45 },
   radio: { first: 0.3, keep: 0.88, floor: 0.35 },
@@ -23,6 +24,30 @@ export const falls = {
   box: { first: 0, keep: 1, floor: 1 },
 } satisfies Record<string, Fall>;
 export type FallKind = keyof typeof falls;
+
+/** A year in which the makers cannot keep up, so a kind of part costs more than its rule says. */
+interface Shortage {
+  times: number;
+  why: string;
+}
+const SHORTAGES: Partial<Record<FallKind, Record<number, Shortage>>> = {
+  memory: {
+    2025: { times: 1.15, why: 'Memory is getting scarce in 2025, and everybody has noticed.' },
+    2026: {
+      times: 2.2,
+      why: 'Memory is scarce in 2026: the makers of computing centres buy it first.',
+    },
+  },
+  storage: {
+    2026: {
+      times: 1.3,
+      why: 'Storage is dear in 2026, because memory comes out of the same factories.',
+    },
+  },
+};
+/** Why a kind of part is dearer than usual in a year, if it is. */
+export const shortageOf = (fall: FallKind, year: number): Shortage | undefined =>
+  SHORTAGES[fall]?.[year];
 
 /** A part that has not arrived yet can only be had as a hand-made sample. */
 const SAMPLE = 0.3;
@@ -37,7 +62,7 @@ export interface Priced {
   fall?: FallKind;
 }
 
-/** What a part costs in a year: dear when it is new, then cheaper every year. */
+/** What a part costs in a year: dear when it is new, then cheaper every year, unless it runs short. */
 export function priceIn({ year: arrived, cost, fall }: Priced, year: number): number {
   if (!fall) return cost;
   const { first, keep, floor } = falls[fall];
@@ -48,7 +73,8 @@ export function priceIn({ year: arrived, cost, fall }: Priced, year: number): nu
       : age === 0
         ? 1 + first
         : Math.max(floor, keep ** (age - 1));
-  return Math.round(cost * share * 100) / 100;
+  const times = shortageOf(fall, year)?.times ?? 1;
+  return Math.round(cost * share * times * 100) / 100;
 }
 
 const shelves = new WeakMap<readonly Priced[], Map<number, readonly Priced[]>>();

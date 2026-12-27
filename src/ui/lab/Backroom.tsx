@@ -17,7 +17,7 @@ export function useRoom(id: RoomId) {
     root.setProperty('--on-set', '#f7f3ec');
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', panel);
     useRoomStore.setState({ id });
-    studio?.setMood({ light, wall: 0.25 });
+    studio?.setMood({ light, wall: 0.25, lamp: glow });
   }, [studio, id]);
   // Moving to another room is one change, so the set is only cleared on the way out.
   useEffect(

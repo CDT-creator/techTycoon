@@ -43,7 +43,7 @@ export function Tank({ design }: { design: PhoneDesign }) {
   const style = { '--x': `${x}px`, '--y': `${low}px`, '--lean': `${lean}deg` } as CSSProperties;
   return (
     <figure className="tank">
-      <svg viewBox="0 0 328 105" aria-hidden>
+      <svg viewBox="0 -9 328 114" aria-hidden>
         <defs>
           <linearGradient id="tank-water" x1="0" x2="0" y1="0" y2="1">
             <stop offset="0" stopColor="#58b4bd" stopOpacity="0.82" />
@@ -123,7 +123,7 @@ export function Tank({ design }: { design: PhoneDesign }) {
         />
         {/* The glass, with its scale of depth. */}
         <path
-          d={`M74 17V${FLOOR}H314V17`}
+          d={`M74 14V${FLOOR}H314V14`}
           fill="none"
           stroke="#fff"
           strokeOpacity="0.4"

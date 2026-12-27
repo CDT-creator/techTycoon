@@ -14,7 +14,7 @@ export const resolutions: Resolution[] = [
   {
     id: 'hvga',
     name: '320 lines',
-    blurb: 'Clear enough for web pages and photos. Small text looks jagged.',
+    blurb: 'Clear enough for maps and messages. Small text looks jagged.',
     year: 2007,
     cost: 2,
     across: 320,
@@ -50,7 +50,7 @@ export const resolutions: Resolution[] = [
   {
     id: 'hd',
     name: 'HD',
-    blurb: '720 lines. Saves battery and suits a budget phone. Soft on a large screen.',
+    blurb: '720 lines. Easy on the battery, and crisp up to five inches. Soft on a large screen.',
     year: 2011,
     cost: 6.5,
     across: 720,
@@ -95,7 +95,8 @@ export const resolutions: Resolution[] = [
   {
     id: 'uhd',
     name: '4K',
-    blurb: '2160 lines. More detail than most eyes can see, at a heavy cost in power.',
+    blurb:
+      '2160 lines. More than eyes can see, at a heavy cost in power. A folly, and a proud one.',
     year: 2015,
     cost: 25,
     across: 2160,

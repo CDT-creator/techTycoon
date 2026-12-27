@@ -1,25 +1,36 @@
-import type { ReactNode } from 'react';
-import { usePeek } from '../../kit';
+import type { ComponentProps } from 'react';
+import { Button, usePeek } from '../../kit';
 
-interface ChoiceButtonProps {
-  on: boolean;
-  onPick(): void;
-  children: ReactNode;
+/** A finger that rests on it tries it on the phone, like any tile in the lab. A tap takes it. */
+function useChoice(onPick: () => void) {
+  const { skipClick, ...peek } = usePeek(onPick);
+  return { ...peek, onClick: () => void (skipClick?.() || onPick()) };
 }
 
-/** One of a few. A finger that rests on it tries it on the phone, like any tile in the lab. */
-export function ChoiceButton({ on, onPick, children }: ChoiceButtonProps) {
-  const { skipClick, ...peek } = usePeek(onPick);
+interface ChoiceButtonProps extends Omit<ComponentProps<'button'>, 'onClick'> {
+  on: boolean;
+  onPick(): void;
+}
+
+/** One of a few. */
+export function ChoiceButton({ on, onPick, ...rest }: ChoiceButtonProps) {
   return (
     <button
       type="button"
       role="radio"
       data-item
       aria-checked={on}
-      {...peek}
-      onClick={() => !skipClick?.() && onPick()}
-    >
+      {...rest}
+      {...useChoice(onPick)}
+    />
+  );
+}
+
+/** A small button that puts something right. */
+export function FixButton({ onPick, children }: { onPick(): void; children: string }) {
+  return (
+    <Button size="s" {...useChoice(onPick)}>
       {children}
-    </button>
+    </Button>
   );
 }

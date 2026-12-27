@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { sound } from '../../audio';
 import type { PhoneDesign } from '../../design/types';
 import { type GameState, useGame } from '../../state/store';
+import { Tool } from '../device/Tool';
 import { IconButton } from '../kit';
 
 /**
@@ -10,7 +11,7 @@ import { IconButton } from '../kit';
  * are offered here, so undoing never alters a phone the player cannot see.
  */
 const steps = (way: 'past' | 'future', design: PhoneDesign) => (s: GameState) => {
-  const next = s[way].at(-1);
+  const next = s[way].at(-1)?.design;
   return next?.id === design.id && JSON.stringify(next.box) !== JSON.stringify(design.box);
 };
 const step = (way: 'undo' | 'redo') => {
@@ -40,8 +41,8 @@ export function BoxBar({ design }: { design: PhoneDesign }) {
         <h1>{design.name}</h1>
         <span>The box</span>
       </div>
-      <IconButton label="Undo" icon={Undo2} disabled={!canUndo} onClick={() => step('undo')} />
-      <IconButton label="Redo" icon={Redo2} disabled={!canRedo} onClick={() => step('redo')} />
+      <Tool icon={Undo2} label="Undo" disabled={!canUndo} onClick={() => step('undo')} />
+      <Tool icon={Redo2} label="Redo" disabled={!canRedo} onClick={() => step('redo')} />
     </header>
   );
 }

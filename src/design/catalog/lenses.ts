@@ -36,11 +36,11 @@ function group(type: Lens['type'], rows: Row[]): Lens[] {
 const wide = group('wide', [
   ['wide03', '0.3 MP basic', 2007, 2, 0.3, 0.3, 3.2, 0.6, 1, 'Good enough for a contact picture. Nothing more.'],
   ['wide2', '2 MP fixed focus', 2007, 6, 2, 1, 4.2, 0.7, 1, 'Decent snaps in sunshine. Close-ups are always blurred.'],
-  ['wide5', '5 MP autofocus', 2007, 12, 5, 2.4, 7.4, 0.85, 1, 'Real photos you can print. The moving lens makes the phone thicker.'],
+  ['wide5', '5 MP autofocus', 2007, 21, 5, 2.4, 7.4, 0.85, 1, 'Real photos you can print. The moving lens makes the phone thicker.'],
   ['wide3', '3 MP autofocus', 2008, 9, 3.2, 1.9, 5.6, 0.75, 1, 'Sharp close-ups at a fair price. Grainy after sunset.'],
-  ['wide8early', '8 MP fine detail', 2009, 18, 8, 3.8, 8.2, 0.9, 1, 'The most detail of its time. Slow to focus and thick.'],
+  ['wide8early', '8 MP fine detail', 2009, 18, 8, 3.8, 8.2, 0.9, 1, 'Detail enough for a poster. Slow to focus, and thick.'],
   ['wide5bright', '5 MP bright sensor', 2010, 15, 5, 5, 5.6, 0.8, 1, 'Fewer pixels that catch more light. Better evening photos.'],
-  ['wide8', '8 MP bright sensor', 2011, 18, 8, 7.5, 6, 0.85, 1, 'Sharp, fast and thin. A large cost for a mid-range phone.'],
+  ['wide8', '8 MP bright sensor', 2011, 18, 8, 7.5, 6, 0.85, 1, 'Sharp, fast and thin. Dear for what it is.'],
   ['wide5cheap', '5 MP simple', 2012, 5.5, 5, 3.2, 4.4, 0.7, 1, 'Costs little and works in daylight. No help in the dark.'],
   ['wide41', '41 MP giant sensor', 2013, 38, 41, 19, 11.6, 1.35, 1, 'Zoom in after taking the picture. Needs a very large bump.'],
   ['wide13', '13 MP bright sensor', 2013, 19, 13, 10.5, 6.2, 0.85, 1, 'Plenty of detail for large prints. Night shots are only fair.'],
@@ -52,14 +52,14 @@ const wide = group('wide', [
   ['wide48', '48 MP four-in-one', 2019, 18, 48, 30, 6.4, 0.95, 1, 'Joins four pixels into one at night. Great value, plain colours.'],
   ['wide108', '108 MP detail', 2020, 34, 108, 50, 8.6, 1.15, 1, 'Huge files with room to crop. Slow to save and hard to focus up close.'],
   ['wide12large', '12 MP large sensor', 2020, 29, 12, 53, 7.4, 1.1, 1, 'Quick and clean at night. Fewer pixels than its rivals.'],
-  ['wide50cheap', '50 MP simple', 2021, 9, 50, 29, 5.8, 0.9, 1, 'The best camera at a low price. Detail falls away indoors.'],
+  ['wide50cheap', '50 MP simple', 2021, 9, 50, 29, 5.8, 0.9, 1, 'A lot of camera for little money. Detail falls away indoors.'],
   ['wide50', '50 MP all-round', 2021, 27, 50, 62, 7, 1, 1, 'Sharp by day and good at night. A safe choice for most phones.'],
   ['wide1inch', '50 MP one-inch', 2022, 62, 50, 83, 10.4, 1.35, 1, 'A sensor from a compact camera. Beautiful blur, and a bump to match.'],
   ['wide200', '200 MP detail', 2023, 40, 200, 73, 8, 1.1, 1, 'Crop far into a picture and keep it sharp. Night shots trail larger sensors.'],
   ['wide50mid', '50 MP steady', 2023, 17, 50, 55, 6.4, 0.95, 1, 'Steady night shots at a mid-range price. Video is only average.'],
   ['wide50iris', '50 MP one-inch, moving iris', 2024, 74, 50, 93, 10.8, 1.4, 1, 'Real control over blur, like a proper camera. Thick, heavy and costly.'],
-  ['wide50cheap2', '50 MP simple 2', 2025, 12, 50, 48, 5.8, 0.9, 1, 'Close to a mid-range camera from two years ago, for budget money. No steadying.'],
-  ['wide50range', '50 MP high range', 2025, 44, 50, 85, 8.2, 1.15, 1, 'Holds bright sky and deep shade in one shot. Costs more than its size suggests.'],
+  ['wide50cheap2', '50 MP simple 2', 2025, 12, 50, 48, 5.8, 0.9, 1, 'Close to a mid-range camera, for budget money. No steadying.'],
+  ['wide50range', '50 MP high range', 2025, 39, 50, 91, 8.2, 1.15, 1, 'Holds bright sky and deep shade in one shot. Costs more than its size suggests.'],
   ['wide200large', '200 MP large sensor', 2026, 84, 200, 100, 10.2, 1.35, 1, 'The best phone camera made: detail and low light together. The dearest too.'],
 ]);
 
@@ -98,7 +98,7 @@ const periscope = group('periscope', [
   ['peri12', '12 MP 5x periscope', 2022, 28, 12, 54, 5.9, 1, 5, 'Good reach with steady video. Leaves less room for the battery.'],
   ['peri64', '64 MP 3x periscope', 2022, 25, 64, 58, 5.6, 1, 3, 'Portraits and mid-distance zoom in one. Limited reach.'],
   ['peri50', '50 MP 5x periscope', 2023, 36, 50, 71, 6.4, 1.05, 5, 'Clear at 10x and usable at 30x. A large, costly part.'],
-  ['peri200', '200 MP 4x periscope', 2025, 47, 200, 91, 7.6, 1.2, 4, 'Crops in to 15x and still looks sharp. The biggest zoom part there is.'],
+  ['peri200', '200 MP 4x periscope', 2025, 47, 200, 91, 7.6, 1.2, 4, 'Crops in to 15x and still looks sharp. A very large part to find room for.'],
   ['peri50long', '50 MP 10x periscope', 2026, 54, 50, 94, 7.2, 1.15, 10, 'Wildlife from the car window. Very expensive for something used now and then.'],
 ]);
 

@@ -1,78 +1,89 @@
-import { ArrowLeft, Copy, Trash2 } from 'lucide-react';
+import { ArrowLeft, Camera, Copy, type LucideIcon, Trash2 } from 'lucide-react';
 import type { CSSProperties, Ref } from 'react';
 import { sound } from '../../audio';
 import type { PhoneDesign } from '../../design/types';
 import { useGame } from '../../state/store';
+import { PhoneApart, PhoneBack, PhoneEdge, PhoneFront } from '../design/icons';
 import { IconButton } from '../kit';
 import { captionFor, type ProductView, views } from './captions';
 import { CompanyMark } from './CompanyMark';
+import { goBack } from './goBack';
 import type { Units } from './spec';
+import { Tool } from './Tool';
 
 interface HeroTitleProps {
   ref: Ref<HTMLDivElement>;
   design: PhoneDesign;
-  onBack(): void;
-  onDuplicate(): void;
-  onScrap(): void;
+  units: Units;
+  view: ProductView;
 }
 
-/** The name of the phone, set like the headline of an advert. */
-export function HeroTitle({ ref, design, onBack, onDuplicate, onScrap }: HeroTitleProps) {
+/** The name of the phone, set like the headline of an advert, and what can be seen from here. */
+export function HeroTitle({ ref, design, units, view }: HeroTitleProps) {
   const company = useGame((s) => s.company);
   const name = design.name.trim() || 'Unnamed phone';
+  // The longest word decides how large it can be. The rest goes on the next line.
+  const length = Math.max(6, ...name.split(/\s+/).map((word) => word.length));
   return (
     <header ref={ref} className="device-top">
-      <nav className="device-bar" aria-label="Phone">
-        <IconButton label="Go back" icon={ArrowLeft} onClick={onBack} />
-        <span className="device-bar-name" aria-hidden>
-          {name}
-        </span>
-        <IconButton label="Duplicate" icon={Copy} onClick={onDuplicate} />
-        <IconButton label="Scrap" icon={Trash2} onClick={onScrap} />
-      </nav>
+      <IconButton label="Go back" icon={ArrowLeft} onClick={goBack} />
       <div className="device-title">
         {company && (
           <p className="device-maker">
             <CompanyMark company={company} size={16} />
-            {company.name}
+            <span dir="auto">{company.name}</span>
           </p>
         )}
-        <h1 style={{ '--length': Math.max(6, name.length) } as CSSProperties}>{name}</h1>
+        <h1 dir="auto" style={{ '--length': length } as CSSProperties}>
+          {name}
+        </h1>
         {design.tagline && <p className="device-tagline">{design.tagline}</p>}
+        <p className="device-caption" role="status">
+          <span key={view}>{captionFor(view, design, units)}</span>
+        </p>
       </div>
     </header>
   );
 }
 
+const ICONS: Record<ProductView, LucideIcon> = {
+  whole: PhoneFront,
+  back: PhoneBack,
+  profile: PhoneEdge,
+  camera: Camera,
+  inside: PhoneApart,
+};
+
 interface HeroToolsProps {
   ref: Ref<HTMLDivElement>;
-  design: PhoneDesign;
-  units: Units;
   view: ProductView;
   onView(view: ProductView): void;
+  onCopy(): void;
+  onScrap(): void;
 }
 
-/** What can be seen from here, and the other places to stand. */
-export function HeroTools({ ref, design, units, view, onView }: HeroToolsProps) {
+/** What can be done with the whole phone, and the places to stand. As in the lab, words under every picture. */
+export function HeroTools({ ref, view, onView, onCopy, onScrap }: HeroToolsProps) {
+  const look = (id: ProductView) => {
+    const again = id === view && id === 'inside';
+    sound(id === 'inside' && !again ? 'open' : 'tap');
+    onView(again ? 'whole' : id);
+  };
   return (
-    <div ref={ref} className="device-tools" data-close={view === 'camera' || undefined}>
-      <p className="device-caption" role="status">
-        <span key={view}>{captionFor(view, design, units)}</span>
-      </p>
-      <div className="device-views" role="group" aria-label="View">
-        {views.map((v) => (
-          <button
-            key={v.id}
-            type="button"
-            aria-pressed={v.id === view}
-            onClick={() => {
-              const again = v.id === view && v.id === 'inside';
-              sound(v.id === 'inside' && !again ? 'open' : 'tap');
-              onView(again ? 'whole' : v.id);
-            }}
-          >
-            {v.label}
-          </button>
+    <div ref={ref} className="device-tools">
+      <div>
+        <Tool icon={Copy} label="Copy" onClick={onCopy} />
+        <Tool icon={Trash2} label="Scrap" onClick={onScrap} />
+      </div>
+      <div role="group" aria-label="View">
+        {views.map(({ id, label }) => (
+          <Tool
+            key={id}
+            icon={ICONS[id]}
+            label={label}
+            pressed={id === view}
+            onClick={() => look(id)}
+          />
         ))}
       </div>
     </div>

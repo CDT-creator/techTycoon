@@ -10,7 +10,7 @@ import type { StationProps } from '../station';
 import { useTrial } from './coreTrial';
 import { withButton } from './featuresButton';
 import { Buyers } from './featuresBuyers';
-import { edgeOf, useGroup } from './featuresParts';
+import { edgeOf, Only, useGroup } from './featuresParts';
 import { LOOKS_A_DAY, secondsToOpen, timeSpent } from './featuresSums';
 
 /** Where a way of unlocking can be seen. */
@@ -39,32 +39,36 @@ export function UnlockPage({ design, edit, look }: StationProps) {
         text={`${secondsToOpen[unlock]} s`}
         note={`${LOOKS_A_DAY} looks a day: ${timeSpent(unlock)} spent at the door.`}
       />
-      <div className="in-order">
-        <Family
-          label="Unlocking"
-          options={group.newest}
-          value={inside.unlock}
-          year={year}
-          disabled={group.blocked}
-          trouble={group.trouble}
-          facts={(o) => [`Opens in ${secondsToOpen[o.id as Unlock]} s`, group.room(o)]}
-          onPick={(o) => {
-            trial.edit(
-              opening(o.id),
-              'inside.unlock',
-              `Chose how ${name} unlocks: ${inline(o.name)}`,
-            );
-            look(READERS[o.id as Unlock]);
-          }}
-          fill
-          picture={(o) => <UnlockPicture design={design} unlock={o.id as Unlock} />}
-        />
-      </div>
-      <Buyers
-        title="Points it wins, against a code"
-        before={opening('pin')(design)}
-        after={trial.shown}
-      />
+      {group.only ? (
+        <Only option={group.only} group="unlock" year={year} />
+      ) : (
+        <>
+          <div className="in-order">
+            <Family
+              label="Unlocking"
+              options={group.options.toReversed()}
+              value={inside.unlock}
+              year={year}
+              disabled={group.blocked}
+              trouble={group.trouble}
+              facts={(o) => [`${secondsToOpen[o.id as Unlock]} s`, ...group.bill(o)]}
+              onPick={(o) => {
+                trial.edit(
+                  opening(o.id),
+                  'inside.unlock',
+                  `Chose how ${name} unlocks: ${inline(o.name)}`,
+                );
+                look(READERS[o.id as Unlock]);
+              }}
+              fill
+              picture={(o) =>
+                group.settled && <UnlockPicture design={group.settled} unlock={o.id as Unlock} />
+              }
+            />
+          </div>
+          <Buyers against="a code" before={opening('pin')(design)} after={trial.shown} />
+        </>
+      )}
     </PeekContext>
   );
 }

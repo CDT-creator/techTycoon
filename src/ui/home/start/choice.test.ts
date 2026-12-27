@@ -1,16 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { figures } from '../../../design/engineering';
 import { starters } from '../../../design/presets';
+import type { PhoneDesign } from '../../../design/types';
 import { LAST_YEAR, YEARS } from '../../../design/years';
 import {
   agedIn,
   type Choice,
-  classes,
   movedTo,
   nameOf,
   originOf,
   phoneOf,
   readyIn,
+  startIn,
+  starts,
 } from './choice';
 
 const nightjar = starters.find((d) => d.name === 'Nightjar')!;
@@ -24,7 +26,7 @@ const choice = (over: Partial<Choice>): Choice => ({
 
 describe('a phone by class', () => {
   it.each(YEARS)('is of the year on the dial and can be built, in %s', (year) => {
-    for (const { id } of classes) {
+    for (const { id } of starts) {
       const phone = phoneOf(choice({ year, klass: id }));
       expect(phone.year).toBe(year);
       expect(figures(phone).problems.filter((p) => p.level === 'stop')).toEqual([]);
@@ -37,7 +39,21 @@ describe('a phone by class', () => {
   });
 });
 
+describe('a blank phone', () => {
+  it.each(YEARS)('costs less to make than any class of %s', (year) => {
+    const cost = (d: PhoneDesign) => figures(d).cost.total;
+    expect(cost(startIn(year, 'blank'))).toBeLessThan(cost(startIn(year, 'entry')));
+  });
+});
+
+it('does not say that everybody has a touch phone before they do', () => {
+  const { text } = starts.find((s) => s.id === 'middle')!;
+  expect(text(2007)).toBe('The usual touch phone of 2007.');
+  expect(text(2016)).toBe('What most people carry this year.');
+});
+
 it('says where a phone came from', () => {
+  expect(originOf(choice({ klass: 'blank' }))).toBe('A blank phone of 2012.');
   expect(originOf(choice({}))).toBe('Middle-class parts of 2012.');
   expect(originOf(choice({ aim: 'power' }))).toBe('Middle-class parts of 2012, for power users.');
   expect(originOf(choice({ way: 'ready' }))).toBe('A finished design of 2019.');

@@ -11,6 +11,10 @@ export interface Draw {
   cost: number;
   /** Millimetres the body has to grow before it fits, 0 if it does. */
   thicker: number;
+  /** Days of development. */
+  days: number;
+  /** Share of phones that come back because of it. */
+  faults: number;
 }
 export function drawOf(without: PhoneDesign, having: PhoneDesign): Draw {
   const [a, b] = [figuresOf(without), figuresOf(having)];
@@ -18,6 +22,8 @@ export function drawOf(without: PhoneDesign, having: PhoneDesign): Draw {
     space: b.space.used - a.space.used,
     cost: b.cost.total - a.cost.total,
     thicker: Math.max(0, b.thinnest - having.body.thickness),
+    days: b.work.days - a.work.days,
+    faults: b.work.faults - a.work.faults,
   };
 }
 
@@ -28,7 +34,14 @@ const scoresOf = (d: PhoneDesign) =>
 
 /** Fit before it is rounded for show, so that small gains can be seen. */
 const fitting = (d: PhoneDesign, id: BuyerId) =>
-  fitOf(scoresOf(d), id, d.year).lines.reduce((sum, line) => sum + line.effect, 0);
+  fitOf(scoresOf(d), id, d.year, figuresOf(d).tastes[id]).exact;
+
+/** "+8 days, some risk": what a feature asks of the engineers, and how often it will come back broken. */
+export function workIn({ days, faults }: Pick<Draw, 'days' | 'faults'>): string[] {
+  if (days <= 0) return [];
+  const risk = faults < 0.0015 ? 'hardly any' : faults < 0.006 ? 'a little' : 'some';
+  return [`+${days} day${days > 1 ? 's' : ''}`, `${risk} risk`];
+}
 
 /** How much better a phone suits each group of buyers than another one does, in points of Fit. */
 export const gainsOf = (before: PhoneDesign, after: PhoneDesign) =>

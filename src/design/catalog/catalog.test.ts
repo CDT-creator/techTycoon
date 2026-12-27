@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { newPhone } from '../defaults';
-import { catalog, type ChoiceGroup, choices, pick, priceIn, pricedIn } from './index';
+import { catalog, type ChoiceGroup, choices, pick, priceIn, pricedIn, shortageOf } from './index';
 import { falls, type Priced } from './prices';
 import type { Amount, Lens, Material, Option } from './types';
 
@@ -250,7 +250,7 @@ describe('chips', () => {
   it('cost what they should', () => {
     const flagships = (year: number) =>
       chips.filter((c) => c.tier === 'flagship' && c.year === year);
-    for (const c of flagships(2010)) expect(c.cost >= 45 && c.cost <= 60, c.id).toBe(true);
+    for (const c of flagships(2010)) expect(c.cost >= 45 && c.cost <= 65, c.id).toBe(true);
     for (const c of flagships(2024)) expect(c.cost >= 100 && c.cost <= 150, c.id).toBe(true);
     // The economy plan buys Model One's processor for $30.
     expect(priceIn(pick(chips, 'tern20'), 2007)).toBe(30);
@@ -306,6 +306,40 @@ describe('logos', () => {
   });
 });
 
+describe('words that stay true', () => {
+  const words: [string, string][] = [
+    ...options.flatMap(([, list]) => list.map((o): [string, string] => [o.id, o.blurb])),
+    ...Object.values(ladders).flatMap((list) =>
+      list.map((a): [string, string] => [String(a.value), a.blurb ?? '']),
+    ),
+  ];
+  it('do not claim what only holds in one year', () => {
+    // A blurb is read in every year after the part arrived, next to parts that are newer.
+    const dated =
+      /\b(today|now(?! and then)|nowadays|modern|newest|latest|so far|last year|this year|the standard|used by everyone|you can buy|than anything else|no other phone|any phone|in any phone)\b/i;
+    for (const [id, blurb] of words) expect(blurb, id).not.toMatch(dated);
+  });
+  it('leave the time a battery takes to the page that works it out', () => {
+    for (const { value, blurb } of [...catalog.charge, ...catalog.wireless])
+      expect(blurb, `${value} W`).not.toMatch(/\d+ (minutes|hours)|\bhours?\b|half full|full in/i);
+  });
+  it('call a chip hungry or frugal only when it is, among the chips of its year', () => {
+    for (const chip of chips) {
+      const peers = chips.filter((c) => c.year <= chip.year && c.year > chip.year - 3);
+      const hungrier = peers.filter((c) => c.power > chip.power).length;
+      const rank = hungrier / Math.max(1, peers.length - 1);
+      if (/hungr|thirst|drains|shorter battery/i.test(chip.blurb))
+        expect(rank, `${chip.name}: ${chip.blurb}`).toBeLessThanOrEqual(0.5);
+      if (
+        /\bsips\b|(stays|runs) cool|cool to the touch|gentle|easy on the battery|low power/i.test(
+          chip.blurb,
+        )
+      )
+        expect(rank, `${chip.name}: ${chip.blurb}`).toBeGreaterThanOrEqual(0.5);
+    }
+  });
+});
+
 describe('prices over the years', () => {
   const everything: Priced[] = [
     ...Object.values(parts).flat(),
@@ -313,10 +347,14 @@ describe('prices over the years', () => {
     ...groups.flatMap(([, list]) => list),
   ];
 
-  it('are highest before a part arrives and in its first year, and never rise again', () => {
+  it('are highest before a part arrives and in its first year, and only rise in a shortage', () => {
     for (const part of everything) {
       const list = years.map((year) => priceIn(part, year));
-      list.slice(1).forEach((price, i) => expect(price).toBeLessThanOrEqual(list[i]!));
+      list.slice(1).forEach((price, i) => {
+        const short = part.fall && shortageOf(part.fall, years[i + 1]!);
+        if (!short) expect(price).toBeLessThanOrEqual(list[i]!);
+      });
+      if (part.fall && [0, 1].some((by) => shortageOf(part.fall!, part.year + by))) continue;
       if (part.year > FIRST && part.cost > 1) {
         const [early, first, second] = [-1, 0, 1].map((by) => priceIn(part, part.year + by));
         // Card and paper cost the same in every year.

@@ -10,20 +10,27 @@ export type Handle = 'width' | 'height' | 'both';
 /** How long the old outline stays after the finger has gone. */
 const GHOST = 1400;
 
+export interface Pulling {
+  /** While the finger moves. */
+  onPull(size: Size): void;
+  /** Once it has let go. */
+  onSize(size: Size): void;
+}
+
 /** Follows a finger from an edge, a millimetre for a millimetre of the drawing. */
 export function usePull(
   sheet: RefObject<SVGSVGElement | null>,
   view: Size,
-  body: PhoneDesign['body'],
-  setPulled: (handle: Handle | null) => void,
-  onSize: (size: Size) => void,
+  { width, height }: PhoneDesign['body'],
+  { onPull, onSize }: Pulling,
 ) {
   const from = useRef({ x: 0, y: 0, width: 0, height: 0, scale: 1 });
-  return (handle: Handle) => ({
+  const [pulled, setPulled] = useState<Handle | null>(null);
+  const grip = (handle: Handle) => ({
     onPointerDown(e: PointerEvent<SVGGElement>) {
       const box = boxOf(sheet.current!);
       const scale = Math.min(box.width / view.width, box.height / view.height);
-      from.current = { ...point(e), width: body.width, height: body.height, scale };
+      from.current = { ...point(e), width, height, scale };
       e.currentTarget.setPointerCapture(e.pointerId);
       setPulled(handle);
     },
@@ -39,10 +46,14 @@ export function usePull(
         width: handle === 'height' ? was.width : to('width', at.x - x),
         height: handle === 'width' ? was.height : to('height', at.y - y),
       };
-      if (next.width !== body.width || next.height !== body.height) onSize(next);
+      if (next.width !== width || next.height !== height) onPull(next);
     },
-    onLostPointerCapture: () => setPulled(null),
+    onLostPointerCapture() {
+      setPulled(null);
+      onSize({ width, height });
+    },
   });
+  return { pulled, grip };
 }
 
 /** The outline as it was before the latest run of changes, for a moment. */

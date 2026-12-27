@@ -1,7 +1,9 @@
-import { Component, type ReactNode, useEffect, useLayoutEffect } from 'react';
+import { Component, type ReactNode, useEffect, useLayoutEffect, useRef } from 'react';
 import { music, setSounds } from '../audio';
 import { type Screen, useGame } from '../state/store';
-import { Button, onColour, toast, ToastHost } from '../ui/kit';
+import { Button, clearToast, onColour, toast, ToastHost } from '../ui/kit';
+import { focusIfLost } from '../ui/kit/shared';
+import { Backroom } from '../ui/lab/Backroom';
 import { BoxScreen } from '../ui/screens/BoxScreen';
 import { CompareScreen } from '../ui/screens/CompareScreen';
 import { DeviceScreen } from '../ui/screens/DeviceScreen';
@@ -11,17 +13,20 @@ import { SettingsScreen } from '../ui/screens/SettingsScreen';
 import { UnboxScreen } from '../ui/screens/UnboxScreen';
 import { WelcomeScreen } from '../ui/screens/WelcomeScreen';
 import { SaveNotices } from '../ui/saves';
+import { useBackButton } from './back';
 import { Frame } from './Frame';
+import { NoPicture } from './NoPicture';
 import { StudioProvider, useStudio } from './studio';
 
 export function App() {
   return (
     <Guard>
       <Frame>
-        <StudioProvider>
+        <StudioProvider behind={<Backroom />}>
           <Look />
           <Sound />
           <Current />
+          <NoPicture />
           <ToastHost />
           <SaveNotices />
         </StudioProvider>
@@ -51,17 +56,29 @@ function show(screen: Screen): ReactNode {
   }
 }
 
+const { back } = useGame.getState();
+
 function Current() {
   const screen = useGame((s) => s.stack.at(-1)!);
-  const { error } = useStudio();
+  const deep = useGame((s) => s.stack.length > 1);
+  useBackButton(deep ? back : null);
+  const key = 'id' in screen ? `${screen.name}:${screen.id}` : screen.name;
+  const main = useRef<HTMLElement>(null);
+  const last = useRef(key);
+  useEffect(() => {
+    // The button that led here is gone, and the focus with it. The first screen follows nothing.
+    const heading = key !== last.current && main.current!.querySelector<HTMLElement>('h1, h2');
+    last.current = key;
+    if (heading) focusIfLost(heading);
+  }, [key]);
+  // At once, so a message about the change itself, said right after it, stays.
+  useEffect(
+    () =>
+      useGame.subscribe((now, was) => void (now.stack.at(-1) !== was.stack.at(-1) && clearToast())),
+    [],
+  );
   return (
-    <main className="screen" key={'id' in screen ? `${screen.name}:${screen.id}` : screen.name}>
-      {error && (
-        <p className="no-3d" role="alert">
-          The 3D view could not start on this device. Closing other tabs or updating the browser may
-          help.
-        </p>
-      )}
+    <main ref={main} className="screen" key={key}>
       {show(screen)}
     </main>
   );

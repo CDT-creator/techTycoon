@@ -1,5 +1,5 @@
 import { Mesh, PlaneGeometry, ShaderMaterial, Vector2 } from 'three';
-import type { PhoneDesign } from '../../../design/types';
+import type { PhoneDesign } from '../../design/types';
 
 /** Centimetres of bench round the phone that its shadow can reach. */
 const REACH = 5;

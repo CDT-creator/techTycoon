@@ -1,4 +1,4 @@
-import { smooth, type Stroke } from './ink';
+import { smooth, type Stroke } from './strokes';
 
 /**
  * A handwriting made for signing. Each letter is a few points for the pen to pass

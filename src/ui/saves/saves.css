@@ -274,6 +274,9 @@
 }
 
 /* Two versions */
+.k-dialog:has(> .k-dialog-body > .saves-clash) {
+  max-width: 600px;
+}
 .saves-clash {
   display: grid;
   gap: 14px;
@@ -289,6 +292,13 @@
   border-radius: var(--radius-s);
   background: var(--panel-2);
 }
+.saves-clash [data-newer] {
+  box-shadow: inset 0 0 0 1.5px var(--glow);
+}
+.saves-clash em {
+  color: var(--glow);
+  font-style: normal;
+}
 .saves-clash dt {
   color: var(--muted);
   font-size: var(--text-s);
@@ -303,4 +313,21 @@
   overflow-wrap: anywhere;
   font-size: var(--text-m);
   font-weight: 600;
+}
+
+/* Nothing keeps the game */
+button.saves-lost {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 11px 5px 9px;
+  border: 0;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--warn), var(--room) 84%);
+  color: var(--warn);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
 }

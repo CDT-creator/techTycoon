@@ -5,6 +5,7 @@ import { browserDrawer, type Drawer } from './drawer';
 import { Keeper } from './keeper';
 import { findPrivateStore, mayHavePrivateStore } from './privateStore';
 import { ROOT, Shelf } from './shelf';
+import { breaksSeal, inkBetween, joinInk, withoutInk } from './steps';
 import type { GameState, Screen } from './types';
 
 export { defaultSettings } from './save';
@@ -42,13 +43,16 @@ export function openGame(drawer: Drawer) {
     const step = (from: 'past' | 'future', to: 'past' | 'future') => {
       const s = get();
       const target = s[from].at(-1);
-      const current = target && find(target.id);
+      const current = target && find(target.design.id);
       if (!current) return;
       lastGroup = '';
+      const { design, wrote, erased } = target;
       set({
-        designs: swap(target),
+        designs: swap(design),
+        diary: withoutInk(s.diary, target),
         [from]: s[from].slice(0, -1),
-        [to]: [...s[to], current],
+        // The way back writes what this step takes out.
+        [to]: [...s[to], { design: current, wrote: erased, erased: wrote }],
       });
     };
 
@@ -115,14 +119,20 @@ export function openGame(drawer: Drawer) {
         const joined = !!group && group === lastGroup && now - lastEdit < 1000;
         lastGroup = group ?? '';
         lastEdit = now;
-        set((s) => ({
-          designs: swap({ ...changed, stage: 'draft', updatedAt: now }),
-          past: joined ? s.past : [...s.past, before].slice(-HISTORY),
-          future: [],
-        }));
-        if (before.stage === 'locked')
-          get().note(`stage:${id}`, `Reopened the design of ${before.name}`, id);
+        const { diary, past } = get();
+        const opened = before.stage === 'locked' && breaksSeal(before, changed);
+        const stage = opened ? 'draft' : before.stage;
+        set({ designs: swap({ ...changed, stage, updatedAt: now }) });
+        if (opened) get().note(`stage:${id}`, `Reopened the design of ${before.name}`, id);
         if (note) get().note(`${id}:${group ?? note}`, note, id);
+        const ink = inkBetween(diary, get().diary);
+        const last = joined && past.at(-1);
+        set({
+          past: last
+            ? [...past.slice(0, -1), { design: last.design, ...joinInk(last, ink) }]
+            : [...past, { design: before, ...ink }].slice(-HISTORY),
+          future: [],
+        });
       },
       undo: () => step('past', 'future'),
       redo: () => step('future', 'past'),
@@ -155,8 +165,8 @@ export function openGame(drawer: Drawer) {
         keeper.keepAuto(`Before scrapping ${d.name}`);
         set((s) => ({
           designs: s.designs.filter((x) => x.id !== id),
-          past: s.past.filter((x) => x.id !== id),
-          future: s.future.filter((x) => x.id !== id),
+          past: s.past.filter((step) => step.design.id !== id),
+          future: s.future.filter((step) => step.design.id !== id),
           stack: without(s.stack, id),
         }));
         get().note(`gone:${id}`, `Scrapped ${d.name}`);

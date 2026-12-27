@@ -30,8 +30,7 @@ interface MaterialFactsProps {
 export function MaterialFacts(p: MaterialFactsProps) {
   const { material: m, part, design, expert } = p;
   const { weight } = useUnits();
-  const next = m.id === design[part].material ? design : remake(part, m.id)(design);
-  const [was, now] = [figuresOf(design), figuresOf(next)];
+  const [was, now] = [figuresOf(design), figuresOf(remake(part, m.id)(design))];
   const by = now.weight - was.weight;
   const touch = touchOf(m);
   const passes = m.radio >= 0.5;
@@ -41,9 +40,9 @@ export function MaterialFacts(p: MaterialFactsProps) {
       text: Math.abs(by) < 0.5 ? weight(now.weight) : signed(by, weight),
     },
     { label: 'Toughness', text: `${Math.round(m.toughness * 100)}`, at: m.toughness },
-    { label: 'To the touch', text: touch.word, at: touch.warmth },
+    { label: 'Touch', text: touch.word, at: touch.warmth },
     part === 'back'
-      ? { label: 'Charging pad', text: passes ? 'Works' : 'Blocked', bad: !passes }
+      ? { label: 'On a pad', text: passes ? 'Charges' : 'Blocked', bad: !passes }
       : {
           label: 'Signal',
           text: passes ? 'Clear' : design.details.antennaLines ? 'Has lines' : 'Needs lines',
@@ -53,7 +52,7 @@ export function MaterialFacts(p: MaterialFactsProps) {
   const fine: Fact[] = [
     { label: 'Density', text: measure(m.density, 0.01, 'g/cm³') },
     { label: 'Feel', text: `${Math.round(m.feel * 100)}`, at: m.feel },
-    { label: 'Spreads heat', text: `${Math.round(m.heat * 100)}`, at: m.heat },
+    { label: 'Sheds heat', text: `${Math.round(m.heat * 100)}`, at: m.heat },
     { label: 'Lets radio in', text: `${Math.round(m.radio * 100)}%`, at: m.radio },
   ];
   return (

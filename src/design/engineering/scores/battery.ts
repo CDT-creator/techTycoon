@@ -1,11 +1,14 @@
+import { catalog } from '../../catalog';
+import { flatAt, minutesToFill } from '../day';
 import { along, round } from '../maths';
 import { CHARGES_THROUGH, type Facts } from '../measure';
 import type { Score } from '../types';
-import { energy, VOLTS } from '../typical';
+import { energy } from '../typical';
 import { hoursOf, inline, mAh, NBSP, say, thousands, watts } from '../words';
 import { type Points, tally } from './tally';
 
-const minutesToFill = (f: Facts, power: number) => (2.2 * 60 * f.battery * VOLTS) / 1000 / power;
+/** A battery that fills this fast changes the habit: nobody charges at night any more. */
+const COFFEE = 25;
 function duration(minutes: number): string {
   return minutes < 100
     ? `${Math.max(5, Math.round(minutes / 5) * 5)} minutes`
@@ -35,22 +38,33 @@ function screenAppetite(f: Facts): string {
   return causes.reduce((top, c) => (c[0] > top[0] ? c : top))[1];
 }
 
+/** What the chip does to the battery, next to the others a maker could have bought that year. */
+function chipAppetite({ chip, year, drains, usual }: Facts): string {
+  const recent = catalog.chips.filter((c) => c.year <= year && c.year > year - 3);
+  const hungrier = recent.filter((c) => c.power > chip.power).length / recent.length;
+  if (drains.chip > usual.chipDrain * 1.08)
+    return hungrier < 0.34
+      ? `The ${chip.name} is hungry, even in everyday use.`
+      : `The ${chip.name} takes a little more power than most.`;
+  if (drains.chip < usual.chipDrain * 0.92) return `The ${chip.name} sips power.`;
+  return `The ${chip.name} uses about as much power as most.`;
+}
+
 export function batteryScore(f: Facts): Score {
-  const { usual, drains, hours, chip, modem, year, d, battery: size } = f;
+  const { usual, drains, hours, modem, year, d, battery: size } = f;
   const { charge, wireless } = d.inside;
   const grade = (h: number) =>
     along(h / usual.hours, [0, 0], [0.4, 9], [0.7, 34], [1, 54], [1.3, 68], [1.7, 78], [2.5, 84]);
   // Start from the battery in an ordinary phone, then swap in the real parts one by one.
-  const rest = energy(size) / hours - drains.screen - drains.chip - drains.radio;
   const lasting = (screen: number, chipDrain: number, radio: number) =>
-    grade(energy(size) / (screen + chipDrain + radio + rest));
+    grade(energy(size) / (screen + chipDrain + radio + drains.rest));
   const ordinary = lasting(usual.screenDrain, usual.chipDrain, usual.radioDrain);
   const withScreen = lasting(drains.screen, usual.chipDrain, usual.radioDrain);
   const withChip = lasting(drains.screen, drains.chip, usual.radioDrain);
   const real = grade(hours);
-  const amountOfUse = `about ${hoursOf(hours)} of mixed use`;
+  const amountOfUse = `about ${hoursOf(hours)} of use, from Monday morning to ${flatAt(f.days).text}`;
   const wired = d.details.port !== 'none' && charge > 0;
-  const minutes = minutesToFill(f, Math.max(charge, 1));
+  const minutes = minutesToFill(size, Math.max(charge, 1));
   const works = wireless > 0 && f.back.radio >= CHARGES_THROUGH;
   return tally([
     [
@@ -68,12 +82,7 @@ export function batteryScore(f: Facts): Score {
         ? 'The screen uses less power than most, so it lasts longer.'
         : screenAppetite(f),
     ],
-    [
-      Math.round(withChip) - Math.round(withScreen),
-      drains.chip < usual.chipDrain
-        ? `The ${chip.name} uses little power.`
-        : `The ${chip.name} is hungry, even in everyday use.`,
-    ],
+    [Math.round(withChip) - Math.round(withScreen), chipAppetite(f)],
     [
       Math.round(real) - Math.round(withChip),
       drains.radio < usual.radioDrain
@@ -82,7 +91,8 @@ export function batteryScore(f: Facts): Score {
     ],
     wired
       ? [
-          along(charge / usual.charge, [0, 0], [0.25, 2], [0.5, 5], [1, 9], [2, 13], [4, 17]),
+          along(charge / usual.charge, [0, 0], [0.25, 2], [0.5, 5], [1, 9], [2, 13], [4, 17]) +
+            (minutes <= COFFEE ? 3 : 0),
           say(
             charge / usual.charge,
             [1.6, `It is full again in about ${duration(minutes)}, at ${watts(charge)}.`],
@@ -93,7 +103,7 @@ export function batteryScore(f: Facts): Score {
       : [0, 'It cannot be charged with a cable.'],
     works
       ? [
-          along(wireless, [5, 3], [15, 4], [50, 6]),
+          along(wireless, [5, 2], [15, 4], [30, 6], [50, 7], [80, 9]),
           `It also charges without a cable, at ${watts(wireless)}.`,
         ]
       : [along(year, [2019, 0], [2024, -2]), 'There is no charging without a cable.'],

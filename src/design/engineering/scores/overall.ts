@@ -1,4 +1,5 @@
 import { total } from '../maths';
+import type { Facts } from '../measure';
 import type { Score, ScoreId } from '../types';
 import { say } from '../words';
 
@@ -27,7 +28,7 @@ const VERDICT: Record<ScoreId, [string, string, string, string]> = {
     'The camera is a weak spot',
   ],
   battery: [
-    'The battery lasts and lasts',
+    'The battery lasts two days and more',
     'The battery is good for a full day',
     'The battery just gets through the day',
     'The battery will not last the day',
@@ -54,7 +55,15 @@ const VERDICT: Record<ScoreId, [string, string, string, string]> = {
 /** The score of a phone nobody complains about. */
 const FAIR = 60;
 
-export function overallOf(scores: Record<ScoreId, Score>, year: number): Score {
+/** The words for a score. For the battery the day itself decides, so nothing can promise more. */
+function verdictOn(id: ScoreId, points: number, days: number): string {
+  const [great, good, plain, poor] = VERDICT[id];
+  return id === 'battery'
+    ? say(days, [2, great], [1.15, good], [1, plain], [0, poor])
+    : say(points, [80, great], [FAIR, good], [45, plain], [0, poor]);
+}
+
+export function overallOf(scores: Record<ScoreId, Score>, { year, days }: Facts): Score {
   const ids = Object.keys(WEIGHTS) as ScoreId[];
   const value = Math.round(total(ids.map((id) => scores[id].value * WEIGHTS[id])));
   const notable = ids
@@ -63,10 +72,8 @@ export function overallOf(scores: Record<ScoreId, Score>, year: number): Score {
     .filter((p, i) => i < 2 || (i < 6 && p.effect !== 0));
   const base = value - total(notable.map((p) => p.effect));
   const reasons = notable.map(({ id, effect }) => {
-    const [great, good, plain, poor] = VERDICT[id];
     const { value: points } = scores[id];
-    const verdict = say(points, [80, great], [FAIR, good], [45, plain], [0, poor]);
-    return { text: `${verdict}: ${points} for ${id}.`, effect };
+    return { text: `${verdictOn(id, points, days)}: ${points} for ${id}.`, effect };
   });
   reasons.push({ text: `Where a fair phone of ${year} starts.`, effect: base });
   return { value, reasons: reasons.sort((p, q) => q.effect - p.effect) };

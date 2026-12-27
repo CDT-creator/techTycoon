@@ -4,9 +4,15 @@
   inset: 0;
   overflow: auto;
   overscroll-behavior: contain;
+  isolation: isolate;
   background: var(--set);
   color: var(--on-set);
-  transition: background-color 0.6s var(--ease);
+}
+/* One set for all of them, so its lamp is wider than on the page of one phone. */
+.compare .photo-set {
+  --wide: 62%;
+  --bend: 62%;
+  --floor: 76%;
 }
 .compare-bar {
   position: sticky;
@@ -71,8 +77,15 @@
   container-type: size;
   --mm: min(100cqh / var(--tall), 100cqw / var(--broad));
 }
-.compare-stand img {
-  filter: drop-shadow(5px 10px 10px color-mix(in srgb, var(--scrim) 55%, transparent));
+/* The dark under its foot, where the lamp does not reach. */
+.compare-stand::before {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: calc(50% - var(--foot) * var(--mm) * 0.64);
+  width: calc(var(--foot) * var(--mm) * 1.28);
+  height: 17px;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.8), rgb(0 0 0 / 0.3) 62%, transparent);
 }
 .compare-label {
   padding: 12px 2px 0;
@@ -101,14 +114,6 @@
 .compare-tools {
   display: flex;
   justify-content: center;
-}
-.compare-tools .k-icon {
-  color: inherit;
-}
-@media (hover: hover) {
-  .compare-tools .k-icon:hover {
-    background: color-mix(in srgb, currentColor 12%, transparent);
-  }
 }
 .compare-add button {
   position: absolute;
@@ -218,20 +223,6 @@
 }
 .compare-round [data-wins] i {
   background-image: linear-gradient(var(--accent-line), var(--accent-line));
-}
-.compare-round[data-round='overall'] {
-  padding-bottom: 20px;
-  border-bottom: 1px solid var(--line);
-}
-.compare-round[data-round='overall'] h3 {
-  font-size: var(--text-xl);
-  letter-spacing: -0.01em;
-}
-.compare-round[data-round='overall'] i {
-  height: 16px;
-}
-.compare-round[data-round='overall'] dd {
-  font-size: var(--text-xl);
 }
 .compare-why {
   display: grid;
@@ -421,6 +412,15 @@
   padding: 0;
   list-style: none;
 }
+.compare-ahead {
+  margin-top: 22px;
+}
+.compare-ahead svg {
+  transition: transform 0.2s var(--ease);
+}
+.compare-ahead[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
 .compare-poster {
   position: relative;
   display: grid;
@@ -477,18 +477,6 @@
 }
 .compare-poster-photo img {
   filter: drop-shadow(4px 8px 8px color-mix(in srgb, var(--scrim) 50%, transparent));
-}
-.compare-poster-score {
-  position: absolute;
-  right: 12px;
-  bottom: 10px;
-  min-width: 34px;
-  padding: 3px 7px;
-  border-radius: 9px;
-  background: var(--panel);
-  color: var(--ink);
-  font-size: var(--text-l);
-  text-align: center;
 }
 .compare-poster[aria-pressed='true'] {
   box-shadow:
@@ -563,8 +551,12 @@
 .compare[data-wide] .compare-views {
   right: calc(var(--side) + 10px);
 }
+.compare[data-wide] .photo-set {
+  --at: calc((100% - var(--side)) / 2);
+}
 .compare[data-wide] .compare-bar {
   position: relative;
+  background: none;
 }
 .compare[data-wide] .compare-lineup {
   grid-row: 2;
@@ -601,6 +593,15 @@
   }
   .compare[data-wide] .compare-label p:not(.figure) {
     display: none;
+  }
+  .compare[data-wide] .compare-bar {
+    padding-block: calc(var(--safe-top) + 4px) 0;
+  }
+  .compare[data-wide] .compare-views {
+    top: calc(var(--safe-top) + 4px);
+  }
+  .compare[data-wide] .compare-lineup {
+    padding-bottom: 5px;
   }
   /* Three across, and low enough that the first row shows whole over the tray. */
   .compare-shelf {

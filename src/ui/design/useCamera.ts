@@ -2,7 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useStudio } from '../../app/studio';
 import type { PhoneDesign } from '../../design/types';
 import type { Focus, PhoneModel } from '../../three/phone/model';
+import { bareScreen } from '../../three/phone/screen';
 import type { View } from '../../three/studio';
+import { trialNow, useTrying } from '../lab/trying';
 
 /** Pulled apart, the phone is wide enough to reach the view buttons on the right. */
 const clearOfButtons = (view: View): View => ({
@@ -12,10 +14,15 @@ const clearOfButtons = (view: View): View => ({
   x: view.x + 1.1,
 });
 
+/** Views in which the screen is only a sliver beside what matters. */
+const EDGES: Focus[] = ['profile', 'keys', 'top', 'bottom'];
+
 interface Wanted {
   focus: Focus;
   /** Also undo any turning the player has done. */
   square: boolean;
+  /** Exactly here, instead of where that part is usually looked at from. */
+  view?: View;
 }
 
 /**
@@ -26,17 +33,20 @@ export function useCamera(model: PhoneModel | null, design: PhoneDesign, start: 
   const { studio } = useStudio();
   const [wanted, setWanted] = useState<Wanted>({ focus: start, square: true });
   const last = useRef({ model, wanted: null as Wanted | null, view: '' });
+  /** Where it was before a choice that is only being tried moved it. */
+  const before = useRef<Wanted | null>(null);
 
   useEffect(() => {
     if (!studio || !model) return;
     const { focus, square } = wanted;
     model.apart = focus === 'inside' ? 1 : 0;
-    const view = focus === 'inside' ? clearOfButtons(model.viewOf(focus)) : model.viewOf(focus);
+    const usual = model.viewOf(focus);
+    const view = focus === 'inside' ? clearOfButtons(usual) : usual;
     const key = JSON.stringify(view);
     const was = last.current;
     last.current = { model, wanted, view: key };
     const asked = was.wanted !== wanted && (square || was.wanted?.focus !== focus);
-    if (asked || was.model !== model) studio.look(view);
+    if (asked || was.model !== model) studio.look(wanted.view ?? view);
     else if (was.view !== key) {
       // The same part has changed size or place. The player's own angle is kept.
       const { distance, x, y, aspect } = view;
@@ -45,7 +55,40 @@ export function useCamera(model: PhoneModel | null, design: PhoneDesign, start: 
     // The design is here so that an undo or a remedy that resizes the phone is followed too.
   }, [studio, model, wanted, design]);
 
-  const look = useCallback((focus: Focus) => setWanted({ focus, square: false }), []);
-  const turnTo = useCallback((focus: Focus) => setWanted({ focus, square: true }), []);
-  return { focus: wanted.focus, look, turnTo };
+  const { focus } = wanted;
+  useEffect(() => {
+    if (!studio) return undefined;
+    bareScreen(EDGES.includes(focus), studio.stage);
+    studio.invalidate();
+    return () => bareScreen(false, studio.stage);
+  }, [studio, focus]);
+
+  const now = useRef(wanted);
+  useEffect(() => {
+    now.current = wanted;
+  }, [wanted]);
+  const look = useCallback(
+    (focus: Focus) => {
+      const trial = trialNow();
+      if (trial === 'counted') return;
+      if (!trial) before.current = null;
+      else if (studio) before.current ??= { ...now.current, square: true, view: studio.at() };
+      setWanted({ focus, square: false });
+    },
+    [studio],
+  );
+  useEffect(
+    () =>
+      useTrying.subscribe(({ phone }) => {
+        if (phone || !before.current) return;
+        setWanted(before.current);
+        before.current = null;
+      }),
+    [],
+  );
+  const turnTo = useCallback((focus: Focus) => {
+    before.current = null;
+    setWanted({ focus, square: true });
+  }, []);
+  return { focus, look, turnTo };
 }

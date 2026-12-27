@@ -6,7 +6,7 @@ import type { PhoneDesign } from '../../../design/types';
 import { factsOf } from '../../design/figures';
 import { patch } from '../../design/panel';
 import { EdgeSection } from '../../design/pictures/EdgeSection';
-import { FrontPicture, verdict, verdicts } from '../../design/pictures/parts';
+import { FrontPicture, useVerdicts } from '../../design/pictures/parts';
 import { useUnits } from '../../design/units';
 import { inline } from '../../design/words';
 import { NotYet, Slider } from '../../kit';
@@ -120,10 +120,7 @@ function Ends({ design, edit, look }: PartProps) {
 function Cutouts({ design, edit, look }: PartProps) {
   const { body, display, front, frame, inside, name, year } = design;
   const change = (id: string) => patch('display', { cutout: id as Display['cutout'] });
-  const rules = useMemo(
-    () => verdicts(choices.cutout, (o) => verdict(design, change(o.id), (d) => d.display.cutout)),
-    [design],
-  );
+  const rules = useVerdicts(design, choices.cutout, change, (d) => d.display.cutout);
   // Until 2017 a screen was simply whole, and the camera sat above it.
   if (!choices.cutout.some((o) => o.id !== display.cutout && o.year <= year))
     return <NotYet items={choices.cutout.filter((o) => o.year > year)} />;
@@ -133,8 +130,8 @@ function Cutouts({ design, edit, look }: PartProps) {
       options={pricedIn(choices.cutout, year)}
       value={display.cutout}
       year={year}
-      disabled={(o) => rules.get(o.id)!.blocked}
-      trouble={(o) => rules.get(o.id)!.tag}
+      disabled={(o) => rules(o).blocked}
+      trouble={(o) => rules(o).tag}
       onPick={(o) => {
         sound('pick');
         edit(change(o.id), 'display.cutout', `Chose the cutout of ${name}: ${inline(o.name)}`);

@@ -4,7 +4,7 @@ export const glasses: Glass[] = [
   {
     id: 'acrylic',
     name: 'Clear plastic',
-    blurb: 'Hard to break and very cheap. Scratches within days.',
+    blurb: 'Hard to break and very cheap. Looks dull, and scratches within days.',
     year: 2007,
     cost: 0.4,
     toughness: 0.9,
@@ -67,7 +67,7 @@ export const glasses: Glass[] = [
   {
     id: 'recycledGlass',
     name: 'Recycled hardened glass',
-    blurb: 'Made with a quarter reused glass. Not quite as tough as the newest kinds.',
+    blurb: 'Made with a quarter reused glass. Not quite as tough as glass that is new.',
     year: 2020,
     cost: 3.6,
     toughness: 0.52,
@@ -112,8 +112,7 @@ export const glasses: Glass[] = [
   {
     id: 'ceramicGlass2',
     name: 'Crystal-grown glass 2',
-    blurb:
-      'The toughest glass on a phone, and hard to mark. Few buyers will see why it costs more.',
+    blurb: 'Falls and keys hardly mark it. Few buyers will see why it costs more.',
     year: 2025,
     cost: 15,
     toughness: 0.9,

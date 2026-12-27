@@ -84,7 +84,6 @@ export function LogoPage({ design, edit, look }: StationProps) {
           fill
           picture={(o) => (
             <LogoShot
-              close
               company={company}
               design={patch('brand', { finish: o.id as LogoFinish })(design)}
             />

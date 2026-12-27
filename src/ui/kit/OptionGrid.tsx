@@ -1,7 +1,7 @@
 import { ArrowDownUp } from 'lucide-react';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { NotYet } from './NotYet';
-import { type CardVariant, CostInUse, OptionCard } from './OptionCard';
+import { type CardVariant, CostInUse, type Effect, OptionCard } from './OptionCard';
 import { SectionHeading } from './SectionHeading';
 import { cx, groupKeys, Icon, reveal, useStable } from './shared';
 import { arrange, type Choice, type Sort, sortsFor } from './arrange';
@@ -18,6 +18,8 @@ export interface OptionGridProps<T extends Choice> {
   /** Let the pictures run to the edges of their cards. */
   fill?: boolean;
   figure?(option: T): string;
+  /** What choosing it would give and take. Hand back the same list while nothing changes. */
+  effects?(option: T): readonly Effect[] | undefined;
   /** Heading to group the card under. */
   section?(option: T): string;
   /** Technology year. Anything later goes in the "not yet" drawer. */
@@ -99,6 +101,7 @@ export function OptionGrid<T extends Choice>(props: OptionGridProps<T>) {
                     picture={props.picture?.(o)}
                     fill={props.fill}
                     figure={props.figure?.(o)}
+                    effects={props.effects?.(o)}
                     selected={chosen.has(o.id)}
                     disabled={props.disabled?.(o) || undefined}
                     variant={variant}

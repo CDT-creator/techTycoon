@@ -26,7 +26,7 @@ export const panels: Panel[] = [
     thickness: 2.4,
     contrast: 0.35,
     colour: 0.22,
-    power: 0.75,
+    power: 0.5,
     maxRefresh: 60,
     maxBrightness: 350,
     flexible: false,
@@ -49,7 +49,7 @@ export const panels: Panel[] = [
   {
     id: 'oledEarly',
     name: 'Early OLED',
-    blurb: 'True blacks for the first time. Dim outdoors, and white pages drain the battery.',
+    blurb: 'The first screen with true blacks. Dim outdoors, and white pages drain the battery.',
     year: 2008,
     cost: 27,
     kind: 'oled',
@@ -214,7 +214,7 @@ export const panels: Panel[] = [
   {
     id: 'oledGaming',
     name: 'Gaming OLED',
-    blurb: 'The smoothest picture you can buy. Running at 165 Hz empties the battery sooner.',
+    blurb: 'Made for games, at up to 165 Hz. Running that fast empties the battery sooner.',
     year: 2021,
     cost: 54,
     kind: 'oled',
@@ -229,7 +229,7 @@ export const panels: Panel[] = [
   {
     id: 'oledRigidFast',
     name: 'Bright flat OLED',
-    blurb: 'Smooth and bright for mid-range money. Does not bend, so no hidden sensors.',
+    blurb: 'Smooth and bright for mid-range money. Does not bend, and the chin stays wider.',
     year: 2022,
     cost: 26,
     kind: 'oled',
@@ -289,7 +289,8 @@ export const panels: Panel[] = [
   {
     id: 'oledClear',
     name: 'Filter-free OLED',
-    blurb: 'The brightest and thinnest panel made. It costs nearly as much as a whole cheap phone.',
+    blurb:
+      'Brighter and thinner than any panel before it. Costs nearly as much as a whole cheap phone.',
     year: 2026,
     cost: 96,
     kind: 'oled',

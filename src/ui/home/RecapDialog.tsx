@@ -1,6 +1,6 @@
 import type { Company, PhoneDesign } from '../../design/types';
 import { Dialog } from '../kit';
-import { Photo, SHELF_PHOTO, standing } from './Photo';
+import { Photo, standing } from './Photo';
 import type { RecapGroup } from './recap';
 
 interface RecapDialogProps {
@@ -34,9 +34,7 @@ export function RecapDialog({ open, groups, designs, company, onOpen, onClose }:
                   ))}
                 </ul>
               </div>
-              {design && (
-                <Photo design={design} company={company} view={standing(design)} {...SHELF_PHOTO} />
-              )}
+              {design && <Photo design={design} company={company} {...standing(design)} />}
             </li>
           );
         })}

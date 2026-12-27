@@ -23,6 +23,9 @@ const alike = (a: Hex, b: Hex) => distance(a, b) < 36;
 
 /** Materials that come in the colour nature gave them. Dyeing them is a choice, not the default. */
 const NATURAL = /^(walnut|birch|bamboo|cork|slate|brass|copper|goldPlated|titanium|titaniumClad)$/;
+/** These come in a few colours too. Everything else is painted, dyed or anodised in any. */
+const hasItsOwn = ({ id, look }: Material) =>
+  NATURAL.test(id) || /^(steel|glassyMetal)$/.test(id) || look === 'leather' || look === 'carbon';
 
 /**
  * Paints a part. The camera plate goes with the back, and the keys and lens
@@ -43,24 +46,29 @@ export const paint =
     };
   };
 
-/** Swaps the material. The finish stays if the new one can take it, and the colour if it suits. */
+/**
+ * Swaps the material. The finish and the colour stay if the new one can take them.
+ * What it is made of already is left alone, with whatever paint it was given.
+ */
 export const remake =
   (part: Part, id: string): Change =>
   (d) => {
     const material = pick(materialsOf(part), id);
     const { finish, colour } = d[part];
+    const kept = material.finishes.includes(finish);
+    if (kept && material.id === d[part].material) return d;
     const suits = material.colours;
-    const nearest = [...suits].sort((a, b) => distance(a, colour) - distance(b, colour))[0]!;
     const next = {
       ...d,
       [part]: {
         ...d[part],
         material: material.id,
-        finish: material.finishes.includes(finish) ? finish : material.finishes[0]!,
+        finish: kept ? finish : material.finishes[0]!,
       },
     };
-    const to = NATURAL.test(material.id) ? suits[0]! : nearest;
-    return suits.includes(colour) ? next : paint(part, to)(next);
+    if (suits.includes(colour) || !hasItsOwn(material)) return next;
+    const nearest = [...suits].sort((a, b) => distance(a, colour) - distance(b, colour))[0]!;
+    return paint(part, NATURAL.test(material.id) ? suits[0]! : nearest)(next);
   };
 
 /** Colours as named swatches: the ones that suit first, then the one in use if it is another. */
@@ -68,32 +76,6 @@ export function named(suits: readonly Hex[], inUse: Hex): NamedColour[] {
   const find = (hex: Hex) => catalog.colours.find((c) => c.hex === hex);
   return [...new Set([...suits, inUse])].map(find).filter((c) => c !== undefined);
 }
-
-const lightness = (hex: Hex) => {
-  const c = channels(hex);
-  return (Math.max(...c) + Math.min(...c)) / 510;
-};
-
-/** What a material is shown in on its card: natural if it has a natural colour, else a lively one. */
-export function showColour(material: Material): Hex {
-  if (material.look === 'metal' || material.look === 'wood') return material.colours[0]!;
-  const clear = material.colours.find((c) => lightness(c) > 0.2 && lightness(c) < 0.82);
-  return clear ?? material.colours[0]!;
-}
-
-const FAMILIES: Record<Material['look'], string> = {
-  plastic: 'Plastic',
-  rubber: 'Plastic',
-  glass: 'Glass',
-  metal: 'Metal',
-  ceramic: 'Ceramic and stone',
-  leather: 'Leather',
-  wood: 'Wood',
-  carbon: 'Woven and carbon',
-  fabric: 'Fabric',
-};
-/** The heading a material is listed under. */
-export const familyOf = (material: Material) => FAMILIES[material.look];
 
 /** Colours from the chart that sit well beside one: lighter, darker, neighbours and an opposite. */
 export function partners(colour: Hex): Hex[] {

@@ -47,10 +47,6 @@ describe.each(DIALS)('the band for %s', (dial) => {
     for (const year of YEARS) {
       const { leader } = bandOf(dial, year);
       const onSale = rivals.filter((r) => r.design.year <= year && r.design.year >= year - 2);
-      if (!onSale.length) {
-        expect(leader).toBeNull();
-        continue;
-      }
       const values = onSale.map((r) => valueOf(dial, r.design));
       expect(leader!.value).toBe(lessIsBetter(dial) ? Math.min(...values) : Math.max(...values));
       expect(valueOf(dial, leader!.phone)).toBe(leader!.value);
@@ -95,6 +91,7 @@ describe('withValue', () => {
     expect(withValue('battery', 4123)(phone).inside.battery).toBe(4100);
     expect(withValue('ram', 7)(phone).inside.ram).toBe(6);
     expect(withValue('support', 9)(phone).software.support).toBe(4);
+    expect(withValue('support', 9)({ ...phone, year: 2024 }).software.support).toBe(7);
     expect(withValue('resolution', 1400)(phone).display.resolution).toBe('qhd');
   });
 

@@ -10,7 +10,7 @@ export function ChipLid({ chip }: { chip: Chip }) {
   return (
     <span className="core-chip" data-maker={chip.maker} data-class={chip.tier}>
       <span>
-        <MakerMark maker={chip.maker} size={20} />
+        <MakerMark maker={chip.maker} size={22} />
         <small className="figure">{chip.node} nm</small>
       </span>
     </span>

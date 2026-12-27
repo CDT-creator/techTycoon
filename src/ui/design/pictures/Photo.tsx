@@ -1,9 +1,9 @@
 import { memo, type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
-import type { Material } from '../../../design/catalog/types';
 import type { Company, Finish, Hex, PhoneDesign } from '../../../design/types';
 import { FlatBack } from '../../lab/pictures/bodyBack';
 import { LogoSketch } from '../../lab/pictures/bodyLogo';
-import { type Part, showColour } from '../paint';
+import type { Part } from '../paint';
+import { BackFace } from './phone';
 import './Photo.css';
 import { backKey, logoPhoto, patternPhoto, samplePhoto } from './samples';
 import { shelfPhoto } from './samplesShelf';
@@ -12,10 +12,10 @@ interface PhotoProps {
   /** Everything the picture depends on. A new one is taken when this changes. */
   id: string;
   take(): Promise<string>;
-  /** Stands in until the picture is ready. */
-  colour: Hex;
-  /** A quick drawing to stand in, where one colour would say too little. */
-  sketch?: ReactNode;
+  /** A quick drawing that stands in until the picture is ready. */
+  sketch: ReactNode;
+  /** What the drawing lies on. */
+  ground?: Hex;
 }
 
 /** How long a colour has to stay put before pictures in it are taken again. */
@@ -26,7 +26,7 @@ const SETTLE = 220;
  * changes, the old one stays up until the new one is ready.
  */
 const Photo = memo(
-  function Photo({ id, take, colour, sketch }: PhotoProps) {
+  function Photo({ id, take, sketch, ground }: PhotoProps) {
     const spot = useRef<HTMLSpanElement>(null);
     const [url, setUrl] = useState('');
     const near = useNear(spot);
@@ -50,7 +50,7 @@ const Photo = memo(
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [near, id]);
     return (
-      <span ref={spot} className="photo" style={url ? undefined : { background: colour }}>
+      <span ref={spot} className="photo" style={url ? undefined : { background: ground }}>
         {url ? <img src={url} alt="" /> : sketch}
       </span>
     );
@@ -67,7 +67,8 @@ function useNear(spot: RefObject<HTMLElement | null>): boolean {
         setNear(true);
         watch.disconnect();
       },
-      { rootMargin: '240px' },
+      // The panel is what cuts the cards off, so the margin has to be the panel's.
+      { scrollMargin: '400px' },
     );
     watch.observe(spot.current!);
     return () => watch.disconnect();
@@ -75,38 +76,31 @@ function useNear(spot: RefObject<HTMLElement | null>): boolean {
   return near;
 }
 
-interface SampleProps {
+interface ShelfProps {
   part: Part;
   material: string;
-  finish: Finish;
   colour: Hex;
 }
 
-/** A material as it lies on the shelf. Its picture was taken beforehand, so it is there at once. */
-export function ShelfSample({ part, material }: { part: Part; material: Material }) {
-  const url = shelfPhoto(part, material.id);
-  if (url)
-    return (
-      <span className="photo">
-        <img src={url} alt="" decoding="async" />
-      </span>
-    );
+/**
+ * A material as it lies on the shelf, in any colour. Its picture was taken beforehand in
+ * grey and lies over the colour like light and shade, so it is there at once.
+ */
+export function ShelfSample({ part, material, colour }: ShelfProps) {
+  const url = shelfPhoto(part, material);
   return (
-    <Sample
-      part={part}
-      material={material.id}
-      finish={material.finishes[0]!}
-      colour={showColour(material)}
-    />
+    <span className="photo photo-shelf" style={{ background: colour, maskImage: `url("${url}")` }}>
+      <img src={url} alt="" decoding="async" />
+    </span>
   );
 }
 
-/** A piece of a material, photographed. */
-export const Sample = ({ part, material, finish, colour }: SampleProps) => (
+/** The same with a finish of your choice, which takes a photograph of its own. */
+export const Sample = ({ finish, ...shelf }: ShelfProps & { finish: Finish }) => (
   <Photo
-    id={`${part} ${material} ${finish} ${colour}`}
-    colour={colour}
-    take={() => samplePhoto(part, material, finish, colour)}
+    id={`${shelf.part} ${shelf.material} ${finish} ${shelf.colour}`}
+    sketch={<ShelfSample {...shelf} />}
+    take={() => samplePhoto(shelf.part, shelf.material, finish, shelf.colour)}
   />
 );
 
@@ -114,25 +108,32 @@ export const Sample = ({ part, material, finish, colour }: SampleProps) => (
 export const PatternSample = ({ design }: { design: PhoneDesign }) => (
   <Photo
     id={JSON.stringify([design.body.width, design.body.height, design.back])}
-    colour={design.back.colour}
+    ground={design.back.colour}
     sketch={<FlatBack design={design} />}
     take={() => patternPhoto(design)}
   />
 );
 
-interface LogoShotProps {
+interface BackShotProps {
   design: PhoneDesign;
   company: Company | null;
-  /** Only the logo, rather than the whole back. */
-  close?: boolean;
 }
 
-/** The finished back, for seeing where the logo sits and how it is made. */
-export const LogoShot = ({ design, company, close = false }: LogoShotProps) => (
+/** The logo from close by, for seeing how it is made. */
+export const LogoShot = ({ design, company }: BackShotProps) => (
   <Photo
-    id={`${close} ${backKey(design, company)}`}
-    colour={design.back.colour}
+    id={`logo ${backKey(design, company)}`}
+    ground={design.back.colour}
     sketch={<LogoSketch design={design} company={company} />}
-    take={() => logoPhoto(design, company, close)}
+    take={() => logoPhoto(design, company, true)}
+  />
+);
+
+/** The whole finished back, cut out so that it can stand on anything. */
+export const BackShot = ({ design, company }: BackShotProps) => (
+  <Photo
+    id={`rear ${backKey(design, company)}`}
+    sketch={<BackFace design={design} />}
+    take={() => logoPhoto(design, company, false)}
   />
 );

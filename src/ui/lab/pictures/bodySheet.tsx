@@ -1,4 +1,4 @@
-import { type PointerEvent, useId, useRef, useState } from 'react';
+import { type PointerEvent, useId, useRef } from 'react';
 import { bodyBox, boxPath, cutoutPath, screenBox } from '../../../design/layout';
 import type { PhoneDesign } from '../../../design/types';
 import { factsOf, figuresOf } from '../../design/figures';
@@ -6,7 +6,7 @@ import { useUnits } from '../../design/units';
 import { measure } from '../../kit';
 import './body.css';
 import { Hand } from './bodyHand';
-import { type Handle, type Size, useGhost, usePull } from './bodyPull';
+import { type Pulling, useGhost, usePull } from './bodyPull';
 
 /** A bank card is the same size everywhere, and everyone has held one. */
 const CARD = { width: 85.6, height: 54 };
@@ -15,29 +15,28 @@ const ROOM = { left: 118, right: 168, top: 24, bottom: 14 };
 /** The sheet only zooms out for phones taller than this, so growing one is seen as growing. */
 const USUAL = 128;
 
-interface SizeSheetProps {
+interface SizeSheetProps extends Pulling {
+  /** With the size it has under the finger. */
   design: PhoneDesign;
-  onSize(size: Size): void;
 }
 
 /** The outline at the drawing board, in a hand and beside a bank card. Its edges can be pulled. */
-export function SizeSheet({ design, onSize }: SizeSheetProps) {
+export function SizeSheet({ design, ...pulling }: SizeSheetProps) {
   const { length } = useUnits();
   const { width, height } = design.body;
   const sheet = useRef<SVGSVGElement>(null);
-  const [pulled, setPulled] = useState<Handle | null>(null);
   const old = useGhost({ width, height });
   const tall = Math.max(USUAL, height) + ROOM.top + ROOM.bottom;
   const wide = ROOM.left + ROOM.right;
   const grid = useId();
-  const pull = usePull(sheet, { width: wide, height: tall }, design.body, setPulled, onSize);
+  const { pulled, grip } = usePull(sheet, { width: wide, height: tall }, design.body, pulling);
   const top = -height;
   // What the engineers say about its width or height, if they have anything to say.
   const inHand = figuresOf(design).scores.comfort.reasons.find((r) =>
     /\b(wide|tall),/.test(r.text),
   )?.text;
   return (
-    <div className="sheet">
+    <figure className="sheet">
       <svg
         ref={sheet}
         viewBox={`${-ROOM.left} ${ROOM.bottom - tall} ${wide} ${tall}`}
@@ -81,16 +80,16 @@ export function SizeSheet({ design, onSize }: SizeSheetProps) {
         </g>
         <Side design={design} />
         <Card />
-        <Knob at={[-width, top * 0.74]} on={pulled === 'width'} {...pull('width')} />
-        <Knob at={[-width / 2, top]} on={pulled === 'height'} {...pull('height')} />
-        <Knob at={[-width, top]} on={pulled === 'both'} large {...pull('both')} />
+        <Knob at={[-width, top * 0.74]} on={pulled === 'width'} {...grip('width')} />
+        <Knob at={[-width / 2, top]} on={pulled === 'height'} {...grip('height')} />
+        <Knob at={[-width, top]} on={pulled === 'both'} large {...grip('both')} />
       </svg>
       <p>
         <b className="figure">{measure(factsOf(design).screen.diagonal, 0.1)}</b>
         <span>inch screen</span>
-        {inHand && <small>{inHand}</small>}
       </p>
-    </div>
+      <figcaption>{inHand}</figcaption>
+    </figure>
   );
 }
 
@@ -158,8 +157,11 @@ function Knob({ at: [x, y], on, large, ...drag }: KnobProps) {
       data-own-drag
       {...drag}
     >
-      <circle r="19" fill="transparent" />
       <circle r={large ? 6.4 : 4.8} />
+      {/* A browser only leaves a finger to a drag on a box like this one, not on a drawn shape. */}
+      <foreignObject x="-19" y="-19" width="38" height="38">
+        <div className="sheet-touch" />
+      </foreignObject>
     </g>
   );
 }

@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, LibraryBig } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Vector3 } from 'three';
 import { sound } from '../../audio';
@@ -9,15 +9,21 @@ import { aim, type View } from '../../three/studio';
 import { blankPhone, LAST_YEAR } from '../home/blank';
 import { ColourChoice } from '../home/ColourChoice';
 import { companyColours, useCompanyPhone } from '../home/company';
+import { Fitting } from '../home/Fitting';
 import { LogoPicker } from '../home/LogoPicker';
 import { NameField } from '../home/NameField';
 import { companies, founders, shuffler } from '../home/names';
+import { useFirstPhotos } from '../home/start/firstPhotos';
 import { offerNewPhone } from '../home/starting';
 import { Stage } from '../home/Stage';
 import { useAccent } from '../home/useAccent';
 import { useTurntable } from '../home/useTurntable';
 import { Button, IconButton } from '../kit';
+import { SavesDialog } from '../saves';
 import { useBackdrop } from '../usePhone';
+
+/** A name in a sentence, whichever way it is written. */
+const named = (name: string) => <bdi>{name}</bdi>;
 
 const STEPS: { title: string; look(model: PhoneModel): View }[] = [
   { title: 'Every phone starts with somebody.', look: smallPrint },
@@ -68,6 +74,7 @@ export function WelcomeScreen() {
   }, [step]);
   useBackdrop(company.colour);
   useAccent(company.colour);
+  useFirstPhotos(company, step === STEPS.length - 1 && rested);
 
   const pickLogo = useCallback((logo: string) => {
     sound('pick');
@@ -83,10 +90,14 @@ export function WelcomeScreen() {
     useGame.getState().found(company);
     offerNewPhone();
   };
-  const button = [`Continue as ${company.founder}`, `Call it ${company.name}`, 'Open for business'];
+  const button = [
+    <Fitting key="founder" long={<>Continue as {named(company.founder)}</>} short="Continue" />,
+    <Fitting key="name" long={<>Call it {named(company.name)}</>} short="Call it that" />,
+    'Open for business',
+  ];
 
   return (
-    <Stage label="Your company">
+    <Stage label="Your company" top={<Others />}>
       <div key={step} className="home-form">
         <header>
           <h1 ref={heading} tabIndex={-1}>
@@ -152,5 +163,29 @@ export function WelcomeScreen() {
         </div>
       </div>
     </Stage>
+  );
+}
+
+/** The way back to companies that are already there. Without any, the opening has the place to itself. */
+function Others() {
+  const some = useGame((s) => s.slots.some((slot) => slot.company));
+  const looking = useGame((s) => s.cloud === 'looking');
+  const [open, setOpen] = useState(false);
+  if (!some)
+    return looking && <p className="home-looking">Looking for companies you already have…</p>;
+  return (
+    <>
+      <Button
+        className="home-others"
+        icon={LibraryBig}
+        onClick={() => {
+          sound('open');
+          setOpen(true);
+        }}
+      >
+        Your companies
+      </Button>
+      <SavesDialog open={open} onClose={() => setOpen(false)} />
+    </>
   );
 }

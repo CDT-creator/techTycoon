@@ -15,7 +15,7 @@ const keyed: Fitting = (id) => patch('details', { sideKey: id as SideKey });
 const fronted: Fitting = (id) => (d) => withButton(d, id as FrontButton);
 
 export function KeysPage({ design, edit, look }: StationProps) {
-  const { body, display, front, frame, name } = design;
+  const { front, name } = design;
   const trial = useTrial(design, edit);
   // Each button brings the border it needs, so its picture has to show that too.
   const borders = useMemo(
@@ -39,7 +39,7 @@ export function KeysPage({ design, edit, look }: StationProps) {
           );
           look('keys');
         }}
-        picture={(o) => <Sides design={design} sideKey={o.id as SideKey} />}
+        picture={(o, d) => <Sides design={d} sideKey={o.id as SideKey} />}
       />
       <Group
         label="Button on the front"
@@ -56,7 +56,7 @@ export function KeysPage({ design, edit, look }: StationProps) {
           );
           look('front');
         }}
-        picture={(o) => (
+        picture={(o, { body, display, front, frame }) => (
           <FrontPicture
             {...{ body, display, front }}
             frame={frame.colour}

@@ -1,42 +1,27 @@
-import { ArrowRight, NotebookText, Package, Plus, Scale, Settings } from 'lucide-react';
+import { ArrowRight, FileCheck, NotebookText, Package, Plus, Scale, Settings } from 'lucide-react';
 import { type CSSProperties, useMemo, useRef } from 'react';
 import { useAppSize } from '../../../app/turn';
 import { sound, type SoundName } from '../../../audio';
 import type { PhoneDesign } from '../../../design/types';
 import { type Screen, useGame } from '../../../state/store';
-import { fit, type View } from '../../../three/studio';
 import { Icon } from '../../kit';
 import { useRoom } from '../../lab/Backroom';
-import { usePhoneModel, useTap } from '../../usePhone';
+import { NotSaved } from '../../saves';
+import { usePhoneModel } from '../../usePhone';
+import { floorShadow } from '../floorShadow';
 import { NowPlaying } from '../NowPlaying';
 import { HoldPhotos } from '../Photo';
 import { offerNewPhone, putOnBench, useHome } from '../starting';
 import { useAir } from '../useAir';
+import { useTap } from '../useTap';
 import { useTurntable } from '../useTurntable';
 import './garage.css';
+import { benchView, overBench } from './bench';
 import { Hello } from './Hello';
 import { placesIn } from './place';
-import { floorShadow } from './shadow';
 import { Shelf } from './Shelf';
 import { Sign } from './Sign';
 import { Tag } from './Tag';
-
-/** Tall enough for every phone, and a small one still looks small. */
-const inView = (tall: number) => 7 + tall * 0.6;
-
-function benchView({ body }: PhoneDesign): View {
-  const tall = body.height / 10;
-  const seen = inView(tall);
-  return {
-    yaw: -0.46,
-    pitch: 0.09,
-    distance: fit(0, seen),
-    aspect: 0.5,
-    x: 0,
-    // Its foot at the bottom of the space it has, which ends on the bench.
-    y: (seen - tall) / 2,
-  };
-}
 
 const go = (screen: Screen, noise: SoundName = 'open') => {
   sound(noise);
@@ -53,10 +38,6 @@ export function Garage() {
       designs.find((d) => d.id === chosen) ??
       designs.toSorted((a, b) => b.updatedAt - a.updatedAt)[0],
     [designs, chosen],
-  );
-  const others = useMemo(
-    () => designs.filter((d) => d !== onBench).toSorted((a, b) => b.createdAt - a.createdAt),
-    [designs, onBench],
   );
   const size = useAppSize();
   const places = useMemo(() => placesIn(size), [size]);
@@ -85,9 +66,9 @@ export function Garage() {
   return (
     <div className="garage" style={style}>
       <Hello last={onBench} />
-      <div ref={air} className="garage-air" />
+      <div ref={air} className="garage-air" style={overBench(places.foot)} />
       <HoldPhotos value={!!onBench && !rested}>
-        <Shelf designs={others} company={company} place={places.shelf} onTake={take} />
+        <Shelf {...{ designs, onBench, company }} place={places.shelf} onTake={take} />
       </HoldPhotos>
       {onBench ? (
         <OnBench key={onBench.id} design={onBench} />
@@ -97,6 +78,7 @@ export function Garage() {
         </button>
       )}
       {company && <Sign company={company} />}
+      <NotSaved className="garage-lost" />
       <button
         type="button"
         className="garage-settings"
@@ -107,32 +89,48 @@ export function Garage() {
       </button>
       <NowPlaying />
       <div className="garage-go">
-        {onBench ? (
-          <>
-            <button type="button" onClick={offer}>
-              <Icon of={Plus} size={20} />
-              New phone
-            </button>
-            <Onward
-              small={onBench.stage === 'locked' ? 'Open again' : 'Carry on with'}
-              large={onBench.name}
-              onClick={() => go({ name: 'design', id: onBench.id })}
-            />
-          </>
-        ) : (
-          <Onward small="Start with" large="Your first phone" onClick={offer} />
-        )}
+        <WaysOn phone={onBench} onNew={offer} />
       </div>
     </div>
   );
 }
 
-/** The one large button: on to the lab. */
+interface WaysOnProps {
+  phone: PhoneDesign | undefined;
+  onNew(): void;
+}
+
+/** On with the phone under the lamp. Once it is signed off, a new one is the way forward. */
+function WaysOn({ phone, onNew }: WaysOnProps) {
+  if (!phone) return <Onward small="Start with" large="Your first phone" onClick={onNew} />;
+  const open = () => go({ name: 'design', id: phone.id });
+  if (phone.stage === 'locked')
+    return (
+      <>
+        <button type="button" onClick={open}>
+          <Icon of={FileCheck} size={20} />
+          <span dir="auto">See {phone.name}</span>
+        </button>
+        <Onward small="Start on" large="A new phone" onClick={onNew} />
+      </>
+    );
+  return (
+    <>
+      <button type="button" onClick={onNew}>
+        <Icon of={Plus} size={20} />
+        New phone
+      </button>
+      <Onward small="Carry on with" large={phone.name} onClick={open} />
+    </>
+  );
+}
+
+/** The one large button. */
 function Onward(p: { small: string; large: string; onClick(): void }) {
   return (
     <button type="button" data-main onClick={p.onClick}>
       <span>
-        {p.small} <b>{p.large}</b>
+        {p.small} <b dir="auto">{p.large}</b>
       </span>
       <Icon of={ArrowRight} size={22} />
     </button>

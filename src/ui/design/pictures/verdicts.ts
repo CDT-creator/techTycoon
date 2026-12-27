@@ -1,3 +1,4 @@
+import { useDeferredValue, useMemo } from 'react';
 import type { Problem } from '../../../design/engineering';
 import type { PhoneDesign } from '../../../design/types';
 import { figuresOf } from '../figures';
@@ -28,6 +29,9 @@ export const SHORT: Record<string, string> = {
   'The headphone socket is too tall': 'Needs a thicker body',
   'The stylus does not fit': 'Needs a larger body',
   'There is no way to charge it': 'Needs wireless charging',
+  'The plug cannot carry that much': 'Needs slower charging',
+  'No network answers it': 'Its last mast went dark',
+  'A fan lets water in': 'The fan needs open vents',
   'The back blocks wireless charging': 'The back would block it',
   'The insides do not fit': 'Needs more room inside',
   'There is not enough room along the edge': 'No room along the edge',
@@ -57,3 +61,24 @@ export const verdicts = <T extends { id: string }>(
   options: readonly T[],
   ask: (option: T) => Verdict,
 ): Map<string, Verdict> => new Map(options.map((o) => [o.id, ask(o)]));
+
+const FINE: Verdict = {};
+/**
+ * The same for a page, a moment after the design has changed: engineering looks at every
+ * option, which would hold up the answer to a tap and the opening of the page. `fit` and
+ * `kept` only say which field the list is about.
+ */
+export function useVerdicts<T extends { id: string }>(
+  design: PhoneDesign,
+  options: readonly T[],
+  fit: (id: string) => (d: PhoneDesign) => PhoneDesign,
+  kept: (d: PhoneDesign) => unknown,
+): (option: T) => Verdict {
+  const settled = useDeferredValue<PhoneDesign | null>(design, null);
+  const rules = useMemo(
+    () => settled && verdicts(options, (o) => verdict(settled, fit(o.id), kept)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [settled, options],
+  );
+  return (o) => rules?.get(o.id) ?? FINE;
+}

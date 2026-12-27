@@ -1,10 +1,19 @@
 import { catalog } from '../../catalog';
+import { chipFor, leastFor, versionOf } from '../../selwick';
 import { round, up } from '../maths';
-import { CHARGES_THROUGH, PORT_HEIGHT, STYLUS } from '../measure';
+import { CHARGES_THROUGH, PORT_HEIGHT, PORT_WATTS, STYLUS } from '../measure';
 import { choice } from '../parts';
 import { gigabytes, inline, lensName, mm, NBSP, percent, thousands, watts } from '../words';
 import { fix, remake, set } from './change';
-import { clearEdge, crowdedOut, EDGE_PARTS, fitFix, smallerCamera } from './remedies';
+import {
+  clearEdge,
+  crowdedOut,
+  currentModem,
+  EDGE_PARTS,
+  fitFix,
+  LAST_CALL,
+  smallerCamera,
+} from './remedies';
 import {
   bends,
   borders,
@@ -119,9 +128,14 @@ export const stops: Check[] = [
     const { port } = f.d.details;
     const { charge, wireless } = f.d.inside;
     if ((port !== 'none' && charge > 0) || wireless > 0) return false;
-    const plug =
+    const fitting =
       f.body.thickness < PORT_HEIGHT.micro ? 'magnetic' : f.year >= 2015 ? 'reversible' : 'micro';
-    const power = charge || highest(catalog.charge, f.usual.charge, f.year);
+    const plug = port === 'none' ? fitting : port;
+    const power = highest(
+      catalog.charge,
+      Math.min(PORT_WATTS[plug], charge || f.usual.charge),
+      f.year,
+    );
     return problem(
       'stop',
       'details',
@@ -129,9 +143,26 @@ export const stops: Check[] = [
       'It has no working port and no wireless charging.',
       fix(
         `Add charging at ${watts(power)}`,
-        port === 'none' ? set('details', { port: plug }) : (d) => d,
+        set('details', { port: plug }),
         set('inside', { charge: power }),
       ),
+    );
+  },
+  (f) => {
+    const { port } = f.d.details;
+    const { charge } = f.d.inside;
+    const most = PORT_WATTS[port];
+    if (port === 'none' || charge <= most) return false;
+    const larger = f.year >= 2015 && f.body.thickness >= PORT_HEIGHT.reversible;
+    const less = highest(catalog.charge, most, f.year);
+    return problem(
+      'stop',
+      'details',
+      'The plug cannot carry that much',
+      `“${choice('port', port).name}” takes ${watts(most)} at most, not ${watts(charge)}.`,
+      larger
+        ? fix('Use the two-way plug', set('details', { port: 'reversible' }))
+        : fix(`Charge at ${watts(less)}`, set('inside', { charge: less })),
     );
   },
   (f) => {
@@ -178,13 +209,62 @@ export const stops: Check[] = [
   },
   (f) => {
     const { ram } = f.d.inside;
-    if (ram <= f.chip.maxRam) return false;
+    const { name, maxRam } = f.chip;
+    if (ram <= maxRam) return false;
+    const least = leastFor(f.year).ram;
+    // An old chip can be too small for the system. Then the chip has to go, not the memory.
+    const chip = maxRam < least ? chipFor(least, f.year) : null;
     return problem(
       'stop',
       'inside',
       'Too much memory for the chip',
-      `The ${f.chip.name} can use ${gigabytes(f.chip.maxRam)} at most, not ${gigabytes(ram)}.`,
-      fix(`Use ${gigabytes(f.chip.maxRam)}`, set('inside', { ram: f.chip.maxRam })),
+      `The ${name} can use ${gigabytes(maxRam)} at most, not ${gigabytes(ram)}.`,
+      chip
+        ? fix(
+            `Use the ${chip.name}`,
+            set('inside', { chip: chip.id, ram: Math.min(ram, chip.maxRam) }),
+          )
+        : fix(`Use ${gigabytes(maxRam)}`, set('inside', { ram: maxRam })),
+    );
+  },
+  (f) => {
+    const { ram } = f.d.inside;
+    const least = leastFor(f.year).ram;
+    if (ram >= least) return false;
+    const chip = f.chip.maxRam < least ? chipFor(least, f.year) : null;
+    return problem(
+      'stop',
+      'inside',
+      'Selwick needs more memory',
+      `Selwick ${versionOf(f.year)} does not start with less than ${gigabytes(least)}, and this phone has ${gigabytes(ram)}.`,
+      fix(
+        `Use ${gigabytes(least)}${chip ? ` and the ${chip.name}` : ''}`,
+        set('inside', { ram: least, ...(chip ? { chip: chip.id } : {}) }),
+      ),
+    );
+  },
+  (f) => {
+    const { storage } = f.d.inside;
+    const least = leastFor(f.year).storage;
+    if (storage >= least) return false;
+    return problem(
+      'stop',
+      'inside',
+      'Selwick needs more storage',
+      `Selwick ${versionOf(f.year)} fills ${gigabytes(least / 2)} by itself, and this phone has ${gigabytes(storage)}.`,
+      fix(`Use ${gigabytes(least)}`, set('inside', { storage: least })),
+    );
+  },
+  (f) => {
+    const last = LAST_CALL[f.modem.id];
+    if (!last || f.year <= last) return false;
+    const next = currentModem(f);
+    return problem(
+      'stop',
+      'inside',
+      'No network answers it',
+      `The last ${inline(f.modem.name)} masts went dark in ${last}, so it can neither call nor browse.`,
+      fix(`Use ${next.name}`, set('inside', { modem: next.id })),
     );
   },
   (f) => {
@@ -215,12 +295,13 @@ export const stops: Check[] = [
     ),
   (f) => {
     const { unlock } = f.d.inside;
-    if ((unlock !== 'underScreen' && unlock !== 'faceAndUnder') || bends(f)) return false;
+    if (unlock !== 'underScreen' && unlock !== 'faceAndUnder') return false;
+    if (f.panel.kind === 'oled') return false;
     return problem(
       'stop',
       'inside',
       'The reader cannot see through this screen',
-      `A fingerprint reader under the screen needs a flexible OLED, not a ${inline(f.panel.name)}.`,
+      `A fingerprint reader looks up between the dots of an OLED. The light of the ${inline(f.panel.name)} is in its way.`,
       unlock === 'faceAndUnder'
         ? fix('Keep only the face scan', set('inside', { unlock: 'face' }))
         : fix('Put the reader in the power key', set('inside', { unlock: 'side' })),

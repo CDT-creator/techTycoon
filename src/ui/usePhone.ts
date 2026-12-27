@@ -1,6 +1,4 @@
-import { type RefObject, useEffect, useRef, useState } from 'react';
-import { useStudio } from '../app/studio';
-import { boxOf, point } from '../app/turn';
+import { useEffect, useState } from 'react';
 import type { Hex, PhoneDesign } from '../design/types';
 import { useGame } from '../state/store';
 import { PhoneModel } from '../three/phone/model';
@@ -63,37 +61,4 @@ export function deepen(colour: Hex): Deep {
     // Greys have no colour to lend, so they get the light of a lamp.
     glow: s < 0.12 ? '#ffc58a' : hsvToHex({ h, s: Math.min(0.5, s * 0.7), v: 1 }),
   };
-}
-
-/**
- * A tap on the product, or anywhere on the set when no element says where it stands.
- * Turning it with a finger does not count.
- */
-export function useTap(where: RefObject<HTMLElement | null> | null, run: (() => void) | null) {
-  const { studio } = useStudio();
-  const latest = useRef(run);
-  useEffect(() => {
-    latest.current = run;
-  });
-  useEffect(() => {
-    if (!studio) return undefined;
-    const canvas = studio.renderer.domElement;
-    let from = { x: 0, y: 0 };
-    const down = (e: PointerEvent) => {
-      from = point(e);
-    };
-    const up = (e: PointerEvent) => {
-      const { x, y } = point(e);
-      if (Math.hypot(x - from.x, y - from.y) >= 8) return;
-      const box = where?.current && boxOf(where.current);
-      if (box && (x < box.left || x > box.right || y < box.top || y > box.bottom)) return;
-      latest.current?.();
-    };
-    canvas.addEventListener('pointerdown', down);
-    canvas.addEventListener('pointerup', up);
-    return () => {
-      canvas.removeEventListener('pointerdown', down);
-      canvas.removeEventListener('pointerup', up);
-    };
-  }, [studio, where]);
 }

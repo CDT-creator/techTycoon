@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useMemo } from 'react';
 import type { ChoiceGroup } from '../../../design/catalog';
 import type { Option } from '../../../design/catalog/types';
 import { edgeLayout } from '../../../design/layout';
@@ -12,7 +12,7 @@ import { Family } from '../Family';
 import type { StationProps } from '../station';
 import { useTrial } from './coreTrial';
 import { Buyers } from './featuresBuyers';
-import { edgeOf, type Fitting, useGroup } from './featuresParts';
+import { edgeOf, type Fitting, Only, useGroup } from './featuresParts';
 import { drawOf } from './featuresSums';
 import { Feature } from './featuresSwitch';
 
@@ -26,7 +26,7 @@ const socket = (headphone: boolean) => patch('details', { headphone });
 const silent = (d: PhoneDesign) => speaking('mono')(buzzing('none')(socket(false)(d)));
 
 export function SoundPage({ design, edit, look }: StationProps) {
-  const { back, body, details, inside, name } = design;
+  const { name } = design;
   const trial = useTrial(design, edit);
   const pick = (change: ReturnType<Fitting>, field: string, note: string, focus: Focus) => {
     trial.edit(change, field, note);
@@ -48,7 +48,7 @@ export function SoundPage({ design, edit, look }: StationProps) {
             'bottom',
           )
         }
-        picture={(o) => (
+        picture={(o, { back, body, details, inside }) => (
           <SpeakerPicture
             {...{ body, details, inside }}
             back={back.colour}
@@ -87,17 +87,11 @@ export function SoundPage({ design, edit, look }: StationProps) {
             'bottom',
           )
         }
-        picture={(o) => (
-          <EdgePicture
-            {...edgeOf(design)}
-            side="bottom"
-            at="grille"
-            span={25}
-            grille={o.id as Grille}
-          />
+        picture={(o, d) => (
+          <EdgePicture {...edgeOf(d)} side="bottom" at="grille" span={25} grille={o.id as Grille} />
         )}
       />
-      <Buyers title="Points the sound wins" before={silent(design)} after={trial.shown} />
+      <Buyers against="one speaker and no buzz" before={silent(design)} after={trial.shown} />
     </PeekContext>
   );
 }
@@ -109,12 +103,20 @@ interface GroupProps {
   fitting: Fitting;
   kept(d: PhoneDesign): string;
   onPick(o: Option): void;
-  picture(o: Option): ReactNode;
+  /** Drawn on the phone as it was a moment ago. */
+  picture(o: Option, d: PhoneDesign): ReactNode;
 }
 
 /** One question of the page, with its answers side by side. */
 export function Group({ label, group, design, fitting, kept, onPick, picture }: GroupProps) {
-  const { options, blocked, trouble, room } = useGroup(group, design, fitting, kept);
+  const { options, settled, only, blocked, trouble, bill } = useGroup(group, design, fitting, kept);
+  if (only)
+    return (
+      <section className="features-group">
+        <h3>{label}</h3>
+        <Only option={only} group={group} year={design.year} />
+      </section>
+    );
   return (
     <section className="features-group">
       <h3>{label}</h3>
@@ -125,10 +127,10 @@ export function Group({ label, group, design, fitting, kept, onPick, picture }: 
         year={design.year}
         disabled={blocked}
         trouble={trouble}
-        facts={(o) => [room(o)]}
+        facts={bill}
         onPick={onPick}
         fill
-        picture={picture}
+        picture={(o) => settled && picture(o, settled)}
       />
     </section>
   );
@@ -141,10 +143,20 @@ interface SocketProps {
 
 function Socket({ design, onPick }: SocketProps) {
   const { headphone } = design.details;
-  const [without, having] = [socket(false)(design), socket(true)(design)];
-  const side =
-    edgeLayout(having).parts.find((p) => p.kind === 'headphone')?.side === 'top' ? 'top' : 'bottom';
-  const { blocked, tag } = verdict(design, socket(true), (d) => d.details.headphone);
+  const { without, having, side, rule } = useMemo(() => {
+    const plugged = socket(true)(design);
+    const place = edgeLayout(plugged).parts.find((p) => p.kind === 'headphone');
+    return {
+      without: socket(false)(design),
+      having: plugged,
+      side: place?.side === 'top' ? ('top' as const) : ('bottom' as const),
+      rule: verdict(
+        design,
+        () => plugged,
+        (d) => d.details.headphone,
+      ),
+    };
+  }, [design]);
   return (
     <Feature
       id="headphone"
@@ -153,8 +165,8 @@ function Socket({ design, onPick }: SocketProps) {
       who={design.year < 2016 ? 'Everybody expects one.' : 'Mina still has good wired ones.'}
       on={headphone}
       draw={drawOf(without, having)}
-      blocked={blocked}
-      trouble={tag}
+      blocked={rule.blocked}
+      trouble={rule.tag}
       picture={<EdgePicture {...edgeOf(design)} side={side} at="headphone" span={25} headphone />}
       onFlip={() =>
         onPick(

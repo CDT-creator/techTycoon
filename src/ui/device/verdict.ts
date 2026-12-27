@@ -1,7 +1,16 @@
-import type { Facts, Figures, ScoreId } from '../../design/engineering';
+import type { Facts, ScoreId } from '../../design/engineering';
 import type { PhoneDesign } from '../../design/types';
 import { money } from '../kit/format';
-import { capital, chipSpeed, forIts, LEVEL, list, mainQuality, NUMBERS } from './compare';
+import {
+  capital,
+  chipSpeed,
+  forIts,
+  LEVEL,
+  list,
+  mainQuality,
+  NUMBERS,
+  scoreRounds,
+} from './compare';
 import { factsOf, figuresOf, type Phone, scoreIds } from './phones';
 import { grams, mm, type Units } from './spec';
 
@@ -40,7 +49,7 @@ export function fairness(phones: Phone[]): string | null {
   return `These phones are ${gap} apart. Each score is for its own year, so ${old.name} is judged against the phones of ${old.design.year}. Raw figures put them on one scale.`;
 }
 
-/** A short paragraph: who comes out ahead, then who each phone suits, and any word of caution. */
+/** A short paragraph: who is ahead on what, then who each phone suits, and any word of caution. */
 export function verdict(phones: Phone[]): { opening: string; suits: string; caution: string } {
   const all = phones.map((p) => figuresOf(p.design));
   const alike = scoreIds.every((id) => {
@@ -48,7 +57,7 @@ export function verdict(phones: Phone[]): { opening: string; suits: string; caut
     return Math.max(...values) - Math.min(...values) <= LEVEL;
   });
   return {
-    opening: opening(phones, all),
+    opening: opening(phones),
     suits: alike
       ? 'Pick the one you would rather look at.'
       : phones.map((_, i) => suits(phones, i)).join(' '),
@@ -59,20 +68,19 @@ export function verdict(phones: Phone[]): { opening: string; suits: string; caut
   };
 }
 
-function opening(phones: Phone[], all: Figures[]): string {
-  const order = phones
-    .map((p, i) => ({ name: p.name, value: all[i]!.overall.value }))
-    .sort((a, b) => b.value - a.value);
-  const [first, second] = [order[0]!, order[1]!];
-  const last = order[order.length - 1]!;
-  const year = yearsApart(phones) ? ', each judged against its own year' : '';
-  if (first.value - last.value <= LEVEL)
-    return `There is almost nothing between ${list(order.map((o) => o.name))} overall${year}.`;
-  if (first.value - second.value <= LEVEL)
-    return `${first.name} and ${second.name} are level overall, and ${last.name} is ${second.value - last.value} points behind${year}.`;
-  const how = first.value - second.value >= 12 ? 'comes out well ahead' : 'comes out ahead';
-  const rest = list(order.slice(1).map((o) => String(o.value)));
-  return `${first.name} ${how}, ${first.value} to ${rest}${year}.`;
+/** Who wins which score. There is no total: that would be a review, and it needs tests and prices. */
+function opening(phones: Phone[]): string {
+  const outright = scoreRounds(phones).filter((r) => r.entries.filter((e) => e.wins).length === 1);
+  const ahead = phones
+    .map((p, i) => ({
+      name: p.name,
+      on: outright.filter((r) => r.entries[i]!.wins).map((r) => r.label.toLowerCase()),
+    }))
+    .filter((a) => a.on.length > 0)
+    .sort((a, b) => b.on.length - a.on.length);
+  if (!ahead.length) return `There is almost nothing between ${list(phones.map((p) => p.name))}.`;
+  const years = yearsApart(phones) ? ' Each is judged against its own year.' : '';
+  return `${ahead.map(({ name, on }) => `${name} is ahead on ${list(on)}.`).join(' ')}${years}`;
 }
 
 /** Who should have this phone, from where it leads the others most. */

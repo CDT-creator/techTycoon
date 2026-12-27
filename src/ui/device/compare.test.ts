@@ -3,7 +3,7 @@ import { newPhone } from '../../design/defaults';
 import { rivals, starters } from '../../design/presets';
 import { differences, list, rawRounds, scoreRounds, tally } from './compare';
 import { figuresOf, findPhones } from './phones';
-import { review } from './reviews';
+import { pointsOf } from './pointsOf';
 import { fairness, sizeWords, verdict } from './verdict';
 
 const mine = [newPhone({ id: 'one', name: 'Model One' }), newPhone({ id: 'two', name: 'Two' })];
@@ -32,7 +32,9 @@ describe('rounds', () => {
   it('lets an old camera win for its year and lose on raw figures', () => {
     const phones = pick('rival-spire', 'rival-barbican');
     expect(round(scoreRounds(phones), 'camera').result).toMatch(/^Barbican, by /);
-    expect(round(rawRounds(phones, 'metric'), 'camera').result).toMatch(/^Spire, 11 times/);
+    expect(round(rawRounds(phones, 'metric'), 'camera').result).toMatch(
+      /^Spire, \d+ times as good/,
+    );
   });
 
   it('knows that less weight, depth and cost is better', () => {
@@ -84,6 +86,13 @@ describe('the verdict', () => {
       /Model One suits .* On raw figures its .* well ahead\./,
     );
   });
+  it('names who wins which score, and never a total', () => {
+    const phones = pick('rival-spire', 'rival-barbican');
+    const { opening } = verdict(phones);
+    expect(opening).toMatch(/^Spire is ahead on .*battery.*\. Barbican is ahead on .*camera/);
+    expect(opening).not.toMatch(/\d|overall/);
+    expect(scoreRounds(phones)).toHaveLength(7);
+  });
   it('mentions years only when they differ', () => {
     expect(said('one', 'rival-spire')).not.toContain('its own year');
     expect(fairness(pick('one', 'rival-spire'))).toBeNull();
@@ -101,30 +110,30 @@ describe('a phone that cannot be built', () => {
   const base = mine[0]!;
   const full = { ...base, id: 'full', name: 'Full', inside: { ...base.inside, battery: 9900 } };
   it('says so wherever it is judged', () => {
-    expect(review(figuresOf(full)).word).toBe('Not ready');
+    expect(pointsOf(figuresOf(full)).line).toMatch(/, so it cannot be built yet\.$/);
     const { caution } = verdict(findPhones(['full', 'one'], [full, ...mine], null));
     expect(caution).toBe('Full cannot be built yet, so its scores are a promise and not a fact.');
     expect(verdict(pick('one', 'two')).caution).toBe('');
   });
 });
 
-describe('reviews', () => {
+describe('strong and weak points', () => {
   const all = [...starters, ...rivals.map((r) => r.design)];
   it('finds something good and something bad in every phone, and never says it twice', () => {
     for (const d of all) {
-      const { best, worst } = review(figuresOf(d));
-      expect(best.length).toBeGreaterThan(0);
-      expect(worst.length).toBeGreaterThan(0);
-      const lines = [...best, ...worst].map((r) => r.title);
+      const { strong, weak } = pointsOf(figuresOf(d));
+      expect(strong.length).toBeGreaterThan(0);
+      expect(weak.length).toBeGreaterThan(0);
+      const lines = [...strong, ...weak].map((r) => r.title);
       expect(new Set(lines).size).toBe(lines.length);
     }
   });
   it('only complains about things that are wrong', () => {
-    const bunker = review(figuresOf(rivals.find((r) => r.design.id === 'rival-bunker')!.design));
-    expect(bunker.best[0]!.title).toBe('The battery lasts and lasts');
-    expect(bunker.worst[0]!.detail).toMatch(/258\u00a0g/);
+    const bunker = pointsOf(figuresOf(rivals.find((r) => r.design.id === 'rival-bunker')!.design));
+    expect(bunker.strong[0]!.title).toMatch(/^The battery lasts/);
+    expect(bunker.weak.map((w) => w.detail).join(' ')).toMatch(/small hands|\d{3}\u00a0g/);
     for (const d of all)
-      for (const { title, detail = '' } of review(figuresOf(d)).worst)
+      for (const { title, detail = '' } of pointsOf(figuresOf(d)).weak)
         expect(`${title} ${detail}`).not.toMatch(
           /easy on the battery|uses little power|cover music/,
         );

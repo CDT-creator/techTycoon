@@ -1,38 +1,41 @@
 import { type ReactNode, useLayoutEffect, useMemo, useRef } from 'react';
 import { starters } from '../../../design/presets';
-import { type Klass, template } from '../../../design/templates';
 import type { Company, PhoneDesign } from '../../../design/types';
 import { factsOf, figuresOf } from '../../design/figures';
 import { measure, money, SectionHeading } from '../../kit';
 import { OptionCard } from '../../kit/OptionCard';
 import { centreIn, groupKeys, reveal, useEdges } from '../../kit/shared';
 import { Photo } from '../Photo';
-import { agedIn, classes } from './choice';
+import { agedIn, shotOf, type Start, startIn, starts } from './choice';
 import { News } from './News';
 
-const PHOTO = { width: 220, height: 190 };
 const pictureOf = (design: PhoneDesign, company: Company | null) => (
-  <Photo design={design} company={company} view="back" {...PHOTO} />
+  <Photo {...shotOf(design, company)} />
 );
 
 interface FreshProps {
   /** The year once the dial has slowed down, because every picture takes a moment. */
   year: number;
-  klass: Klass;
+  klass: Start;
   company: Company | null;
-  onPick(klass: Klass): void;
+  onPick(klass: Start): void;
 }
 
-/** A sound, ordinary phone of the year in one of three classes, and what was new. */
+/** A sound, ordinary phone of the year in one of three classes, or next to nothing, and what was new. */
 export function Fresh({ year, klass, company, onPick }: FreshProps) {
-  const phone = template(year, klass);
+  const phone = startIn(year, klass);
   const { battery } = figuresOf(phone);
   const { screen } = factsOf(phone);
   return (
     <>
-      <div className="start-classes" role="radiogroup" aria-label="Class" onKeyDown={groupKeys}>
-        {classes.map(({ id, name }) => {
-          const design = template(year, id);
+      <div
+        className="start-classes"
+        role="radiogroup"
+        aria-label="What it is built from"
+        onKeyDown={groupKeys}
+      >
+        {starts.map(({ id, name }) => {
+          const design = startIn(year, id);
           return (
             <OptionCard
               key={id}
@@ -50,7 +53,7 @@ export function Fresh({ year, klass, company, onPick }: FreshProps) {
         })}
       </div>
       <div className="start-says">
-        <p>{classes.find((c) => c.id === klass)!.text}.</p>
+        <p>{starts.find((s) => s.id === klass)!.text(year)}</p>
         <p className="figure">
           {[
             `${screen.diagonal.toFixed(1)}-inch screen`,

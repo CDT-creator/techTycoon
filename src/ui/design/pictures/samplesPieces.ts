@@ -56,9 +56,12 @@ export function rimShot(material: Material, finish: Finish, colour: Hex): Shot {
     build: () => {
       const rim = grainRound(solid({ ...size, profile }), size.width, size.height, size.radius);
       const glass = slab(size.width - 2.4, size.height - 2.4, 8.6, size.radius - 1.2, 0.4);
+      const dark = surface('glass', 'gloss', '#0c0c0e');
+      // The screen is only there to show where the edge ends, so it reflects little.
+      dark.setValues({ clearcoat: 0.12, specularIntensity: 0.1 });
       return new Group().add(
         new Mesh(rim, materialFor(material, finish, colour)),
-        new Mesh(dome(glass), surface('glass', 'gloss', '#0c0c0e')),
+        new Mesh(dome(glass), dark),
       );
     },
     view: aim(new Vector3(3.42, 3.28, 0.1), 0.86, 0.5, 2.3, 1.72),

@@ -26,7 +26,12 @@ function surfaceOf(f: Facts): Points | false {
   if (f.glass.id === 'clearCoat') return [4, 'The low-reflection glass keeps black looking black.'];
   if (f.glass.id === 'paperGlass')
     return [-3, 'The paper-feel glass kills glare but softens detail.'];
-  if (f.glass.id === 'acrylic') return [-2, 'Clear plastic over the screen looks slightly dull.'];
+  if (f.glass.id === 'acrylic')
+    return [-9, 'The clear plastic over the screen looks dull, and duller with every scratch.'];
+  if (f.glass.id === 'sapphire')
+    return [-5, 'Sapphire throws back more light than glass, so the picture greys in the sun.'];
+  if (f.glass.id === 'shatterproof')
+    return [-3, 'The soft top layer collects scratches, and they catch the light.'];
   return false;
 }
 

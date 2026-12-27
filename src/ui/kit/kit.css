@@ -85,7 +85,7 @@
   cursor: default;
 }
 .k-btn-primary {
-  background: var(--accent);
+  background: var(--accent-fill);
   color: var(--on-accent);
 }
 /* A hairline keeps the shape when the company colour matches the panel. */
@@ -225,13 +225,10 @@
   inset: 3px auto 3px 3px;
   width: calc((100% - 6px) / var(--count));
   border-radius: 10px;
-  background: var(--panel);
+  background: var(--panel-3);
   box-shadow: var(--shadow-marker);
   transform: translateX(calc(100% * var(--at)));
   transition: transform 0.28s var(--ease);
-}
-.k-seg-marker {
-  background: var(--panel-3);
 }
 .k-seg button {
   position: relative;
@@ -465,6 +462,17 @@
 .k-card-cost {
   font-size: var(--text-m);
 }
+.k-card-effect {
+  font-size: var(--text-xs);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.k-card-effect[data-tone='good'] {
+  color: var(--good);
+}
+.k-card-effect[data-tone='bad'] {
+  color: var(--warn);
+}
 .k-card-reason {
   display: flex;
   align-items: flex-start;
@@ -485,7 +493,7 @@
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--accent-fill);
   color: var(--on-accent);
   box-shadow: 0 0 0 2px var(--photo);
   opacity: 0;
@@ -550,6 +558,61 @@
 }
 .k-caption [data-on] {
   visibility: visible;
+}
+
+/* Not yet */
+.k-later {
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--panel-2), transparent 45%);
+}
+.k-later > button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 12px 6px 10px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.k-later img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+.k-later button > span {
+  flex: 1;
+  line-height: 1.25;
+}
+.k-later b {
+  font-size: var(--text-s);
+}
+.k-later small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--text-s);
+  line-height: 1.35;
+}
+.k-later[data-open] button > svg {
+  transform: rotate(180deg);
+}
+.k-later ul {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding: 2px 14px 14px;
+  list-style: none;
+}
+.k-later li {
+  display: grid;
+  grid-template-columns: 38px 1fr;
+  font-size: var(--text-s);
+}
+.k-later li b {
+  color: var(--glow);
 }
 
 /* Colours */
@@ -912,25 +975,6 @@
 .k-toggle:disabled .k-switch {
   opacity: 0.5;
 }
-.k-toggle-small {
-  width: auto;
-  min-height: 44px;
-  gap: 10px;
-  font-size: var(--text-m);
-  font-weight: 500;
-}
-.k-toggle-small .k-switch {
-  width: 40px;
-  height: 24px;
-}
-.k-toggle-small .k-switch::after {
-  width: 18px;
-  height: 18px;
-}
-.k-toggle-small[aria-checked='true'] > .k-switch::after {
-  transform: translateX(16px);
-}
-
 /* Dialog */
 .k-dialog-back {
   position: fixed;
@@ -1067,12 +1111,10 @@
   pointer-events: none;
 }
 .k-toast {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  max-width: 420px;
+  position: relative;
+  max-width: 440px;
   min-height: 48px;
-  padding: 2px 6px 2px 16px;
+  padding: 2px 16px;
   border-radius: 14px;
   background: var(--ink);
   color: var(--panel);
@@ -1081,21 +1123,39 @@
   line-height: 1.3;
   pointer-events: auto;
   animation: k-rise 0.28s var(--ease);
+  --focus: var(--panel);
+}
+/* A long remedy goes under the words instead of squeezing them. */
+.k-toast > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-height: 44px;
+  padding-right: 34px;
 }
 .k-toast span {
-  padding: 8px 10px 8px 0;
+  flex: 1 1 auto;
+  max-width: 100%;
+  padding: 8px 14px 8px 0;
 }
-.k-toast button {
-  flex: none;
-  min-width: 44px;
+.k-toast div > button {
+  flex: 0 1 auto;
   min-height: 44px;
-  padding: 0 12px;
+  padding: 4px 12px;
+  margin-left: -12px;
   border-radius: 10px;
   font-weight: 600;
+  text-align: left;
   text-decoration: underline;
   text-underline-offset: 4px;
-  --focus: var(--panel);
   outline-offset: -4px;
+}
+.k-toast .k-icon {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  background: none;
+  opacity: 0.7;
 }
 
 /* Bars */

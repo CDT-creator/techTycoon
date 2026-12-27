@@ -59,10 +59,10 @@ type Entry = [name: string, year: number, cost: number, blurb: string];
 const entries: { [G in ChoiceGroup]: Record<Values[G], Entry> } = {
   profile: {
     round: ['Rounded', 2007, 0.6, 'Sits softly in the hand. Harder to stand up or grip when wet.'],
-    flat: ['Flat', 2007, 0.8, 'Square sides that are easy to hold and look modern. Edges press into your palm.'],
-    chamfer: ['Cut edges', 2009, 1.8, 'A bright bevel catches the light on both faces. The cut edge shows wear first.'],
+    flat: ['Flat', 2007, 0.8, 'Square sides that are easy to hold and stand up by themselves. Edges press into your palm.'],
+    chamfer: ['Cut edges', 2009, 1.8, 'A bright bevel on both faces that reviewers notice. The cut edge shows wear first.'],
     bevel: ['Tapered back', 2008, 1.2, 'Slopes in at the back, so it feels thinner. Leaves less room for the battery.'],
-    waterfall: ['Waterfall', 2014, 3.4, 'Both faces flow over the sides. Striking, but fragile and easy to touch by mistake.'],
+    waterfall: ['Waterfall', 2014, 3.4, 'Both faces flow over the sides, and reviewers stare. Fragile, and easy to touch by mistake.'],
   },
   finish: {
     satin: ['Satin', 2007, 0.5, 'A soft sheen that hides most fingerprints. Neither dull nor bright.'],
@@ -102,7 +102,7 @@ const entries: { [G in ChoiceGroup]: Record<Values[G], Entry> } = {
     trackball: ['Trackball', 2007, 1.8, 'Precise pointing on a small screen. Collects dirt and stops rolling.'],
     pill: ['Pill button', 2010, 0.9, 'A slim home button that saves some height. Easy to miss without looking.'],
     touch: ['Touch keys', 2009, 0.6, 'Flat, lit symbols with nothing to wear out. Easy to press by accident.'],
-    none: ['No button', 2009, 0, 'All screen and simple to seal. People must learn swipes.'],
+    none: ['No button', 2009, 0, 'All screen and simple to seal. A swipe has to do the work of a button.'],
   },
   arrangement: {
     single: ['Single', 2007, 0, 'One lens and a clear message. No zoom to boast about.'],
@@ -136,11 +136,11 @@ const entries: { [G in ChoiceGroup]: Record<Values[G], Entry> } = {
     ring: ['Ring light', 2018, 1.8, 'Soft, even light around the lens. Uses space and battery.'],
   },
   port: {
-    barrel: ['Round charger', 2007, 0.3, 'Cheap and hard to break. Charges only, with no data.'],
-    mini: ['Mini plug', 2007, 0.6, 'Charging and data through one plug. Thick, so the phone must be too.'],
-    micro: ['Micro plug', 2008, 0.6, 'Thin and used by everyone. Only fits one way up, and wears out.'],
-    magnetic: ['Magnetic pins', 2013, 1.6, 'Snaps on and pulls off safely. Buyers need your special cable.'],
-    reversible: ['Two-way plug', 2015, 1, 'Fits either way up, with fast data and charging. Costs a little more.'],
+    barrel: ['Round charger', 2007, 0.3, 'Cheap and hard to break. Carries 10 W at most, and no data.'],
+    mini: ['Mini plug', 2007, 0.6, 'Charging and data through one plug. Thick, and it stops at 5 W.'],
+    micro: ['Micro plug', 2008, 0.6, 'Thin and cheap, for up to 18 W. Only fits one way up, and wears out.'],
+    magnetic: ['Magnetic pins', 2013, 1.6, 'Snaps on and pulls off safely, for up to 45 W. Buyers need your special cable.'],
+    reversible: ['Two-way plug', 2015, 1, 'Fits either way up, for fast data and up to 240 W. Costs a little more.'],
     none: ['No port', 2019, 0, 'Nothing for water or dust to enter. Wireless charging only.'],
   },
   grille: {
@@ -162,7 +162,7 @@ const entries: { [G in ChoiceGroup]: Record<Values[G], Entry> } = {
     rear: ['Fingerprint, back', 2014, 1.8, 'Your finger already rests there. No use when the phone lies flat.'],
     side: ['Fingerprint, power key', 2015, 1.6, 'One press wakes and unlocks. Cheap, but small and awkward left-handed.'],
     face: ['Face scan', 2017, 13, 'Just look at it. Expensive, and needs space above the screen.'],
-    underScreen: ['Fingerprint, under screen', 2018, 4.5, 'Hidden until you need it. Needs a flexible OLED.'],
+    underScreen: ['Fingerprint, under screen', 2018, 4.5, 'Hidden until you need it. Needs an OLED, because the light of an LCD is in the way.'],
     faceAndUnder: ['Face and fingerprint', 2020, 17, 'Works with gloves or with a mask. The dearest way to open a phone.'],
   },
   speakers: {
@@ -205,7 +205,7 @@ const entries: { [G in ChoiceGroup]: Record<Values[G], Entry> } = {
     prism: ['Prism', 2007, 0, 'Split light in bright bands. Tests the colour of a screen.'],
     ink: ['Ink', 2007, 0, 'Colour spreading in water. Different in every corner.'],
     lagoon: ['Lagoon', 2007, 0, 'Shallow water from above. Restful, with fine detail.'],
-    grid: ['Grid', 2007, 0, 'Neat tiles in close shades. Orderly and modern.'],
+    grid: ['Grid', 2007, 0, 'Neat tiles in close shades. Orderly, and easy to look past.'],
     halo: ['Halo', 2007, 0, 'A single ring of light. Frames a centred camera well.'],
     plain: ['Plain', 2007, 0, 'One colour. Nothing competes with the icons.'],
   },

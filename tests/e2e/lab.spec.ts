@@ -1,0 +1,105 @@
+import { stations } from '../../src/design/stations';
+import { button, expect, figures, goTo, middleOf, panel, test, toTheLab } from './play';
+
+/** The two ends of the catalogue, once as most people see the lab and once with every fine figure. */
+const walks = [
+  { year: 'first', depth: 'Full' },
+  { year: 'last', depth: 'Expert' },
+] as const;
+
+for (const { year, depth } of walks)
+  test(`every bench and page opens in the ${year} year`, async ({ page }) => {
+    await toTheLab(page, { year });
+    for (const { name, short } of stations) {
+      await goTo(page, short);
+      const bench = page.getByRole('tabpanel', { name });
+      await expect(bench.getByRole('heading', { name, level: 2 })).toBeVisible();
+      await bench.getByRole('radio', { name: depth, exact: true }).tap();
+      const pages = bench.getByRole('tablist', { name: /^Pages of/ }).getByRole('tab');
+      for (const one of await pages.all()) {
+        await one.tap();
+        await expect(one).toHaveAttribute('aria-selected', 'true');
+      }
+      await bench.getByRole('radio', { name: 'Simple', exact: true }).tap();
+      const answers = bench.getByRole('radiogroup', { name: 'Ready-made answers' });
+      await expect(answers.getByRole('radio').first()).toBeVisible();
+    }
+    await goTo(page, 'Sign off');
+    await expect(page.getByRole('tabpanel', { name: 'Pre-flight sheet' })).toBeVisible();
+  });
+
+test('a dial follows the finger, and one undo brings it back', async ({ page, finger }) => {
+  await toTheLab(page);
+  await goTo(page, 'Battery', 'Battery');
+  const dial = panel(page).getByRole('slider', { name: 'Battery' });
+  const amount = () => dial.getAttribute('aria-valuenow');
+  const before = await amount();
+  const hours = await figures(page).getByRole('button', { name: /hours/ }).textContent();
+
+  await finger.drag(await middleOf(dial), { x: 90 });
+  await expect.poll(amount).not.toBe(before);
+  expect(Number(await amount())).toBeGreaterThan(Number(before));
+  await expect(figures(page).getByRole('button', { name: /hours/ })).not.toHaveText(hours!);
+
+  await button(page, 'Undo').tap();
+  await expect.poll(amount).toBe(before);
+  await expect(button(page, 'Undo')).toBeDisabled();
+  await button(page, 'Redo').tap();
+  await expect.poll(amount).not.toBe(before);
+});
+
+test('a swipe that starts on a dial scrolls the page and changes nothing', async ({
+  page,
+  finger,
+}) => {
+  await toTheLab(page);
+  await goTo(page, 'Battery', 'Battery');
+  const dial = panel(page).getByRole('slider', { name: 'Battery' });
+  const before = await dial.getAttribute('aria-valuenow');
+  const from = await middleOf(dial);
+  await finger.drag(from, { y: -80 });
+  await expect.poll(async () => (await dial.boundingBox())!.y).toBeLessThan(from.y - 40);
+  await expect(dial).toHaveAttribute('aria-valuenow', before!);
+  await expect(button(page, 'Undo')).toBeDisabled();
+});
+
+test('resting on a tile shows what it would do, and a tap chooses it', async ({ page, finger }) => {
+  await toTheLab(page);
+  await goTo(page, 'Body', 'Back');
+  const tiles = panel(page).getByRole('radiogroup', { name: /for the back$/ });
+  const chosen = tiles.getByRole('radio', { checked: true });
+  const other = tiles.getByRole('radio', { checked: false, disabled: false }).first();
+  const used = (await chosen.textContent())!;
+  const plain = (await figures(page).textContent())!;
+
+  await finger.press(await middleOf(other));
+  await expect(figures(page)).not.toHaveText(plain);
+  await finger.lift();
+  await expect(figures(page)).toHaveText(plain);
+  await expect(chosen).toHaveText(used);
+  await expect(button(page, 'Undo')).toBeDisabled();
+
+  await other.tap();
+  await expect(chosen).not.toHaveText(used);
+  await expect(button(page, 'Undo')).toBeEnabled();
+});
+
+test('typing a size with the keyboard up leaves the lab where it was', async ({ page }) => {
+  await toTheLab(page);
+  const corner = () => button(page, 'Leave the lab').boundingBox();
+  const before = await corner();
+  await button(page, /^Height.*Type a number/).tap();
+  // What an on-screen keyboard does to the window.
+  const { width, height } = page.viewportSize()!;
+  await page.setViewportSize({ width, height: height / 2 });
+  const field = panel(page).getByRole('textbox', { name: 'Height' });
+  await expect(field).toBeInViewport();
+  await field.fill('115');
+  await field.press('Enter');
+  await page.setViewportSize({ width, height });
+  await expect(panel(page).getByRole('slider', { name: 'Height' })).toHaveAttribute(
+    'aria-valuenow',
+    '115',
+  );
+  await expect.poll(corner).toEqual(before);
+});

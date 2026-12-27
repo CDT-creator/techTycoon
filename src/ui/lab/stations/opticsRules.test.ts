@@ -58,6 +58,7 @@ describe('a lens more', () => {
     expect(titles(two)).not.toContain('Only one lens has a place');
     const own = patch('camera', { arrangement: 'ring' })(one);
     expect(withLenses(own, ['wide50', 'ultra12']).camera.arrangement).toBe('ring');
+    expect(withLenses(two, ['wide50']).camera.arrangement).toBe('single');
   });
 });
 

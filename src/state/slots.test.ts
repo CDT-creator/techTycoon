@@ -113,7 +113,7 @@ describe('the save of the first version', () => {
     expect(visit(drawer).get().designs[0]).toMatchObject({
       aim: 'everyday',
       stage: 'draft',
-      software: { support: 2 },
+      software: { support: 4 },
     });
   });
 });

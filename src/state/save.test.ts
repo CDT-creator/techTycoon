@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { newPhone } from '../design/defaults';
-import { cleanSettings, defaultSettings, parseSave, repairDesign, repairGame } from './save';
+import { figures } from '../design/engineering';
+import {
+  cleanSettings,
+  defaultSettings,
+  isObject,
+  parseSave,
+  repairDesign,
+  repairGame,
+} from './save';
 
 describe('settings', () => {
   it('keeps what makes sense and fills in the rest', () => {
@@ -32,13 +40,50 @@ describe('designs', () => {
 
   it('gives new fields their usual values when they are missing or odd', () => {
     const { aim: _aim, stage: _stage, software: _software, ...old } = newPhone();
-    const usual = { aim: 'everyday', stage: 'draft', software: { support: 2 } };
+    const usual = { aim: 'everyday', stage: 'draft', software: { support: 4 } };
     expect(repairDesign(old)).toMatchObject(usual);
     expect(repairDesign({ ...old, aim: 'pirates', stage: 'lost', software: 3 })).toMatchObject(
       usual,
     );
-    expect(repairDesign({ ...old, software: { support: 99 } })!.software.support).toBe(4);
+    const promised = (year: number) =>
+      repairDesign({ ...old, year, software: { support: 99 } })!.software.support;
+    expect([2010, 2021, 2026].map(promised)).toEqual([4, 5, 7]);
     expect(repairDesign({ ...old, software: { support: -1 } })!.software.support).toBe(1);
+  });
+
+  it('puts the usual word back wherever a save says something nobody knows', () => {
+    const phone = newPhone({ id: 'odd' });
+    const parts = Object.entries(phone).filter(([, part]) => isObject(part));
+    let words = 0;
+    for (const [part, values] of parts)
+      for (const [key, value] of Object.entries(values)) {
+        if (typeof value !== 'string') continue;
+        words++;
+        const raw = { ...phone, [part]: { ...values, [key]: 'usbz' } };
+        const mended = repairDesign(structuredClone(raw))!;
+        // A part that is not in the catalogue falls back to the first one there. Free text stays.
+        const list = /^(material|panel|resolution|glass|selfie|chip|cooling|modem|stock)$/.test(
+          key,
+        );
+        const free = /^(smallPrint|message|sideText)$/.test(key);
+        if (!list && !free) expect(mended, `${part}.${key}`).toEqual(phone);
+        expect(() => figures(mended), `${part}.${key}`).not.toThrow();
+      }
+    expect(words).toBeGreaterThan(40);
+  });
+
+  it('keeps every amount between the ends of its slider, and at least one lens', () => {
+    const phone = newPhone({ id: 'odd' });
+    const wild = {
+      ...phone,
+      body: { ...phone.body, width: 1e9, height: -4, thickness: Infinity },
+      inside: { ...phone.inside, battery: 1e7 },
+      camera: { ...phone.camera, lenses: [] },
+    };
+    const mended = repairDesign(wild)!;
+    expect(mended.body).toMatchObject({ width: 90, height: 90, thickness: phone.body.thickness });
+    expect(mended.inside.battery).toBe(10_000);
+    expect(mended.camera.lenses).toEqual(phone.camera.lenses);
   });
 
   it('only takes real colours', () => {

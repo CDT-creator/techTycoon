@@ -1,0 +1,30 @@
+/* A dark photo set: paper that hangs down the wall and runs out over the floor, under one lamp. */
+.photo-set {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  /* Where the middle of the stage is, how far the light spreads, how high the paper bends
+     and where on it the phones stand. */
+  --at: 50%;
+  --wide: 42%;
+  --bend: 70%;
+  --floor: 90%;
+  background:
+    radial-gradient(
+      ellipse calc(var(--wide) * 0.8) 11% at var(--at) var(--floor),
+      color-mix(in oklab, var(--set), #fff 34%),
+      transparent
+    ),
+    radial-gradient(
+      ellipse var(--wide) 74% at var(--at) 4%,
+      color-mix(in oklab, var(--set), #fff 30%),
+      transparent
+    ),
+    linear-gradient(
+      color-mix(in oklab, var(--set), #000 10%),
+      color-mix(in oklab, var(--set), #000 30%) calc(var(--bend) - 16%),
+      color-mix(in oklab, var(--set), #000 52%) var(--bend),
+      color-mix(in oklab, var(--set), #000 22%) calc(var(--bend) + 12%),
+      color-mix(in oklab, var(--set), #000 40%)
+    );
+}

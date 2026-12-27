@@ -7,8 +7,15 @@ export const lower = (text: string) => text.charAt(0).toLowerCase() + text.slice
 const clock = (at: number) =>
   new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 
-/** "Yesterday evening, 18:05" */
-export const moment = (at: number, now = Date.now()) => `${when(at, now)}, ${clock(at)}`;
+const FEW = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+
+/** "Just now", "Two minutes ago" and, once the clock says more, "Yesterday evening, 18:05". */
+export function moment(at: number, now = Date.now()): string {
+  const minutes = Math.floor(Math.max(0, now - at) / 60_000);
+  if (minutes < 1) return 'Just now';
+  if (minutes < 60) return `${FEW[minutes] ?? minutes} ${minutes === 1 ? 'minute' : 'minutes'} ago`;
+  return `${when(at, now)}, ${clock(at)}`;
+}
 
 /** "3 May, 18:05", which is still true tomorrow. */
 export const stamp = (at: number) =>

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { newPhone } from '../../../design/defaults';
 import { figures, measure } from '../../../design/engineering';
 import { patch } from '../../design/panel';
-import { halfAnHour, largestBattery, minutesToFill } from './powerSums';
+import { halfAnHour, largestBattery, minutesToFill, withPort } from './powerSums';
 
 const phone = newPhone();
 
@@ -30,5 +30,19 @@ describe('the battery', () => {
   it('fills nothing without a cable and everything with the fastest', () => {
     expect(halfAnHour(4600, 0)).toBe(0);
     expect(halfAnHour(4600, 240)).toBe(1);
+  });
+});
+
+describe('another port', () => {
+  const fast = patch('inside', { charge: 45 })(phone);
+  it('turns the charging down to what its plug can carry', () => {
+    const thin = withPort('mini')(fast);
+    expect(thin.inside.charge).toBe(5);
+    expect(figures(thin).problems.map((p) => p.title)).not.toContain(
+      'The plug cannot carry that much',
+    );
+  });
+  it('leaves it alone where it fits', () => {
+    expect(withPort('reversible')(fast).inside.charge).toBe(45);
   });
 });

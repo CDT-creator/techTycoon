@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useMemo } from 'react';
 import type { PhoneDesign } from '../../../design/types';
 import type { Focus } from '../../../three/phone/model';
 import { patch } from '../../design/panel';
@@ -87,24 +87,37 @@ const bare = (d: PhoneDesign) => extras.reduce((next, { set }) => set(false)(nex
 
 export function ExtrasPage({ design, edit, look }: StationProps) {
   const trial = useTrial(design, edit);
+  // Worked out once for each design, not each time a finger rests on something.
+  const answers = useMemo(
+    () =>
+      extras.map(({ has, set, picture }) => {
+        const having = set(true)(design);
+        return {
+          ...verdict(design, () => having, has),
+          draw: drawOf(set(false)(design), having),
+          picture: picture(design),
+        };
+      }),
+    [design],
+  );
   return (
     <PeekContext value={trial.peek}>
       <Notepad design={trial.shown} />
-      {extras.map(({ id, name, noun, set, has, ...extra }) => {
+      {extras.map(({ id, name, noun, set, has, blurb, who, focus }, i) => {
         const on = has(design);
-        const { blocked, tag } = verdict(design, set(true), has);
+        const { blocked, tag, draw, picture } = answers[i]!;
         return (
           <Feature
             key={id}
             id={id}
             name={name}
-            blurb={extra.blurb}
-            who={extra.who(design.year)}
+            blurb={blurb}
+            who={who(design.year)}
             on={on}
-            draw={drawOf(set(false)(design), set(true)(design))}
+            draw={draw}
             blocked={blocked}
             trouble={tag}
-            picture={extra.picture(design)}
+            picture={picture}
             onFlip={() => {
               trial.edit(
                 set(!on),
@@ -113,12 +126,12 @@ export function ExtrasPage({ design, edit, look }: StationProps) {
                   ? `Took ${noun.replace(/^a /, 'the ')} off ${design.name}`
                   : `Gave ${design.name} ${noun}`,
               );
-              look(extra.focus);
+              look(focus);
             }}
           />
         );
       })}
-      <Buyers title="Points the extras win" before={bare(design)} after={trial.shown} />
+      <Buyers against="none of them" before={bare(design)} after={trial.shown} />
     </PeekContext>
   );
 }

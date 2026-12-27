@@ -29,6 +29,10 @@ export function Shelf({ part, design, edit, look, expert }: StationProps & { par
       verdicts(open.materials, (m) => verdict(design, remake(part, m.id), (d) => d[part].material)),
     [open, design, part],
   );
+  // Every sample wears what this phone would wear if it were made of it.
+  const sample = (m: Material) => (
+    <ShelfSample part={part} material={m.id} colour={remake(part, m.id)(design)[part].colour} />
+  );
   const about = all.find((m) => m.id === resting) ?? used;
   const pick = (id: string, m: Material) => {
     sound('pick');
@@ -64,7 +68,7 @@ export function Shelf({ part, design, edit, look, expert }: StationProps & { par
                 setKind(d.id);
               }}
             >
-              <ShelfSample part={part} material={face} />
+              {sample(face)}
               <span>{d.label}</span>
             </button>
           );
@@ -88,7 +92,7 @@ export function Shelf({ part, design, edit, look, expert }: StationProps & { par
           quiet
           fill
           disabled={(m) => rules.get(m.id)?.blocked}
-          picture={(m) => <ShelfSample part={part} material={m} />}
+          picture={sample}
           onChange={pick}
         />
       </RestingContext>

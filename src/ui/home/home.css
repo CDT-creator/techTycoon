@@ -120,6 +120,20 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* The long words, or the short ones when they do not fit. */
+.home-fit {
+  display: grid;
+}
+.home-fit > span {
+  grid-area: 1 / 1;
+}
+.home-fit:not([data-short]) > :last-child {
+  display: none;
+}
+.home-fit[data-short] > :first-child {
+  position: absolute;
+  visibility: hidden;
+}
 .home-name {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -174,20 +188,36 @@
   text-anchor: middle;
 }
 
+.home-stage .home-others {
+  background: color-mix(in srgb, var(--panel), transparent 12%);
+}
+.home-looking {
+  font-size: var(--text-s);
+}
+
 /* Photographs of phones */
 .home-photo {
   position: relative;
   display: block;
 }
 .home-photo img {
+  position: relative;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
   animation: arrive 0.3s;
 }
+/* The shape in its own colour, in the half light, until the photograph lies over it. */
 .home-outline {
   position: absolute;
+  left: 50%;
+  fill: color-mix(in oklab, currentColor, var(--room) 46%);
+  transform: translateX(-50%) scaleX(0.93);
+  transition: opacity 0.2s 0.25s;
+}
+.home-photo:has(img) .home-outline {
+  opacity: 0;
 }
 /* Music */
 .home-playing {
@@ -500,6 +530,16 @@
   .home-logos {
     grid-template-rows: 48px 48px;
     grid-auto-columns: 48px;
+  }
+}
+/* The smallest phones: the marks give up a little, so that the colours under them are whole. */
+@container app (max-height: 360px) and (min-aspect-ratio: 1/1) {
+  .home-form:has(.home-logos) {
+    gap: 11px;
+    padding-top: 10px;
+  }
+  .home-logos {
+    grid-template-rows: 40px 40px;
   }
 }
 /* The keyboard is up. What is being written stays in sight, and so does the way on. */

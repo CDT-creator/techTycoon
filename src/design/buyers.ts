@@ -1,4 +1,4 @@
-import type { ScoreId } from './engineering';
+import type { ScoreId, Taste } from './engineering';
 import type { BuyerId } from './types';
 import { FIRST_YEAR } from './years';
 
@@ -31,7 +31,10 @@ export interface FitLine {
 export interface Fit {
   /** 0 to 4, with one decimal. */
   value: number;
+  /** The same before it is rounded and cut off, to compare two phones with. */
+  exact: number;
   lines: FitLine[];
+  tastes: Taste[];
 }
 
 type Wishes = Record<ScoreId, number>;
@@ -62,7 +65,7 @@ const groups: Group[] = [
     id: 'students', name: 'Students', face: 'Mina, 19',
     wish: 'Cheap, lasts all day, looks like mine.',
     weights: row([0.1, 0.12, 0.1, 0.25, 0.18, 0.2, 0.05]),
-    wants: { from: row([42, 48, 28, 64, 56, 62, 46]), to: row([42, 44, 36, 66, 46, 60, 46]) },
+    wants: { from: row([38, 46, 20, 70, 52, 66, 42]), to: row([34, 38, 30, 70, 44, 66, 42]) },
     share: [0.1, 0.2],
     price: { from: [90, 180], to: [120, 280] },
   },
@@ -70,7 +73,7 @@ const groups: Group[] = [
     id: 'everyday', name: 'Everyday', face: 'Tom, 41',
     wish: 'Good value, no trouble, a decent camera.',
     weights: row([0.1, 0.15, 0.25, 0.2, 0.15, 0.1, 0.05]),
-    wants: { from: row([60, 60, 62, 62, 60, 60, 58]), to: row([62, 62, 66, 66, 64, 56, 60]) },
+    wants: { from: row([60, 60, 62, 62, 60, 60, 58]), to: row([66, 66, 70, 70, 68, 60, 64]) },
     share: [0.4, 0.45],
     price: { from: [180, 300], to: [250, 550] },
   },
@@ -78,7 +81,7 @@ const groups: Group[] = [
     id: 'creators', name: 'Creators', face: 'Ayo, 27',
     wish: 'The best camera and a true screen.',
     weights: row([0.08, 0.24, 0.36, 0.08, 0.06, 0.04, 0.14]),
-    wants: { from: row([66, 74, 88, 60, 66, 54, 62]), to: row([72, 78, 92, 64, 72, 48, 70]) },
+    wants: { from: row([66, 74, 88, 60, 66, 50, 60]), to: row([72, 80, 92, 62, 72, 46, 70]) },
     share: [0.05, 0.12],
     price: { from: [280, 420], to: [600, 1100] },
   },
@@ -86,7 +89,7 @@ const groups: Group[] = [
     id: 'power', name: 'Power users', face: 'Rhys, 23',
     wish: 'Fast, cool and smooth.',
     weights: row([0.36, 0.22, 0.05, 0.2, 0.05, 0.05, 0.07]),
-    wants: { from: row([84, 72, 50, 66, 62, 52, 58]), to: row([86, 78, 58, 68, 66, 46, 66]) },
+    wants: { from: row([80, 72, 50, 62, 62, 48, 54]), to: row([84, 76, 56, 64, 66, 44, 68]) },
     share: [0.15, 0.1],
     price: { from: [350, 550], to: [700, 1300] },
   },
@@ -94,7 +97,7 @@ const groups: Group[] = [
     id: 'business', name: 'Business', face: 'Farah, 48',
     wish: 'Lasts all day, locks down, supported for years.',
     weights: row([0.08, 0.08, 0.05, 0.3, 0.2, 0.05, 0.24]),
-    wants: { from: row([60, 60, 40, 66, 68, 56, 60]), to: row([64, 62, 50, 70, 72, 50, 70]) },
+    wants: { from: row([62, 62, 42, 72, 70, 58, 60]), to: row([66, 64, 54, 74, 76, 56, 74]) },
     share: [0.3, 0.13],
     price: { from: [300, 480], to: [450, 900] },
   },
@@ -160,8 +163,16 @@ const ABOVE = 0.05;
 const BELOW = 0.1;
 const NOTICED = 20;
 
-/** How well seven scores suit a group in a year, with a line for each score. */
-export function fitOf(scores: Record<ScoreId, number>, id: BuyerId, year: number): Fit {
+/**
+ * How well a phone suits a group in a year, with a line for each of the seven scores.
+ * `tastes` are what the group likes or minds beyond them, from the figures of the phone.
+ */
+export function fitOf(
+  scores: Record<ScoreId, number>,
+  id: BuyerId,
+  year: number,
+  tastes: Taste[] = [],
+): Fit {
   const { weights } = buyerBy(id);
   const wishes = wishesOf(id, year);
   const lines = (Object.keys(weights) as ScoreId[]).map((score): FitLine => {
@@ -170,6 +181,7 @@ export function fitOf(scores: Record<ScoreId, number>, id: BuyerId, year: number
     const effect = weight * (by < 0 ? by * BELOW : Math.min(by, NOTICED) * ABOVE);
     return { score, ours, wanted, weight, effect };
   });
-  const sum = MET + lines.reduce((all, line) => all + line.effect, 0);
-  return { value: Math.round(Math.min(MOST, Math.max(0, sum)) * 10) / 10, lines };
+  const exact = [...lines, ...tastes].reduce((sum, { effect }) => sum + effect, MET);
+  const value = Math.round(Math.min(MOST, Math.max(0, exact)) * 10) / 10;
+  return { value, exact, lines, tastes };
 }

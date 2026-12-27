@@ -30,7 +30,12 @@ export const stations: StationInfo[] = [
   { id: 'optics', name: 'Optics bench', short: 'Cameras', about: 'Lenses, front and back' },
   { id: 'core', name: 'Core bench', short: 'Chip', about: 'Chip, memory, radio and cooling' },
   { id: 'power', name: 'Power bench', short: 'Battery', about: 'Battery and charging' },
-  { id: 'features', name: 'Features wall', short: 'Features', about: 'Unlock, water, sound and keys' },
+  {
+    id: 'features',
+    name: 'Features wall',
+    short: 'Features',
+    about: 'Unlock, water, sound and keys',
+  },
   { id: 'software', name: 'Software desk', short: 'System', about: 'System and support promise' },
   { id: 'brand', name: 'Brand desk', short: 'Looks', about: 'Colour, pattern, logo and name' },
 ];

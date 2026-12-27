@@ -2,7 +2,10 @@
  * Turns saved text back into a game. Saves can be old, cut short or edited by hand,
  * so every value is checked and anything missing or odd gets its usual value.
  */
+import { type ChoiceGroup, choices } from '../design/catalog';
 import { newPhone } from '../design/defaults';
+import { limits } from '../design/engineering';
+import { mostSupport } from '../design/selwick';
 import type { BuyerId, Company, PhoneDesign } from '../design/types';
 import type { DiaryEntry, Game, SaveData, Settings } from './types';
 
@@ -27,25 +30,87 @@ const RANGES: Partial<Record<keyof Settings, readonly [low: number, high: number
   musicVolume: [0, 1],
 };
 
+/** The words of a design that have to come from a list, by where they stand. */
+const WORDS: Record<string, ChoiceGroup> = {
+  'body.profile': 'profile',
+  'frame.finish': 'finish',
+  'back.finish': 'finish',
+  'back.pattern': 'pattern',
+  'display.cutout': 'cutout',
+  'display.wallpaper': 'wallpaper',
+  'front.button': 'frontButton',
+  'camera.arrangement': 'arrangement',
+  'camera.housing': 'housing',
+  'camera.place': 'cameraPlace',
+  'camera.flash': 'flash',
+  'details.port': 'port',
+  'details.grille': 'grille',
+  'details.sideKey': 'sideKey',
+  'inside.unlock': 'unlock',
+  'inside.speakers': 'speakers',
+  'inside.haptics': 'haptics',
+  'inside.water': 'water',
+  'brand.place': 'logoPlace',
+  'brand.finish': 'logoFinish',
+  'box.style': 'boxStyle',
+  'box.art': 'boxArt',
+  'box.pattern': 'boxPattern',
+  'box.print': 'boxPrint',
+  'box.tray': 'tray',
+  'box.seal': 'seal',
+};
+/** The amounts that have a slider, by where they stand. */
+const SLIDERS: Record<string, keyof typeof limits> = {
+  'body.width': 'width',
+  'body.height': 'height',
+  'body.thickness': 'thickness',
+  'body.radius': 'radius',
+  'body.backCurve': 'backCurve',
+  'back.patternStrength': 'patternStrength',
+  'display.brightness': 'brightness',
+  'display.bezelSide': 'bezelSide',
+  'display.bezelTop': 'bezelTop',
+  'display.bezelBottom': 'bezelBottom',
+  'display.curve': 'curve',
+  'camera.bump': 'bump',
+  'camera.scale': 'scale',
+  'inside.battery': 'battery',
+  'brand.size': 'logoSize',
+  'box.room': 'room',
+};
+/** No back has room for more. */
+const LENSES = 5;
+
 export function isObject(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
 }
 const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 const time = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
 
-/** Keep saved values only where they have the type the design expects. */
-function merge(base: unknown, saved: unknown): unknown {
+/** One saved value, or the usual one where it is of another type or a word nobody knows. */
+function checked(usual: unknown, saved: unknown, at: string): unknown {
+  if (typeof usual === 'number') {
+    if (typeof saved !== 'number' || !Number.isFinite(saved)) return usual;
+    const slider = SLIDERS[at];
+    return slider ? Math.min(limits[slider].max, Math.max(limits[slider].min, saved)) : saved;
+  }
+  if (typeof saved !== typeof usual) return usual;
+  const group = WORDS[at];
+  if (group) return choices[group].some((o) => o.id === saved) ? saved : usual;
+  // A colour goes straight to the 3D view and the page, so it has to be a real one.
+  const colour = typeof usual === 'string' && HEX.test(usual);
+  return colour && !HEX.test(saved as string) ? usual : saved;
+}
+
+/** Keep saved values only where they are what the design expects. */
+function merge(base: unknown, saved: unknown, at = ''): unknown {
   if (Array.isArray(base))
     return Array.isArray(saved) ? saved.filter((v) => typeof v === 'string') : base;
-  if (isObject(base)) {
-    if (!isObject(saved)) return base;
-    return Object.fromEntries(Object.entries(base).map(([k, v]) => [k, merge(v, saved[k])]));
-  }
-  if (typeof base === 'number') return Number.isFinite(saved) ? saved : base;
-  // A colour goes straight to the 3D view and the page, so it has to be a real one.
-  if (typeof base === 'string' && HEX.test(base))
-    return typeof saved === 'string' && HEX.test(saved) ? saved : base;
-  return typeof saved === typeof base ? saved : base;
+  if (!isObject(base)) return checked(base, saved, at);
+  if (!isObject(saved)) return base;
+  return Object.fromEntries(
+    Object.entries(base).map(([k, v]) => [k, merge(v, saved[k], at ? `${at}.${k}` : k)]),
+  );
 }
 
 /** Fill in anything missing, so older or damaged designs still open. */
@@ -54,11 +119,13 @@ export function repairDesign(raw: unknown): PhoneDesign | null {
   const usual = newPhone();
   const design = merge(usual, raw) as PhoneDesign;
   const { support } = design.software;
+  const lenses = design.camera.lenses.slice(0, LENSES);
   return {
     ...design,
     aim: BUYERS.includes(design.aim) ? design.aim : usual.aim,
     stage: design.stage === 'locked' ? 'locked' : 'draft',
-    software: { support: Math.min(4, Math.max(1, Math.round(support))) },
+    software: { support: Math.min(mostSupport(design.year), Math.max(1, Math.round(support))) },
+    camera: { ...design.camera, lenses: lenses.length ? lenses : usual.camera.lenses },
   };
 }
 

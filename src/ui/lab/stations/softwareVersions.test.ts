@@ -1,14 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { versionOf } from '../../../design/selwick';
 import { YEARS } from '../../../design/years';
-import {
-  isWritten,
-  lookOf,
-  looks,
-  stillInUse,
-  upkeepOf,
-  versionIn,
-  versionOf,
-} from './softwareVersions';
+import { isWritten, lookOf, looks, stillInUse, upkeepOf, versionIn } from './softwareVersions';
 
 describe('Selwick', () => {
   it('has a new version with its own news in every year of the game', () => {

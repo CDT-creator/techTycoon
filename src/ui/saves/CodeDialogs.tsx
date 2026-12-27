@@ -12,6 +12,7 @@ import { phones } from './words';
 /** The save code of one company. Without a `slot` it is the one being played. */
 export function CodeDialog({ slot, onClose }: { slot?: number; onClose(): void }) {
   const [save] = useState(() => useGame.getState().saveOf(slot));
+  const lost = useGame((s) => s.saveFailed);
   const [code, setCode] = useState('');
   useEffect(() => {
     if (save) void saveCode(save).then(setCode);
@@ -19,13 +20,13 @@ export function CodeDialog({ slot, onClose }: { slot?: number; onClose(): void }
   return (
     <Dialog open title={`Save code of ${save?.company?.name}`} onClose={onClose}>
       <div className="saves-ask">
-        {' '}
         <p className="home-say">
+          {lost && 'This browser forgets the game when you close it. '}
           The company, every phone and your settings, squeezed into one long word. Keep it in a note
           or send it to yourself.
         </p>
-        <Copyable label="Save code" text={code} rows={3} action="Copy the code" />
-      </div>{' '}
+        <Copyable label="Save code" text={code} rows={lost ? 2 : 3} action="Copy the code" />
+      </div>
     </Dialog>
   );
 }
@@ -69,7 +70,6 @@ export function LoadDialog({ onClose, onDone }: { onClose(): void; onDone?(): vo
       }
     >
       <div className="saves-ask">
-        {' '}
         <TextField
           label="Paste the code here"
           value={text}
@@ -87,7 +87,7 @@ export function LoadDialog({ onClose, onDone }: { onClose(): void; onDone?(): vo
               : 'All five slots are taken, so remove a company first.'}
           </p>
         )}
-      </div>{' '}
+      </div>
     </Dialog>
   );
 }

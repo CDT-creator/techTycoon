@@ -30,6 +30,9 @@ export function template(year: number, klass: Klass): PhoneDesign {
   return phone;
 }
 
+type Camera = PhoneDesign['camera'];
+type Stand = [Camera['arrangement'], Camera['housing'], Camera['place'], bump: number];
+
 function build(year: number, klass: Klass): PhoneDesign {
   /** What the class uses in this year. The table holds ids the types know under narrower names. */
   const use = <T>(row: Record<Klass, Since<unknown>>): T => at(year, row[klass]) as T;
@@ -54,6 +57,7 @@ function build(year: number, klass: Klass): PhoneDesign {
     .map((row) => use<string>(row))
     .filter(Boolean);
   const profile = use<PhoneDesign['body']['profile']>(usual.profile);
+  const [arrangement, housing, place, bump] = use<Stand>(usual.stand);
   const top = klass === 'top';
 
   return {
@@ -102,13 +106,16 @@ function build(year: number, klass: Klass): PhoneDesign {
     },
     front: {
       button: use(usual.button),
-      colour: klass === 'middle' && year < 2017 ? WHITE : '#0c0c0e',
+      colour: klass === 'middle' && year < 2017 ? look.back : '#0c0c0e',
       selfie: use(usual.selfie),
     },
     camera: {
       ...base.camera,
-      ...layoutFor(year, klass, lenses.length),
       lenses,
+      arrangement,
+      housing,
+      place,
+      bump,
       colour: look.back,
       ring: look.frame,
       flash: use(usual.flash),
@@ -117,7 +124,7 @@ function build(year: number, klass: Klass): PhoneDesign {
       ...base.details,
       port: use(usual.port),
       headphone: use(usual.headphone),
-      grille: klass === 'entry' ? 'slots' : 'dots',
+      grille: klass === 'entry' || year < 2010 ? 'slots' : 'dots',
       sideKey: use(usual.sideKey),
       keyColour: look.frame,
       antennaLines: frame.radio < 0.5,
@@ -140,33 +147,11 @@ function build(year: number, klass: Klass): PhoneDesign {
     },
     brand: {
       ...base.brand,
+      place: use(usual.logo),
       finish: top ? 'mirror' : 'print',
       colour: top ? look.frame : look.print,
     },
     box: boxFor(year, klass, base.box, look.back, look.glow, use(usual.contents)),
-  };
-}
-
-/** How the lenses stand on the back. A deeper lens gets a taller bump, never a needless one. */
-function layoutFor(
-  year: number,
-  klass: Klass,
-  count: number,
-): Pick<PhoneDesign['camera'], 'arrangement' | 'housing' | 'place' | 'bump'> {
-  if (count === 1)
-    return {
-      arrangement: 'single',
-      housing: klass === 'top' ? 'circle' : 'none',
-      place: klass === 'entry' && year >= 2014 ? 'left' : 'centre',
-      bump: 0.4,
-    };
-  if (count === 2 || year < 2019)
-    return { arrangement: 'column', housing: 'pill', place: 'left', bump: 1.4 };
-  return {
-    arrangement: 'triangle',
-    housing: 'squircle',
-    place: 'left',
-    bump: year < 2020 ? 1.5 : 1.8,
   };
 }
 

@@ -3,7 +3,7 @@ import { newPhone } from '../../../design/defaults';
 import { figures } from '../../../design/engineering';
 import { patch } from '../../design/panel';
 import { withButton } from './featuresButton';
-import { drawOf, gainsOf, secondsToOpen, timeSpent } from './featuresSums';
+import { drawOf, gainsOf, secondsToOpen, timeSpent, workIn } from './featuresSums';
 
 const phone = newPhone();
 
@@ -16,6 +16,14 @@ describe('what a feature takes', () => {
     expect(draw.space).toBeCloseTo(2.4);
     expect(draw.cost).toBeGreaterThan(4);
     expect(draw.thicker).toBeGreaterThanOrEqual(0);
+    expect(draw.days).toBeGreaterThan(0);
+    expect(draw.faults).toBeGreaterThan(0);
+  });
+  it('puts the days and the risk into words, and says nothing where there is no work', () => {
+    expect(workIn({ days: 8, faults: 0.008 })).toEqual(['+8 days', 'some risk']);
+    expect(workIn({ days: 1, faults: 0.001 })).toEqual(['+1 day', 'hardly any risk']);
+    expect(workIn({ days: 5, faults: 0.003 })[1]).toBe('a little risk');
+    expect(workIn({ days: 0, faults: 0 })).toEqual([]);
   });
 });
 

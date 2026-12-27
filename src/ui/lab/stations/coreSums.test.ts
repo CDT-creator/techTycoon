@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { catalog, pick } from '../../../design/catalog';
 import { newPhone } from '../../../design/defaults';
 import { figures } from '../../../design/engineering';
+import { bandOf } from '../../../design/market';
 import { patch } from '../../design/panel';
-import { chipShelf, degrees, MAKERS, memoryLost, whatFits, withChip } from './coreSums';
+import { chipShelf, degrees, MAKERS, memoryLost, standingOf, whatFits, withChip } from './coreSums';
 
 const phone = newPhone();
 const chip = (id: string) => pick(catalog.chips, id);
@@ -43,7 +44,7 @@ describe('another chip', () => {
   it('takes out the memory it cannot use, and says so first', () => {
     const minnow = chip('minnow6');
     expect(withChip(minnow)(roomy).inside).toMatchObject({ chip: 'minnow6', ram: 4 });
-    expect(memoryLost(roomy.inside, minnow)).toContain('12 GB becomes 4 GB');
+    expect(memoryLost(roomy.inside, minnow)).toContain('12\u00a0GB becomes 4\u00a0GB');
   });
   it('leaves the memory alone where it fits', () => {
     const anvil = chip('anvil8');
@@ -73,4 +74,14 @@ it('reads the same temperature as the figures beside the phone', () => {
   const { skin } = figures(phone).heat;
   expect(degrees(skin)).toBe(`${Math.round(skin)}\u00a0°C`);
   expect(degrees(33.46)).toBe('34\u00a0°C');
+});
+
+describe('what an amount of memory is worth', () => {
+  const says = (gb: number, year: number) => standingOf(gb, bandOf('ram', year), year);
+  it('belongs to its year', () => {
+    expect(says(4, 2015)).toMatch(/^More than the dearest/);
+    expect(says(4, 2016)).toMatch(/ordinary phone of 2016/);
+    expect(says(4, 2022)).toMatch(/cheap phone of 2022/);
+    expect(says(1, 2026)).toMatch(/^Less than even the cheapest/);
+  });
 });

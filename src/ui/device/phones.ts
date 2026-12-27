@@ -28,13 +28,27 @@ const rivalPhones: Phone[] = rivals.map(({ company, design, about }) => ({
   own: false,
 }));
 
-/** Everything on offer: the player's phones first, then rivals, newest first. */
+/** Everything on offer: the player's phones, and those of the rivals. */
 export function allPhones(
   designs: PhoneDesign[],
   company: Company | null,
 ): { own: Phone[]; rivals: Phone[] } {
   const own = designs.map((d) => ({ id: d.id, name: d.name, design: d, company, own: true }));
-  return { own, rivals: [...rivalPhones].sort((a, b) => b.design.year - a.design.year) };
+  return { own, rivals: rivalPhones };
+}
+
+/** Years a phone stays in the shops after the one it came out in. */
+const ON_SALE = 1;
+
+/** Phones as a buyer of one year would see them, the nearest first. */
+export function shelvesIn(year: number, phones: Phone[]) {
+  const far = (p: Phone) => Math.abs(p.design.year - year);
+  const near = phones.toSorted((a, b) => far(a) - far(b) || a.name.localeCompare(b.name));
+  return {
+    onSale: near.filter(({ design: d }) => d.year <= year && d.year >= year - ON_SALE),
+    earlier: near.filter(({ design: d }) => d.year < year - ON_SALE),
+    later: near.filter(({ design: d }) => d.year > year),
+  };
 }
 
 /**

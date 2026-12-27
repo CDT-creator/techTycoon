@@ -155,7 +155,6 @@ function KeepDialog({
       }
     >
       <div className="saves-ask">
-        {' '}
         <TextField label="Name of the copy" value={name} max={40} onChange={setName} />
         {full && (
           <fieldset className="saves-replace">
@@ -176,7 +175,7 @@ function KeepDialog({
             ))}
           </fieldset>
         )}
-      </div>{' '}
+      </div>
     </Dialog>
   );
 }

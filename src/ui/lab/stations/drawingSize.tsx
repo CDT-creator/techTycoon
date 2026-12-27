@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { sound } from '../../../audio';
 import { limits } from '../../../design/engineering';
 import { screenBox } from '../../../design/layout';
@@ -10,29 +10,38 @@ import { inline } from '../../design/words';
 import { measure, ReasonList, signed } from '../../kit';
 import { Dial } from '../Dial';
 import { Family } from '../Family';
+import type { Size } from '../pictures/bodyPull';
 import { SizeSheet } from '../pictures/bodySheet';
 import type { StationProps } from '../station';
-import { type ReadySize, readySizes, sizeIn } from './drawingSizes';
+import { showOutcome, tryOn, useTrying } from '../trying';
+import { type ReadySize, readySizes, sizeIn, sizeIs } from './drawingSizes';
 
 const inches = (n: number) => measure(n, 0.1, 'in');
-const resized = (design: PhoneDesign, { width, height }: ReadySize) =>
+const resized = (design: PhoneDesign, { width, height }: Size) =>
   patch('body', { width, height })(design);
 
 /** How large it is: pulled into shape on the sheet, set on a dial, or taken ready-made. */
 export function SizePage({ design, edit, look, expert }: StationProps) {
-  const { name, body, year } = design;
+  const { name, year } = design;
+  // The sheet and the dials follow a size that is only being tried.
+  const shown = useTrying((s) => s.phone) ?? design;
+  const { body } = shown;
+  useEffect(() => () => tryOn(null), []);
   const { length, weight } = useUnits();
   const sizes = useMemo(() => readySizes(year), [year]);
-  const shared = { design, edit, note: `Changed the size of ${name}`, format: length };
-  const { comfort } = figuresOf(design).scores;
+  const shared = { design: shown, edit, note: `Changed the size of ${name}`, format: length };
+  const { comfort } = figuresOf(shown).scores;
+  const draw = (size: Size) => {
+    edit(patch('body', size), 'body.size', `Drew ${name} a new outline`);
+    look('whole');
+  };
   return (
     <>
       <SizeSheet
-        design={design}
-        onSize={(size) => {
-          edit(patch('body', size), 'body.size', `Drew ${name} a new outline`);
-          look('whole');
-        }}
+        design={shown}
+        // One pull is one change, however long it takes, so it counts once the finger lets go.
+        onPull={(size) => showOutcome(() => draw(size))}
+        onSize={(size) => (sizeIs(design.body, size) ? tryOn(null) : draw(size))}
       />
       <Dial label="Width" dial="width" value={body.width} {...limits.width} {...shared} />
       <Dial label="Height" dial="height" value={body.height} {...limits.height} {...shared} />
@@ -40,7 +49,7 @@ export function SizePage({ design, edit, look, expert }: StationProps) {
       <Family
         label="Ready-made sizes"
         options={sizes}
-        value={sizeIn(sizes, body)}
+        value={sizeIn(sizes, design.body)}
         figure={(s) => inches(factsOf(resized(design, s)).screen.diagonal)}
         facts={(s) => {
           const next = figuresOf(resized(design, s));

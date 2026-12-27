@@ -5,7 +5,7 @@ import { limits } from '../../../design/engineering';
 import type { PhoneDesign } from '../../../design/types';
 import { factsOf } from '../../design/figures';
 import { patch } from '../../design/panel';
-import { verdict, verdicts } from '../../design/pictures/parts';
+import { useVerdicts } from '../../design/pictures/parts';
 import { useUnits } from '../../design/units';
 import { inline } from '../../design/words';
 import { measure, PeekContext } from '../../kit';
@@ -17,7 +17,7 @@ import { degrees } from './coreSums';
 import { useTrial } from './coreTrial';
 
 const percent = (n: number) => `${Math.round(n * 100)}%`;
-const fitted = (o: Cooling) => patch('inside', { cooling: o.id });
+const fitted = (cooling: string) => patch('inside', { cooling });
 
 export function CoolingPage({ design, edit, look, expert }: StationProps) {
   const { body, inside, name, year } = design;
@@ -27,15 +27,13 @@ export function CoolingPage({ design, edit, look, expert }: StationProps) {
     () => pricedIn(catalog.coolings, year).toSorted((a, b) => b.watts - a.watts),
     [year],
   );
-  const [heat, rules] = useMemo(
-    () => [
-      new Map(options.map((o) => [o.id, factsOf(fitted(o)(design)).heat])),
-      verdicts(options, (o) => verdict(design, fitted(o), (d) => d.inside.cooling)),
-    ],
+  const heat = useMemo(
+    () => new Map(options.map((o) => [o.id, factsOf(fitted(o.id)(design)).heat])),
     [design, options],
   );
+  const rules = useVerdicts(design, options, fitted, (d) => d.inside.cooling);
   const choose = (o: Cooling) => {
-    trial.edit(fitted(o), 'inside.cooling', `Changed the cooling of ${name}: ${inline(o.name)}`);
+    trial.edit(fitted(o.id), 'inside.cooling', `Changed the cooling of ${name}: ${inline(o.name)}`);
     look('inside');
   };
   return (
@@ -48,8 +46,8 @@ export function CoolingPage({ design, edit, look, expert }: StationProps) {
           value={inside.cooling}
           year={year}
           onPick={choose}
-          disabled={(o) => rules.get(o.id)!.blocked}
-          trouble={(o) => rules.get(o.id)!.tag}
+          disabled={(o) => rules(o).blocked}
+          trouble={(o) => rules(o).tag}
           facts={(o) => [
             `Keeps ${percent(heat.get(o.id)!.held)} of the speed`,
             ...(o.weight ? [`+${weight(o.weight)}`] : []),

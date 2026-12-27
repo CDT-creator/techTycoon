@@ -1,13 +1,11 @@
-import { PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 import type { Company, PhoneDesign } from '../design/types';
+import { inDarkroom } from './darkroom';
 import { loadFont } from './logo';
 import { type Focus, PhoneModel } from './phone/model';
-import { Lighting, placeCamera, type View } from './studio';
+import { asUsual } from './phone/screen';
+import { placeCamera, type View } from './view';
 
-/**
- * Pictures of phones for menus, the shelf and the box. They are taken one at a
- * time on a small renderer of their own, which is let go when it has been idle.
- */
+/** Pictures of phones for menus, the shelf and the box. */
 export interface PhotoRequest {
   /** Pixels. */
   width: number;
@@ -15,6 +13,9 @@ export interface PhotoRequest {
   view: Focus | View;
   screenOn?: boolean;
 }
+
+const REMEMBERED = 80;
+const album = new Map<string, Promise<string>>();
 
 /** A picture on a clear background, as a URL for an `<img>`. Asking again gives the same one. */
 export function photograph(
@@ -36,76 +37,35 @@ export function photograph(
 }
 
 /** The same picture on a fresh canvas, for use as a texture. */
-export function photographCanvas(
-  design: PhoneDesign,
-  company: Company | null,
-  request: PhotoRequest,
-): Promise<HTMLCanvasElement> {
-  const result = queue.then(() => take(design, company, request));
-  queue = result.then(pause, pause);
-  return result;
-}
-
-const REMEMBERED = 80;
-const IDLE_MS = 4000;
-const album = new Map<string, Promise<string>>();
-let queue: Promise<unknown> = Promise.resolve();
-let set: {
-  renderer: WebGLRenderer;
-  scene: Scene;
-  camera: PerspectiveCamera;
-  lighting: Lighting;
-} | null = null;
-let closing = 0;
-
-/** Lets the page draw and answer touches between pictures. */
-const pause = () => new Promise((done) => setTimeout(done, 0));
-
-function open() {
-  const renderer = new WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(1);
-  const scene = new Scene();
-  return {
-    renderer,
-    scene,
-    camera: new PerspectiveCamera(),
-    lighting: new Lighting(renderer, scene),
-  };
-}
-
-function close() {
-  set?.lighting.dispose();
-  set?.renderer.dispose();
-  set?.renderer.forceContextLoss();
-  set = null;
-}
-
-async function take(
+export async function photographCanvas(
   design: PhoneDesign,
   company: Company | null,
   { width, height, view, screenOn = true }: PhotoRequest,
-) {
+): Promise<HTMLCanvasElement> {
   await loadFont();
-  clearTimeout(closing);
-  set ??= open();
-  const { renderer, scene, camera, lighting } = set;
-  const model = new PhoneModel(design, company);
-  model.screenOn = screenOn;
-  const from = typeof view === 'string' ? model.viewOf(view) : view;
-  try {
-    scene.add(model.group);
-    renderer.setSize(width, height, false);
-    placeCamera(camera, from, { w: width, h: height });
-    lighting.follow(from.yaw);
-    renderer.render(scene, camera);
-    const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
-    canvas.getContext('2d')!.drawImage(renderer.domElement, 0, 0);
-    return canvas;
-  } finally {
-    scene.remove(model.group);
-    model.dispose();
-    closing = window.setTimeout(close, IDLE_MS);
-  }
+  return inDarkroom(({ renderer, scene, camera, lighting }) => {
+    // Whatever test picture the phone on the bench shows, this one is not part of it.
+    const model = asUsual(() => {
+      const made = new PhoneModel(design, company);
+      made.screenOn = screenOn;
+      return made;
+    });
+    try {
+      scene.add(model.group);
+      const from = typeof view === 'string' ? model.viewOf(view) : view;
+      renderer.setPixelRatio(1);
+      renderer.setSize(width, height, false);
+      placeCamera(camera, from, { w: width, h: height });
+      lighting.follow(from.yaw);
+      renderer.render(scene, camera);
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      canvas.getContext('2d')!.drawImage(renderer.domElement, 0, 0);
+      return canvas;
+    } finally {
+      scene.remove(model.group);
+      model.dispose();
+    }
+  });
 }

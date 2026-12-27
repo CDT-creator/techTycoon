@@ -67,6 +67,15 @@ export function inkOf(strokes: Stroke[], nib: number, shown = 1): InkPath[] {
 }
 const round = (n: number) => Math.round(n * 100) / 100;
 
+/** How far the pen has gone. */
+export const lengthOf = (strokes: Stroke[]) =>
+  strokes.reduce(
+    (sum, s) =>
+      sum + s.reduce((n, p, i) => n + (i && Math.hypot(p.x - s[i - 1]!.x, p.y - s[i - 1]!.y)), 0),
+    0,
+  );
+export const widthOf = (strokes: Stroke[]) => (strokes.length ? boundsOf(strokes).width : 0);
+
 export function boundsOf(strokes: Stroke[]) {
   const dots = strokes.flat();
   const [xs, ys] = [dots.map((d) => d.x), dots.map((d) => d.y)];

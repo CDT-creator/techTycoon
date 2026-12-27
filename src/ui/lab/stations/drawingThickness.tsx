@@ -4,11 +4,12 @@ import { patch } from '../../design/panel';
 import { sound } from '../../../audio';
 import { whyThickness } from '../../design/thinness';
 import { useUnits } from '../../design/units';
-import { Button, measure } from '../../kit';
+import { measure } from '../../kit';
 import { Dial } from '../Dial';
 import { Meter } from '../Meter';
 import { StackDrawing } from '../pictures/bodyStack';
 import type { StationProps } from '../station';
+import { FixButton } from './brandChoice';
 
 /** How deep it is, what fills that depth, and which part is to blame. */
 export function ThicknessPage({ design, edit, look, expert }: StationProps) {
@@ -45,9 +46,8 @@ export function ThicknessPage({ design, edit, look, expert }: StationProps) {
               : 'As thin as it goes'}
         </b>
         {Math.abs(spare) > 0.01 && possible && (
-          <Button
-            size="s"
-            onClick={() => {
+          <FixButton
+            onPick={() => {
               sound('pick');
               edit(
                 patch('body', { thickness: thinnest }),
@@ -57,8 +57,8 @@ export function ThicknessPage({ design, edit, look, expert }: StationProps) {
               look('profile');
             }}
           >
-            Make it {thick(thinnest)}
-          </Button>
+            {`Make it ${thick(thinnest)}`}
+          </FixButton>
         )}
         <p>{whyThickness(facts)}</p>
       </div>

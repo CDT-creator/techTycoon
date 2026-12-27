@@ -2,17 +2,21 @@ import { buyerBy } from '../../../design/buyers';
 import { catalog } from '../../../design/catalog';
 import { starters } from '../../../design/presets';
 import { type Klass, template } from '../../../design/templates';
-import type { BuyerId, PhoneDesign } from '../../../design/types';
+import type { BuyerId, Company, PhoneDesign } from '../../../design/types';
 import { backdate } from '../../design/backdate';
-import { modelName, sequelName } from '../starting';
+import { modelName, sequelName } from '../naming';
+import { plainPhone } from './plain';
 
 /** How a new phone begins: from a class of phone, from one of your own, or from a finished design. */
 export type Way = 'fresh' | 'yours' | 'ready';
 
+/** What a new phone is built from: the parts of a class, or the least there is. */
+export type Start = Klass | 'blank';
+
 export interface Choice {
   way: Way;
   year: number;
-  klass: Klass;
+  klass: Start;
   /** The phone of your own to copy. */
   yours?: PhoneDesign;
   ready: PhoneDesign;
@@ -20,18 +24,38 @@ export interface Choice {
   aim?: BuyerId;
 }
 
-export const classes: { id: Klass; name: string; text: string }[] = [
-  { id: 'entry', name: 'Entry', text: 'Cheap parts that have been about for a while' },
-  { id: 'middle', name: 'Middle', text: 'What most people carry this year' },
-  { id: 'top', name: 'Top', text: 'New parts, good materials and a bill to match' },
+export const starts: { id: Start; name: string; text(year: number): string }[] = [
+  { id: 'entry', name: 'Entry', text: () => 'Cheap parts that have been about for a while.' },
+  { id: 'middle', name: 'Middle', text: usualIn },
+  { id: 'top', name: 'Top', text: () => 'New parts, good materials and a bill to match.' },
+  {
+    id: 'blank',
+    name: 'Blank',
+    text: () => 'Grey plastic and the least that works. The most freedom, and the most work.',
+  },
 ];
-const AIMS: Record<Klass, BuyerId> = { entry: 'students', middle: 'everyday', top: 'creators' };
+/** Until about then, most people still carried a phone with keys. */
+const TOUCH_IS_USUAL = 2012;
+function usualIn(year: number) {
+  return year < TOUCH_IS_USUAL
+    ? `The usual touch phone of ${year}.`
+    : 'What most people carry this year.';
+}
+const AIMS: Record<Start, BuyerId> = {
+  entry: 'students',
+  middle: 'everyday',
+  top: 'creators',
+  blank: 'everyday',
+};
+/** The phone that a start stands for in a year. */
+export const startIn = (year: number, start: Start): PhoneDesign =>
+  start === 'blank' ? plainPhone(year) : template(year, start);
 
 /** The phone a choice leads to, before it has a name of its own. */
 export function phoneOf({ way, year, klass, yours, ready, aim }: Choice): PhoneDesign {
   if (way === 'ready') return { ...ready, aim: aim ?? ready.aim };
   if (way === 'yours' && yours) return { ...movedTo(yours, year), aim: aim ?? yours.aim };
-  return { ...template(year, klass), aim: aim ?? AIMS[klass] };
+  return { ...startIn(year, klass), aim: aim ?? AIMS[klass] };
 }
 
 /** A phone copied to another year. Going back, parts from the future make way for older ones. */
@@ -48,7 +72,8 @@ export function originOf({ way, year, klass, yours, ready, aim }: Choice): strin
   const buyer = aim ? `, for ${buyerBy(aim).name.toLowerCase()}` : '';
   if (way === 'ready') return `A finished design of ${ready.year}${buyer}.`;
   if (way === 'yours' && yours) return `${yours.name} taken to ${year}${buyer}.`;
-  const { name } = classes.find((c) => c.id === klass)!;
+  if (klass === 'blank') return `A blank phone of ${year}${buyer}.`;
+  const { name } = starts.find((c) => c.id === klass)!;
   return `${name}-class parts of ${year}${buyer}.`;
 }
 
@@ -58,6 +83,10 @@ export const readyIn = (year: number, now: PhoneDesign): PhoneDesign =>
     (best, d) => (Math.abs(d.year - year) < Math.abs(best.year - year) ? d : best),
     now,
   );
+
+/** How the cards show a phone, always the same, so that each picture is taken once. */
+export const shotOf = (design: PhoneDesign, company: Company | null) =>
+  ({ design, company, view: 'back', width: 220, height: 190 }) as const;
 
 export interface Aged {
   part: string;

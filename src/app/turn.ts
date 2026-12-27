@@ -2,56 +2,91 @@ import { useSyncExternalStore } from 'react';
 
 /**
  * The game is played with the phone held sideways. On a phone that will not turn
- * its picture, the whole game is drawn a quarter turn round instead. Anything that
- * reads a finger or measures an element asks here, so it works either way.
+ * its picture, the whole game is drawn a quarter turn round instead, and on a large
+ * screen it is drawn larger. Anything that reads a finger or measures an element
+ * asks here, so it works either way.
  */
-interface Size {
+export interface Size {
   width: number;
   height: number;
 }
-let turned = false;
-let size: Size = { width: 1, height: 1 };
+export interface Room extends Size {
+  turned: boolean;
+  /** How much larger than usual the game is drawn. */
+  scale: number;
+}
+
+/** Upright and narrower than this, it is a phone that has not been turned. */
+const PHONE = 600;
+export const isUpright = ({ width, height }: Size) => width < height && width < PHONE;
+
+/** From this size on the game no longer gets more room, but a larger picture. */
+const DESK: Size = { width: 1067, height: 600 };
+const LARGEST = 1.6;
+
+/** The room the game has in a window, in its own pixels and directions. */
+export function roomIn(window: Size, turned: boolean): Room {
+  const [across, down] = turned ? [window.height, window.width] : [window.width, window.height];
+  const scale = Math.max(1, Math.min(across / DESK.width, down / DESK.height, LARGEST));
+  return { width: across / scale, height: down / scale, turned, scale };
+}
+
+/** How the frame is laid over the window. */
+export const transformOf = ({ height, turned, scale }: Room) =>
+  turned
+    ? `translateX(${height * scale}px) rotate(90deg) scale(${scale})`
+    : scale === 1
+      ? undefined
+      : `scale(${scale})`;
+
+let room: Room = { width: 1, height: 1, turned: false, scale: 1 };
 const watchers = new Set<() => void>();
 
-export const isTurned = () => turned;
-export const appSize = () => size;
+export const appRoom = () => room;
+export const appSize = (): Size => room;
 
-/** Set by the frame round the whole game whenever its room changes. */
-export function setRoom(next: Size, isRound: boolean) {
-  if (next.width === size.width && next.height === size.height && isRound === turned) return;
-  size = next;
-  turned = isRound;
+/** Set by the frame round the whole game whenever its room changes, but never while drawing. */
+export function setRoom(next: Room) {
+  if (
+    next.width === room.width &&
+    next.height === room.height &&
+    next.turned === room.turned &&
+    next.scale === room.scale
+  )
+    return;
+  room = next;
   watchers.forEach((fn) => fn());
 }
-const watch = (fn: () => void) => {
+export const watchRoom = (fn: () => void) => {
   watchers.add(fn);
-  return () => watchers.delete(fn);
+  return () => {
+    watchers.delete(fn);
+  };
 };
-export const useAppSize = () => useSyncExternalStore(watch, appSize);
+export const useAppRoom = () => useSyncExternalStore(watchRoom, appRoom);
+export const useAppSize = (): Size => useAppRoom();
 
-/** Where a finger is, in the game's own directions. */
-export const point = (e: { clientX: number; clientY: number }) =>
-  turned ? { x: e.clientY, y: innerWidth - e.clientX } : { x: e.clientX, y: e.clientY };
+/** Where a finger is, in the game's own directions and pixels. */
+export const point = (e: { clientX: number; clientY: number }) => {
+  const { turned, scale } = room;
+  const [x, y] = turned ? [e.clientY, innerWidth - e.clientX] : [e.clientX, e.clientY];
+  return { x: x / scale, y: y / scale };
+};
 
-/** Where an element is, in the game's own directions. */
+/** Where an element is, in the game's own directions and pixels. */
 export function boxOf(el: Element) {
   const r = el.getBoundingClientRect();
-  if (!turned)
-    return {
-      left: r.left,
-      top: r.top,
-      right: r.right,
-      bottom: r.bottom,
-      width: r.width,
-      height: r.height,
-    };
+  const { turned, scale } = room;
+  const [left, top, width, height] = turned
+    ? [r.top, innerWidth - r.right, r.height, r.width]
+    : [r.left, r.top, r.width, r.height];
   return {
-    left: r.top,
-    top: innerWidth - r.right,
-    right: r.bottom,
-    bottom: innerWidth - r.left,
-    width: r.height,
-    height: r.width,
+    left: left / scale,
+    top: top / scale,
+    right: (left + width) / scale,
+    bottom: (top + height) / scale,
+    width: width / scale,
+    height: height / scale,
   };
 }
 
@@ -65,4 +100,4 @@ export function fits(query: string, { width, height }: Size): boolean {
   });
 }
 /** Like a media query, but about the room the game has, not the browser window. */
-export const useMedia = (query: string) => useSyncExternalStore(watch, () => fits(query, size));
+export const useMedia = (query: string) => useSyncExternalStore(watchRoom, () => fits(query, room));

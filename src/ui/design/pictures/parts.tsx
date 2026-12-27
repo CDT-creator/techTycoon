@@ -4,8 +4,8 @@
  * one at a time, and kept.
  */
 export { Advice, PartTabs, problemsIn, serious } from './advice';
-export { type Portion, ShareBar } from './bars';
-export { gigabytes, MakerMark, MemoryPicture } from './chips';
+export { ShareBar } from './bars';
+export { MakerMark, MemoryPicture } from './chips';
 export { coloursFor } from './colours';
 export { contrastIn, PlacePicture, PLACES, saidIn } from './daylight';
 export { DepthPicture } from './depth';
@@ -17,19 +17,13 @@ export { FrontPicture } from './front';
 export { GlassPicture } from './glass';
 export { CoolingPicture } from './heat';
 export { LensPicture } from './lenses';
-export {
-  detailOf,
-  framing,
-  levelOf,
-  paintPhotograph,
-  SamplePicture,
-  type Seen,
-} from './photographs';
+export { SamplePicture } from './lensSample';
+export { detailOf, framing, levelOf, paintPhotograph, type Seen } from './photographs';
 export { BackPicture } from './rear';
 export { PanelPicture, WallpaperPicture } from './screens';
 export { paintSelfie, SelfiePicture } from './selfies';
 export { LoupePicture, MotionLane, SLOWER } from './sharpness';
 export { StylusPicture } from './stylus';
 export { paintTestCard } from './testCard';
-export { newStop, SHORT, type Verdict, verdict, verdicts } from './verdicts';
+export { newStop, SHORT, useVerdicts, type Verdict, verdict, verdicts } from './verdicts';
 export { paintWear } from './wear';

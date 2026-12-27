@@ -1,37 +1,27 @@
 import type { Figures, Reason, ScoreId } from '../../design/engineering';
 import { scoreIds } from './phones';
 
-/** One thing a reviewer would pick out, taken from the reasons behind the scores. */
-export interface Remark {
+/**
+ * What engineering can already say for and against a phone, taken from the reasons
+ * behind its seven scores. It is not a review: that needs tests and a price.
+ */
+export interface Point {
   title: string;
   /** The reason in full, when the title is only the verdict. */
   detail?: string;
   /** The score it comes from. */
   score?: ScoreId;
 }
-export interface Review {
-  /** One or two words for the whole phone. */
-  word: string;
-  /** The best and the worst in a line. */
+export interface Points {
+  /** The strongest and the weakest in a line. */
   line: string;
-  best: Remark[];
-  worst: Remark[];
+  strong: Point[];
+  weak: Point[];
 }
 
 const KEEP = 3;
 /** The score of a phone nobody complains about, as in the engineering. */
 const FAIR = 60;
-
-/** Best first. */
-const WORDS: [least: number, word: string][] = [
-  [82, 'Outstanding'],
-  [74, 'Excellent'],
-  [66, 'Very good'],
-  [57, 'Good'],
-  [47, 'Fair'],
-  [0, 'Poor'],
-];
-export const wordFor = (score: number) => WORDS.find(([least]) => score >= least)![1];
 
 /**
  * What the overall score says about one part of the phone, such as "The battery
@@ -74,63 +64,60 @@ export function mainFault(id: ScoreId, reasons: Reason[]): Reason | undefined {
 export const mainStrength = (reasons: Reason[]): Reason | undefined =>
   reasons.slice(0, 3).find((r) => !grumbles(r));
 
-export function review(f: Figures): Review {
+export function pointsOf(f: Figures): Points {
   const order = [...scoreIds].sort((a, b) => f.scores[b].value - f.scores[a].value);
-  const best = order
+  const strong = order
     .filter((id, i) => i === 0 || f.scores[id].value >= 62)
     .slice(0, KEEP)
-    .map((id): Remark => {
+    .map((id): Point => {
       const reason = mainStrength(f.scores[id].reasons);
       const title = verdictOn(id, f);
       if (title) return { title, detail: reason?.text, score: id };
       return { title: withoutStop((reason ?? f.scores[id].reasons[0]!).text), score: id };
     });
 
-  const weak = (id: ScoreId): Remark => ({
+  const fault = (id: ScoreId): Point => ({
     title: verdictOn(id, f) ?? WEAK[id],
     detail: mainFault(id, f.scores[id].reasons)?.text,
     score: id,
   });
-  const found: { weight: number; remark: Remark }[] = [
+  const found: { weight: number; point: Point }[] = [
     ...scoreIds
       .filter((id) => f.scores[id].value < FAIR)
-      .map((id) => ({ weight: (FAIR - f.scores[id].value) * 2 + 2, remark: weak(id) })),
+      .map((id) => ({ weight: (FAIR - f.scores[id].value) * 2 + 2, point: fault(id) })),
     ...f.problems
       .filter((p) => p.level === 'warn')
-      .map((p) => ({ weight: 12, remark: { title: p.title, detail: p.detail } })),
+      .map((p) => ({ weight: 12, point: { title: p.title, detail: p.detail } })),
     ...scoreIds.flatMap((id) =>
       f.scores[id].reasons
         .filter((r) => r.effect <= -2)
         .map((r) => ({
           weight: -r.effect * 1.5,
-          remark: { title: withoutStop(r.text), score: id },
+          point: { title: withoutStop(r.text), score: id },
         })),
     ),
   ].sort((a, b) => b.weight - a.weight);
 
-  const worst: Remark[] = [];
+  const weak: Point[] = [];
   const said = (text: string) =>
-    worst.some(
-      (w) => w.title === withoutStop(text) || w.detail === text || w.detail === `${text}.`,
-    );
-  for (const { remark } of found) {
-    if (worst.length < KEEP && !said(remark.title) && !(remark.detail && said(remark.detail)))
-      worst.push(remark);
+    weak.some((w) => w.title === withoutStop(text) || w.detail === text || w.detail === `${text}.`);
+  for (const { point } of found) {
+    if (weak.length < KEEP && !said(point.title) && !(point.detail && said(point.detail)))
+      weak.push(point);
   }
-  if (!worst.length) worst.push(weakest(order[order.length - 1]!, f));
+  if (!weak.length) weak.push(weakest(order[order.length - 1]!, f));
   const stop = f.problems.find((p) => p.level === 'stop');
   return {
-    word: stop ? 'Not ready' : wordFor(f.overall.value),
     line: stop
       ? `${stop.title}, so it cannot be built yet.`
-      : `${best[0]!.title}. ${worst[0]!.title}.`,
-    best,
-    worst,
+      : `${strong[0]!.title}. ${weak[0]!.title}.`,
+    strong,
+    weak,
   };
 }
 
 /** For a phone with no real faults: the part that did least well. */
-function weakest(id: ScoreId, f: Figures): Remark {
+function weakest(id: ScoreId, f: Figures): Point {
   const fault = mainFault(id, f.scores[id].reasons);
   return {
     title: `Its weakest score is ${f.scores[id].value}, for ${id}`,

@@ -18,7 +18,7 @@ import {
   kindsInOrder,
   lensRoom,
   moved,
-  nextLens,
+  oneMore,
   tooDeep,
   useOptics,
   withLenses,
@@ -48,8 +48,8 @@ export function LensesPage({ design, edit, look }: StationProps) {
     look('camera');
   };
   const add = () => {
-    const next = nextLens(lenses, room, year);
-    change([...camera.lenses, next.id], 'add', `Added ${KINDS[next.type].name} to ${name}`);
+    const more = oneMore(design);
+    change(more.lenses, 'add', more.note);
     useOptics.setState({ at: lenses.length });
   };
   const remove = () => {
@@ -183,7 +183,7 @@ function Catalogue({ lens, room, night, year, onRemove, onUse }: CatalogueProps)
         }}
         onPick={(l) => l.id !== lens.id && onUse(l)}
         fill
-        picture={(l) => <SamplePicture lens={l} night={night} />}
+        picture={(l) => <SamplePicture lens={l} night={night} loupe />}
       />
     </div>
   );

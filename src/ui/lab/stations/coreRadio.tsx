@@ -4,7 +4,7 @@ import type { Modem } from '../../../design/catalog/types';
 import type { PhoneDesign } from '../../../design/types';
 import { factsOf, figuresOf } from '../../design/figures';
 import { patch } from '../../design/panel';
-import { Advice } from '../../design/pictures/parts';
+import { Advice, useVerdicts } from '../../design/pictures/parts';
 import { inline } from '../../design/words';
 import { measure, PeekContext } from '../../kit';
 import { Family } from '../Family';
@@ -16,7 +16,7 @@ import { useTrial } from './coreTrial';
 import { drawOf } from './featuresSums';
 import { Feature } from './featuresSwitch';
 
-const fitted = (o: Modem) => patch('inside', { modem: o.id });
+const fitted = (modem: string) => patch('inside', { modem });
 
 /** How a network compares with what the shops of the year advertise. */
 function standing({ generation }: Modem, usual: number, year: number): string {
@@ -35,9 +35,10 @@ export function RadioPage({ design, edit, look, expert }: StationProps) {
     [year],
   );
   const hours = useMemo(
-    () => new Map(options.map((o) => [o.id, factsOf(fitted(o)(design)).hours])),
+    () => new Map(options.map((o) => [o.id, factsOf(fitted(o.id)(design)).hours])),
     [design, options],
   );
+  const rules = useVerdicts(design, options, fitted, (d) => d.inside.modem);
   return (
     <PeekContext value={trial.peek}>
       <div className="in-order">
@@ -47,9 +48,10 @@ export function RadioPage({ design, edit, look, expert }: StationProps) {
           value={inside.modem}
           year={year}
           onPick={(o) => {
-            trial.edit(fitted(o), 'inside.modem', `Put ${inline(o.name)} in ${name}`);
+            trial.edit(fitted(o.id), 'inside.modem', `Put ${inline(o.name)} in ${name}`);
             look('inside');
           }}
+          disabled={(o) => rules(o).blocked}
           facts={(o) => [
             `Lasts ${measure(hours.get(o.id)!, 0.1, 'hours')}`,
             standing(o, usual.generation, year),

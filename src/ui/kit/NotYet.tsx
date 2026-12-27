@@ -1,7 +1,7 @@
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
+import locked from '../../assets/objects/locked.webp';
 import { sound } from '../../audio';
-import { objects } from '../lab/objects';
 import { Icon } from './shared';
 
 export interface Coming {
@@ -27,7 +27,7 @@ export function NotYet({ items }: { items: readonly Coming[] }) {
           setOpen(!open);
         }}
       >
-        <img src={objects.locked} alt="" />
+        <img src={locked} alt="" />
         <span>
           <b>Not yet</b>
           <small>

@@ -39,7 +39,7 @@ export function LightPage({ design, edit, expert }: StationProps) {
         ))}
       </ul>
       <Dial
-        label="Brightest setting"
+        label="Brightness"
         dial="brightness"
         design={design}
         edit={edit}

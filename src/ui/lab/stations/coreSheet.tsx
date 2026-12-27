@@ -1,7 +1,8 @@
 import { catalog, pick, priceIn } from '../../../design/catalog';
 import type { Chip } from '../../../design/catalog/types';
+import { gigabytes } from '../../../design/engineering';
 import type { PhoneDesign } from '../../../design/types';
-import { MakerMark, gigabytes } from '../../design/pictures/parts';
+import { MakerMark } from '../../design/pictures/parts';
 import { factsOf } from '../../design/figures';
 import { cx, measure, money, signed } from '../../kit';
 import { Meter } from '../Meter';

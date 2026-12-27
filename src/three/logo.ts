@@ -48,14 +48,6 @@ function drawLetters(c: CanvasRenderingContext2D, letters: string) {
   );
 }
 
-/** The company's mark on a clear square canvas. */
-export function logoCanvas(company: Company, size: number, colour: string): HTMLCanvasElement {
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = size;
-  drawLogo(canvas.getContext('2d')!, company, size, colour);
-  return canvas;
-}
-
 let loading: Promise<void> | null = null;
 let loaded = false;
 

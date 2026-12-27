@@ -46,7 +46,9 @@ export const grams = (n: number, units: Units) =>
 const tidy = (n: number, digits: number) => String(Number(n.toFixed(digits)));
 export const gigabytes = (n: number) =>
   n >= 1024 ? `${n / 1024}${NBSP}TB` : n < 1 ? `${Math.round(n * 1024)}${NBSP}MB` : `${n}${NBSP}GB`;
-export const hours = (n: number) => `${Math.round(n)}${NBSP}hour${Math.round(n) === 1 ? '' : 's'}`;
+/** Always with one decimal, as beside the phone in the lab, so the two never seem to differ. */
+export const hours = (n: number) => amountOf(n, 0.1, 'hours');
+export const toTenth = (n: number) => Math.round(n * 10) / 10;
 
 /** Height, width and thickness: "149 × 71 × 8.1 mm". */
 export function dimensions({ body }: PhoneDesign, units: Units): string {
@@ -282,7 +284,7 @@ export function specSheet(d: PhoneDesign, units: Units = 'metric'): SpecGroup[] 
           told: true,
           label: 'Lasts',
           value: `${hours(f.hours)} of mixed use`,
-          amount: Math.round(f.hours),
+          amount: toTenth(f.hours),
           better: 'more',
         },
         {
@@ -349,7 +351,7 @@ export function specSheet(d: PhoneDesign, units: Units = 'metric'): SpecGroup[] 
         },
         {
           id: 'water',
-          label: 'Water',
+          label: 'Water protection',
           value: nameOf('water', inside.water),
           amount: ['none', 'splash', 'ip67', 'ip68'].indexOf(inside.water),
           better: 'more',

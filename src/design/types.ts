@@ -34,15 +34,7 @@ export type Cutout =
   | 'under';
 export type FrontButton = 'none' | 'round' | 'pill' | 'touch' | 'trackball' | 'keys';
 export type CameraArrangement =
-  | 'single'
-  | 'row'
-  | 'column'
-  | 'square'
-  | 'triangle'
-  | 'diagonal'
-  | 'ring'
-  | 'bar'
-  | 'scattered';
+  'single' | 'row' | 'column' | 'square' | 'triangle' | 'diagonal' | 'ring' | 'bar' | 'scattered';
 export type CameraHousing = 'none' | 'pill' | 'squircle' | 'circle' | 'bar' | 'step' | 'islands';
 export type CameraPlace = 'left' | 'centre' | 'right';
 export type LogoPlace = 'none' | 'centre' | 'upper' | 'lower' | 'side';
@@ -84,7 +76,7 @@ export interface PhoneDesign {
   aim: BuyerId;
   /** 'locked' once the pre-flight sheet is signed. Changing anything opens it again. */
   stage: 'draft' | 'locked';
-  /** Years of system versions and bug fixes promised on the box, 1 to 4. */
+  /** Years of system versions and bug fixes promised on the box, 1 to 7. `mostSupport` has the limit of a year. */
   software: { support: number };
 
   body: {

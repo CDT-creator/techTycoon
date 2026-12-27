@@ -1,9 +1,8 @@
-import { memo } from 'react';
 import type { Lens } from '../../../design/catalog/types';
 import { block, oval, type Pen, shape, upright } from './brushes';
 import { paintDaisy, paintPollen } from './closeUps';
 import { paintHarbour } from './harbour';
-import { blank, dice, Painted } from './painted';
+import { blank, dice } from './painted';
 
 /** Near is warm and far is cool, as in the maps a depth sensor makes. */
 function heatOf(distance: number): string {
@@ -159,23 +158,3 @@ export function paintPhotograph(c: Pen, w: number, h: number, lens: Seen, night:
     c.fillRect(0, 0, w, h);
   }
 }
-
-/** The picture this lens would take from the same spot. */
-export const SamplePicture = memo(function SamplePicture({
-  lens,
-  night = false,
-  width = 104,
-}: {
-  lens: Seen;
-  night?: boolean;
-  width?: number;
-}) {
-  return (
-    <Painted
-      name={`sample ${lens.id} ${lens.zoom} ${lens.crop} ${night}`}
-      width={width}
-      height={Math.round(width * 0.75)}
-      paint={(c, w, h) => paintPhotograph(c, w, h, lens, night)}
-    />
-  );
-});

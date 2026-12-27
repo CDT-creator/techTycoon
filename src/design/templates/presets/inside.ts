@@ -1,20 +1,10 @@
 import { catalog, pick } from '../../catalog';
-import { limits, typical } from '../../engineering';
+import { gigabytes, limits, measure, minutesToFill, typical } from '../../engineering';
 import type { PhoneDesign } from '../../types';
 import { template } from '../build';
 import { largestBattery } from '../settle';
 import { type Klass, klasses } from '../usual';
-import {
-  type Change,
-  gigabytes,
-  highest,
-  type Idea,
-  inYear,
-  most,
-  NAMES,
-  newest,
-  on,
-} from './ideas';
+import { type Change, highest, type Idea, inYear, most, NAMES, newest, on } from './ideas';
 
 /** Chip, memory, radio and cooling. */
 export function core(d: PhoneDesign): Idea[] {
@@ -44,11 +34,11 @@ export function core(d: PhoneDesign): Idea[] {
     chips.filter((c) => c.maker === 'Lucerna' && c.tier === 'mid'),
     year,
   );
-  const dearest = pick(catalog.chips, template(year, 'top').inside.chip).cost;
+  const { chip: best } = template(year, 'top').inside;
   const games =
     fair ??
     most(
-      chips.filter((c) => c.cost < dearest),
+      chips.filter((c) => c.id !== best),
       (c) => c.graphics,
     );
   const library = highest(catalog.storage, year, middle.storage * 4);
@@ -100,6 +90,9 @@ const keep =
     return { ...next, inside: { ...next.inside, ...kept } };
   };
 
+/** With a little to spare, for the batteries that lose a tenth in their first year. */
+const TWO_DAYS = 2.2;
+
 /** Battery and charging. The battery gives way before the body does, except where a big one is the point. */
 export function power(d: PhoneDesign): Idea[] {
   const { year } = d;
@@ -126,10 +119,11 @@ export function power(d: PhoneDesign): Idea[] {
     };
   const blurbs: Record<Klass, string> = {
     entry: 'A modest battery that fills slowly. It saves space, weight and a few dollars.',
-    middle: `What most phones of ${year} have: a full day, and a full battery by morning.`,
+    middle: `What most phones of ${year} have. It fills up by morning, and few people ask for more.`,
     top: 'A larger battery that fills quickly. It takes more room and costs more.',
   };
   const fastest = highest(catalog.charge, year, 120);
+  const minutes = Math.round(minutesToFill(usual.battery, fastest) / 5) * 5;
   return [
     ...klasses.map((klass) => {
       const { battery, charge, wireless } = template(year, klass).inside;
@@ -144,14 +138,21 @@ export function power(d: PhoneDesign): Idea[] {
       id: 'twoDays',
       name: 'Two-day battery',
       blurb: 'Leave the charger at home for the weekend. The phone gets thick and heavy.',
-      change: charged(usual.battery * 1.6, middle.inside.charge, d.inside.wireless, true),
+      // Twice as long as this phone lasts now would not do for a hungry one.
+      change: (p) =>
+        charged(
+          (p.inside.battery * TWO_DAYS) / measure(p).days,
+          middle.inside.charge,
+          p.inside.wireless,
+          true,
+        )(p),
     },
-    ...(fastest > usual.charge * 1.5
+    ...(minutes < 45
       ? [
           {
             id: 'quick',
             name: 'Coffee-break charging',
-            blurb: `${fastest} W fills it while you wait. The electronics take room, and the battery ages sooner.`,
+            blurb: `At ${fastest} W it is full in about ${minutes} minutes. The electronics take room, and the battery ages sooner.`,
             change: charged(usual.battery, fastest, d.inside.wireless, false),
           },
         ]

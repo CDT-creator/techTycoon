@@ -3,7 +3,7 @@ import { newPhone } from '../../design/defaults';
 import { rivals, starters } from '../../design/presets';
 import { whenWas } from './dates';
 import { edgePath } from './outlines';
-import { colourName, findPhones } from './phones';
+import { allPhones, colourName, findPhones, shelvesIn } from './phones';
 import { dimensions, leaders, lineUp, paletteOf, type SpecGroup, specSheet } from './spec';
 
 const designs = [...starters, ...rivals.map((r) => r.design)];
@@ -132,5 +132,17 @@ describe('dates', () => {
     expect(whenWas(new Date(2026, 2, 11, 23, 59).getTime(), now)).toBe('Yesterday at 23:59');
     expect(whenWas(new Date(2026, 2, 8, 12, 0).getTime(), now)).toBe('Sunday at 12:00');
     expect(whenWas(new Date(2025, 11, 1).getTime(), now)).toBe('1 December 2025');
+  });
+});
+
+describe('the shelves of a year', () => {
+  const everyone = allPhones([], null).rivals;
+  it.each([2007, 2016, 2026])('put every rival on one of them, the nearest to %s first', (year) => {
+    const { onSale, earlier, later } = shelvesIn(year, everyone);
+    expect([...onSale, ...earlier, ...later]).toHaveLength(everyone.length);
+    expect(onSale.every((p) => p.design.year <= year && p.design.year >= year - 1)).toBe(true);
+    const years = (list: typeof onSale) => list.map((p) => p.design.year);
+    expect(years(earlier)).toEqual(years(earlier).toSorted((a, b) => b - a));
+    expect(years(later)).toEqual(years(later).toSorted((a, b) => a - b));
   });
 });

@@ -29,8 +29,8 @@
   background:
     linear-gradient(transparent 58%, color-mix(in srgb, var(--room), transparent 16%)),
     radial-gradient(
-      ellipse 62% 62% at 0 0,
-      color-mix(in srgb, var(--room), transparent 12%) 42%,
+      ellipse 41% 62% at 0 0,
+      color-mix(in srgb, var(--room), transparent 14%) 58%,
       transparent
     ),
     radial-gradient(
@@ -40,13 +40,14 @@
     );
   pointer-events: none;
 }
-.garage-air {
+/* The screen is a lamp as well: a little of its light lies on the bench round its foot. */
+.garage-air::after {
+  content: '';
   position: absolute;
-  top: 6px;
-  left: var(--foot-x);
-  width: calc(var(--foot-y) * 0.62);
-  height: calc(var(--foot-y) - 6px);
-  transform: translateX(-50%);
+  inset: calc(100% - 13px) -45% auto;
+  height: 42px;
+  background: radial-gradient(closest-side, rgb(255 232 208 / 0.3), transparent);
+  mix-blend-mode: plus-lighter;
 }
 
 /* A company in black still needs a button that can be found in the dark. */
@@ -122,6 +123,12 @@
   line-height: 1.1;
 }
 
+.garage .garage-lost {
+  position: absolute;
+  top: calc(var(--safe-top) + 14px);
+  right: calc(var(--safe-right) + 92px);
+}
+
 /* The shelf on the back wall */
 .garage-shelf {
   position: absolute;
@@ -149,14 +156,6 @@
   width: calc(var(--stand) * 0.6);
   height: var(--stand);
 }
-.garage-standing .home-outline {
-  bottom: 1px;
-  max-height: var(--stand);
-  fill: color-mix(in srgb, var(--ink), transparent 88%);
-}
-.garage-standing:has(img) .home-outline {
-  opacity: 0;
-}
 /* Its shadow on the board. */
 .garage-standing > i {
   position: absolute;
@@ -171,6 +170,64 @@
 }
 .garage-shelf button:active img {
   filter: none;
+}
+
+.garage .garage-more {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+}
+.garage-more .garage-tag {
+  background: var(--glow);
+}
+
+/* All of them, when there are many */
+.k-dialog:has(.garage-all) {
+  max-width: 860px;
+}
+.garage-all {
+  display: grid;
+  gap: 18px;
+}
+.garage-all .k-heading {
+  padding: 0;
+}
+.garage-all-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.garage-all-grid button {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  width: 100%;
+  padding: 10px 6px 8px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--panel-2);
+  line-height: 1.25;
+  cursor: pointer;
+}
+.garage-all-grid .home-photo {
+  width: 66px;
+  height: 110px;
+  margin-bottom: 5px;
+}
+.garage-all-grid b {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.garage-all-grid small {
+  color: var(--muted);
+  font-size: 12.5px;
 }
 
 /* Paper labels */

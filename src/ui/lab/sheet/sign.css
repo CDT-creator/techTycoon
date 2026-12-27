@@ -44,6 +44,11 @@
   touch-action: none;
   cursor: crosshair;
 }
+/* The ink is dry. A finger on it scrolls the page again. */
+[data-sealed] .sign-pad {
+  touch-action: auto;
+  cursor: auto;
+}
 .sign-ink {
   inset: 0 16% -9px 24px;
   width: calc(84% - 24px);

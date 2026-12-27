@@ -1,0 +1,66 @@
+/* The power bench: the days one charge covers, from seven in the morning. */
+.power-days {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+.power-days > div {
+  position: relative;
+  height: 34px;
+  overflow: hidden;
+  border-radius: 10px;
+  /* Morning, noon, evening and night, from seven to seven, once for each day. */
+  background: linear-gradient(
+      90deg,
+      #f3b27a,
+      #ffe2a6 12%,
+      #bfe0ea 26%,
+      #e9c48f 42%,
+      #b0604f 52%,
+      #2c3157 64%,
+      #171a33 80%,
+      #4c4468 95%,
+      #f3b27a
+    )
+    0 0 / calc(100% / var(--shown)) 100%;
+}
+.power-days > div > i {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: calc((1 - var(--gone)) * 100%);
+  border-left: 3px solid var(--knob);
+  background: rgb(0 0 0 / 0.68);
+  transition: width 0.35s var(--ease);
+}
+.power-days > div > b {
+  position: absolute;
+  inset: 0 auto;
+  left: calc(var(--usual) * 100%);
+  border-left: 2px dashed rgb(255 255 255 / 0.75);
+}
+.power-days ol {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.2;
+  list-style: none;
+}
+.power-days li {
+  flex: 1;
+}
+.power-days figcaption {
+  margin-top: 3px;
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+.power-days small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.power-note {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}

@@ -1,9 +1,9 @@
 import type { PhoneDesign } from '../../types';
-import { along, type Curve, round } from '../maths';
+import { along, type Curve } from '../maths';
 import { BENDS, type Facts, type Look } from '../measure';
 import { choice, THIRSTY } from '../parts';
 import type { Score } from '../types';
-import { article, capital, inline, mm, NBSP, say } from '../words';
+import { article, capital, grams, inline, mm, NBSP, say } from '../words';
 import { type Points, tally } from './tally';
 
 /** Drop resistance, 0 to 1, and the part that would go first. */
@@ -39,12 +39,19 @@ const AGES: Record<string, string> = {
   leatherCactus: 'peels at the corners in time',
 };
 
+/** A front of plastic gives itself away at the first touch, whatever is around it. */
+const FRONT_FEEL: Record<string, number> = { acrylic: -0.08, shatterproof: -0.03 };
+/** Every opening in a waterproof phone is one more way in for the water. */
+const LEAK = 2;
+
 export function buildScore(f: Facts): Score {
   const { frame, back, usual, year, d, body, glass } = f;
-  const feel = (frame.feel + back.feel) / 2 - usual.feel;
+  const feel = (frame.feel + back.feel) / 2 - usual.feel + (FRONT_FEEL[glass.id] ?? 0);
   const drops = dropsOf(f);
   const tough = drops.level - usual.toughness;
   const { water } = d.inside;
+  const sealed = water === 'ip67' || water === 'ip68';
+  const socket = d.details.headphone ? ', with one more opening to keep dry' : '';
   const shiny = ['gloss', 'polished'].includes(d.back.finish);
   const materials =
     frame.name === back.name
@@ -62,7 +69,7 @@ export function buildScore(f: Facts): Score {
       ),
     ],
     [
-      along(tough, [-0.4, 2], [-0.15, 10], [0, 17], [0.2, 25], [0.35, 32], [0.5, 36]),
+      along(tough, [-0.4, 0], [-0.15, 9], [0, 16], [0.2, 22], [0.35, 25], [0.5, 26]),
       say(
         tough,
         [0.15, 'It should shrug off most drops.'],
@@ -72,24 +79,24 @@ export function buildScore(f: Facts): Score {
       ),
     ],
     [
-      along(year, ...WATER[water]),
+      along(year, ...WATER[water]) - (sealed && d.details.headphone ? LEAK : 0),
       {
         none:
           year < 2016
             ? `It has no water protection, like most phones of ${year}.`
             : 'It has no protection from water at all.',
         splash: 'Rain and spills are fine, but not a swim.',
-        ip67: 'It survives half an hour in shallow water.',
-        ip68: 'It is safe at the bottom of a pool.',
+        ip67: `It survives half an hour in shallow water${socket}.`,
+        ip68: `It is safe at the bottom of a pool${socket}.`,
       }[water],
     ],
     [
-      along(glass.scratch, [0, 0], [0.5, 5], [1, 10]),
+      along(glass.scratch, [0, -3], [0.5, 6], [0.8, 12], [1, 16]),
       say(
         glass.scratch,
         [0.7, 'Keys and coins hardly mark the front.'],
         [0.35, 'The front picks up fine scratches in time.'],
-        [0, 'The front is scratched within days.'],
+        [0, 'The front is scratched within days, and that is what people look at.'],
       ),
     ],
     [
@@ -143,8 +150,10 @@ export const rocks = (f: Facts) =>
 
 export function comfortScore(f: Facts): Score {
   const { body, usual, year, heat, back, d } = f;
-  const slim = body.thickness / usual.thickness;
-  const heft = f.weight / usual.weight;
+  // Nobody buys armour to slip it into a shirt, so it is forgiven half of its bulk.
+  const forgiven = f.frame.look === 'rubber' ? 0.5 : 1;
+  const slim = 1 + (body.thickness / usual.thickness - 1) * forgiven;
+  const heft = 1 + (f.weight / usual.weight - 1) * forgiven;
   const [edge, edgeText] = EDGES[d.body.profile];
   const [grip, gripText] = GRIP[back.look];
   const slippery = ['gloss', 'polished'].includes(d.back.finish) ? 1 : 0;
@@ -186,10 +195,10 @@ export function comfortScore(f: Facts): Score {
       along(heft, [0.6, 20], [0.85, 17], [1, 12], [1.2, 5], [1.5, -6]),
       say(
         -heft,
-        [-0.9, `It weighs ${round(f.weight)}${NBSP}g, light for ${year}.`],
-        [-1.12, `It weighs ${round(f.weight)}${NBSP}g, about what you would expect.`],
-        [-1.25, `It weighs ${round(f.weight)}${NBSP}g, and long calls get tiring.`],
-        [-9, `At ${round(f.weight)}${NBSP}g, it drags a jacket pocket down.`],
+        [-0.9, `It weighs ${grams(f.weight)}, light for ${year}.`],
+        [-1.12, `It weighs ${grams(f.weight)}, about what you would expect.`],
+        [-1.25, `It weighs ${grams(f.weight)}, and long calls get tiring.`],
+        [-9, `At ${grams(f.weight)}, it drags a jacket pocket down.`],
       ),
     ],
     square

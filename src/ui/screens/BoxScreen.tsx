@@ -23,7 +23,7 @@ import { useBoxModel } from '../box/useBoxModel';
 import '../design/design.css';
 import '../box/box.css';
 import { patch } from '../design/panel';
-import { DESK, SHORT, useMedia, WIDE } from '../design/useMedia';
+import { SHORT, useMedia, WIDE } from '../design/useMedia';
 import { useStage } from '../design/useStage';
 import { Button, Empty, Sheet } from '../kit';
 import { useRoom } from '../lab/Backroom';
@@ -42,7 +42,6 @@ function PackagingStudio({ design }: { design: PhoneDesign }) {
   const { id } = design;
   const company = useGame((s) => s.company);
   const wide = useMedia(WIDE);
-  const desk = useMedia(DESK);
   const short = useMedia(SHORT);
   const [open, setOpen] = useState(() => leftIn.get(id) ?? 'looks');
   const section = sections.find((s) => s.id === open)!;
@@ -88,7 +87,7 @@ function PackagingStudio({ design }: { design: PhoneDesign }) {
 
   // The pictures in the rail may lag a slider by a frame or two instead of holding it up.
   const shown = useDeferredValue(design);
-  const rail = <BoxRail design={shown} company={company} open={open} onOpen={show} next={!desk} />;
+  const rail = <BoxRail design={shown} company={company} open={open} onOpen={show} next={!wide} />;
   const Content = section.panel;
   const panel = (
     <Panel key={open} label={section.label}>
@@ -108,10 +107,10 @@ function PackagingStudio({ design }: { design: PhoneDesign }) {
         </div>
         <BoxViews ref={stage.tools} spot={spot} turnTo={turnTo} />
         {wide ? (
-          <section className="design-side" aria-label="Packaging" data-desk={desk || undefined}>
+          <section className="design-side" aria-label="Packaging">
             {rail}
             <div className="design-side-body">{panel}</div>
-            {desk && <OpenButton id={id} />}
+            <OpenButton id={id} />
           </section>
         ) : (
           <Sheet

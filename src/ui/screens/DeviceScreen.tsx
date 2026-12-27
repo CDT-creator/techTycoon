@@ -1,33 +1,34 @@
 import { Pencil } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Vector3 } from 'three';
-import { useStudio, useSubject } from '../../app/studio';
 import { sound } from '../../audio';
 import type { PhoneDesign } from '../../design/types';
 import { type Screen, useGame } from '../../state/store';
 import { aim } from '../../three/studio';
 import type { ProductView } from '../device/captions';
 import '../device/device.css';
-import { goBack } from '../device/goBack';
 import { HeroTitle, HeroTools } from '../device/Hero';
 import { Costs, History } from '../device/Making';
 import { figuresOf, type Phone } from '../device/phones';
-import { Reviews } from '../device/Reviews';
-import { review } from '../device/reviews';
+import { PhotoSet } from '../device/PhotoSet';
+import { Points } from '../device/Points';
+import { pointsOf } from '../device/pointsOf';
 import { Scores } from '../device/Scores';
 import { SpecSheet } from '../device/SpecSheet';
 import { Actions, Summary, type SummaryActions } from '../device/Summary';
 import { useHero } from '../device/useHero';
 import { useMedia, WIDE } from '../design/useMedia';
+import { floorShadow } from '../home/floorShadow';
+import { useTurntable } from '../home/useTurntable';
 import { Button, Empty, Sheet, toast } from '../kit';
-import { useBackdrop, usePhoneModel } from '../usePhone';
+import { usePhoneModel } from '../usePhone';
 
 export function DeviceScreen({ id }: { id: string }) {
   const design = useGame((s) => s.designs.find((d) => d.id === id));
   return design ? <Product design={design} /> : <Gone />;
 }
 
-/** Height of the handle, the buttons and the space above the score. */
+/** Height of the handle, the buttons and the space above the summary. */
 const HEAD = 22 + 76 + 28;
 /** Enough of the first heading to show that there is more to pull up. */
 const TEASER = 50;
@@ -40,27 +41,23 @@ function Product({ design }: { design: PhoneDesign }) {
   const wide = useMedia(WIDE);
   const [view, setView] = useState<ProductView>('whole');
   const model = usePhoneModel(design);
-  const { studio } = useStudio();
   const hero = useHero(wide);
-  useSubject(model);
-  useBackdrop(design.backdrop);
   useEffect(() => {
-    if (!studio || !model) return;
-    model.apart = view === 'inside' ? 1 : 0;
-    studio.look(view === 'profile' ? edgeOn(design) : model.viewOf(view));
-    // A design only changes on other screens, where this one is not open.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [studio, model, view]);
+    if (model) model.apart = view === 'inside' ? 1 : 0;
+  }, [model, view]);
+  useTurntable(model, model && (view === 'profile' ? edgeOn(design) : model.viewOf(view)), {
+    floor: () => floorShadow(design.body),
+  });
 
   const phone = useMemo<Phone>(
     () => ({ id, name: design.name, design, company, own: true }),
     [id, design, company],
   );
   const figures = figuresOf(design);
-  const critics = useMemo(() => review(figures), [figures]);
+  const points = useMemo(() => pointsOf(figures), [figures]);
   const actions = useMemo<SummaryActions>(() => {
-    const open = (screen: Screen, name: 'tap' | 'open' = 'open') => {
-      sound(name);
+    const open = (screen: Screen) => {
+      sound('open');
       useGame.getState().go(screen);
     };
     return {
@@ -77,36 +74,38 @@ function Product({ design }: { design: PhoneDesign }) {
   const details = useMemo(
     () => (
       <div className="device-details">
-        <Summary ref={top} figures={figures} review={critics} />
+        <Summary ref={top} design={design} />
         <Unfinished design={design} onEdit={actions.edit} />
-        <Reviews review={critics} />
+        <Points points={points} />
         <Scores figures={figures} year={design.year} />
         <SpecSheet phone={phone} units={units} />
         <Costs cost={figures.cost} />
         <History design={design} />
       </div>
     ),
-    [top, figures, critics, design, phone, units, actions],
+    [top, figures, points, design, phone, units, actions],
   );
+  const head = <Actions actions={actions} signed={design.stage === 'locked'} />;
   return (
-    <div className={wide ? 'device device-wide' : 'device'}>
-      <HeroTitle
-        ref={hero.title}
-        design={design}
-        onBack={goBack}
-        onDuplicate={() => duplicate(design)}
+    <div className={wide ? 'device device-wide' : 'device'} data-view={view}>
+      <PhotoSet colour={design.backdrop} />
+      <HeroTitle ref={hero.title} design={design} units={units} view={view} />
+      <HeroTools
+        ref={hero.tools}
+        view={view}
+        onView={setView}
+        onCopy={() => duplicate(design)}
         onScrap={() => scrap(design)}
       />
-      <HeroTools ref={hero.tools} design={design} units={units} view={view} onView={setView} />
       {wide ? (
         <section className="device-side" aria-label="About this phone">
-          <Actions actions={actions} />
+          {head}
           {details}
         </section>
       ) : (
         <Sheet
           label="About this phone"
-          header={<Actions actions={actions} />}
+          header={head}
           stop="peek"
           peek={topHeight && !short ? HEAD + topHeight + TEASER : undefined}
           half={0.62}

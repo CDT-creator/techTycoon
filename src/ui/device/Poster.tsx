@@ -5,7 +5,7 @@ import { deepen } from '../usePhone';
 import { CompanyMark } from './CompanyMark';
 import { ScalePhoto } from './Photo';
 import { figuresOf, type Phone } from './phones';
-import { review } from './reviews';
+import { pointsOf } from './pointsOf';
 
 interface PosterProps {
   phone: Phone;
@@ -19,7 +19,6 @@ interface PosterProps {
 export const Poster = memo(
   function Poster({ phone, chosen, fixed, onPick }: PosterProps) {
     const { design, company, about } = phone;
-    const figures = figuresOf(design);
     const { wall } = deepen(design.backdrop);
     const style = { '--set': wall, '--on-set': onColour(wall) } as CSSProperties;
     return (
@@ -41,14 +40,10 @@ export const Poster = memo(
               </span>
             </span>
           )}
-          <span className="compare-poster-about">{about ?? review(figures).line}</span>
+          <span className="compare-poster-about">{about ?? pointsOf(figuresOf(design)).line}</span>
         </span>
         <span className="compare-poster-photo">
           <ScalePhoto phone={phone} side="back" pixels={760} />
-        </span>
-        <span className="compare-poster-score figure">
-          {figures.overall.value}
-          <span className="visually-hidden"> out of 100</span>
         </span>
         {chosen && (
           <span className="compare-poster-check">

@@ -1,6 +1,6 @@
 import type { Ref } from 'react';
 import type { LucideIcon } from 'lucide-react';
-import { Icon } from '../kit';
+import { Tool } from '../device/Tool';
 import { BoxBack, BoxFront, BoxOpen, BoxSide } from './icons';
 import { clickFor, isOpen, type Spot } from './useBoxCamera';
 
@@ -26,15 +26,14 @@ export function BoxViews({ ref, spot, turnTo }: BoxViewsProps) {
   return (
     <div ref={ref} className="design-views box-views" role="group" aria-label="View">
       {VIEWS.map((v) => (
-        <button key={v.spot} type="button" onClick={() => turn(v.spot)}>
-          <Icon of={v.icon} />
-          {v.label}
-        </button>
+        <Tool key={v.spot} icon={v.icon} label={v.label} onClick={() => turn(v.spot)} />
       ))}
-      <button type="button" aria-pressed={open} onClick={() => turnTo(open ? 'whole' : 'contents')}>
-        <Icon of={BoxOpen} />
-        Open
-      </button>
+      <Tool
+        icon={BoxOpen}
+        label="Open"
+        pressed={open}
+        onClick={() => turnTo(open ? 'whole' : 'contents')}
+      />
     </div>
   );
 }

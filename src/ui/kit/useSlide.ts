@@ -101,7 +101,8 @@ export function useSlide({ track, value, min, max, step, standard, set: change }
     share,
     set,
     reset,
-    area: { onPointerDown, onPointerMove, onPointerUp, onPointerCancel },
+    // Marked, so that two quick taps on it count as such. See app/echo.
+    area: { onPointerDown, onPointerMove, onPointerUp, onPointerCancel, 'data-press': '' },
     onKeyDown,
   };
 }

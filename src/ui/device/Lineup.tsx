@@ -1,10 +1,11 @@
 import { ArrowLeftRight, Plus, X } from 'lucide-react';
 import type { CSSProperties } from 'react';
-import { Icon, IconButton } from '../kit';
+import { Icon } from '../kit';
 import { CompanyMark } from './CompanyMark';
 import { ScalePhoto, type Side } from './Photo';
 import { factsOf, figuresOf, MOST, type Phone } from './phones';
 import { grams, mm, type Units } from './spec';
+import { Tool } from './Tool';
 
 interface LineupProps {
   phones: Phone[];
@@ -29,11 +30,11 @@ export function Lineup({ phones, side, units, pixels, onSwap, onRemove }: Lineup
     <ul className="compare-lineup" data-room={phones.length < MOST || undefined} style={style}>
       {phones.map((phone, i) => (
         <li key={phone.id}>
-          <div className="compare-stand">
+          <div className="compare-stand" style={footOf(phone, side)}>
             <ScalePhoto phone={phone} side={side} pixels={pixels} />
           </div>
           <div className="compare-label">
-            <h2>{phone.name}</h2>
+            <h2 dir="auto">{phone.name}</h2>
             {phone.company && (
               <p>
                 <CompanyMark company={phone.company} size={14} />
@@ -43,12 +44,8 @@ export function Lineup({ phones, side, units, pixels, onSwap, onRemove }: Lineup
             <p className="figure">{detail(phone, side, units)}</p>
           </div>
           <div className="compare-tools">
-            <IconButton
-              label={`Swap ${phone.name}`}
-              icon={ArrowLeftRight}
-              onClick={() => onSwap(i)}
-            />
-            <IconButton label={`Remove ${phone.name}`} icon={X} onClick={() => onRemove(i)} />
+            <Tool icon={ArrowLeftRight} label="Swap" what={phone.name} onClick={() => onSwap(i)} />
+            <Tool icon={X} label="Remove" what={phone.name} onClick={() => onRemove(i)} />
           </div>
         </li>
       ))}
@@ -65,6 +62,10 @@ export function Lineup({ phones, side, units, pixels, onSwap, onRemove }: Lineup
     </ul>
   );
 }
+
+/** Millimetres of floor that the phone covers from here. */
+const footOf = ({ design: { body } }: Phone, side: Side) =>
+  ({ '--foot': side === 'edge' ? body.thickness * 2 : body.width }) as CSSProperties;
 
 /** The year, and the figure that this side of the phone shows best. */
 function detail({ design }: Phone, side: Side, units: Units): string {
