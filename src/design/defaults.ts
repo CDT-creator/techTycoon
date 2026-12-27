@@ -32,6 +32,9 @@ export function newPhone(over: Partial<PhoneDesign> = {}): PhoneDesign {
     createdAt: now,
     updatedAt: now,
     backdrop: '#f0bfa9',
+    aim: 'everyday',
+    stage: 'draft',
+    software: { support: 2 },
     body: { width: 72, height: 150, thickness: 7.9, radius: 12, profile: 'flat', backCurve: 0 },
     frame: { material: 'aluminium', finish: 'satin', colour: '#d8542f' },
     back: {

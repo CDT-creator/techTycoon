@@ -65,6 +65,9 @@ export type Wallpaper =
   | 'halo'
   | 'plain';
 
+/** The five groups of people who buy phones. */
+export type BuyerId = 'students' | 'everyday' | 'creators' | 'power' | 'business';
+
 export interface PhoneDesign {
   schema: 1;
   kind: 'phone';
@@ -77,6 +80,12 @@ export interface PhoneDesign {
   updatedAt: number;
   /** Colour of the photo set behind the phone. */
   backdrop: Hex;
+  /** Who it is for. Their wishes are marked on the dials. Settled later, on the price screen. */
+  aim: BuyerId;
+  /** 'locked' once the pre-flight sheet is signed. Changing anything opens it again. */
+  stage: 'draft' | 'locked';
+  /** Years of system versions and bug fixes promised on the box, 1 to 4. */
+  software: { support: number };
 
   body: {
     width: number;
