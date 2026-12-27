@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { newPhone } from '../defaults';
-import { catalog, type ChoiceGroup, choices, pick } from './index';
-import type { Amount, Option } from './types';
+import { catalog, type ChoiceGroup, choices, pick, priceIn, pricedIn } from './index';
+import { falls, type Priced } from './prices';
+import type { Amount, Lens, Material, Option } from './types';
 
 const FIRST = 2007;
 const LAST = 2026;
@@ -249,8 +250,10 @@ describe('chips', () => {
   it('cost what they should', () => {
     const flagships = (year: number) =>
       chips.filter((c) => c.tier === 'flagship' && c.year === year);
-    for (const c of flagships(2010)) expect(c.cost >= 15 && c.cost <= 25, c.id).toBe(true);
+    for (const c of flagships(2010)) expect(c.cost >= 45 && c.cost <= 60, c.id).toBe(true);
     for (const c of flagships(2024)) expect(c.cost >= 100 && c.cost <= 150, c.id).toBe(true);
+    // The economy plan buys Model One's processor for $30.
+    expect(priceIn(pick(chips, 'tern20'), 2007)).toBe(30);
   });
 });
 
@@ -299,6 +302,118 @@ describe('logos', () => {
       const numbers = rest ? rest.split(/\s+/).map(Number) : [];
       expect(numbers.length, step).toBe(COUNT[step[0]!]);
       for (const n of numbers) expect(n >= 0 && n <= 100, step).toBe(true);
+    }
+  });
+});
+
+describe('prices over the years', () => {
+  const everything: Priced[] = [
+    ...Object.values(parts).flat(),
+    ...Object.values(ladders).flat(),
+    ...groups.flatMap(([, list]) => list),
+  ];
+
+  it('are highest before a part arrives and in its first year, and never rise again', () => {
+    for (const part of everything) {
+      const list = years.map((year) => priceIn(part, year));
+      list.slice(1).forEach((price, i) => expect(price).toBeLessThanOrEqual(list[i]!));
+      if (part.year > FIRST && part.cost > 1) {
+        const [early, first, second] = [-1, 0, 1].map((by) => priceIn(part, part.year + by));
+        // Card and paper cost the same in every year.
+        if (part.fall === 'box') continue;
+        expect(early).toBeGreaterThan(first!);
+        expect(first).toBeGreaterThan(second!);
+        expect(second).toBeCloseTo(part.cost, 2);
+      }
+    }
+  });
+
+  it('follow a rule for each kind, and stop falling at its floor', () => {
+    const chip = pick(chips, 'tern30');
+    const { first, keep, floor } = falls.chip;
+    expect(priceIn(chip, 2010)).toBeCloseTo(chip.cost * (1 + first), 2);
+    expect(priceIn(chip, 2013)).toBeCloseTo(chip.cost * keep ** 2, 2);
+    expect(priceIn(chip, 2026)).toBeCloseTo(chip.cost * floor, 2);
+    expect(priceIn({ year: 2015, cost: 4 }, 2026)).toBe(4);
+  });
+
+  it('keep every ladder climbing in every year', () => {
+    for (const [name, list] of Object.entries(ladders))
+      for (const year of years)
+        by(list, year)
+          .toSorted((a, b) => a.value - b.value)
+          .reduce((low, high) => {
+            expect(priceIn(high, year), `${name} ${high.value} in ${year}`).toBeGreaterThan(
+              priceIn(low, year),
+            );
+            return high;
+          });
+  });
+
+  it('can be laid over a list, once and not twice', () => {
+    const shelf = pricedIn(panels, 2015);
+    expect(pricedIn(panels, 2015)).toBe(shelf);
+    expect(shelf.map((p) => p.id)).toEqual(panels.map((p) => p.id));
+    shelf.forEach((p, i) => {
+      expect(p.cost).toBe(priceIn(panels[i]!, 2015));
+      expect(priceIn(p, 2015)).toBe(p.cost);
+    });
+  });
+});
+
+describe('every option has a plus and a minus', () => {
+  const material = (m: Material) => [-m.density, m.toughness, m.feel, m.radio, m.heat];
+  /** What can be measured about each kind. More is better. */
+  const merits: [kind: string, list: Option[], of: (o: never) => number[]][] = [
+    // prettier-ignore
+    ['chips', chips, (c: (typeof chips)[number]) => [c.single, c.multi, c.graphics, -c.power, c.maxRam]],
+    [
+      'panels',
+      panels,
+      (p: (typeof panels)[number]) => [
+        p.contrast,
+        p.colour,
+        -p.power,
+        p.maxRefresh,
+        p.maxBrightness,
+        -p.thickness,
+        Number(p.flexible),
+      ],
+    ],
+    ['resolutions', resolutions, (r: (typeof resolutions)[number]) => [r.across, -r.power]],
+    ['glasses', glasses, (g: (typeof glasses)[number]) => [g.toughness, g.scratch]],
+    ...[...new Set(lenses.map((l) => l.type))].map(
+      (type): [string, Option[], (l: Lens) => number[]] => [
+        type,
+        lenses.filter((l) => l.type === type),
+        (l) => [l.quality, l.megapixels, l.zoom, -l.depth, -l.ring],
+      ],
+    ),
+    ['selfies', selfies, (s: (typeof selfies)[number]) => [s.quality, s.megapixels]],
+    ['frames', frames, material],
+    ['backs', backs, material],
+    ['coolings', coolings, (c: (typeof coolings)[number]) => [c.watts, -c.thickness, -c.weight]],
+    // Only some radios reach a satellite.
+    // prettier-ignore
+    ['modems', modems, (m: (typeof modems)[number]) => [m.generation, -m.power, Number(/satellite/i.test(m.name))]],
+  ];
+  /** The first radio of a new network is there to be first. It is meant to be overtaken. */
+  const PIONEERS = ['4gFirst', '5gFirst'];
+
+  it.each(merits)('%s: nothing is better and cheaper than another of its time', (_, list, of) => {
+    const measured = of as (o: Option) => number[];
+    for (const year of years) {
+      const shelf = by(list, year).map((o) => ({
+        o,
+        merits: [...measured(o), -priceIn(o, year)],
+      }));
+      for (const a of shelf)
+        for (const b of shelf) {
+          // What came out two years later may well be better at everything. That is progress.
+          if (a === b || a.o.year >= b.o.year + 2 || PIONEERS.includes(b.o.id)) continue;
+          const beaten = a.merits.every((merit, i) => merit >= b.merits[i]!);
+          expect(beaten, `${a.o.id} beats ${b.o.id} in ${year}`).toBe(false);
+        }
     }
   });
 });

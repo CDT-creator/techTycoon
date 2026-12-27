@@ -1,0 +1,78 @@
+import { describe, expect, it } from 'vitest';
+import { catalog, pick } from '../../../design/catalog';
+import { newPhone } from '../../../design/defaults';
+import { figures, measure } from '../../../design/engineering';
+import type { PhoneDesign } from '../../../design/types';
+import { patch } from '../../design/panel';
+import {
+  asSeenBy,
+  FIRST_PAIR,
+  lensRoom,
+  missingKind,
+  moved,
+  nextLens,
+  rivalLens,
+  tooDeep,
+  withLenses,
+} from './opticsRules';
+
+const phone = newPhone();
+const lens = (id: string) => pick(catalog.lenses, id);
+const titles = (d: PhoneDesign) => figures(d).problems.map((p) => p.title);
+
+describe('the row of lenses', () => {
+  it('moves one and keeps the others in order', () => {
+    expect(moved(['a', 'b', 'c', 'd'], 0, 2)).toEqual(['b', 'c', 'a', 'd']);
+    expect(moved(['a', 'b', 'c', 'd'], 3, 0)).toEqual(['d', 'a', 'b', 'c']);
+  });
+  it('agrees with engineering about which lenses are too deep', () => {
+    const room = lensRoom(measure(phone));
+    for (const l of catalog.lenses) {
+      const fitted = patch('camera', { lenses: [l.id, 'ultra12'] })(phone);
+      expect(titles(fitted).includes('The camera is too deep'), l.name).toBe(tooDeep(l, room) > 0);
+    }
+  });
+});
+
+describe('a lens more', () => {
+  it('is of the kind the phone has least of', () => {
+    const of = (...types: ('wide' | 'ultrawide' | 'periscope' | 'macro')[]) =>
+      missingKind(types.map((type) => ({ type })));
+    expect(of('ultrawide')).toBe('wide');
+    expect(of('wide')).toBe('ultrawide');
+    expect(of('wide', 'ultrawide')).toBe('tele');
+    expect(of('wide', 'ultrawide', 'periscope')).toBe('macro');
+  });
+  it('is on sale and fits, in every year there can be one', () => {
+    for (let year = FIRST_PAIR; year <= 2026; year++) {
+      const next = nextLens([lens('wide2')], 6, year);
+      expect(next.year, `${year}`).toBeLessThanOrEqual(year);
+      expect(next.depth, `${year}`).toBeLessThanOrEqual(6);
+    }
+    expect(nextLens([lens('wide50')], 8, 2022).type).toBe('ultrawide');
+  });
+  it('makes a layout for one lens give way', () => {
+    const one = patch('camera', { lenses: ['wide50'], arrangement: 'single' })(phone);
+    const two = withLenses(one, ['wide50', 'ultra12']);
+    expect(two.camera.arrangement).not.toBe('single');
+    expect(titles(two)).not.toContain('Only one lens has a place');
+    const own = patch('camera', { arrangement: 'ring' })(one);
+    expect(withLenses(own, ['wide50', 'ultra12']).camera.arrangement).toBe('ring');
+  });
+});
+
+describe('a comparison', () => {
+  it('holds a lens up against others of its kind', () => {
+    const usual = rivalLens(lens('wide50'), 'usual', 2024)!;
+    const best = rivalLens(lens('wide50'), 'best', 2024)!;
+    const past = rivalLens(lens('wide50'), 'past', 2024)!;
+    expect(best.id).toBe('wide50iris');
+    expect(usual.quality).toBeLessThan(best.quality);
+    expect(past.quality).toBeLessThan(best.quality);
+    expect(rivalLens(lens('peri10'), 'past', 2021)).toBeNull();
+  });
+  it('looks at the same thing, cutting out the middle when it has to', () => {
+    expect(asSeenBy(lens('wide50'), lens('tele10'))).toMatchObject({ zoom: 1, crop: 3 });
+    expect(asSeenBy(lens('peri10'), lens('peri12'))).toMatchObject({ zoom: 5, crop: 1 });
+  });
+});

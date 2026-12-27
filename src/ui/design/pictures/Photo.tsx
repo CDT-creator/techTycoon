@@ -1,6 +1,12 @@
-import { memo, type RefObject, useEffect, useRef, useState } from 'react';
+import { memo, type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
+import type { Material } from '../../../design/catalog/types';
 import type { Company, Finish, Hex, PhoneDesign } from '../../../design/types';
-import { backKey, logoPhoto, type Part, patternPhoto, samplePhoto } from './samples';
+import { FlatBack } from '../../lab/pictures/bodyBack';
+import { LogoSketch } from '../../lab/pictures/bodyLogo';
+import { type Part, showColour } from '../paint';
+import './Photo.css';
+import { backKey, logoPhoto, patternPhoto, samplePhoto } from './samples';
+import { shelfPhoto } from './samplesShelf';
 
 interface PhotoProps {
   /** Everything the picture depends on. A new one is taken when this changes. */
@@ -8,6 +14,8 @@ interface PhotoProps {
   take(): Promise<string>;
   /** Stands in until the picture is ready. */
   colour: Hex;
+  /** A quick drawing to stand in, where one colour would say too little. */
+  sketch?: ReactNode;
 }
 
 /** How long a colour has to stay put before pictures in it are taken again. */
@@ -18,7 +26,7 @@ const SETTLE = 220;
  * changes, the old one stays up until the new one is ready.
  */
 const Photo = memo(
-  function Photo({ id, take, colour }: PhotoProps) {
+  function Photo({ id, take, colour, sketch }: PhotoProps) {
     const spot = useRef<HTMLSpanElement>(null);
     const [url, setUrl] = useState('');
     const near = useNear(spot);
@@ -42,8 +50,8 @@ const Photo = memo(
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [near, id]);
     return (
-      <span ref={spot} className="design-shot" style={url ? undefined : { background: colour }}>
-        {url && <img src={url} alt="" />}
+      <span ref={spot} className="photo" style={url ? undefined : { background: colour }}>
+        {url ? <img src={url} alt="" /> : sketch}
       </span>
     );
   },
@@ -74,6 +82,25 @@ interface SampleProps {
   colour: Hex;
 }
 
+/** A material as it lies on the shelf. Its picture was taken beforehand, so it is there at once. */
+export function ShelfSample({ part, material }: { part: Part; material: Material }) {
+  const url = shelfPhoto(part, material.id);
+  if (url)
+    return (
+      <span className="photo">
+        <img src={url} alt="" decoding="async" />
+      </span>
+    );
+  return (
+    <Sample
+      part={part}
+      material={material.id}
+      finish={material.finishes[0]!}
+      colour={showColour(material)}
+    />
+  );
+}
+
 /** A piece of a material, photographed. */
 export const Sample = ({ part, material, finish, colour }: SampleProps) => (
   <Photo
@@ -88,6 +115,7 @@ export const PatternSample = ({ design }: { design: PhoneDesign }) => (
   <Photo
     id={JSON.stringify([design.body.width, design.body.height, design.back])}
     colour={design.back.colour}
+    sketch={<FlatBack design={design} />}
     take={() => patternPhoto(design)}
   />
 );
@@ -104,6 +132,7 @@ export const LogoShot = ({ design, company, close = false }: LogoShotProps) => (
   <Photo
     id={`${close} ${backKey(design, company)}`}
     colour={design.back.colour}
+    sketch={<LogoSketch design={design} company={company} />}
     take={() => logoPhoto(design, company, close)}
   />
 );

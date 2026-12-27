@@ -1,3 +1,4 @@
+import { boxOf, point as pointOf } from '../../app/turn';
 import {
   type CSSProperties,
   type KeyboardEvent,
@@ -81,8 +82,9 @@ interface PadProps {
 
 function Pad(p: PadProps) {
   const point = (e: PointerEvent<HTMLDivElement>) => {
-    const box = e.currentTarget.getBoundingClientRect();
-    p.onPoint(clamp((e.clientX - box.left) / box.width), clamp((e.clientY - box.top) / box.height));
+    const box = boxOf(e.currentTarget);
+    const at = pointOf(e);
+    p.onPoint(clamp((at.x - box.left) / box.width), clamp((at.y - box.top) / box.height));
   };
   const keys = (e: KeyboardEvent) => {
     const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[

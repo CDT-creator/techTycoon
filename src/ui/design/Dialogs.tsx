@@ -24,7 +24,7 @@ export function Dialogs({ open, setOpen, design, edit, actions }: DialogsProps) 
     case 'menu':
       return (
         <MenuDialog
-          name={design.name}
+          design={design}
           {...actions}
           starters={() => setOpen('starters')}
           onClose={close}
@@ -33,6 +33,7 @@ export function Dialogs({ open, setOpen, design, edit, actions }: DialogsProps) 
     case 'starters':
       return (
         <StarterDialog
+          year={design.year}
           onPick={(starter) => {
             close();
             actions.startFrom(starter);

@@ -1,0 +1,125 @@
+import { create } from 'zustand';
+import { catalog, choices } from '../../../design/catalog';
+import type { Lens } from '../../../design/catalog/types';
+import { type Facts, measure } from '../../../design/engineering';
+import { cameraFits } from '../../../design/engineering/problems/rules';
+import type { CameraArrangement, PhoneDesign } from '../../../design/types';
+import type { Seen } from '../../design/pictures/parts';
+
+export type Kind = Lens['type'];
+/** The most lenses a phone can have. */
+export const MOST = 5;
+
+/** What to call each kind of lens, on its own and as a group. In the order players want them. */
+export const KINDS: Record<Kind, { name: string; plural: string }> = {
+  wide: { name: 'an everyday camera', plural: 'Everyday' },
+  ultrawide: { name: 'an ultrawide', plural: 'Ultrawide' },
+  tele: { name: 'a zoom', plural: 'Zoom' },
+  periscope: { name: 'a long zoom', plural: 'Long zoom' },
+  macro: { name: 'a close-up lens', plural: 'Close-up' },
+  mono: { name: 'a black and white lens', plural: 'Black and white' },
+  depth: { name: 'a depth sensor', plural: 'Depth' },
+};
+export const kindsInOrder = Object.keys(KINDS) as Kind[];
+
+/** What is on the bench: the chosen place, and the time of day in the pictures. Kept between pages. */
+export const useOptics = create<{ at: number; night: boolean }>()(() => ({ at: 0, night: false }));
+
+/** What to call a lens in one short word, as on the zoom buttons of a camera. */
+export const shortName = (l: Lens, i: number) =>
+  i === 0
+    ? 'Main'
+    : (({ macro: 'Macro', mono: 'Mono', depth: 'Depth' } as Partial<Record<Kind, string>>)[
+        l.type
+      ] ?? `${l.zoom}x`);
+
+/** A copy of a list with one item in another place. */
+export function moved<T>(list: readonly T[], from: number, to: number): T[] {
+  const next = [...list];
+  next.splice(to, 0, ...next.splice(from, 1));
+  return next;
+}
+
+/** Millimetres of depth there are for a lens, between the screen and the top of the bump. */
+export function lensRoom({
+  body,
+  lensReach,
+  lenses,
+}: Pick<Facts, 'body' | 'lensReach' | 'lenses'>) {
+  return body.thickness + body.bump - (lensReach - Math.max(...lenses.map((l) => l.depth)));
+}
+/** How much too deep a lens is, to a tenth of a millimetre. Zero when it fits. */
+export const tooDeep = (lens: Pick<Lens, 'depth'>, room: number) =>
+  Math.max(0, Math.ceil((lens.depth - room) * 10 - 1e-6) / 10);
+
+/** The kind of lens a phone would gain most from next. */
+export function missingKind(lenses: Pick<Lens, 'type'>[]): Kind {
+  const has = (...types: Kind[]) => lenses.some((l) => types.includes(l.type));
+  if (!has('wide')) return 'wide';
+  if (!has('ultrawide')) return 'ultrawide';
+  if (!has('tele', 'periscope')) return 'tele';
+  return has('macro') ? 'depth' : 'macro';
+}
+
+/**
+ * A sound lens to put in an empty place: of the kind that is missing, not too deep,
+ * and neither the dearest nor the oldest. The player swaps it from there.
+ */
+export function nextLens(lenses: Lens[], room: number, year: number): Lens {
+  const kind = missingKind(lenses);
+  const out = catalog.lenses.filter((l) => l.year <= year);
+  // Before the special ones arrive, a second everyday camera is all there is.
+  const some = [kind, ...kindsInOrder]
+    .map((k) => out.filter((l) => l.type === k && l.year > year - 5))
+    .find((list) => list.length > 0)!;
+  const fitting = some.filter((l) => !tooDeep(l, room));
+  const byQuality = (fitting.length ? fitting : some).toSorted((a, b) => a.quality - b.quality);
+  return byQuality[Math.floor(byQuality.length / 2)]!;
+}
+
+/** Ways to lay out more than one lens, the usual one first. */
+const LAYOUTS: CameraArrangement[] = ['column', 'row', 'square', 'triangle', 'bar', 'scattered'];
+
+/** The camera with other lenses. A layout for one lens makes way when a second one comes. */
+export function withLenses(design: PhoneDesign, lenses: string[]): PhoneDesign {
+  const camera = { ...design.camera, lenses };
+  const next = { ...design, camera };
+  if (camera.arrangement !== 'single' || lenses.length < 2) return next;
+  const laid = LAYOUTS.filter((id) => arrivalOf(id) <= design.year).map((arrangement) => ({
+    ...next,
+    camera: { ...camera, arrangement },
+  }));
+  return laid.find((d) => cameraFits(measure(d))) ?? laid[0] ?? next;
+}
+const arrivalOf = (id: CameraArrangement) => choices.arrangement.find((a) => a.id === id)!.year;
+
+/** The first year in which a phone can have a second lens. */
+export const FIRST_PAIR = Math.min(...LAYOUTS.map(arrivalOf));
+
+/** What to hold a picture up against. */
+export type Rival = 'usual' | 'best' | 'past';
+
+/**
+ * The lens on the other side of a comparison, of the same kind as this one. It looks
+ * at the same thing: a shorter lens has to cut out the middle of its picture.
+ */
+export function rivalLens(lens: Lens, rival: Rival, year: number): Seen | null {
+  const until = rival === 'past' ? year - 5 : year;
+  const list = catalog.lenses
+    .filter((l) => l.type === lens.type && l.year <= until)
+    .toSorted((a, b) => a.quality - b.quality);
+  const best = list.at(-1);
+  if (!best) return null;
+  // An ordinary phone has a lens about half as good as the best one.
+  const aim = best.quality * (rival === 'usual' ? 0.55 : 1);
+  const other = list.reduce((a, b) =>
+    Math.abs(b.quality - aim) < Math.abs(a.quality - aim) ? b : a,
+  );
+  return asSeenBy(other, lens);
+}
+/** The same view through another lens. */
+export const asSeenBy = (other: Lens, lens: Lens): Seen => ({
+  ...other,
+  zoom: Math.min(other.zoom, lens.zoom),
+  crop: Math.max(1, lens.zoom / other.zoom),
+});

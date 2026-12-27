@@ -1,0 +1,304 @@
+/* The core bench: a tray of chips, the data sheet of the one in hand, and what follows from it. */
+.core-pick {
+  display: grid;
+  gap: 8px;
+}
+.core-filter {
+  gap: 6px;
+  margin: -7px -16px 0;
+  padding: 0 16px;
+}
+.core-filter > i {
+  flex: none;
+  width: 1px;
+  margin: 7px 3px;
+  background: var(--panel-3);
+}
+.lab .core-filter .k-chip {
+  gap: 6px;
+  min-height: 34px;
+  padding: 4px 11px;
+  background: var(--panel-2);
+  font-size: 13px;
+}
+.lab .core-filter .k-chip[data-on] {
+  background: var(--glow);
+  color: var(--room);
+}
+.core-filter .k-chip span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.core-strip {
+  gap: 7px;
+  margin: 0 -16px;
+  padding: 0 16px;
+}
+.core-strip .k-card {
+  flex: 1 0 84px;
+  max-width: 130px;
+}
+.lab .core-strip .k-card-compact .k-card-pic {
+  aspect-ratio: auto;
+  height: 68px;
+  padding: 0;
+}
+.lab .core-strip .k-card-name {
+  white-space: nowrap;
+}
+.core-chip {
+  position: relative;
+}
+.lab .core-older {
+  flex: 0 0 84px;
+  padding: 0 10px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--panel-2), transparent 45%);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.3;
+}
+.core-none {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  height: 110px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* The data sheet */
+.core-sheet {
+  display: grid;
+  gap: 7px;
+  margin-top: -4px;
+}
+.core-sheet header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 0 12px;
+}
+.core-sheet header h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.2;
+}
+.core-sheet header > .figure {
+  color: var(--glow);
+  font-size: 18px;
+  font-weight: 650;
+}
+.core-sheet header p {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.core-sheet header .parts-mark {
+  display: inline-block;
+  margin-right: 3px;
+  vertical-align: -1.5px;
+}
+.core-two {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
+  gap: 18px;
+}
+.core-sheet h4 {
+  overflow: hidden;
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.core-sheet ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.core-outcome li {
+  font-size: 12.5px;
+  line-height: 21px;
+  white-space: nowrap;
+}
+.core-outcome b {
+  display: inline-block;
+  min-width: 46px;
+  font-size: 18px;
+  font-weight: 650;
+}
+.core-outcome [data-tone='good'] b {
+  color: var(--good);
+}
+.core-outcome [data-tone='worse'] b {
+  color: var(--warn);
+}
+.core-outcome [data-tone='bad'] b {
+  color: var(--bad);
+}
+.core-bars li {
+  display: grid;
+  grid-template-columns: 54px 1fr 32px;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  line-height: 21px;
+}
+.core-bars li > .figure {
+  text-align: right;
+}
+.core-bars li > i {
+  position: relative;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--panel-3);
+}
+.core-bars li > i > i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--glow);
+  transition: width 0.3s var(--ease);
+}
+.core-bars li > i > b {
+  position: absolute;
+  top: -4px;
+  width: 2px;
+  height: 14px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--ink);
+}
+.core-lost {
+  color: var(--bad);
+  font-size: 13px;
+  line-height: 1.35;
+}
+.core-specs {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding: 8px 0;
+  border-block: 1px solid var(--line);
+}
+.core-specs div {
+  display: grid;
+  line-height: 1.2;
+}
+.core-specs dd {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.core-specs dt {
+  order: 1;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.core-blurb {
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+.core-fine {
+  display: grid;
+  gap: 13px;
+  margin-top: 4px;
+}
+
+/* Memory: a dial, and the stack of silicon it builds */
+.core-stack {
+  display: grid;
+  grid-template-columns: 58px 1fr;
+  align-items: center;
+  gap: 12px;
+  margin-top: 5px;
+}
+.core-stack svg {
+  display: block;
+  width: 58px;
+  margin: -6px 0;
+}
+.core-stack p {
+  font-size: 13.5px;
+  line-height: 1.38;
+}
+.core-stack b {
+  color: var(--glow);
+  font-size: 14.5px;
+}
+.core-note {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* Watts made against watts shed */
+.core-balance {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.core-balance > div {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+}
+.core-balance > div b {
+  margin-left: 2px;
+  font-size: 20px;
+  font-weight: 650;
+  line-height: 1;
+}
+.core-balance > i {
+  position: relative;
+  display: flex;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--panel-2);
+}
+.core-balance > i > i {
+  height: 100%;
+  border-radius: 7px 0 0 7px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--glow), transparent 55%), var(--glow));
+  transition: width 0.35s var(--ease);
+}
+.core-balance > i > .core-spill {
+  border-radius: 0 7px 7px 0;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--bad) 0 4px,
+    color-mix(in srgb, var(--bad), transparent 45%) 4px 8px
+  );
+}
+/* How much the phone can shed. */
+.core-balance > i > b {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 3px;
+  margin-left: -1px;
+  border-radius: 2px;
+  background: var(--ink);
+  transition: left 0.35s var(--ease);
+}
+.core-balance figcaption {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.35;
+}
+.core-balance strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.core-balance[data-over] strong,
+.core-balance[data-over] > div > :first-child b {
+  color: var(--bad);
+}

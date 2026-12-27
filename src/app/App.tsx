@@ -1,26 +1,31 @@
-import { Component, type ReactNode, useEffect } from 'react';
+import { Component, type ReactNode, useEffect, useLayoutEffect } from 'react';
 import { music, setSounds } from '../audio';
 import { type Screen, useGame } from '../state/store';
 import { Button, onColour, toast, ToastHost } from '../ui/kit';
 import { BoxScreen } from '../ui/screens/BoxScreen';
 import { CompareScreen } from '../ui/screens/CompareScreen';
-import { DesignScreen } from '../ui/screens/DesignScreen';
 import { DeviceScreen } from '../ui/screens/DeviceScreen';
 import { HomeScreen } from '../ui/screens/HomeScreen';
+import { LabScreen } from '../ui/screens/LabScreen';
 import { SettingsScreen } from '../ui/screens/SettingsScreen';
 import { UnboxScreen } from '../ui/screens/UnboxScreen';
 import { WelcomeScreen } from '../ui/screens/WelcomeScreen';
+import { SaveNotices } from '../ui/saves';
+import { Frame } from './Frame';
 import { StudioProvider, useStudio } from './studio';
 
 export function App() {
   return (
     <Guard>
-      <StudioProvider>
-        <Look />
-        <Sound />
-        <Current />
-        <ToastHost />
-      </StudioProvider>
+      <Frame>
+        <StudioProvider>
+          <Look />
+          <Sound />
+          <Current />
+          <ToastHost />
+          <SaveNotices />
+        </StudioProvider>
+      </Frame>
     </Guard>
   );
 }
@@ -32,7 +37,7 @@ function show(screen: Screen): ReactNode {
     case 'home':
       return <HomeScreen />;
     case 'design':
-      return <DesignScreen id={screen.id} />;
+      return <LabScreen id={screen.id} />;
     case 'box':
       return <BoxScreen id={screen.id} />;
     case 'unbox':
@@ -62,23 +67,17 @@ function Current() {
   );
 }
 
-/** Theme and company colour, on the root element where the kit expects them. */
+/** The look of the place and the company colour, on the root element where the kit expects them. */
 function Look() {
-  const theme = useGame((s) => s.settings.theme);
+  // Only the opening keeps the bright photo set. Everything after it is deep.
+  const bright = useGame((s) => s.stack.at(-1)?.name === 'welcome');
   const accent = useGame((s) => s.company?.colour);
   const quality = useGame((s) => s.settings.quality);
   const saveFailed = useGame((s) => s.saveFailed);
   const { studio } = useStudio();
-  useEffect(() => {
-    const system = matchMedia('(prefers-color-scheme: dark)');
-    const apply = () => {
-      const dark = theme === 'dark' || (theme === 'auto' && system.matches);
-      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-    };
-    apply();
-    system.addEventListener('change', apply);
-    return () => system.removeEventListener('change', apply);
-  }, [theme]);
+  useLayoutEffect(() => {
+    document.documentElement.dataset.look = bright ? 'bright' : 'deep';
+  }, [bright]);
   useEffect(() => {
     if (!accent) return;
     document.documentElement.style.setProperty('--accent', accent);

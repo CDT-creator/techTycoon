@@ -1,0 +1,156 @@
+/* The story behind a figure. It stands beside the column, so the figure can be seen to move. */
+.tale {
+  --column: calc(var(--rail) + var(--safe-left) + 132px);
+  position: absolute;
+  top: calc(8px + var(--safe-top));
+  left: var(--column);
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  width: min(520px, calc(100% - var(--column) - 8px - var(--safe-right)));
+  max-height: calc(100% - 16px);
+  border-radius: 16px;
+  background: var(--panel);
+  box-shadow:
+    0 0 0 1px var(--line),
+    var(--shadow);
+  animation: tale 0.24s var(--ease);
+}
+.tale[data-low] {
+  top: auto;
+  /* On a tall screen the column of figures ends long before the screen does. */
+  bottom: max(calc(8px + var(--safe-bottom)), calc(100% - 530px));
+}
+@keyframes tale {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+}
+.tale header {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 4px 3px 13px;
+}
+.tale header img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+.tale h2 {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.15;
+}
+.tale h2 .figure {
+  display: block;
+  font-size: 22px;
+  font-weight: 650;
+}
+.tale p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.38;
+}
+.tale > p {
+  padding: 0 15px 4px;
+}
+.tale-body {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+  gap: 18px;
+  padding: 4px 14px 14px;
+  overflow: var(--one-way) auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.tale-body section {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+.tale h3 {
+  margin-top: 3px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.tale-lines {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tale-lines li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 2px 10px;
+  font-size: 13px;
+  line-height: 1.25;
+}
+.tale-lines b {
+  font-size: 14px;
+}
+.tale-lines i {
+  grid-column: 1 / -1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--glow);
+}
+.tale-lines [data-kind='rest'] i {
+  background: var(--photo);
+}
+.tale-lines [data-kind='limit'] i {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+.tale .help-line {
+  display: block;
+  font-size: 13px;
+}
+.tale .help-line p {
+  color: inherit;
+}
+.tale .k-btn {
+  background: var(--panel-3);
+}
+/* The button and the way to the bench share the last line. */
+.tale-help {
+  position: relative;
+}
+.tale .help-line .k-btn {
+  margin-top: 7px;
+}
+.tale-help .flight-link {
+  position: absolute;
+  right: 11px;
+  bottom: 14px;
+}
+
+/* The phone, lying open */
+.tale-pack {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.tale-shell {
+  fill: var(--panel-2);
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+.tale-pack g rect {
+  fill: color-mix(in oklab, var(--glow) calc(82% - var(--at) * 9%), var(--panel));
+}
+.tale-pack text {
+  fill: var(--room);
+  font-size: 7px;
+  font-weight: 650;
+}
+.tale-end {
+  stroke: var(--bad);
+  stroke-width: 1.6;
+  stroke-dasharray: 4 2.5;
+}

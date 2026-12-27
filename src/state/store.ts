@@ -1,177 +1,195 @@
 import { create } from 'zustand';
 import { newPhone } from '../design/defaults';
-import type { Company, PhoneDesign } from '../design/types';
-import type { Quality } from '../three/studio';
-import { loadSave, writeSave } from './save';
+import type { PhoneDesign } from '../design/types';
+import { browserDrawer, type Drawer } from './drawer';
+import { Keeper } from './keeper';
+import { findPrivateStore, mayHavePrivateStore } from './privateStore';
+import { ROOT, Shelf } from './shelf';
+import type { GameState, Screen } from './types';
 
-export type Screen =
-  | { name: 'welcome' }
-  | { name: 'home' }
-  | { name: 'design'; id: string }
-  | { name: 'box'; id: string }
-  | { name: 'unbox'; id: string }
-  | { name: 'device'; id: string }
-  | { name: 'compare'; ids: string[] }
-  | { name: 'settings' };
-
-/** One line of the "here is what you did" recap. */
-export interface DiaryEntry {
-  at: number;
-  /** Entries with the same key replace each other while they are recent. */
-  key: string;
-  text: string;
-  designId?: string;
-}
-
-export interface Settings {
-  music: boolean;
-  musicVolume: number;
-  track: string;
-  sounds: boolean;
-  quality: Quality;
-  theme: 'auto' | 'light' | 'dark';
-  units: 'metric' | 'imperial';
-  showSpeed: boolean;
-}
-
-/** What is kept between visits. Bump `version` and migrate in save.ts. */
-export interface SaveData {
-  version: 1;
-  company: Company | null;
-  designs: PhoneDesign[];
-  diary: DiaryEntry[];
-  settings: Settings;
-  lastSeen: number;
-}
-
-export interface GameState extends SaveData {
-  stack: Screen[];
-  past: PhoneDesign[];
-  future: PhoneDesign[];
-  /** When the previous visit ended; the recap covers entries up to then. */
-  previousVisit: number;
-  /** True while the browser refuses to store the game. */
-  saveFailed: boolean;
-
-  go(screen: Screen): void;
-  replace(screen: Screen): void;
-  back(): void;
-  found(company: Company): void;
-  setSettings(s: Partial<Settings>): void;
-  /** Make a new design, open it and return its id. */
-  start(design?: Partial<PhoneDesign>): string;
-  /**
-   * Change a design. Calls with the same `group` within a second share one undo
-   * step, so dragging a slider is undone in one go. `note` goes in the diary.
-   */
-  edit(id: string, change: (d: PhoneDesign) => PhoneDesign, group?: string, note?: string): void;
-  undo(): void;
-  redo(): void;
-  duplicate(id: string): string | null;
-  remove(id: string): void;
-  restore(design: PhoneDesign): void;
-  note(key: string, text: string, designId?: string): void;
-}
-
-export const defaultSettings: Settings = {
-  music: true,
-  musicVolume: 0.6,
-  track: 'auto',
-  sounds: true,
-  quality: 'auto',
-  theme: 'auto',
-  units: 'metric',
-  showSpeed: false,
-};
+export { defaultSettings } from './save';
+export { NAMED_COPIES } from './shelf';
+export type {
+  Clash,
+  Cloud,
+  CopyInfo,
+  DiaryEntry,
+  Game,
+  GameState,
+  Keep,
+  SaveData,
+  SaveNews,
+  Screen,
+  Settings,
+  Side,
+  SlotInfo,
+} from './types';
 
 const HISTORY = 60;
 const DIARY = 80;
-const saved = loadSave();
-let lastGroup = '';
-let lastEdit = 0;
 
-export const useGame = create<GameState>()((set, get) => ({
-  version: 1,
-  company: saved?.company ?? null,
-  designs: saved?.designs ?? [],
-  diary: saved?.diary ?? [],
-  settings: { ...defaultSettings, ...saved?.settings },
-  lastSeen: Date.now(),
-  previousVisit: saved?.lastSeen ?? 0,
-  saveFailed: false,
-  stack: [saved?.company ? { name: 'home' } : { name: 'welcome' }],
-  past: [],
-  future: [],
+/** One running game on top of a drawer. The app has one; tests make several, like tabs. */
+export function openGame(drawer: Drawer) {
+  const keeper = new Keeper(new Shelf(drawer));
+  let lastGroup = '';
+  let lastEdit = 0;
 
-  go: (screen) => set((s) => ({ stack: [...s.stack, screen], ...freshHistory(s.stack, screen) })),
-  replace: (screen) =>
-    set((s) => ({ stack: [...s.stack.slice(0, -1), screen], ...freshHistory(s.stack, screen) })),
-  back: () => set((s) => (s.stack.length > 1 ? { stack: s.stack.slice(0, -1) } : {})),
+  const useGame = create<GameState>()((set, get) => {
+    const find = (id: string) => get().designs.find((d) => d.id === id);
+    const swap = (design: PhoneDesign) =>
+      get().designs.map((d) => (d.id === design.id ? design : d));
 
-  found: (company) => {
-    set({ company, stack: [{ name: 'home' }] });
-    get().note('company', `Founded ${company.name}`);
-  },
-  setSettings: (settings) => set((s) => ({ settings: { ...s.settings, ...settings } })),
-
-  start: (over) => {
-    const design = newPhone(over);
-    set((s) => ({ designs: [design, ...s.designs] }));
-    get().note(`new:${design.id}`, `Started designing ${design.name}`, design.id);
-    get().go({ name: 'design', id: design.id });
-    return design.id;
-  },
-
-  edit: (id, change, group, note) => {
-    const before = get().designs.find((d) => d.id === id);
-    if (!before) return;
-    const after = change(before);
-    if (after === before) return;
-    const now = Date.now();
-    const joined = !!group && group === lastGroup && now - lastEdit < 1000;
-    lastGroup = group ?? '';
-    lastEdit = now;
-    set((s) => ({
-      designs: s.designs.map((d) => (d.id === id ? { ...after, updatedAt: now } : d)),
-      past: joined ? s.past : [...s.past, before].slice(-HISTORY),
-      future: [],
-    }));
-    if (note) get().note(`${id}:${group ?? note}`, note, id);
-  },
-  undo: () => step(set, get, 'past', 'future'),
-  redo: () => step(set, get, 'future', 'past'),
-
-  duplicate: (id) => {
-    const from = get().designs.find((d) => d.id === id);
-    if (!from) return null;
-    const { id: newId, createdAt, updatedAt } = newPhone();
-    const copy = {
-      ...structuredClone(from),
-      id: newId,
-      createdAt,
-      updatedAt,
-      name: `${from.name} copy`,
+    const step = (from: 'past' | 'future', to: 'past' | 'future') => {
+      const s = get();
+      const target = s[from].at(-1);
+      const current = target && find(target.id);
+      if (!current) return;
+      lastGroup = '';
+      set({
+        designs: swap(target),
+        [from]: s[from].slice(0, -1),
+        [to]: [...s[to], current],
+      });
     };
-    set((s) => ({ designs: [copy, ...s.designs] }));
-    get().note(`new:${newId}`, `Made a copy of ${from.name}`, newId);
-    return newId;
-  },
-  remove: (id) => {
-    const d = get().designs.find((x) => x.id === id);
-    set((s) => ({ designs: s.designs.filter((x) => x.id !== id) }));
-    if (d) get().note(`gone:${id}`, `Scrapped ${d.name}`);
-  },
-  restore: (design) =>
-    set((s) => ({ designs: [design, ...s.designs.filter((d) => d.id !== design.id)] })),
 
-  note: (key, text, designId) =>
-    set((s) => ({
-      diary: [
-        { at: Date.now(), key, text, ...(designId ? { designId } : {}) },
-        ...s.diary.filter((e) => e.key !== key),
-      ].slice(0, DIARY),
-    })),
-}));
+    /** Signing off or reopening closes the chapter: undo does not reach across it. */
+    const stage = (id: string, next: PhoneDesign['stage'], text: (name: string) => string) => {
+      const d = find(id);
+      if (!d || d.stage === next) return false;
+      set({
+        designs: swap({ ...d, stage: next, updatedAt: Date.now() }),
+        past: [],
+        future: [],
+      });
+      get().note(`stage:${id}`, text(d.name), id);
+      return true;
+    };
+
+    return {
+      version: 1,
+      lastSeen: Date.now(),
+      saveFailed: false,
+      clash: null,
+      cloud: 'off',
+      ...keeper.begin(),
+
+      go: (screen) =>
+        set((s) => ({ stack: [...s.stack, screen], ...freshHistory(s.stack, screen) })),
+      replace: (screen) =>
+        set((s) => ({
+          stack: [...s.stack.slice(0, -1), screen],
+          ...freshHistory(s.stack, screen),
+        })),
+      back: () => set((s) => (s.stack.length > 1 ? { stack: s.stack.slice(0, -1) } : {})),
+
+      found: (company) => {
+        set({ company, stack: [{ name: 'home' }] });
+        get().note('company', `Founded ${company.name}`);
+        keeper.saveNow();
+      },
+      setCompany: (change) => {
+        const { company } = get();
+        if (!company) return;
+        const next = { ...company, ...change };
+        if (JSON.stringify(next) === JSON.stringify(company)) return;
+        set({ company: next });
+        if (next.name !== company.name)
+          get().note('company:name', `Renamed ${company.name} to ${next.name}`);
+      },
+      setSettings: (settings) => set((s) => ({ settings: { ...s.settings, ...settings } })),
+
+      start: (over) => {
+        const design: PhoneDesign = { ...newPhone(over), stage: 'draft' };
+        set((s) => ({ designs: [design, ...s.designs] }));
+        get().note(`new:${design.id}`, `Started designing ${design.name}`, design.id);
+        get().go({ name: 'design', id: design.id });
+        return design.id;
+      },
+
+      edit: (id, change, group, note) => {
+        const before = find(id);
+        if (!before) return;
+        const changed = change(before);
+        if (changed === before) return;
+        const now = Date.now();
+        const joined = !!group && group === lastGroup && now - lastEdit < 1000;
+        lastGroup = group ?? '';
+        lastEdit = now;
+        set((s) => ({
+          designs: swap({ ...changed, stage: 'draft', updatedAt: now }),
+          past: joined ? s.past : [...s.past, before].slice(-HISTORY),
+          future: [],
+        }));
+        if (before.stage === 'locked')
+          get().note(`stage:${id}`, `Reopened the design of ${before.name}`, id);
+        if (note) get().note(`${id}:${group ?? note}`, note, id);
+      },
+      undo: () => step('past', 'future'),
+      redo: () => step('future', 'past'),
+
+      lock: (id) => {
+        if (stage(id, 'locked', (name) => `Signed off the design of ${name}`))
+          keeper.keepAuto(`Signed off ${find(id)!.name}`);
+      },
+      unlock: (id) => void stage(id, 'draft', (name) => `Reopened the design of ${name}`),
+
+      duplicate: (id) => {
+        const from = find(id);
+        if (!from) return null;
+        const { id: newId, createdAt, updatedAt } = newPhone();
+        const copy: PhoneDesign = {
+          ...structuredClone(from),
+          id: newId,
+          createdAt,
+          updatedAt,
+          stage: 'draft',
+          name: `${from.name} copy`,
+        };
+        set((s) => ({ designs: [copy, ...s.designs] }));
+        get().note(`new:${newId}`, `Made a copy of ${from.name}`, newId);
+        return newId;
+      },
+      remove: (id) => {
+        const d = find(id);
+        if (!d) return;
+        keeper.keepAuto(`Before scrapping ${d.name}`);
+        set((s) => ({
+          designs: s.designs.filter((x) => x.id !== id),
+          past: s.past.filter((x) => x.id !== id),
+          future: s.future.filter((x) => x.id !== id),
+          stack: without(s.stack, id),
+        }));
+        get().note(`gone:${id}`, `Scrapped ${d.name}`);
+      },
+      restore: (design) =>
+        set((s) => ({ designs: [design, ...s.designs.filter((d) => d.id !== design.id)] })),
+
+      note: (key, text, designId) =>
+        set((s) => ({
+          diary: [
+            { at: Date.now(), key, text, ...(designId ? { designId } : {}) },
+            ...s.diary.filter((e) => e.key !== key),
+          ].slice(0, DIARY),
+        })),
+
+      saveNow: () => keeper.saveNow(),
+      openSlot: (slot) => keeper.openSlot(slot),
+      newSlot: () => keeper.newSlot(),
+      copySlot: (slot) => keeper.copySlot(slot),
+      removeSlot: (slot) => keeper.removeSlot(slot),
+      saveOf: (slot) => keeper.saveOf(slot),
+      addGame: (save) => keeper.addGame(save),
+      keepCopy: (name, replaces) => keeper.keepCopy(name, replaces),
+      keepAuto: (why) => keeper.keepAuto(why),
+      restoreCopy: (slot, id) => keeper.restoreCopy(slot, id),
+      removeCopy: (slot, id) => keeper.removeCopy(slot, id),
+      settleClash: (keep) => keeper.settleClash(keep),
+      newsRead: () => set({ saveNews: null }),
+    };
+  });
+  keeper.attach(useGame);
+  return { useGame, keeper };
+}
 
 /** Undo steps belong to one design, so they are dropped when another opens. */
 function freshHistory(stack: Screen[], next: Screen) {
@@ -180,42 +198,37 @@ function freshHistory(stack: Screen[], next: Screen) {
   return same || !('id' in next) ? {} : { past: [], future: [] };
 }
 
-function step(
-  set: (s: Partial<GameState>) => void,
-  get: () => GameState,
-  from: 'past' | 'future',
-  to: 'past' | 'future',
-) {
-  const s = get();
-  const target = s[from].at(-1);
-  if (!target) return;
-  const current = s.designs.find((d) => d.id === target.id);
-  if (!current) return;
-  lastGroup = '';
-  set({
-    designs: s.designs.map((d) => (d.id === target.id ? target : d)),
-    [from]: s[from].slice(0, -1),
-    [to]: [...s[to], current],
+/** The screens that are left once a phone is gone. */
+function without(stack: Screen[], id: string): Screen[] {
+  const left = stack.flatMap((s): Screen[] => {
+    if ('id' in s) return s.id === id ? [] : [s];
+    if (!('ids' in s) || !s.ids.includes(id)) return [s];
+    const ids = s.ids.filter((other) => other !== id);
+    return ids.length ? [{ ...s, ids }] : [];
   });
+  return left.length ? left : [{ name: 'home' }];
 }
 
-/** Autosave: shortly after any change, and when the app is put away. */
-let timer: ReturnType<typeof setTimeout> | undefined;
-const flush = () => {
-  clearTimeout(timer);
-  timer = undefined;
-  const saveFailed = !writeSave(useGame.getState());
-  if (saveFailed !== useGame.getState().saveFailed) useGame.setState({ saveFailed });
-};
-useGame.subscribe((s, p) => {
-  if (
-    s.company === p.company &&
-    s.designs === p.designs &&
-    s.diary === p.diary &&
-    s.settings === p.settings
-  )
-    return;
-  timer ??= setTimeout(flush, 600);
-});
-if (typeof document !== 'undefined')
-  document.addEventListener('visibilitychange', () => document.hidden && flush());
+const { useGame, keeper } = openGame(browserDrawer());
+export { useGame };
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () =>
+    document.hidden ? keeper.hide() : keeper.show(),
+  );
+  // Phones do not always say that a page is hidden before they close it.
+  addEventListener('pagehide', () => keeper.hide());
+  // Another tab saves in several steps, so look once they are all there.
+  let look: ReturnType<typeof setTimeout> | undefined;
+  addEventListener('storage', (e) => {
+    if (e.key === null || e.key.startsWith(ROOT)) look ??= setTimeout(lookAgain, 50);
+  });
+  const lookAgain = () => {
+    look = undefined;
+    keeper.follow();
+  };
+  if (mayHavePrivateStore()) {
+    keeper.status('looking');
+    void findPrivateStore().then((store) => keeper.connect(store));
+  }
+}

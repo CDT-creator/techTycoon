@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Box3, Vector3 } from 'three';
 import { useStudio } from '../../../app/studio';
+import { useAppSize } from '../../../app/turn';
 import type { PhoneDesign } from '../../../design/types';
 import { type BoxSize, boxSize } from '../../../three/box/size';
 import { frame } from '../../../three/box/view';
@@ -41,26 +42,21 @@ const HEADROOM: Partial<Record<BoxSize['style'], number>> = { slim: 0.26, magnet
 export function useRoom(design: PhoneDesign, poster: PosterType | null) {
   const { studio } = useStudio();
   const { style } = design.box;
+  const { width: w, height: h } = useAppSize();
   useEffect(() => {
-    if (!studio) return undefined;
-    const place = () => {
-      const h = innerHeight;
-      if (poster?.wide) {
-        const edge = h * 0.05;
-        studio.setPadding(edge, edge);
-        studio.look(movedRight(posterView(design), innerWidth * 0.23, h - edge * 2));
-      } else if (poster) {
-        studio.setPadding(poster.bottom, 150);
-        studio.look(posterView(design));
-      } else if (h < 500) studio.setPadding(20, 20);
-      else studio.setPadding(h * (HEADROOM[style] ?? 0.17), h * 0.13);
-    };
-    place();
-    addEventListener('resize', place);
-    return () => removeEventListener('resize', place);
+    if (!studio) return;
+    if (poster?.wide) {
+      const edge = h * 0.05;
+      studio.setPadding(edge, edge);
+      studio.look(movedRight(posterView(design), w * 0.23, h - edge * 2));
+    } else if (poster) {
+      studio.setPadding(poster.bottom, 150);
+      studio.look(posterView(design));
+    } else if (h < 500) studio.setPadding(20, 20);
+    else studio.setPadding(h * (HEADROOM[style] ?? 0.17), h * 0.13);
     // The design cannot change on this screen.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [studio, poster, style]);
+  }, [studio, poster, style, w, h]);
   // Leave the set as it was found.
   useEffect(() => () => studio?.setPadding(0, 0), [studio]);
 }

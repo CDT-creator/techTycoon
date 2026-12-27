@@ -1,3 +1,4 @@
+import { point } from '../app/turn';
 import {
   BackSide,
   Box3,
@@ -68,17 +69,36 @@ export function aim(
   };
 }
 
-/** Points the camera, keeping the subject centred between the top and bottom panels. */
+/** Room taken by panels on each side of the picture, in pixels. */
+export interface Padding {
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+}
+const NO_PADDING: Padding = { top: 0, bottom: 0, left: 0, right: 0 };
+
+/** How a place lights the product standing in it. */
+export interface Mood {
+  /** Colour of the key light. */
+  light: string;
+  /** How much of the room shows as a shadow and a pool of light behind the product, 0 to 1. */
+  wall: number;
+}
+const DAYLIGHT: Mood = { light: '#ffffff', wall: 1 };
+
+/** Points the camera, keeping the subject centred between the panels. */
 export function placeCamera(
   cam: PerspectiveCamera,
   view: View,
   size: { w: number; h: number },
-  padding = { top: 0, bottom: 0 },
+  padding: Padding = NO_PADDING,
 ) {
   const { w, h } = size;
   const free = Math.max(80, h - padding.top - padding.bottom);
+  const across = Math.max(80, w - padding.left - padding.right);
   // Fit by the free height, or by width when that is tighter.
-  const d = view.distance * (h / free) * Math.max(1, (free / w) * (view.aspect ?? UPRIGHT));
+  const d = view.distance * (h / free) * Math.max(1, (free / across) * (view.aspect ?? UPRIGHT));
   const { yaw, pitch, x, y } = view;
   const target = new Vector3(x * Math.cos(yaw), y, -x * Math.sin(yaw));
   cam.position.set(
@@ -92,7 +112,14 @@ export function placeCamera(
   // As tight as it can be, so print and seams a hair above the surface never flicker.
   cam.near = Math.max(d * 0.1, d - 45);
   cam.far = d + 90;
-  cam.setViewOffset(w, h, 0, (padding.bottom - padding.top) / 2, w, h);
+  cam.setViewOffset(
+    w,
+    h,
+    (padding.right - padding.left) / 2,
+    (padding.bottom - padding.top) / 2,
+    w,
+    h,
+  );
   cam.updateMatrixWorld();
 }
 
@@ -196,6 +223,10 @@ export class Lighting {
     this.key.position.set(-15, 16, 13).applyAxisAngle(this.key.up, yaw);
   }
 
+  tint(colour: string) {
+    this.key.color.set(colour);
+  }
+
   dispose() {
     this.environment.dispose();
   }
@@ -204,6 +235,8 @@ export class Lighting {
 /** A soft shadow on the backdrop behind the subject, and a faint pool of light around it. */
 class Backdrop {
   readonly mesh: Mesh<PlaneGeometry, ShaderMaterial>;
+  /** How much of the shadow and the pool of light shows. */
+  wall = 1;
   private box = new Box3();
   private uniforms = {
     /** The outline of a box is where three strips cross: direction across each, and half its width. */
@@ -211,6 +244,7 @@ class Backdrop {
     reach: { value: new Vector2() },
     spread: { value: 1 },
     strength: { value: 1 },
+    pool: { value: 1 },
   };
 
   constructor() {
@@ -229,6 +263,7 @@ class Backdrop {
         uniform vec2 reach;
         uniform float spread;
         uniform float strength;
+        uniform float pool;
         float erf(float x) {
           float a = abs(x);
           float t = 1.0 + a * (0.278393 + a * (0.230389 + a * (0.000972 + a * 0.078108)));
@@ -248,11 +283,11 @@ class Backdrop {
           float close = shadow(at - vec2(0.03, -0.07) * spread, 0.13 * spread);
           float shade = strength * (1.0 - (1.0 - 0.32 * wide) * (1.0 - 0.2 * close));
           float far = length(at / (reach + spread * 1.6));
-          float pool = 0.17 * exp(-far * far * 1.5) * (1.0 - smoothstep(1.2, 1.9, far));
+          float glow = 0.17 * pool * exp(-far * far * 1.5) * (1.0 - smoothstep(1.2, 1.9, far));
           // A little noise hides the steps between close shades.
           float grain = (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
-          float light = max(0.0, pool * (1.0 - shade) + grain);
-          gl_FragColor = vec4(vec3(light), clamp(1.0 - (1.0 - pool) * (1.0 - shade) + grain, light, 1.0));
+          float light = max(0.0, glow * (1.0 - shade) + grain);
+          gl_FragColor = vec4(vec3(light), clamp(1.0 - (1.0 - glow) * (1.0 - shade) + grain, light, 1.0));
         }`,
     });
     this.mesh = new Mesh(new PlaneGeometry(1, 1), material);
@@ -289,7 +324,8 @@ class Backdrop {
     const spread = Math.min(3.2, Math.min(w, h) * 0.9 + 0.6);
     this.uniforms.reach.value.set(w, h);
     this.uniforms.spread.value = spread;
-    this.uniforms.strength.value = subject.userData.wallShadow ?? 1;
+    this.uniforms.strength.value = (subject.userData.wallShadow ?? 1) * this.wall;
+    this.uniforms.pool.value = this.wall;
     this.mesh.quaternion.copy(camera.quaternion);
     this.mesh.scale.set((w + spread * 2) * 4, (h + spread * 2) * 4, 1);
     this.mesh.position.copy(middle).addScaledVector(back, -depth - spread * 0.4);
@@ -330,7 +366,7 @@ export class Studio {
   private goal: View = { ...HOME_VIEW };
   /** The last view a screen asked for. A double tap goes back to it. */
   private home: View = { ...HOME_VIEW };
-  private padding = { top: 0, bottom: 0 };
+  private padding = NO_PADDING;
   private size = { w: 1, h: 1 };
   private dirty = true;
   private raf = 0;
@@ -376,9 +412,17 @@ export class Studio {
   }
 
   /** Keep the subject centred in the part of the canvas the panels leave free. */
-  setPadding(top: number, bottom: number) {
-    if (this.padding.top === top && this.padding.bottom === bottom) return;
-    this.padding = { top, bottom };
+  setPadding(top: number, bottom: number, left = 0, right = 0) {
+    const p = this.padding;
+    if (p.top === top && p.bottom === bottom && p.left === left && p.right === right) return;
+    this.padding = { top, bottom, left, right };
+    this.invalidate();
+  }
+
+  /** Light the product as the place it stands in would. Without a mood, the bright photo set. */
+  setMood(mood: Mood = DAYLIGHT) {
+    this.lighting.tint(mood.light);
+    this.backdrop.wall = mood.wall;
     this.invalidate();
   }
 
@@ -514,7 +558,7 @@ export class Studio {
       } catch {
         // The pointer has already gone; dragging still works without capture.
       }
-      this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      this.pointers.set(e.pointerId, point(e));
       this.spin = { yaw: 0, pitch: 0 };
       this.pinch = 0;
       this.invalidate();
@@ -522,9 +566,10 @@ export class Studio {
     on('pointermove', (e) => {
       const p = this.pointers.get(e.pointerId);
       if (!p) return;
-      const dx = e.clientX - p.x;
-      const dy = e.clientY - p.y;
-      this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const at = point(e);
+      const dx = at.x - p.x;
+      const dy = at.y - p.y;
+      this.pointers.set(e.pointerId, point(e));
       if (this.pointers.size === 1) {
         this.goal.yaw -= dx * 0.009;
         this.goal.pitch = clampPitch(this.goal.pitch + dy * 0.007);

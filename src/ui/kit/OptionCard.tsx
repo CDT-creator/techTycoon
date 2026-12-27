@@ -1,6 +1,7 @@
-import { Ban, Check, Lock } from 'lucide-react';
+import { Ban, Check } from 'lucide-react';
 import { createContext, memo, type ReactNode, useContext } from 'react';
 import { money, signed } from './format';
+import { usePeek } from './peek';
 import { cx, Icon, sameProps } from './shared';
 
 /**
@@ -23,8 +24,6 @@ export interface OptionCardProps {
   /** Dollars each. Shown as a difference inside an OptionGrid. */
   cost?: number;
   selected?: boolean;
-  /** Why it cannot be chosen yet, such as "Arrives 2019". */
-  locked?: string;
   /** Why it does not fit this design, such as "Needs an OLED screen". */
   disabled?: string;
   variant?: CardVariant;
@@ -35,8 +34,9 @@ export interface OptionCardProps {
 }
 
 export const OptionCard = memo(function OptionCard(p: OptionCardProps) {
-  const reason = p.locked ?? p.disabled;
-  const { variant = 'tall' } = p;
+  const { variant = 'tall', disabled: reason } = p;
+  const pick = () => !reason && p.onPick(p.id);
+  const { skipClick, ...peek } = usePeek(pick, p.id);
   return (
     <button
       type="button"
@@ -46,7 +46,8 @@ export const OptionCard = memo(function OptionCard(p: OptionCardProps) {
       aria-checked={!!p.selected}
       aria-disabled={reason ? true : undefined}
       tabIndex={p.tabIndex}
-      onClick={() => !reason && p.onPick(p.id)}
+      {...peek}
+      onClick={() => !skipClick?.() && pick()}
     >
       {p.picture && (
         <span className="k-card-pic" data-fill={p.fill || undefined} aria-hidden>
@@ -59,7 +60,7 @@ export const OptionCard = memo(function OptionCard(p: OptionCardProps) {
         {!reason && p.cost !== undefined && <Cost cost={p.cost} selected={p.selected} />}
         {reason && (
           <span className="k-card-reason">
-            <Icon of={p.locked ? Lock : Ban} size={14} />
+            <Icon of={Ban} size={14} />
             <span>{reason}</span>
           </span>
         )}

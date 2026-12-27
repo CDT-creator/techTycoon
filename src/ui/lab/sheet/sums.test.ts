@@ -1,0 +1,114 @@
+import { describe, expect, it } from 'vitest';
+import { starters } from '../../../design/presets';
+import type { PhoneDesign } from '../../../design/types';
+import { backdate } from '../../design/backdate';
+import { figuresOf } from '../../design/figures';
+import { unitsFor } from '../../design/units';
+import { budgetsOf } from './budgets';
+import { newParts } from './newParts';
+import { crowd, fitFor, weighsMost } from './people';
+import { adviceOn, pricingOf } from './price';
+import { storyOf } from './stories';
+import { arrivedBetween, swapsOf } from './swaps';
+import { buyerBy } from '../../../design/buyers';
+
+const units = unitsFor('metric');
+const by = (name: string) => starters.find((d) => d.name === name)!;
+const nightjar = by('Nightjar');
+
+describe('budgets', () => {
+  it('puts the tightest first, and says so when it is broken', () => {
+    for (const d of starters) {
+      const list = budgetsOf(d, units);
+      expect(list.map((b) => b.used)).toEqual(list.map((b) => b.used).sort((a, b) => b - a));
+      expect(list).toHaveLength(4);
+    }
+    const stuffed: PhoneDesign = {
+      ...nightjar,
+      inside: { ...nightjar.inside, battery: 9000 },
+    };
+    const [first] = budgetsOf(stuffed, units);
+    expect(first!.id).toBe('space');
+    expect(first!.used).toBeGreaterThan(1);
+    expect(first!.says).toMatch(/^The parts need .* more than there is\.$/);
+  });
+});
+
+describe('pricing', () => {
+  it('names the range that suits both the margin and the buyers', () => {
+    const { cost, room, sensible, usual } = pricingOf({ ...nightjar, aim: 'everyday' });
+    expect(sensible[0]).toBeCloseTo(cost * 1.7);
+    expect(room![0]).toBe(Math.max(sensible[0], usual[0]));
+    expect(room![1]).toBe(Math.min(sensible[1], usual[1]));
+  });
+  it('says how much has to come out of a phone that is too dear', () => {
+    const d: PhoneDesign = { ...by('Joust'), aim: 'students' };
+    const pricing = pricingOf(d);
+    expect(pricing.verdict).toBe('dear');
+    expect(pricing.room).toBeNull();
+    const less = Number(/Take \$([\d.]+) out/.exec(adviceOn(d, pricing))![1]);
+    expect((pricing.cost - less) * 1.7).toBeCloseTo(pricing.usual[1], 0);
+  });
+  it('sees money left on the table', () => {
+    const d: PhoneDesign = { ...by('Tuppence'), aim: 'creators' };
+    expect(pricingOf(d).verdict).toBe('cheap');
+  });
+});
+
+describe('people', () => {
+  it('writes crowds and wishes the way people say them', () => {
+    expect(crowd(4_815_000)).toBe('4.8 million');
+    expect(crowd(400_000)).toBe('400,000');
+    expect(weighsMost(buyerBy('everyday'))).toBe('Camera, battery and screen');
+  });
+  it('fits a phone to a group, score by score', () => {
+    const { value, lines } = fitFor(nightjar, 'power');
+    expect(lines).toHaveLength(7);
+    expect(value).toBeGreaterThanOrEqual(0);
+    expect(value).toBeLessThanOrEqual(4);
+  });
+});
+
+describe('new parts', () => {
+  it('lists what arrives in the year of the phone', () => {
+    expect(newParts({ ...nightjar, year: 2020 }).map((p) => p.name)).not.toContain('5G');
+    const early: PhoneDesign = {
+      ...nightjar,
+      year: 2020,
+      inside: { ...nightjar.inside, modem: '5g' },
+    };
+    expect(newParts(early)).toContainEqual({ name: '5G', station: 'core' });
+  });
+  it('counts nothing as new when the game begins', () => {
+    expect(newParts(backdate(nightjar, 2007))).toEqual([]);
+  });
+});
+
+describe('swaps', () => {
+  it('names every part that gives way to an older one', () => {
+    const swaps = swapsOf(nightjar, backdate(nightjar, 2010));
+    const labels = swaps.map((s) => s.label);
+    expect(labels).toEqual(expect.arrayContaining(['Chip', 'Memory', 'Battery']));
+    expect(swaps.every((s) => s.from !== s.to)).toBe(true);
+    expect(swapsOf(nightjar, nightjar)).toEqual([]);
+  });
+  it('counts what arrives between two years', () => {
+    expect(arrivedBetween(2012, 2012)).toBe(0);
+    expect(arrivedBetween(2007, 2026)).toBe(
+      arrivedBetween(2007, 2015) + arrivedBetween(2015, 2026),
+    );
+  });
+});
+
+describe('stories', () => {
+  it('adds up to the figure it explains', () => {
+    for (const d of starters) {
+      const total = (id: 'cost' | 'weight' | 'space') =>
+        storyOf(id, d, units).lines.reduce((sum, l) => sum + l.amount, 0);
+      const f = figuresOf(d);
+      expect(total('cost')).toBeCloseTo(f.cost.total, 1);
+      expect(Math.abs(total('weight') - f.weight)).toBeLessThan(1);
+      expect(total('space')).toBeCloseTo(f.space.used, 1);
+    }
+  });
+});

@@ -1,0 +1,133 @@
+import { useMemo } from 'react';
+import { catalog, pick, priceIn } from '../../../design/catalog';
+import type { Amount } from '../../../design/catalog/types';
+import type { DialId } from '../../../design/market';
+import { gigabytes, MemoryPicture } from '../../design/pictures/parts';
+import { measure, money, NotYet } from '../../kit';
+import { Dial } from '../Dial';
+import { Meter } from '../Meter';
+import type { StationProps } from '../station';
+import { whatFits } from './coreSums';
+
+const stopsOf = (list: Amount[], year: number) =>
+  list
+    .filter((a) => a.year <= year)
+    .toSorted((a, b) => a.value - b.value)
+    .map(({ value }) => ({ value, label: gigabytes(value) }));
+const laterOf = (list: Amount[], year: number, what: string) =>
+  list
+    .filter((a) => a.year > year)
+    .map((a) => ({
+      id: `${what}${a.value}`,
+      name: `${gigabytes(a.value)} of ${what}`,
+      year: a.year,
+      blurb: a.blurb,
+    }));
+
+export function MemoryPage(props: StationProps) {
+  const { design, expert } = props;
+  const { year, inside, name } = design;
+  const chip = pick(catalog.chips, inside.chip);
+  const later = useMemo(
+    () => [...laterOf(catalog.ram, year, 'memory'), ...laterOf(catalog.storage, year, 'storage')],
+    [year],
+  );
+  const fits = whatFits(design);
+  const limit = `The ${chip.name} can use ${gigabytes(chip.maxRam)} and no more. Another chip may take more.`;
+  return (
+    <>
+      <Amounts
+        {...props}
+        dial="ram"
+        label="Memory"
+        list={catalog.ram}
+        limit={{ value: chip.maxRam, why: limit }}
+      >
+        {inside.ram === chip.maxRam && ` The ${chip.name} cannot use more.`}
+        {inside.ram < chip.maxRam && ` The ${chip.name} takes up to ${gigabytes(chip.maxRam)}.`}
+      </Amounts>
+      <Amounts {...props} dial="storage" label="Storage" list={catalog.storage}>
+        {' '}
+        Room for <b className="figure">{measure(fits.photos)}</b> photos from its camera, or{' '}
+        <b className="figure">{measure(fits.songs)}</b> songs, or{' '}
+        <b className="figure">{measure(fits.films)}</b> film{fits.films === 1 ? '' : 's'}.
+      </Amounts>
+      {expert && <Prices design={design} />}
+      <NotYet items={later} />
+      <p className="core-note">
+        Neither can be changed once {name} is sold, so people buy for the phone they will have in
+        three years.
+      </p>
+    </>
+  );
+}
+
+interface AmountsProps extends StationProps {
+  dial: Extract<DialId, 'ram' | 'storage'>;
+  label: string;
+  list: Amount[];
+  limit?: { value: number; why: string };
+  children: React.ReactNode;
+}
+
+/** One dial, the slices of silicon it stacks up, and what that much is good for. */
+function Amounts({ design, edit, dial, label, list, limit, children }: AmountsProps) {
+  const value = design.inside[dial];
+  const { blurb } = list.find((a) => a.value === value) ?? {};
+  return (
+    <section className="core-amount">
+      <Dial
+        label={label}
+        dial={dial}
+        design={design}
+        edit={edit}
+        note={`Changed the ${label.toLowerCase()} of ${design.name}`}
+        value={value}
+        stops={stopsOf(list, design.year)}
+        most={limit}
+        format={gigabytes}
+      />
+      <div className="core-stack">
+        <MemoryPicture kind={dial} gb={value} />
+        <p>
+          {blurb}
+          {children}
+        </p>
+      </div>
+    </section>
+  );
+}
+
+/** What each step costs this year. */
+function Prices({ design }: Pick<StationProps, 'design'>) {
+  const { inside, year } = design;
+  const rows = [
+    ['Memory', catalog.ram, inside.ram],
+    ['Storage', catalog.storage, inside.storage],
+  ] as const;
+  return (
+    <>
+      {rows.map(([label, list, value]) => {
+        const sizes = list.filter((a) => a.year <= year).toSorted((a, b) => a.value - b.value);
+        const at = sizes.findIndex((a) => a.value === value);
+        const [here, next] = [sizes[at], sizes[at + 1]];
+        if (!here) return null;
+        const cost = priceIn(here, year);
+        return (
+          <Meter
+            key={label}
+            label={`${label}, price in ${year}`}
+            value={cost}
+            max={priceIn(sizes.at(-1)!, year)}
+            text={money(cost)}
+            note={
+              next
+                ? `${gigabytes(next.value)} costs ${money(priceIn(next, year) - cost)} more. Next year this size is ${money(priceIn(here, year + 1))}.`
+                : `The most there is in ${year}. Next year it is ${money(priceIn(here, year + 1))}.`
+            }
+          />
+        );
+      })}
+    </>
+  );
+}

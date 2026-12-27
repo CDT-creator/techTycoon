@@ -7,14 +7,15 @@ import { blankPhone, LAST_YEAR } from '../home/blank';
 import { Mark } from '../home/LogoPicker';
 import { CompanyEditor } from '../home/settings/CompanyEditor';
 import { MusicSettings } from '../home/settings/MusicSettings';
-import { LookSettings, PictureSettings } from '../home/settings/PictureSettings';
+import { PictureSettings, UnitSettings } from '../home/settings/PictureSettings';
 import { SaveSettings } from '../home/settings/SaveSettings';
 import { useSpeedCheck } from '../home/settings/useSpeedCheck';
 import { version } from '../home/settings/version';
 import { Stage } from '../home/Stage';
 import { useTurntable } from '../home/useTurntable';
 import { Button, IconButton } from '../kit';
-import { useBackdrop, usePhoneModel } from '../usePhone';
+import { useRoom } from '../lab/Backroom';
+import { usePhoneModel } from '../usePhone';
 
 export function SettingsScreen() {
   const company = useGame((s) => s.company);
@@ -34,8 +35,8 @@ function Main({ company, onEdit }: { company: Company | null; onEdit(): void }) 
     [designs],
   );
   const model = usePhoneModel(phone);
-  useTurntable(model, model && model.viewOf('whole'), 0);
-  useBackdrop(phone.backdrop);
+  useTurntable(model, model && model.viewOf('whole'), { turn: 0 });
+  useRoom('garage');
   const { run, live, result } = useSpeedCheck(model);
   const checking = live !== null;
 
@@ -78,11 +79,11 @@ function Main({ company, onEdit }: { company: Company | null; onEdit(): void }) 
             </Button>
           </section>
         )}
-        <MusicSettings />
-        <LookSettings />
         <PictureSettings result={result} onCheck={run} />
+        <MusicSettings />
+        <UnitSettings />
         <SaveSettings />
-        <p className="k-hint">Tech Tycoon {version}. Stage one of five: the studio.</p>
+        <p className="k-hint">Tech Tycoon {version}. Step one of eight: the phone lab.</p>
       </div>
     </Stage>
   );

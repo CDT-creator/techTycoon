@@ -1,0 +1,403 @@
+/* A new phone: the lab's own frame, with the year where the benches would be. */
+.screen > .start {
+  --rail: 0px;
+  --era: clamp(176px, calc(23.5 * var(--vw)), 320px);
+  --dial: clamp(74px, calc(20 * var(--vh)), 104px);
+}
+/* The words stand on the dark side of the door, the dial on its sill. */
+.start::before {
+  width: calc(var(--era) + 90px);
+  opacity: 1;
+}
+.start-bar {
+  position: absolute;
+  top: 3px;
+  left: calc(var(--safe-left) + 4px);
+  display: flex;
+  align-items: center;
+  height: 46px;
+}
+.start-bar h1 {
+  font-size: 17px;
+  font-weight: 650;
+}
+.screen > .start > .start-air {
+  position: absolute;
+  inset: 8px calc(var(--side) + var(--safe-right) + 6px) calc(var(--dial) - 6px)
+    calc(var(--safe-left) + var(--era));
+  pointer-events: none;
+}
+
+/* The year and what it was like */
+.start-era {
+  position: absolute;
+  top: 48px;
+  left: calc(var(--safe-left) + 18px);
+  width: var(--era);
+  pointer-events: none;
+}
+.start-era strong {
+  display: block;
+  margin-left: -0.03em;
+  color: var(--glow);
+  font-size: min(calc(27 * var(--vh)), calc(13 * var(--vw)));
+  font-stretch: 75%;
+  font-weight: 700;
+  line-height: 0.82;
+  letter-spacing: -0.03em;
+}
+.start-era h2 {
+  margin-top: calc(2.4 * var(--vh));
+  font-size: clamp(17px, calc(5 * var(--vh)), 28px);
+  font-weight: 650;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.start-era p {
+  max-width: 30ch;
+  margin-top: 5px;
+  color: color-mix(in srgb, var(--ink), transparent 14%);
+  font-size: clamp(13px, calc(3.6 * var(--vh)), 17px);
+  line-height: 1.36;
+}
+.start-era dl {
+  display: grid;
+  gap: 5px;
+  margin: 12px 0 0;
+}
+.start-era dl > div {
+  display: grid;
+  grid-template-columns: 30px auto;
+  grid-auto-flow: column;
+  align-items: center;
+  justify-content: start;
+  gap: 0 8px;
+  font-size: 12.5px;
+  line-height: 1.15;
+}
+.start-era img {
+  grid-row: span 2;
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.4));
+}
+.start-era dt {
+  grid-row: 2;
+  opacity: 0.78;
+}
+.start-era dd {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 650;
+}
+
+/* The dial: a lit scale that runs under a pointer */
+.start-dial {
+  position: absolute;
+  inset: auto calc(var(--side) + var(--safe-right)) 0 0;
+  height: calc(var(--dial) + var(--safe-bottom));
+  background: linear-gradient(transparent, color-mix(in srgb, var(--room), transparent 12%) 34%);
+}
+.start-dial-strip {
+  display: flex;
+  height: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: 0 calc(50% - 42px) var(--safe-bottom);
+  outline-offset: -4px;
+  mask-image: linear-gradient(90deg, transparent, #000 22% 78%, transparent);
+  cursor: grab;
+}
+.start-dial-strip::-webkit-scrollbar {
+  display: none;
+}
+.start-dial-strip span {
+  position: relative;
+  display: grid;
+  flex: none;
+  align-content: end;
+  justify-items: center;
+  width: 84px;
+  padding-bottom: 27px;
+  /* Four short marks between one year and the next. */
+  background: repeating-linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--ink), transparent 50%) 0 1.5px,
+      transparent 1.5px 16.8px
+    )
+    calc(50% + 0.75px) 100% / 84px 11px no-repeat;
+  scroll-snap-align: center;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* The mark of the year itself is longer. */
+.start-dial-strip span::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 21px;
+  background: color-mix(in srgb, var(--ink), transparent 30%);
+}
+.start-dial-strip b {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.1;
+  opacity: 0.62;
+  transition:
+    opacity 0.2s,
+    transform 0.25s var(--ease);
+}
+.start-dial-strip [data-on] b {
+  opacity: 1;
+  transform: scale(1.34) translateY(-2px);
+}
+.start-dial-strip [data-mark]::after {
+  content: '';
+  position: absolute;
+  bottom: calc(27px + 31px);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--glow);
+}
+.start-dial::after {
+  content: '';
+  position: absolute;
+  bottom: var(--safe-bottom);
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 27px;
+  border-radius: 3px 3px 0 0;
+  background: var(--glow);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--glow), transparent 40%);
+  pointer-events: none;
+}
+
+/* The panel */
+.start-side .lab-side-body {
+  /* Not hidden across: a scroller that only goes one way ignores fingers when the game is drawn turned. */
+  overflow: auto;
+  /* Rows that scroll sideways would otherwise give up their height when it gets full. */
+  grid-auto-rows: max-content;
+  gap: 11px;
+  padding-bottom: 12px;
+}
+.start-side .lab-pages {
+  padding-top: calc(var(--safe-top) + 6px);
+}
+.start-side .lab-pages button {
+  min-height: 40px;
+}
+.start[data-aiming] .lab-side-body {
+  align-content: safe center;
+}
+.start-go {
+  padding: 8px 14px calc(10px + var(--safe-bottom));
+  border-top: 1px solid var(--line);
+}
+.lab .start-go .k-btn {
+  min-height: 50px;
+  background: var(--go, var(--accent));
+}
+.start-go .k-btn span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.start-classes,
+.start-ready {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.start-ready {
+  grid-template-columns: repeat(auto-fill, minmax(82px, 1fr));
+}
+.start-row {
+  gap: 7px;
+  margin: 0 -16px;
+  padding: 0 16px;
+}
+.start-row .k-card {
+  flex: none;
+  width: 104px;
+}
+.start .home-photo {
+  width: 100%;
+  height: 100%;
+}
+.start .k-card-compact .k-card-pic {
+  aspect-ratio: 1.16;
+}
+.start-says {
+  padding-left: 11px;
+  border-left: 3px solid var(--glow);
+  font-size: 13.5px;
+  line-height: 1.36;
+}
+.start-says b {
+  font-size: 15px;
+}
+/* Stays while the finished phones scroll under it. */
+.start-says:has(+ .start-ready) {
+  position: sticky;
+  z-index: 2;
+  top: -13px;
+  margin: -13px -16px 0;
+  padding: 11px 16px 9px 27px;
+  border: 0;
+  background: linear-gradient(var(--glow), var(--glow)) 16px 14px / 3px calc(100% - 26px) no-repeat
+    var(--panel);
+}
+.start-says .figure {
+  color: var(--glow);
+  font-size: 14px;
+}
+.start-news {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.start-news ul {
+  gap: 9px;
+  margin: 0 -16px;
+  padding: 0 16px;
+  list-style: none;
+}
+.start-news li {
+  display: grid;
+  flex: none;
+  align-content: start;
+  width: 104px;
+  font-size: 12.5px;
+  line-height: 1.2;
+}
+.start-news .home-photo {
+  height: 74px;
+  margin-bottom: 5px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--photo);
+}
+.start-news b {
+  font-weight: 600;
+}
+.start-news small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.start-news dl {
+  display: grid;
+  gap: 5px;
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.start-news dl > div {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+}
+.start-news dt {
+  color: var(--muted);
+}
+.start-news dd {
+  margin: 0;
+}
+.start-aged ul {
+  display: grid;
+  gap: 1px;
+  margin: 7px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.start-aged li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+  font-size: 13.5px;
+}
+.start-aged b {
+  flex: none;
+  color: var(--warn);
+}
+
+/* Who it is for */
+.start-aims {
+  display: grid;
+  gap: 5px;
+}
+.lab .start-aims button {
+  display: grid;
+  grid-template-columns: 38px auto 1fr auto;
+  align-items: baseline;
+  gap: 1px 8px;
+  min-height: 51px;
+  padding: 6px 12px 7px 8px;
+  border-radius: 12px;
+  background: var(--panel-2);
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.25;
+  text-align: left;
+}
+.start-aims i {
+  font-style: normal;
+}
+.start-aims b {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 650;
+}
+.start-aims .figure {
+  color: var(--glow);
+  font-size: 15px;
+}
+.start-aims span:last-child {
+  grid-column: 2 / -1;
+}
+.start-aims svg {
+  grid-row: span 2;
+  align-self: center;
+  width: 38px;
+  height: 38px;
+  margin: 0;
+  border-radius: 50%;
+  background: var(--photo);
+}
+.lab .start-aims [aria-checked='true'] {
+  background: var(--panel-3);
+  box-shadow: inset 0 0 0 2.5px var(--glow);
+}
+/* A phone has no room for the words after the figure, and the smallest none for the faces. */
+@container app (max-width: 1000px) {
+  .start-aims i {
+    display: none;
+  }
+}
+@container app (max-width: 800px) {
+  .start-aims svg {
+    display: none;
+  }
+  .start[data-aiming] .lab-side-body {
+    padding-block: 8px;
+  }
+  .start-aims {
+    gap: 4px;
+  }
+  .lab .start-aims button {
+    grid-template-columns: auto 1fr auto;
+    min-height: 47px;
+    padding: 5px 12px 6px;
+  }
+  .start-aims span:last-child {
+    grid-column: 1 / -1;
+  }
+}

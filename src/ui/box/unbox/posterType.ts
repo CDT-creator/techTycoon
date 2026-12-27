@@ -1,4 +1,5 @@
-import { useMemo, useSyncExternalStore } from 'react';
+import { useMemo } from 'react';
+import { useAppSize } from '../../../app/turn';
 import { FONT } from '../../../three/logo';
 import { posterLines } from './captions';
 
@@ -15,10 +16,6 @@ export interface PosterType {
 
 const LEADING = 0.9;
 const SIDE = 20;
-const watch = (fn: () => void) => {
-  addEventListener('resize', fn);
-  return () => removeEventListener('resize', fn);
-};
 
 /** Width of the widest line, as a share of the height of the letters. */
 function reachOf(lines: string[]): number {
@@ -33,15 +30,14 @@ function reachOf(lines: string[]): number {
  * an upright screen it stands over the phone, on a wide one beside it.
  */
 export function usePosterType(name: string): PosterType {
-  const room = useSyncExternalStore(watch, () => `${innerWidth} ${innerHeight}`);
+  const { width: w, height: h } = useAppSize();
   return useMemo(() => {
-    const [w, h] = room.split(' ').map(Number) as [number, number];
     const wide = w >= h;
     const lines = posterLines(name);
     const across = wide ? w * 0.52 - SIDE : w - SIDE * 2;
-    const size = Math.min(across / reachOf(lines), (h * (wide ? 0.56 : 0.3)) / lines.length);
+    const size = Math.min(across / reachOf(lines), (h * (wide ? 0.5 : 0.3)) / lines.length);
     const top = Math.max(wide ? 12 : 24, h * 0.035);
     const overlap = lines.length > 1 ? 0.3 : 0;
     return { lines, size, top, wide, bottom: top + size * (LEADING * lines.length - overlap) };
-  }, [name, room]);
+  }, [name, w, h]);
 }

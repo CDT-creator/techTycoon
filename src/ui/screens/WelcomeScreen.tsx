@@ -55,11 +55,9 @@ export function WelcomeScreen() {
   const model = useCompanyPhone(company);
   // The whole phone first. The camera moves in once it has turned round.
   const [close, setClose] = useState(false);
-  const rested = useTurntable(
-    model,
-    model && (close ? lookAt(model) : model.viewOf('back')),
-    Math.PI,
-  );
+  const rested = useTurntable(model, model && (close ? lookAt(model) : model.viewOf('back')), {
+    turn: Math.PI,
+  });
   useEffect(() => {
     if (rested) setClose(true);
   }, [rested]);

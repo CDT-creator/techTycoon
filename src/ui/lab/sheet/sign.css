@@ -1,0 +1,107 @@
+/* A slip of paper on a dark desk: the one bright thing in the lab. */
+.sign-paper {
+  --paper: var(--ink);
+  --pen: var(--room);
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 11px 16px 9px;
+  border-radius: 4px;
+  background: linear-gradient(170deg, var(--paper), color-mix(in srgb, var(--paper), #000 7%));
+  color: var(--pen);
+  box-shadow: var(--shadow);
+}
+.sign-paper p {
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+.sign-line {
+  position: relative;
+  height: clamp(74px, calc(25 * var(--vh)), 150px);
+  border-bottom: 1.5px solid color-mix(in srgb, var(--pen), transparent 45%);
+}
+/* A cross marks the place, as it always has. */
+.sign-line::before {
+  content: '\00d7';
+  position: absolute;
+  bottom: 1px;
+  left: 1px;
+  font-size: 19px;
+  line-height: 1;
+  opacity: 0.6;
+}
+.sign-line svg {
+  position: absolute;
+  fill: none;
+  stroke: var(--pen);
+  stroke-linecap: round;
+}
+/* Ink may run over the line and off the slip, as it does on paper. */
+.sign-pad {
+  inset: -26px -16px -26px;
+  width: calc(100% + 32px);
+  height: calc(100% + 52px);
+  touch-action: none;
+  cursor: crosshair;
+}
+.sign-ink {
+  inset: 0 16% -9px 24px;
+  width: calc(84% - 24px);
+  height: calc(100% + 9px);
+}
+.sign-hint {
+  position: absolute;
+  bottom: 7px;
+  left: 24px;
+  font-size: 14px;
+  opacity: 0.62;
+  pointer-events: none;
+}
+.sign-paper footer {
+  margin-top: 5px;
+  font-size: 12px;
+  opacity: 0.72;
+}
+.sign-seal {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  /* Wax never runs quite round. */
+  border-radius: 47% 53% 51% 49% / 52% 48% 53% 47%;
+  background: radial-gradient(
+    circle at 50% 50%,
+    var(--accent) 0 61%,
+    color-mix(in srgb, var(--accent), #000 26%) 64%,
+    color-mix(in srgb, var(--accent), #fff 16%) 70%,
+    var(--accent) 78%
+  );
+  color: color-mix(in srgb, var(--accent), var(--on-accent) 62%);
+  box-shadow:
+    0 2px 4px rgb(0 0 0 / 0.4),
+    inset 1px 1px 2px rgb(255 255 255 / 0.35),
+    inset -1px -2px 3px rgb(0 0 0 / 0.28);
+  transform: rotate(-11deg);
+  animation: seal 0.42s var(--ease);
+}
+.sign-seal svg {
+  fill: currentColor;
+}
+@keyframes seal {
+  from {
+    opacity: 0;
+    transform: rotate(9deg) scale(2.1);
+  }
+}
+.sign-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.sign-keys .k-btn {
+  flex: 1 1 auto;
+  padding-inline: 14px;
+}

@@ -42,7 +42,9 @@ describe('box figures', () => {
     const more = phone({ contents: ['cable', 'charger'] });
     const cost = (x: PhoneDesign) => boxFacts(x, figures(x)).cost;
     expect(cost(d)).toBeGreaterThan(1);
-    expect(cost(more) - cost(d)).toBeCloseTo(3, 5);
+    // The charger itself, and the deeper box it needs on the lorry.
+    expect(cost(more) - cost(d)).toBeGreaterThan(2);
+    expect(cost(more) - cost(d)).toBeLessThan(3);
   });
 
   it('gives more room and fewer boxes to a pallet as the slider goes up', () => {

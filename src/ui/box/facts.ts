@@ -46,7 +46,7 @@ export function boxFacts(d: PhoneDesign, figures: Pick<Figures, 'cost' | 'weight
   const { contents } = d.box;
   const things = contents.reduce((sum, id) => sum + pick(catalog.boxItems, id).weight, 0);
   return {
-    cost: figures.cost.lines.find((l) => l.label === 'Box and contents')?.amount ?? 0,
+    cost: figures.cost.lines.find((l) => l.label === 'Box, charger and manual')?.amount ?? 0,
     weight: figures.weight + things + boxWeight(d, size),
     size: { w: size.w, h: size.h, d: size.d },
     count: contents.length,

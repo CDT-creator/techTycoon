@@ -1,0 +1,532 @@
+/* The pre-flight sheet: wider than a bench, because it is read more than it is turned. */
+.screen > .lab[data-place='sheet'] {
+  --side: clamp(340px, calc(48 * var(--vw)), 620px);
+}
+/* The stage counts this column as taken, so the phone stands clear of the figures. */
+.lab[data-place='sheet'] .lab-readouts {
+  width: 204px;
+  padding-right: 82px;
+}
+/* The lab strips its buttons bare. These keep their looks. */
+.flight .k-btn-primary {
+  background: var(--accent);
+}
+.flight .k-btn-quiet {
+  background: var(--panel-3);
+}
+.flight .k-btn-primary:disabled {
+  background: var(--panel-2);
+}
+.flight .lab-side-top .k-btn {
+  min-height: 34px;
+}
+.flight :is(.flight-signed, .flight-stops) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 11px;
+  border: 0;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--good), transparent 84%);
+  color: var(--good);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.flight .flight-stops {
+  background: color-mix(in srgb, var(--bad), transparent 82%);
+  color: var(--bad);
+}
+.flight-page {
+  position: relative;
+  gap: 0;
+}
+.flight-part {
+  display: grid;
+  gap: 13px;
+  padding-bottom: 22px;
+}
+.flight-part + .flight-part {
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.flight-page h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+}
+.flight-page button {
+  border: 0;
+  cursor: pointer;
+}
+.flight-page small {
+  font-size: 12px;
+}
+.flight-page ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.flight-says {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.flight-says header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.flight-note {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.flight-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  padding: 3px 0;
+  background: none;
+  color: var(--glow);
+  font-size: 13.5px;
+  font-weight: 550;
+}
+/* Small words, full-sized targets. */
+.flight-link::before {
+  content: '';
+  position: absolute;
+  inset: -8px -6px;
+}
+
+/* Seven scores against seven wishes */
+.flight-buyers {
+  display: grid;
+  grid-template-columns: clamp(86px, 24%, 130px) minmax(0, 1fr);
+  gap: 14px;
+}
+.flight-who {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  padding: 0;
+  background: none;
+  text-align: left;
+}
+.flight-who > span {
+  display: grid;
+  align-items: end;
+  height: 86px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--photo);
+}
+.flight-who .aim-face {
+  width: 100%;
+  max-width: none;
+  height: 84px;
+  margin: 0;
+}
+.flight-who b {
+  margin-top: 3px;
+  font-size: 27px;
+  font-weight: 650;
+  line-height: 1;
+}
+.flight-who b small {
+  font-size: 14px;
+}
+.flight-who > small {
+  color: var(--muted);
+  line-height: 1.3;
+}
+.flight-score {
+  display: grid;
+  grid-template-columns: 52px 28px minmax(0, 1fr) 24px;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 25px;
+  padding: 0;
+  background: none;
+  font-size: 13.5px;
+  text-align: left;
+}
+.flight-score small {
+  color: var(--muted);
+  text-align: right;
+}
+.flight-score b {
+  font-size: 16px;
+  text-align: right;
+}
+.flight-score [data-short] {
+  color: var(--bad);
+}
+.flight-track {
+  position: relative;
+  height: 20px;
+}
+.flight-track::before {
+  content: '';
+  position: absolute;
+  inset: calc(50% - 0.5px) 0 auto;
+  height: 1px;
+  background: var(--line);
+}
+.flight-track i {
+  position: absolute;
+  top: calc(50% - var(--thick) / 2);
+  height: var(--thick);
+}
+.flight-track .flight-ours {
+  left: 0;
+  width: var(--ours);
+  border-radius: 3px 0 0 3px;
+}
+.flight-track :is(.flight-short, .flight-spare) {
+  left: var(--from);
+  width: var(--by);
+  border-radius: 0 3px 3px 0;
+}
+.flight-track .flight-want {
+  top: 1px;
+  left: var(--want);
+  height: 18px;
+  margin-left: -1px;
+}
+.flight-ours {
+  background: var(--glow);
+}
+.flight-spare {
+  background: color-mix(in srgb, var(--glow), transparent 52%);
+}
+.flight-short {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--bad) 0 1.5px,
+    color-mix(in srgb, var(--bad), transparent 78%) 1.5px 4px
+  );
+}
+.flight-want {
+  width: 2.5px;
+  border-radius: 1px;
+  background: var(--ink);
+}
+.flight-scores .k-reasons {
+  padding: 2px 0 8px;
+}
+.flight-scores .k-reasons li {
+  grid-template-columns: 1fr 26px;
+  min-height: 0;
+}
+/* The figures say it in this little width. */
+.flight-scores .k-reasons i {
+  display: none;
+}
+.flight-scores .k-reason-text {
+  padding: 4px 0;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.flight-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.flight-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.flight-key i {
+  width: 16px;
+  height: 8px;
+  border-radius: 2px;
+}
+.flight-key .flight-want {
+  width: 2.5px;
+  height: 13px;
+}
+
+/* Budgets */
+.flight-budgets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 11px;
+}
+.flight-page .flight-budgets {
+  margin-top: 5px;
+}
+.flight-budgets li {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.2;
+}
+.flight-budgets i {
+  position: relative;
+  height: 7px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--panel-3);
+}
+.flight-budgets i::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--used);
+  border-radius: 4px;
+  background: var(--muted);
+}
+.flight-budgets b {
+  font-size: 13px;
+  white-space: nowrap;
+}
+.flight-budgets [data-first] {
+  color: var(--ink);
+}
+.flight-budgets [data-first] i::before {
+  background: var(--glow);
+}
+.flight-budgets [data-over] i::before {
+  background: var(--bad);
+}
+.flight-budgets [data-over] b {
+  color: var(--bad);
+}
+
+/* What engineering found */
+.flight-clear {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--good);
+  font-size: 14px;
+  font-weight: 550;
+}
+.flight-level {
+  --tone: var(--glow);
+  display: grid;
+  gap: 7px;
+}
+.flight-level[data-level='stop'] {
+  --tone: var(--bad);
+}
+.flight-level[data-level='warn'] {
+  --tone: var(--warn);
+}
+.flight-level[data-level='tip'] {
+  --tone: var(--muted);
+}
+.flight-level h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.flight-level h3 svg {
+  color: var(--tone);
+}
+.flight-level h3 span {
+  color: var(--muted);
+}
+.flight-level ul {
+  display: grid;
+  gap: 1px;
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+.flight-level li {
+  padding: 9px 12px 10px;
+  background: var(--panel-2);
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+.flight-level strong {
+  font-weight: 600;
+}
+.flight-level p {
+  color: var(--muted);
+}
+.flight-level li > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 7px;
+}
+.flight-level .k-btn {
+  min-height: 34px;
+  font-size: 13.5px;
+}
+.flight-new {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.flight .flight-new button {
+  min-height: 34px;
+  padding: 5px 12px;
+  border-radius: 10px;
+  background: var(--panel-2);
+  font-size: 13.5px;
+}
+
+/* The bill, and the price it leads to */
+.flight-costs {
+  columns: 2;
+  column-gap: 20px;
+}
+.flight-costs li {
+  break-inside: avoid;
+}
+.flight-costs li > * {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 1px 8px;
+  width: 100%;
+  min-height: 33px;
+  padding: 3px 0 6px;
+  background: none;
+  font-size: 13px;
+  line-height: 1.25;
+  text-align: left;
+}
+.flight-costs b {
+  font-size: 14.5px;
+}
+.flight-costs i {
+  grid-column: 1 / -1;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--glow);
+}
+.flight-price {
+  position: relative;
+  display: grid;
+  gap: 7px;
+  margin: 2px 0 18px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--line);
+}
+.flight-room {
+  position: absolute;
+  top: 18px;
+  bottom: 0;
+  left: var(--low);
+  width: calc(var(--high) - var(--low));
+  background: color-mix(in srgb, var(--glow), transparent 84%);
+}
+.flight-range {
+  position: relative;
+}
+.flight-range p {
+  padding-left: var(--low);
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.flight-range[data-late] p {
+  padding: 0 calc(100% - var(--high)) 0 0;
+  text-align: right;
+}
+.flight-range b {
+  color: var(--ink);
+  font-size: 14.5px;
+}
+.flight-range i {
+  display: block;
+  height: 11px;
+  margin: 0 calc(100% - var(--high)) 0 var(--low);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+.flight-range[data-ours] i {
+  background: var(--glow);
+  box-shadow: none;
+}
+.flight-cost-pin {
+  position: absolute;
+  bottom: -17px;
+  display: grid;
+  justify-items: center;
+  width: 0;
+}
+.flight-cost-pin i {
+  width: 2px;
+  height: 9px;
+  background: var(--ink);
+}
+.flight-cost-pin small {
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+/* The specification */
+.flight-spec {
+  columns: 2;
+  column-gap: 20px;
+}
+.flight-spec section {
+  margin-bottom: 16px;
+  break-inside: avoid;
+}
+.flight-spec h3 button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 30px;
+  padding: 0;
+  background: none;
+  font-weight: 650;
+  text-align: left;
+}
+.flight-spec h3 img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+.flight-heads {
+  margin: 1px 0 5px;
+}
+.flight-heads span {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  line-height: 1.22;
+}
+.flight-heads b {
+  color: var(--glow);
+  font-size: 17px;
+  white-space: nowrap;
+}
+.flight-heads small,
+.flight-spec dt {
+  color: var(--muted);
+}
+.flight-spec dl {
+  margin: 0;
+}
+.flight-spec dl div {
+  padding: 4px 0;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 1.3;
+}
+.flight-spec dt {
+  font-size: 12px;
+}
+.flight-spec dd {
+  margin: 0;
+}

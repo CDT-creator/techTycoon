@@ -1,43 +1,49 @@
 /* The look of the interface. Every screen uses these names and no raw colours. */
 :root {
-  color-scheme: light;
-  --panel: #ffffff;
-  --panel-2: #f3f3f4;
-  --panel-3: #e7e7ea;
-  /* The backdrop behind pictures of parts. Black and white parts both have to show on it. */
-  --photo: #eaeaec;
-  --ink: #17181a;
-  --muted: #62646a;
-  --line: #dfdfe3;
+  color-scheme: dark;
+  /* The place the player is in gives its dark side to the controls. Set by useRoom. */
+  --room: #1b211f;
+  --panel: var(--room);
+  --panel-2: color-mix(in oklab, var(--room), #fff 8%);
+  --panel-3: color-mix(in oklab, var(--room), #fff 16%);
+  /* Behind pictures of parts. Black and white parts both have to show on it. */
+  --photo: color-mix(in oklab, var(--room), #fff 24%);
+  --ink: #f7f3ec;
+  --muted: color-mix(in oklab, var(--room), #f7f3ec 68%);
+  --line: color-mix(in oklab, var(--room), #fff 15%);
+  /* A clear colour from the room's own light, for figures and marks. */
+  --glow: #ffc58a;
   /* The player's company colour; --on-accent is black or white to suit. */
   --accent: #f2663c;
   --on-accent: #17181a;
-  /* The accent, kept dark or light enough to see as a line or fill on a panel. */
+  /* The accent, kept light enough to see as a line or fill on a panel. */
   --accent-line: var(--accent);
   --focus: var(--ink);
-  --good: #177a48;
-  --warn: #a35a00;
-  --bad: #c0262d;
-  --on-bad: #ffffff;
-  /* The photo set. Changes with the design. --on-set is black or white to suit. */
-  --set: #f0bfa9;
-  --on-set: #17181a;
-  --radius: 16px;
+  --good: #7fdca4;
+  --warn: #ffc55c;
+  --bad: #ff8d84;
+  --on-bad: #17181a;
+  /* Behind the product where there is no room. --on-set is black or white to suit. */
+  --set: #1b211f;
+  --on-set: #f7f3ec;
+  --radius: 14px;
   --radius-s: 10px;
   /* Slider thumbs, switch knobs and moving markers. */
-  --knob: #ffffff;
+  --knob: #fbf8f2;
   --shadow-knob:
-    0 0 0 1px rgb(0 0 0 / 0.08), 0 1px 1px rgb(0 0 0 / 0.1), 0 3px 8px rgb(0 0 0 / 0.16);
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 8px 28px rgb(0 0 0 / 0.1);
+    0 0 0 1px rgb(0 0 0 / 0.12), 0 1px 1px rgb(0 0 0 / 0.2), 0 3px 8px rgb(0 0 0 / 0.35);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 10px 34px rgb(0 0 0 / 0.42);
   /* The lower lip of a button, like a key. */
-  --shadow-key: inset 0 -2px 0 rgb(0 0 0 / 0.1);
-  --shadow-marker: 0 0 0 1px rgb(0 0 0 / 0.06), 0 1px 4px rgb(0 0 0 / 0.14);
+  --shadow-key: inset 0 -2px 0 rgb(0 0 0 / 0.18);
+  --shadow-marker: 0 0 0 1px rgb(0 0 0 / 0.1), 0 1px 4px rgb(0 0 0 / 0.3);
   /* A hairline round samples of colour, so they show on any panel. */
-  --outline: inset 0 0 0 1px rgb(127 127 127 / 0.35);
-  --scrim: rgb(0 0 0 / 0.46);
+  --outline: inset 0 0 0 1px rgb(127 127 127 / 0.4);
+  --scrim: rgb(0 0 0 / 0.58);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
   --font: 'Instrument Sans Variable', system-ui, sans-serif;
   --text-s: 13px;
   --text-m: 15px;
@@ -45,29 +51,33 @@
   --text-xl: 20px;
   /* How far toasts stay off the bottom, to clear a Sheet. The Sheet sets it. */
   --toast-lift: 0px;
+  /* One hundredth of the game's own width and height. Set by the frame. */
+  --vw: 1vw;
+  --vh: 1vh;
 }
-:root[data-theme='dark'] {
-  color-scheme: dark;
-  --panel: #1b1b1d;
-  --panel-2: #28282b;
-  --panel-3: #38383c;
-  --photo: #434347;
-  --ink: #f5f5f6;
-  --muted: #a9abb1;
-  --line: #3a3a3e;
-  --good: #58cf90;
-  --warn: #f0b04f;
-  --bad: #ff7b7b;
-  --on-bad: #17181a;
-  --knob: #f5f5f6;
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 28px rgb(0 0 0 / 0.45);
+/* The opening keeps its bright photo set. */
+:root[data-look='bright'] {
+  color-scheme: light;
+  --panel: #ffffff;
+  --panel-2: #f3f3f4;
+  --panel-3: #e7e7ea;
+  --photo: #eaeaec;
+  --ink: #17181a;
+  --muted: #62646a;
+  --line: #dfdfe3;
+  --good: #177a48;
+  --warn: #a35a00;
+  --bad: #c0262d;
+  --on-bad: #ffffff;
+  --knob: #ffffff;
+  --scrim: rgb(0 0 0 / 0.46);
 }
 @supports (color: oklch(from red min(l, 0.5) c h)) {
   :root {
-    --accent-line: oklch(from var(--accent) min(l, 0.72) c h);
+    --accent-line: oklch(from var(--accent) max(l, 0.66) c h);
   }
-  :root[data-theme='dark'] {
-    --accent-line: oklch(from var(--accent) max(l, 0.62) c h);
+  :root[data-look='bright'] {
+    --accent-line: oklch(from var(--accent) min(l, 0.72) c h);
   }
 }
 * {
@@ -110,7 +120,7 @@ button {
   outline-offset: 2px;
 }
 .studio {
-  position: fixed;
+  position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;

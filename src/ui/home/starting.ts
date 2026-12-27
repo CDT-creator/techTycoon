@@ -2,22 +2,31 @@ import { create } from 'zustand';
 import type { PhoneDesign } from '../../design/types';
 import { useGame } from '../../state/store';
 
-/** Whether the hub is showing the choice of how to start a new phone. */
-export const useNewPhone = create<{ open: boolean }>()(() => ({ open: false }));
+/** Where the player is at home. Kept while the game is open, so coming back finds it unchanged. */
+interface HomeState {
+  /** Choosing how a new phone starts, instead of standing in the garage. */
+  choosing: boolean;
+  /** The phone that was put on the bench. Without one it is the last that was worked on. */
+  bench: string | null;
+}
+export const useHome = create<HomeState>()(() => ({ choosing: false, bench: null }));
 
-/** Goes to the hub and offers the ways to start a new phone. Works from any screen. */
+/** Goes home and offers the ways to start a new phone. Works from any screen. */
 export function offerNewPhone() {
-  useNewPhone.setState({ open: true });
+  useHome.setState({ choosing: true });
   if (useGame.getState().stack.at(-1)?.name !== 'home')
     useGame.setState({ stack: [{ name: 'home' }] });
 }
-export const closeNewPhone = () => useNewPhone.setState({ open: false });
+export const closeNewPhone = () => useHome.setState({ choosing: false });
+export const putOnBench = (id: string) => useHome.setState({ bench: id });
 
-/** Starts from a copy of a design, as a phone of its own, and opens the designer. */
+/** Starts from a copy of a design, as a phone of its own, and opens it in the lab. */
 export function startFrom(design: PhoneDesign, name = design.name): string {
   const { id: _id, createdAt: _made, updatedAt: _changed, ...copy } = structuredClone(design);
   closeNewPhone();
-  return useGame.getState().start({ ...copy, name: freeName(name) });
+  const id = useGame.getState().start({ ...copy, name: freeName(name) });
+  putOnBench(id);
+  return id;
 }
 
 /** "Nightjar", then "Nightjar 2", so two phones on the shelf are never confused. */
@@ -37,4 +46,10 @@ export function modelName(designs = useGame.getState().designs): string {
     const name = `Model ${NUMBERS[n] ?? n + 1}`;
     if (!taken.has(name)) return name;
   }
+}
+
+/** What a phone made after another is called: "Model Two" after "Model One", "Nightjar 2" after "Nightjar". */
+export function sequelName(name: string, designs = useGame.getState().designs): string {
+  if (NUMBERS.some((n) => name === `Model ${n}`)) return modelName(designs);
+  return freeName(name.replace(/ \d+$/, ''), designs);
 }

@@ -3,6 +3,7 @@ import type { Amount, Lens } from '../../../design/catalog/types';
 import { limits, type Typical, typical } from '../../../design/engineering';
 import type { CameraArrangement, CameraHousing, PhoneDesign } from '../../../design/types';
 import type { Dice } from './dice';
+import type { Taste } from './taste';
 
 /** Good parts of the year: the insides, the screen and the camera. */
 
@@ -21,18 +22,30 @@ const near = (list: readonly Amount[], amount: number, year: number, most = Infi
 };
 const step = (n: number, by: number) => Math.round(n / by) * by;
 
-export function freshInside(d: PhoneDesign, year: number, dice: Dice): PhoneDesign['inside'] {
+/** From plain to fine, by one figure. */
+const ranked = <T>(list: readonly T[], figure: (item: T) => number) =>
+  [...list].sort((a, b) => figure(a) - figure(b));
+
+export function freshInside(
+  d: PhoneDesign,
+  year: number,
+  dice: Dice,
+  taste: Taste,
+): PhoneDesign['inside'] {
   const usual = typical(year);
-  const chip = dice.one(fresh(catalog.chips, year, 1));
+  const chip = dice.leaning(
+    ranked(fresh(catalog.chips, year, 1), (c) => c.single),
+    taste.chip,
+  );
   const modem = dice.one(fresh(catalog.modems, year, 2));
   const { min, max } = limits.battery;
   return {
     ...d.inside,
     chip: chip.id,
-    ram: near(catalog.ram, usual.ram * dice.between(0.9, 1.7), year, chip.maxRam),
-    storage: near(catalog.storage, usual.storage * dice.between(0.8, 2.2), year),
-    battery: Math.min(max, Math.max(min, step(usual.battery * dice.between(0.92, 1.15), 50))),
-    charge: near(catalog.charge, usual.charge * dice.between(0.8, 1.6), year),
+    ram: near(catalog.ram, usual.ram * dice.between(...taste.room), year, chip.maxRam),
+    storage: near(catalog.storage, usual.storage * dice.between(...taste.room), year),
+    battery: Math.min(max, Math.max(min, step(usual.battery * dice.between(...taste.battery), 50))),
+    charge: near(catalog.charge, usual.charge * dice.between(...taste.charge), year),
     cooling: dice.one(fresh(catalog.coolings, year, 6)).id,
     modem: modem.generation >= Math.floor(usual.generation) ? modem.id : newest(year).id,
   };
@@ -40,12 +53,18 @@ export function freshInside(d: PhoneDesign, year: number, dice: Dice): PhoneDesi
 const newest = (year: number) =>
   fresh(catalog.modems, year, 30).reduce((a, b) => (b.generation > a.generation ? b : a));
 
-export function freshScreen(d: PhoneDesign, year: number, dice: Dice): PhoneDesign['display'] {
+export function freshScreen(
+  d: PhoneDesign,
+  year: number,
+  dice: Dice,
+  taste: Taste,
+): PhoneDesign['display'] {
   const usual = typical(year);
   const inUse = pick(catalog.panels, d.display.panel);
   // A bent or see-through screen needs another that can do the same.
   const panels = fresh(catalog.panels, year, 3).filter((p) => p.flexible || !inUse.flexible);
-  const panel = panels.length ? dice.one(panels) : inUse;
+  const fine = ranked(panels, (p) => p.contrast + p.colour);
+  const panel = panels.length ? dice.leaning(fine, taste.screen) : inUse;
   const wanted = usual.ppi * (d.body.width / 25.4);
   const sharp = catalog.resolutions
     .filter((r) => r.year <= year)
@@ -71,9 +90,9 @@ const lensesOf = (year: number, types: Lens['type'][], usual: Typical) =>
   ).filter((l) => l.type !== 'wide' || l.quality >= usual.best.wide * 0.45);
 
 /** Main lens first. More of them as the years go by. */
-function chooseLenses(year: number, dice: Dice): string[] {
+function chooseLenses(year: number, dice: Dice, taste: Taste): string[] {
   const usual = typical(year);
-  const mains = lensesOf(year, ['wide'], usual);
+  const mains = ranked(lensesOf(year, ['wide'], usual), (l) => l.quality);
   const count =
     year < 2016
       ? 1
@@ -87,10 +106,13 @@ function chooseLenses(year: number, dice: Dice): string[] {
             [2, 4],
             [3, 4],
           ]);
-  const main = dice.one(mains.length ? mains : fresh(catalog.lenses, year, 2)).id;
+  const main = dice.leaning(mains.length ? mains : fresh(catalog.lenses, year, 2), taste.camera).id;
   const others: Lens['type'][][] = [['ultrawide'], ['tele', 'periscope']];
   if (year < 2019 && dice.often(0.5)) others.reverse();
-  const rest = others.slice(0, count - 1).map((types) => dice.one(lensesOf(year, types, usual)).id);
+  const rest = others.slice(0, count - 1).map((types) => {
+    const list = ranked(lensesOf(year, types, usual), (l) => l.quality);
+    return dice.leaning(list, taste.camera).id;
+  });
   return [main, ...rest];
 }
 
@@ -114,8 +136,13 @@ const LAYOUTS: Record<number, Layout[]> = {
   ],
 };
 
-export function freshCamera(d: PhoneDesign, year: number, dice: Dice): PhoneDesign['camera'] {
-  const lenses = chooseLenses(year, dice);
+export function freshCamera(
+  d: PhoneDesign,
+  year: number,
+  dice: Dice,
+  taste: Taste,
+): PhoneDesign['camera'] {
+  const lenses = chooseLenses(year, dice, taste);
   const [arrangement, housing, place] = dice.one(
     LAYOUTS[lenses.length]!.filter(([, , , since]) => since <= year),
   );

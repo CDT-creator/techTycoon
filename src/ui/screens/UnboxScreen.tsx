@@ -1,6 +1,4 @@
 import { ArrowLeft } from 'lucide-react';
-import { useEffect, useRef } from 'react';
-import { useStudio } from '../../app/studio';
 import { sound } from '../../audio';
 import type { PhoneDesign } from '../../design/types';
 import { useGame } from '../../state/store';
@@ -11,7 +9,7 @@ import { useRoom } from '../box/unbox/useRoom';
 import { useShow } from '../box/unbox/useShow';
 import '../box/unbox/unbox.css';
 import { Button, IconButton } from '../kit';
-import { useBackdrop } from '../usePhone';
+import { useBackdrop, useTap } from '../usePhone';
 
 export function UnboxScreen({ id }: { id: string }) {
   const design = useGame((s) => s.designs.find((d) => d.id === id));
@@ -36,7 +34,7 @@ function Unboxing({ design }: { design: PhoneDesign }) {
     useGame.getState().note(`unbox:${id}`, `Unboxed ${design.name}`, id);
     play();
   };
-  useTap(stage === null && ready ? start : null);
+  useTap(null, stage === null && ready ? start : null);
 
   const caption = stage && captionOf(stage, design);
   return (
@@ -83,30 +81,4 @@ function Unboxing({ design }: { design: PhoneDesign }) {
 function finish(id: string) {
   sound('success');
   useGame.setState({ stack: [{ name: 'home' }, { name: 'device', id }] });
-}
-
-/** A tap anywhere on the scene counts, but turning the box with a finger does not. */
-function useTap(run: (() => void) | null) {
-  const { studio } = useStudio();
-  const latest = useRef(run);
-  useEffect(() => {
-    latest.current = run;
-  });
-  useEffect(() => {
-    if (!studio) return undefined;
-    const canvas = studio.renderer.domElement;
-    let from = { x: 0, y: 0 };
-    const down = (e: PointerEvent) => {
-      from = { x: e.clientX, y: e.clientY };
-    };
-    const up = (e: PointerEvent) => {
-      if (Math.hypot(e.clientX - from.x, e.clientY - from.y) < 8) latest.current?.();
-    };
-    canvas.addEventListener('pointerdown', down);
-    canvas.addEventListener('pointerup', up);
-    return () => {
-      canvas.removeEventListener('pointerdown', down);
-      canvas.removeEventListener('pointerup', up);
-    };
-  }, [studio]);
 }

@@ -1,0 +1,172 @@
+/* The licensed system */
+.selwick {
+  display: grid;
+  grid-template-columns: 46px 1fr auto;
+  align-items: center;
+  gap: 12px;
+}
+.selwick-mark {
+  display: block;
+  width: 46px;
+  border-radius: 11.5px;
+  box-shadow: 0 5px 14px rgb(0 0 0 / 0.35);
+}
+.lab .selwick h3 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 650;
+  line-height: 1.15;
+}
+.selwick p {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.3;
+}
+.selwick > span {
+  color: var(--muted);
+  font-size: 12px;
+  text-align: right;
+}
+.selwick > span b {
+  display: block;
+  color: var(--glow);
+  font-size: 19px;
+  font-weight: 650;
+  line-height: 1.15;
+}
+
+/* Four looks */
+.looks {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 8px 6px 7px;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--panel-2), transparent 25%);
+  list-style: none;
+}
+.looks li {
+  display: grid;
+  justify-items: center;
+  font-size: 12.5px;
+  line-height: 1.25;
+}
+.looks li > svg {
+  height: 100px;
+  margin-bottom: 5px;
+  opacity: 0.62;
+}
+.looks b {
+  font-weight: 550;
+}
+.looks span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.looks [data-now] > svg {
+  opacity: 1;
+  filter: drop-shadow(0 0 9px color-mix(in srgb, var(--glow), transparent 45%));
+}
+.looks [data-now] span {
+  color: var(--glow);
+}
+.looks [data-later] {
+  color: var(--muted);
+}
+.looks [data-later] > svg {
+  opacity: 0.35;
+}
+.software-say {
+  margin-top: -7px;
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+.software-news {
+  padding-left: 11px;
+  border-left: 3px solid var(--glow);
+  line-height: 1.35;
+}
+.software-news small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.software-news b {
+  font-size: 15px;
+}
+.software-news p {
+  color: var(--muted);
+  font-size: 13px;
+}
+.software-note {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.software-later {
+  padding: 0 14px 14px;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+/* The promise, as printed */
+.promise-label {
+  margin: 0;
+  padding: 9px 13px 11px;
+  border-radius: 4px;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 5px 14px rgb(0 0 0 / 0.3);
+  line-height: 1.3;
+}
+.promise-label small {
+  display: block;
+  font-size: 11.5px;
+  opacity: 0.72;
+}
+.promise-label p {
+  font-size: 14px;
+}
+.promise-label .figure {
+  font-size: 18px;
+  font-weight: 700;
+}
+.autumns {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.autumns li {
+  display: grid;
+  justify-items: center;
+  padding: 6px 0 5px;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1.5px var(--panel-3);
+  line-height: 1.15;
+  transition: background-color 0.25s;
+}
+.autumns b {
+  font-size: 18px;
+  font-weight: 650;
+}
+.autumns span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.autumns .autumn-kept {
+  background: var(--glow);
+  box-shadow: none;
+  color: var(--room);
+}
+.autumns .autumn-kept span {
+  color: inherit;
+}
+.autumns .autumn-gone {
+  opacity: 0.4;
+  text-decoration: line-through;
+}

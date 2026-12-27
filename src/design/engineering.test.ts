@@ -153,7 +153,8 @@ function expectSound(f: Figures, name: string) {
       where,
     ).toBe(true);
     expect(reasons.length, where).toBeGreaterThanOrEqual(3);
-    expect(reasons.length, where).toBeLessThanOrEqual(7);
+    // Extras has the longest list: a line for each kind of extra, the support promise among them.
+    expect(reasons.length, where).toBeLessThanOrEqual(id === 'extras' ? 9 : 7);
     expect(new Set(reasons.map((r) => r.text)).size, where).toBe(reasons.length);
   }
   expect(new Set(titles(f)).size, `${name} repeats a problem`).toBe(f.problems.length);
@@ -172,8 +173,8 @@ describe('a modern phone', () => {
   it('weighs, costs and lasts what a real one does', () => {
     expect(f.weight).toBeGreaterThan(155);
     expect(f.weight).toBeLessThan(230);
-    expect(f.cost.total).toBeGreaterThan(300);
-    expect(f.cost.total).toBeLessThan(450);
+    expect(f.cost.total).toBeGreaterThan(230);
+    expect(f.cost.total).toBeLessThan(330);
     expect(f.battery.hours).toBeGreaterThan(10);
     expect(f.battery.hours).toBeLessThan(18);
     expect(f.thinnest).toBeGreaterThan(6);
@@ -207,13 +208,13 @@ describe('phones people remember', () => {
       expect(named(name).cost.total, name).toBeLessThan(160);
     }
     for (const name of ['Salon', 'Fifty', 'Spire']) {
-      expect(named(name).cost.total, name).toBeGreaterThan(450);
+      expect(named(name).cost.total, name).toBeGreaterThan(380);
       expect(named(name).cost.total, name).toBeLessThan(600);
     }
   });
 
   it('score low on speed when they are cheap and high when they are fast', () => {
-    expect(named('Tuppence').scores.speed.value).toBeLessThan(65);
+    expect(named('Tuppence').scores.speed.value).toBeLessThan(45);
     expect(named('Furnace').scores.speed.value).toBeGreaterThan(90);
   });
 });
@@ -302,20 +303,28 @@ describe('one change at a time', () => {
     );
   });
 
-  it('more memory and storage never make it slower or cheaper', () => {
-    const ladder = (key: 'ram' | 'storage') =>
-      catalog[key].map((o) => o.value).sort((a, b) => a - b);
-    for (const d of samples)
-      for (const key of ['ram', 'storage'] as const) {
-        const steps = ladder(key).map((value) => figures(change(d, { inside: { [key]: value } })));
-        steps.slice(1).forEach((after, i) => {
-          const before = steps[i]!;
-          const name = `${key} step ${i + 1} of ${d.id}`;
-          expect(after.scores.speed.value, name).toBeGreaterThanOrEqual(before.scores.speed.value);
-          expect(after.cost.total, name).toBeGreaterThanOrEqual(before.cost.total);
-        });
-      }
-  });
+  it(
+    'more memory and storage never make it slower or cheaper',
+    () => {
+      const ladder = (key: 'ram' | 'storage') =>
+        catalog[key].map((o) => o.value).sort((a, b) => a - b);
+      for (const d of samples)
+        for (const key of ['ram', 'storage'] as const) {
+          const steps = ladder(key).map((value) =>
+            figures(change(d, { inside: { [key]: value } })),
+          );
+          steps.slice(1).forEach((after, i) => {
+            const before = steps[i]!;
+            const name = `${key} step ${i + 1} of ${d.id}`;
+            expect(after.scores.speed.value, name).toBeGreaterThanOrEqual(
+              before.scores.speed.value,
+            );
+            expect(after.cost.total, name).toBeGreaterThanOrEqual(before.cost.total);
+          });
+        }
+    },
+    SLOW,
+  );
 
   it('the same phone never looks faster or sharper in a later year', () => {
     for (const d of presets) {

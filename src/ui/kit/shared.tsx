@@ -8,6 +8,7 @@ import {
   useLayoutEffect,
   useRef,
 } from 'react';
+import { boxOf } from '../../app/turn';
 import { nextInGroup } from './group';
 
 export const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(' ');
@@ -59,7 +60,7 @@ export function groupKeys(e: KeyboardEvent<HTMLElement>, press = true) {
   const from = items.indexOf(document.activeElement as HTMLElement);
   if (from < 0) return;
   const to = nextInGroup(
-    items.map((i) => i.getBoundingClientRect()),
+    items.map((i) => boxOf(i)),
     from,
     e.key,
   );
@@ -105,8 +106,8 @@ export function reveal(item: HTMLElement) {
     panel = panel.parentElement;
   }
   if (!panel) return;
-  const box = panel.getBoundingClientRect();
-  const at = item.getBoundingClientRect();
+  const box = boxOf(panel);
+  const at = boxOf(item);
   if (at.top >= box.top && at.bottom <= box.top + panel.clientHeight) return;
   panel.scrollTop += at.top - box.top - (panel.clientHeight - at.height) / 2;
 }

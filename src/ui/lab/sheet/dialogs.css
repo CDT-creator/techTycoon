@@ -1,0 +1,286 @@
+/* The dialogs of the lab, laid out for a screen that is wider than it is tall. */
+.k-dialog-back:has(.about, .menu-tiles, .shelf) {
+  grid-template-rows: minmax(0, 1fr);
+  padding: calc(6px + var(--safe-top)) calc(12px + var(--safe-right)) calc(6px + var(--safe-bottom))
+    calc(12px + var(--safe-left));
+}
+.k-dialog:has(.about, .menu-tiles) {
+  max-width: 800px;
+}
+.k-dialog:has(.shelf) {
+  max-width: 1080px;
+}
+.k-dialog:has(.about, .menu-tiles, .shelf) header {
+  align-items: center;
+  padding: 0 8px 0 18px;
+}
+.k-dialog:has(.about, .menu-tiles, .shelf) h2 {
+  padding: 0;
+}
+.k-dialog:has(.about, .menu-tiles, .shelf) .k-dialog-body {
+  padding: 2px 18px 14px;
+}
+.k-dialog:has(.about) footer {
+  justify-content: flex-end;
+  padding: 0 18px 12px;
+}
+.k-dialog:has(.about) footer > * {
+  flex: 0 1 auto;
+  min-width: 128px;
+}
+
+:is(.about-photo, .menu-picture, .shelf-photo) img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Name and year */
+.about {
+  display: grid;
+  grid-template: auto auto 1fr / clamp(120px, 23%, 190px) minmax(0, 1fr);
+  gap: 8px 18px;
+}
+.about-photo {
+  position: relative;
+  grid-row: 1 / -1;
+  align-self: start;
+  display: grid;
+  height: clamp(200px, calc(56 * var(--vh)), 300px);
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: radial-gradient(circle at 50% 42%, var(--photo), var(--panel-2) 78%);
+}
+.about-photo .home-photo {
+  position: absolute;
+  inset: 8px 8px 34px;
+}
+.about-photo b {
+  align-self: end;
+  padding: 0 0 6px;
+  font-size: 25px;
+  line-height: 1;
+  text-align: center;
+}
+.about-names {
+  display: grid;
+  grid-template-columns: 1fr 1.45fr;
+  align-items: start;
+  gap: 14px;
+}
+.about-year {
+  --side: 0px;
+  --dial: 66px;
+  position: relative;
+  height: 66px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--panel-2);
+}
+.about-year .start-dial {
+  background: none;
+}
+.about-change {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  min-height: 82px;
+  font-size: 13.5px;
+  line-height: 1.38;
+}
+.about-swaps {
+  columns: 2;
+  column-gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.about-swaps li {
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.about-swaps small {
+  margin-right: 5px;
+  font-size: 12px;
+}
+.about-swaps :is(s, small) {
+  color: var(--muted);
+}
+.about-swaps svg {
+  margin: 0 5px -2px;
+  color: var(--glow);
+}
+
+/* What can be done to a whole phone */
+.menu-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.menu-tiles button {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: 5px;
+  padding: 0 12px 13px;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--panel-2);
+  text-align: left;
+  cursor: pointer;
+}
+.menu-tiles button > b {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 15px;
+  line-height: 1.2;
+}
+.menu-tiles b svg {
+  flex: none;
+  color: var(--glow);
+}
+.menu-tiles small {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.35;
+}
+.menu-picture {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: clamp(112px, calc(36 * var(--vh)), 210px);
+  margin: 0 -12px 6px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 30%, var(--photo), var(--panel-3) 90%);
+}
+.menu-picture > span {
+  position: absolute;
+  inset: 0;
+}
+.menu-picture .home-photo {
+  position: absolute;
+  top: 9%;
+  left: 50%;
+  width: calc(0.7 * 36 * var(--vh));
+  max-width: 150px;
+  aspect-ratio: 4 / 5;
+  transform: translateX(-50%) var(--pose, none);
+  transition: transform 0.35s var(--ease);
+}
+.menu-fan .home-photo:nth-child(1) {
+  --pose: translateX(-34%) rotate(-13deg) scale(0.92);
+}
+.menu-fan .home-photo:nth-child(3) {
+  --pose: translateX(34%) rotate(13deg) scale(0.92);
+}
+.menu-fan .home-photo:nth-child(2) {
+  z-index: 1;
+}
+.menu-pair .home-photo:nth-child(1) {
+  --pose: translate(-24%, -4%) scale(0.9);
+  opacity: 0.6;
+}
+.menu-pair .home-photo:nth-child(2) {
+  --pose: translate(17%, 5%);
+}
+.menu-bin .home-photo {
+  --pose: translate(4%, -22%) rotate(22deg) scale(0.92);
+}
+.menu-bin svg {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 46%;
+  fill: color-mix(in oklab, var(--room), #fff 34%);
+}
+.menu-bin .menu-rim {
+  fill: color-mix(in oklab, var(--room), #fff 46%);
+}
+.menu-bin .menu-ribs {
+  fill: none;
+  stroke: color-mix(in oklab, var(--room), #fff 22%);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.menu-dice {
+  width: 74%;
+  fill: var(--room);
+}
+.menu-dice .menu-light {
+  fill: var(--ink);
+}
+.menu-dice .menu-glow {
+  fill: var(--glow);
+}
+.menu-dice .menu-shade {
+  fill: rgb(0 0 0 / 0.28);
+}
+
+/* Ready-made phones */
+.shelf {
+  display: flex;
+  gap: 10px;
+  margin: 0 -18px;
+  padding: 4px 18px;
+  overflow: auto var(--one-way);
+  scrollbar-width: none;
+}
+.shelf button {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  flex: none;
+  gap: 3px;
+  width: clamp(138px, calc(17 * var(--vw)), 176px);
+  padding: 0 11px 10px;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--panel-2);
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+}
+.shelf-photo {
+  position: relative;
+  height: clamp(132px, calc(42 * var(--vh)), 230px);
+  margin: 0 -11px 5px;
+  background: radial-gradient(circle at 50% 34%, var(--photo), var(--panel-3) 88%);
+}
+.shelf-photo .home-photo {
+  height: 100%;
+  padding: 9px 0 7px;
+}
+.shelf-photo .aim-dot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+}
+.shelf-name {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 15px;
+}
+.shelf small {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.shelf-figures {
+  display: flex;
+  justify-content: space-between;
+  color: var(--glow);
+  font-size: 14px;
+}
+.shelf-foot {
+  margin-top: 9px;
+  color: var(--muted);
+  font-size: 12.5px;
+}

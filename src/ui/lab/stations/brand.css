@@ -1,0 +1,335 @@
+/* The brand desk */
+.brand-hint {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+/* Which part the brush is over */
+.parts-room {
+  container-type: inline-size;
+}
+.parts {
+  display: grid;
+  grid-template-columns: 94px 1fr;
+  gap: 12px;
+  align-items: stretch;
+}
+.parts-phone {
+  position: relative;
+  overflow: clip;
+  aspect-ratio: 1 / 1.06;
+  cursor: pointer;
+  mask-image: linear-gradient(#000 78%, transparent);
+}
+.parts-phone > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.parts-frame,
+.parts-keys {
+  stroke: rgb(0 0 0 / 0.3);
+  stroke-width: 0.5;
+}
+.parts-phone[data-part='frame'] .parts-frame,
+.parts-phone[data-part='keys'] .parts-keys {
+  stroke: var(--glow);
+  stroke-width: 2.6;
+}
+.parts-phone:is([data-part='back'], [data-part='second']) .back-paint {
+  outline: 2px solid var(--glow);
+}
+.parts > [role='radiogroup'] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.lab .parts button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 7px;
+  border-radius: 12px;
+  background: var(--panel-2);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: left;
+}
+.lab .parts [aria-checked='true'] {
+  background: var(--panel-3);
+  box-shadow: inset 0 0 0 2px var(--glow);
+}
+.parts i {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  box-shadow: var(--outline);
+}
+.parts small {
+  display: block;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* No room for both names: the one in use stands under this anyway. */
+@container (max-width: 290px) {
+  .parts {
+    grid-template-columns: 84px 1fr;
+  }
+  .lab .parts button {
+    gap: 6px;
+    font-size: 13px;
+  }
+  .parts i {
+    width: 20px;
+    height: 20px;
+  }
+  .parts small {
+    display: none;
+  }
+}
+
+/* A paint shop's card */
+.paints {
+  display: grid;
+  gap: 9px;
+}
+.paints-top {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+}
+.paints-top > span {
+  color: var(--muted);
+}
+.paints-top b {
+  flex: 1;
+  overflow: hidden;
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* With two buttons beside it, the label goes above the name. */
+.paints-top[data-rolled] {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 0 6px;
+  line-height: 1.2;
+}
+.paints-top[data-rolled] button {
+  grid-row: 1 / 3;
+}
+.paints-top[data-rolled] > span {
+  font-size: 11.5px;
+}
+.paints-top[data-rolled] > b {
+  grid-area: 2 / 1;
+}
+.lab .paints-top button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  align-self: center;
+  min-height: 32px;
+  padding: 0 11px;
+  border-radius: 9px;
+  background: var(--panel-2);
+  font-size: 13px;
+  font-weight: 600;
+}
+.paints-suits {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+  gap: 5px;
+}
+/* One row to swipe, where the chart is rolled up. */
+.paints-suits[data-row] {
+  grid-auto-columns: 40px;
+  grid-auto-flow: column;
+  grid-template-columns: none;
+  margin: 0 -16px;
+  padding: 4px 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.lab .paints-suits button {
+  height: 40px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--tile);
+  color: var(--on-tile);
+  box-shadow: var(--outline);
+  transition: transform 0.15s var(--ease);
+}
+.lab .paints-suits [aria-checked='true'] {
+  box-shadow:
+    0 0 0 2px var(--panel),
+    0 0 0 4px var(--glow);
+}
+.paints-suits button:active {
+  transform: scale(0.92);
+}
+.paints-chart {
+  display: grid;
+  grid-template: repeat(var(--rows), 27px) / repeat(var(--columns), 1fr);
+  grid-auto-flow: column;
+  overflow: clip;
+  border-radius: 12px;
+  touch-action: var(--pan-y);
+  cursor: crosshair;
+}
+.paints-chart i {
+  position: relative;
+  background: var(--tile);
+}
+.paints-chart [data-on] {
+  z-index: 1;
+  border-radius: 7px;
+  outline: 3px solid var(--tile);
+  box-shadow:
+    inset 0 0 0 2.5px var(--on-tile),
+    0 2px 8px 3px rgb(0 0 0 / 0.4);
+}
+
+/* A whole phone in one go */
+.ways {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+  gap: 7px;
+}
+.lab .ways button {
+  overflow: hidden;
+  padding: 0;
+  border-radius: 12px;
+  background: var(--panel-2);
+  font-size: 11.5px;
+  font-weight: 550;
+  line-height: 1.2;
+}
+.lab .ways [aria-checked='true'] {
+  box-shadow: 0 0 0 2.5px var(--glow);
+}
+.ways svg {
+  display: block;
+  width: 100%;
+  background: var(--photo);
+}
+.ways span {
+  display: grid;
+  place-items: center;
+  min-height: 32px;
+  padding: 3px 4px;
+}
+
+/* Logo */
+.logo-top {
+  display: grid;
+  grid-template-columns: 34% 1fr;
+  gap: 14px;
+  align-items: start;
+}
+.logo-top > div:last-child {
+  display: grid;
+  gap: 8px;
+}
+.logo-places {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+.lab .logo-places button {
+  min-height: 38px;
+  padding: 0 4px;
+  border-radius: 10px;
+  background: var(--panel-2);
+  font-size: 13px;
+  font-weight: 550;
+}
+.lab .logo-places [aria-checked='true'] {
+  background: var(--panel-3);
+  box-shadow: inset 0 0 0 2px var(--glow);
+}
+/* Keeps its height, so the sliders below stay where the finger is. */
+.logo-says {
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  min-height: 52px;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.logo-says p {
+  color: var(--muted);
+}
+.logo-says[data-faint] p {
+  color: var(--warn);
+}
+.lab .logo-says .k-btn {
+  background: var(--panel-3);
+}
+
+/* Twelve patterns need no sorting. */
+.brand-patterns .k-options-tools,
+.brand-papers .k-options-tools {
+  display: none;
+}
+
+/* Wallpapers are taller than they are wide */
+.lab .brand-papers .k-grid-compact {
+  grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
+}
+.lab .brand-papers .k-card-compact .k-card-pic {
+  aspect-ratio: 0.8;
+}
+
+/* The name */
+.idea {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 8px;
+}
+.lab .idea .k-btn {
+  width: 48px;
+  min-height: 48px;
+  padding: 0;
+  background: var(--panel-2);
+}
+.poster {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 14px 16px 12px;
+  border-radius: var(--radius);
+}
+.poster b {
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.poster p {
+  font-size: 14.5px;
+  line-height: 1.3;
+}
+.poster figcaption {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+}

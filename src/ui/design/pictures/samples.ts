@@ -1,7 +1,7 @@
 import {
   Box3,
+  DirectionalLight,
   Group,
-  Mesh,
   type Object3D,
   PerspectiveCamera,
   Scene,
@@ -9,34 +9,35 @@ import {
   WebGLRenderer,
 } from 'three';
 import { catalog, pick } from '../../../design/catalog';
-import type { Material } from '../../../design/catalog/types';
 import type { Company, Finish, Hex, PhoneDesign } from '../../../design/types';
 import { loadFont } from '../../../three/logo';
 import { buildBack } from '../../../three/phone/back';
 import { buildCameras } from '../../../three/phone/camera';
 import { dispose } from '../../../three/phone/model';
 import { bodyShape } from '../../../three/phone/shape';
-import { slab, solid } from '../../../three/solid';
 import { aim, Lighting, placeCamera, type View } from '../../../three/studio';
-import { dome, grainFlat, grainRound, materialFor, surface } from '../../../three/surface';
+import type { Part } from '../paint';
+import { rimShot, sheetShot } from './samplesPieces';
 
 /**
  * Photographs of materials for the menus: the same surfaces under the same
  * lights as the phone itself. They are taken one at a time on a small renderer
  * of their own, which is let go when it has been idle, and kept for good.
  */
-export type Part = 'frame' | 'back';
-
-interface Shot {
+export interface Shot {
   width: number;
   height: number;
   /** Builds the subject in millimetres. */
   build(): Object3D;
   /** Given the finished subject, in centimetres. */
   view: View | ((subject: Object3D) => View);
+  /** One hard light from low on the left, with the room turned down. */
+  raking?: boolean;
 }
 
 const MM = 0.1;
+/** Drawn this much larger and then shrunk, so that weave and brushing stay calm. */
+const FINER = 2;
 const IDLE_MS = 4000;
 const REMEMBERED = 400;
 const album = new Map<string, Promise<string>>();
@@ -46,11 +47,15 @@ let closing = 0;
 
 function open() {
   const renderer = new WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(1);
+  renderer.setPixelRatio(FINER);
   const scene = new Scene();
+  const rake = new DirectionalLight('#fff3e2', 2.2);
+  rake.position.set(-14, 11, 9);
+  scene.add(rake);
   return {
     renderer,
     scene,
+    rake,
     camera: new PerspectiveCamera(),
     lighting: new Lighting(renderer, scene),
   };
@@ -77,11 +82,13 @@ function shoot(key: string, make: () => Shot): Promise<string> {
   return url;
 }
 
-async function take({ width, height, build, view }: Shot): Promise<string> {
+async function take({ width, height, build, view, raking = false }: Shot): Promise<string> {
   await loadFont();
   clearTimeout(closing);
   set ??= open();
-  const { renderer, scene, camera, lighting } = set;
+  const { renderer, scene, rake, camera, lighting } = set;
+  rake.visible = raking;
+  scene.environmentIntensity = raking ? 0.66 : 1;
   const subject = new Group();
   subject.scale.setScalar(MM);
   subject.add(build());
@@ -97,8 +104,10 @@ async function take({ width, height, build, view }: Shot): Promise<string> {
     const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
-    canvas.getContext('2d')!.drawImage(renderer.domElement, 0, 0);
-    return canvas.toDataURL('image/webp', 0.9);
+    const c = canvas.getContext('2d')!;
+    c.imageSmoothingQuality = 'high';
+    c.drawImage(renderer.domElement, 0, 0, width, height);
+    return canvas.toDataURL('image/webp', 0.88);
   } finally {
     scene.remove(subject);
     dispose(subject);
@@ -106,50 +115,10 @@ async function take({ width, height, build, view }: Shot): Promise<string> {
   }
 }
 
-const SIZE = { width: 360, height: 270 };
-
-/** The corner of a slab, turned a little so that light runs along its edge. */
-function slabShot(material: Material, finish: Finish, colour: Hex): Shot {
-  return {
-    ...SIZE,
-    build: () =>
-      new Mesh(dome(grainFlat(slab(80, 80, 7, 11, 2.2))), materialFor(material, finish, colour)),
-    view: aim(new Vector3(1.9, 2.4, 0.3), -0.34, 0.2, 3.9, 2.9),
-  };
-}
-
-/** A corner of the frame round a dark screen, seen from the side. */
-function rimShot(material: Material, finish: Finish, colour: Hex): Shot {
-  const size = { width: 72, height: 80, radius: 14 };
-  const profile = [
-    { inset: 1.4, z: -4, sharp: true },
-    { inset: 0.5, z: -4.4, sharp: true },
-    { inset: 0.12, z: -4.2 },
-    { inset: 0, z: -3.6 },
-    { inset: 0, z: 3.6 },
-    { inset: 0.12, z: 4.2 },
-    { inset: 0.5, z: 4.4 },
-    { inset: 1.2, z: 4.4, sharp: true },
-    { inset: 1.6, z: 3.9, sharp: true },
-  ];
-  return {
-    ...SIZE,
-    build: () => {
-      const rim = grainRound(solid({ ...size, profile }), size.width, size.height, size.radius);
-      const glass = slab(size.width - 2.4, size.height - 2.4, 8.6, size.radius - 1.2, 0.4);
-      return new Group().add(
-        new Mesh(rim, materialFor(material, finish, colour)),
-        new Mesh(dome(glass), surface('glass', 'gloss', '#0c0c0e')),
-      );
-    },
-    view: aim(new Vector3(3.3, 3.3, 0.1), 0.86, 0.5, 2.9, 2.17),
-  };
-}
-
 export function samplePhoto(part: Part, id: string, finish: Finish, colour: Hex): Promise<string> {
   const material = pick(part === 'back' ? catalog.backs : catalog.frames, id);
   return shoot(`${part} ${material.id} ${finish} ${colour}`, () =>
-    (part === 'back' ? slabShot : rimShot)(material, finish, colour),
+    (part === 'back' ? sheetShot : rimShot)(material, finish, colour),
   );
 }
 

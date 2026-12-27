@@ -1,149 +1,97 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { catalog, pick } from '../../design/catalog';
 import { newPhone } from '../../design/defaults';
-import { figures, measure } from '../../design/engineering';
+import { figures } from '../../design/engineering';
 import type { PhoneDesign } from '../../design/types';
 import { patch } from './panel';
-import { lensRoom, missingKind, moved, tooDeep } from './panels/CamerasPanel';
-import { withButton } from './panels/DetailsPanel';
+import { PLACES, rangeIn } from './pictures/daylight';
 import {
-  chipLists,
-  halfAnHour,
-  largestBattery,
-  minutesToFill,
-  withChip,
-} from './panels/InsidePanel';
-import { mostCurve, withPanel } from './panels/ScreenPanel';
-import { contrastIn, detailOf, framing, newStop, SHORT, verdict } from './pictures/parts';
+  contrastIn,
+  detailOf,
+  framing,
+  levelOf,
+  newStop,
+  saidIn,
+  SHORT,
+  verdict,
+} from './pictures/parts';
+import { damageOf } from './pictures/wear';
 
 const phone = newPhone();
-const stops = (d: PhoneDesign) => figures(d).problems.filter((p) => p.level === 'stop');
-const titles = (d: PhoneDesign) => stops(d).map((p) => p.title);
+const titles = (d: PhoneDesign) =>
+  figures(d)
+    .problems.filter((p) => p.level === 'stop')
+    .map((p) => p.title);
 
-describe('lenses', () => {
-  it('moves one lens and keeps the others in order', () => {
-    expect(moved(['a', 'b', 'c', 'd'], 0, 2)).toEqual(['b', 'c', 'a', 'd']);
-    expect(moved(['a', 'b', 'c', 'd'], 3, 0)).toEqual(['d', 'a', 'b', 'c']);
-  });
-
-  it('agrees with engineering about which lenses are too deep', () => {
-    const room = lensRoom(measure(phone));
-    for (const lens of catalog.lenses) {
-      const fitted = patch('camera', { lenses: [lens.id, 'ultra12'] })(phone);
-      expect(titles(fitted).includes('The camera is too deep'), lens.name).toBe(
-        tooDeep(lens, room) > 0,
-      );
-    }
-  });
-
-  it('suggests what a phone has least of', () => {
-    const of = (...types: ('wide' | 'ultrawide' | 'periscope' | 'macro')[]) =>
-      missingKind(types.map((type) => ({ type })));
-    expect(of('ultrawide')).toBe('wide');
-    expect(of('wide')).toBe('ultrawide');
-    expect(of('wide', 'ultrawide')).toBe('tele');
-    expect(of('wide', 'ultrawide', 'periscope')).toBe('macro');
-  });
-
-  it('frames a sample picture by its zoom', () => {
+describe('sample photographs', () => {
+  it('are framed by the zoom of the lens', () => {
     expect(framing(1)).toMatchObject({ width: 100, x: 0 });
     expect(framing(0.5)).toMatchObject({ width: 200, x: 0 });
     expect(framing(10).width).toBe(10);
     // The keeper on the lighthouse is what a long lens finds.
     expect(Math.abs(framing(10).x - 14.5)).toBeLessThan(1);
-    expect(detailOf(20)).toBeLessThan(detailOf(60));
+  });
+  it('hold more detail through better glass and with more pixels', () => {
+    expect(detailOf(20, 12)).toBeLessThan(detailOf(60, 12));
+    expect(detailOf(20, 5)).toBeLessThan(detailOf(20, 12));
+    expect(detailOf(100, 200)).toBe(350);
+  });
+  it('tell the lenses of every decade apart', () => {
+    const of = (id: string) => levelOf(pick(catalog.lenses, id).quality);
+    const row = ['wide03', 'wide2', 'wide5', 'wide8', 'wide16', 'wide12', 'wide50'].map(of);
+    row.slice(1).forEach((level, i) => expect(level - row[i]!).toBeGreaterThan(0.04));
   });
 });
 
-describe('screen', () => {
-  const panel = (id: string) => pick(catalog.panels, id);
-  it('lowers speed and brightness to what a panel can do', () => {
-    const slow = withPanel(phone.display, panel('lcdBasic'), 2026);
-    expect(slow).toMatchObject({ refresh: 60, brightness: 300 });
-    expect(titles(patch('display', slow)(phone))).not.toContain('The screen cannot run that fast');
-  });
-  it('stays at the limit when it was there, and otherwise as it was', () => {
-    const at = { ...phone.display, refresh: 120, brightness: 1800 };
-    expect(withPanel(at, panel('oledClear'), 2026)).toMatchObject({
-      refresh: 165,
-      brightness: 6000,
-    });
-    const below = { ...phone.display, refresh: 90, brightness: 900 };
-    expect(withPanel(below, panel('oledClear'), 2026)).toMatchObject({
-      refresh: 90,
-      brightness: 900,
-    });
-  });
-  it('lets a stiff panel have as soft an edge as engineering allows', () => {
-    const stiff = patch('display', { panel: 'lcdFast' })(phone);
-    const most = mostCurve(stiff);
-    expect(most).toBeGreaterThan(0);
-    expect(most).toBeLessThan(1);
-    const bent = (curve: number) => titles(patch('display', { curve })(stiff));
-    expect(bent(most)).not.toContain('This screen cannot bend');
-    expect(bent(most + 0.05)).toContain('This screen cannot bend');
+describe('a screen in the light', () => {
+  const [cinema, , beach] = PLACES as [(typeof PLACES)[0], (typeof PLACES)[0], (typeof PLACES)[0]];
+  const { wallpaper, wallpaperColour } = phone.display;
+  const seen = (panel: string, nits: number, glass = 'tempered3') => ({
+    wallpaper,
+    wallpaperColour,
+    glass,
+    nits,
+    panel: pick(catalog.panels, panel),
   });
   it('is harder to read in the sun, and easier through better glass', () => {
     expect(contrastIn(1600, 400, 'tempered3')).toBeGreaterThan(contrastIn(1600, 1e5, 'tempered3'));
     expect(contrastIn(1600, 1e5, 'clearCoat')).toBeGreaterThan(contrastIn(1600, 1e5, 'tempered3'));
   });
+  it('stands out more on a beach the brighter it is', () => {
+    const span = (nits: number) => {
+      const { black, white } = rangeIn(beach, seen('oled', nits));
+      return white - black;
+    };
+    expect(span(300)).toBeLessThan(span(1000));
+    expect(span(1000)).toBeLessThan(span(4000));
+    expect(saidIn(beach, seen('oled', 300))).toBe('Lost in glare');
+    expect(saidIn(beach, seen('oledClear', 6000, 'clearCoat'))).toBe('Easy to read');
+  });
+  it('is only truly black in the dark when every dot is its own light', () => {
+    expect(saidIn(cinema, seen('oled', 800))).toBe('Black is black');
+    expect(saidIn(cinema, seen('lcdBasic', 300))).toBe('It glows');
+    expect(rangeIn(cinema, seen('lcdBasic', 300)).black).toBeGreaterThan(
+      rangeIn(cinema, seen('oled', 300)).black,
+    );
+  });
 });
 
-describe('details', () => {
-  it('makes the lower border as tall as each front button needs', () => {
-    for (const button of ['round', 'pill', 'touch', 'trackball', 'keys'] as const)
-      expect(titles(withButton(phone, button))).not.toContain('The front button does not fit');
-  });
-  it('gives the space back when the button goes', () => {
-    const back = withButton(withButton(phone, 'round'), 'none');
-    expect(back.display.bezelBottom).toBeLessThan(3);
-  });
-});
-
-describe('inside', () => {
-  const filter = { year: 2015, tier: 'flagship', maker: '', chosen: 'vela3' } as const;
-  it('shows recent chips first, newest at the top', () => {
-    const { current, older, later } = chipLists(catalog.chips, filter);
-    expect(current[0]!.year).toBe(2015);
-    expect(current.every((c) => c.year > 2011 && c.year <= 2015)).toBe(true);
-    expect(older.every((c) => c.year <= 2011)).toBe(true);
-    expect(later.length).toBeGreaterThan(0);
-    expect(later.every((c) => c.year > 2015)).toBe(true);
-  });
-  it('never hides the chip in use for being old', () => {
-    const { current, older } = chipLists(catalog.chips, { ...filter, chosen: 'vela1' });
-    expect(current.map((c) => c.id)).toContain('vela1');
-    expect(older.map((c) => c.id)).not.toContain('vela1');
-  });
-  it('takes out memory a chip cannot use', () => {
-    const minnow = pick(catalog.chips, 'minnow6');
-    expect(withChip(phone.inside, minnow)).toEqual({ chip: 'minnow6', ram: 4 });
-  });
-  it('finds the largest battery that fits', () => {
-    const battery = largestBattery(measure(phone));
-    const filled = (mAh: number) => titles(patch('inside', { battery: mAh })(phone));
-    expect(filled(battery)).not.toContain('The insides do not fit');
-    expect(filled(battery + 100)).toContain('The insides do not fit');
-  });
-  it('charges as fast as engineering says it does', () => {
-    for (const charge of [25, 45, 65, 120]) {
-      const d = patch('inside', { charge })(phone);
-      const said = figures(d).scores.battery.reasons.map((r) => r.text);
-      const minutes = Math.max(5, Math.round(minutesToFill(4600, charge) / 5) * 5);
-      expect(
-        said.some((text) => text.includes(`about ${minutes} minutes`)),
-        `${charge} W`,
-      ).toBe(true);
-    }
-    expect(halfAnHour(4600, 0)).toBe(0);
-    expect(halfAnHour(4600, 240)).toBe(1);
+describe('a year in a pocket', () => {
+  it('breaks brittle glass most and leaves the toughest whole', () => {
+    const of = (id: string) => damageOf(pick(catalog.glasses, id));
+    expect(of('plainGlass')).toBeGreaterThan(of('tempered3'));
+    expect(of('tempered3')).toBeGreaterThan(of('ceramicGlass'));
+    expect(of('shatterproof')).toBe(0);
   });
 });
 
 describe('what stands in the way', () => {
   it('uses titles that engineering still gives', () => {
-    const source = readFileSync('src/design/engineering.ts', 'utf8');
+    const folder = 'src/design/engineering/problems/';
+    const source = readdirSync(folder)
+      .map((name) => readFileSync(folder + name, 'utf8'))
+      .join('');
     for (const title of Object.keys(SHORT)) expect(source).toContain(`'${title}'`);
   });
   it('rules out a choice whose only remedy is another choice', () => {

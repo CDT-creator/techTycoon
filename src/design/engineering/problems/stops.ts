@@ -1,0 +1,350 @@
+import { catalog } from '../../catalog';
+import { round, up } from '../maths';
+import { CHARGES_THROUGH, PORT_HEIGHT, STYLUS } from '../measure';
+import { choice } from '../parts';
+import { gigabytes, inline, lensName, mm, NBSP, percent, thousands, watts } from '../words';
+import { fix, remake, set } from './change';
+import { clearEdge, crowdedOut, EDGE_PARTS, fitFix, smallerCamera } from './remedies';
+import {
+  bends,
+  borders,
+  BUTTON_BORDER,
+  cameraFits,
+  type Check,
+  FACE_BORDER,
+  FACE_CUTOUTS,
+  highest,
+  isThin,
+  partsOf,
+  problem,
+  ringShare,
+  selfieBorder,
+  SOFT_EDGE,
+  thicker,
+} from './rules';
+
+/** Things that make a phone impossible to build. */
+export const stops: Check[] = [
+  (f) => {
+    const late = partsOf(f).filter(([, , year]) => year > f.year);
+    if (!late.length) return false;
+    const [group, name, year] = late.reduce((last, p) => (p[2] > last[2] ? p : last));
+    const others = late.length - 1;
+    const more = others
+      ? ` ${others} other ${others > 1 ? 'parts are' : 'part is'} also too new for ${f.year}.`
+      : '';
+    return problem(
+      'stop',
+      group,
+      'Not invented yet',
+      `“${name}” arrives in ${year}, and this phone is from ${f.year}.${more}`,
+      fix(`Move to ${year}`, (d) => ({ ...d, year })),
+    );
+  },
+  (f) => {
+    const { layers, space, port, socket, stylus } = f.needs;
+    const { thickness } = f.body;
+    if (!isThin([layers, space], thickness)) return false;
+    const need = up(Math.max(layers, space, port, socket, stylus));
+    const largest = f.space.lines.reduce((top, l) => (l.volume > top.volume ? l : top));
+    const detail =
+      space > layers
+        ? `The parts need ${round(f.space.used - f.space.total, 1) || 0.1}${NBSP}cm³ more than there is. The ${largest.label.toLowerCase()} takes ${round(largest.volume, 1)} of the ${round(f.space.total, 1)}${NBSP}cm³ inside.`
+        : `The screen, the board and the back stack up to ${mm(up(layers))}, and the phone is ${mm(thickness)} thick.`;
+    return problem('stop', 'body', 'The insides do not fit', detail, fitFix(f, need));
+  },
+  (f) => {
+    const { thickness, bump } = f.body;
+    if (!isThin([f.needs.camera], thickness)) return false;
+    const deepest = f.lenses.reduce((top, l) => (l.depth > top.depth ? l : top));
+    const raised = Math.max(bump, Math.min(4.6, up(f.lensReach - thickness)));
+    const body = Math.max(thickness, up(f.lensReach - raised));
+    return problem(
+      'stop',
+      'camera',
+      'The camera is too deep',
+      `The ${lensName(deepest)} needs ${mm(f.needs.camera - thickness)} more than the body and its bump give it.`,
+      fix(
+        body > thickness
+          ? `Raise the bump and make it ${mm(body)} thick`
+          : `Raise the bump to ${mm(raised)}`,
+        set('camera', { bump: raised }),
+        set('body', { thickness: body }),
+      ),
+    );
+  },
+  (f) => {
+    const { needs, body, d } = f;
+    return (
+      isThin([needs.port], body.thickness) &&
+      problem(
+        'stop',
+        'details',
+        'The charging port is too tall',
+        `“${choice('port', d.details.port).name}” needs a body at least ${mm(needs.port)} thick.`,
+        thicker(up(needs.port)),
+      )
+    );
+  },
+  (f) => {
+    const { needs, body } = f;
+    return (
+      isThin([needs.socket], body.thickness) &&
+      problem(
+        'stop',
+        'details',
+        'The headphone socket is too tall',
+        `It needs a body at least ${mm(needs.socket)} thick, and this one is ${mm(body.thickness)}.`,
+        needs.socket - body.thickness < 0.5
+          ? thicker(up(needs.socket))
+          : fix('Leave out the socket', set('details', { headphone: false })),
+      )
+    );
+  },
+  (f) => {
+    const { needs, body } = f;
+    const short = f.d.details.stylus && body.height < STYLUS.length;
+    if (!short && !isThin([needs.stylus], body.thickness)) return false;
+    return problem(
+      'stop',
+      'details',
+      'The stylus does not fit',
+      `It needs a body ${mm(STYLUS.length)} tall and ${mm(STYLUS.height)} thick.`,
+      short
+        ? fix('Leave out the stylus', set('details', { stylus: false }))
+        : thicker(up(needs.stylus)),
+    );
+  },
+  (f) => {
+    const { port } = f.d.details;
+    const { charge, wireless } = f.d.inside;
+    if ((port !== 'none' && charge > 0) || wireless > 0) return false;
+    const plug =
+      f.body.thickness < PORT_HEIGHT.micro ? 'magnetic' : f.year >= 2015 ? 'reversible' : 'micro';
+    const power = charge || highest(catalog.charge, f.usual.charge, f.year);
+    return problem(
+      'stop',
+      'details',
+      'There is no way to charge it',
+      'It has no working port and no wireless charging.',
+      fix(
+        `Add charging at ${watts(power)}`,
+        port === 'none' ? set('details', { port: plug }) : (d) => d,
+        set('inside', { charge: power }),
+      ),
+    );
+  },
+  (f) => {
+    const { charge, wireless } = f.d.inside;
+    if (!wireless || f.back.radio >= CHARGES_THROUGH) return false;
+    const wired = f.d.details.port !== 'none' && charge > 0;
+    return problem(
+      'stop',
+      'back',
+      'The back blocks wireless charging',
+      `${f.back.name} does not let the charging field through.`,
+      wired
+        ? fix('Turn off wireless charging', set('inside', { wireless: 0 }))
+        : fix('Use a glass back', remake('back', f.year >= 2010 ? 'glass' : 'polycarbonate')),
+    );
+  },
+  (f) => {
+    const { refresh } = f.d.display;
+    if (refresh <= f.panel.maxRefresh) return false;
+    const most = highest(catalog.refresh, f.panel.maxRefresh, f.year);
+    return problem(
+      'stop',
+      'display',
+      'The screen cannot run that fast',
+      `The ${inline(f.panel.name)} reaches ${f.panel.maxRefresh}${NBSP}Hz at most, not ${refresh}${NBSP}Hz.`,
+      fix(`Run it at ${most}${NBSP}Hz`, set('display', { refresh: most })),
+    );
+  },
+  (f) => {
+    const { maxBrightness, name } = f.panel;
+    return (
+      f.d.display.brightness > maxBrightness &&
+      problem(
+        'stop',
+        'display',
+        'The screen cannot get that bright',
+        `The ${inline(name)} reaches ${thousands(maxBrightness)} nits at most.`,
+        fix(
+          `Set it to ${thousands(maxBrightness)} nits`,
+          set('display', { brightness: maxBrightness }),
+        ),
+      )
+    );
+  },
+  (f) => {
+    const { ram } = f.d.inside;
+    if (ram <= f.chip.maxRam) return false;
+    return problem(
+      'stop',
+      'inside',
+      'Too much memory for the chip',
+      `The ${f.chip.name} can use ${gigabytes(f.chip.maxRam)} at most, not ${gigabytes(ram)}.`,
+      fix(`Use ${gigabytes(f.chip.maxRam)}`, set('inside', { ram: f.chip.maxRam })),
+    );
+  },
+  (f) => {
+    const waterfall = f.d.body.profile === 'waterfall';
+    // Any glass can be ground to a soft edge. Past that the picture itself has to bend.
+    if (bends(f) || (!waterfall && f.d.display.curve <= SOFT_EDGE)) return false;
+    return problem(
+      'stop',
+      'display',
+      'This screen cannot bend',
+      `The ${inline(f.panel.name)} is rigid, so the picture cannot curve over the sides.`,
+      fix(
+        'Make the front flat',
+        set('display', { curve: Math.min(f.d.display.curve, SOFT_EDGE) }),
+        waterfall ? set('body', { profile: 'flat' }) : (d) => d,
+      ),
+    );
+  },
+  (f) =>
+    f.d.display.cutout === 'under' &&
+    !bends(f) &&
+    problem(
+      'stop',
+      'display',
+      'The camera cannot hide under this screen',
+      `Light only gets through a flexible OLED, and this is a ${inline(f.panel.name)}.`,
+      fix('Cut a small hole instead', set('display', { cutout: 'punchCentre' })),
+    ),
+  (f) => {
+    const { unlock } = f.d.inside;
+    if ((unlock !== 'underScreen' && unlock !== 'faceAndUnder') || bends(f)) return false;
+    return problem(
+      'stop',
+      'inside',
+      'The reader cannot see through this screen',
+      `A fingerprint reader under the screen needs a flexible OLED, not a ${inline(f.panel.name)}.`,
+      unlock === 'faceAndUnder'
+        ? fix('Keep only the face scan', set('inside', { unlock: 'face' }))
+        : fix('Put the reader in the power key', set('inside', { unlock: 'side' })),
+    );
+  },
+  (f) => {
+    if (f.d.inside.unlock !== 'home' || ['round', 'pill'].includes(f.d.front.button)) return false;
+    const other = f.year >= 2015 ? 'side' : f.year >= 2014 ? 'rear' : 'pin';
+    return problem(
+      'stop',
+      'inside',
+      'The reader has no home button',
+      'This fingerprint reader sits inside a round or pill button on the front.',
+      fix(
+        {
+          side: 'Put the reader in the power key',
+          rear: 'Put the reader on the back',
+          pin: 'Use a code',
+        }[other],
+        set('inside', { unlock: other }),
+      ),
+    );
+  },
+  (f) => {
+    const { unlock } = f.d.inside;
+    const { cutout, bezelTop } = f.d.display;
+    if (!unlock.startsWith('face') || FACE_CUTOUTS.includes(cutout) || bezelTop >= FACE_BORDER)
+      return false;
+    const wide = f.year >= 2022 && bends(f) ? 'pill' : 'notch';
+    return problem(
+      'stop',
+      'display',
+      'The face scanner has no space',
+      `It needs a notch, a pill or a top border of ${mm(FACE_BORDER)}.`,
+      fix(`Add a ${wide}`, set('display', { cutout: wide })),
+    );
+  },
+  (f) => {
+    const need = selfieBorder(f);
+    const { bezelTop, bezelBottom } = f.d.display;
+    const below = bezelBottom >= need && f.d.front.button === 'none';
+    if (bezelTop >= need || below) return false;
+    return problem(
+      'stop',
+      'display',
+      'The front camera has no space',
+      `Without a hole or a notch it needs a border of ${mm(need)}.`,
+      f.year >= 2019
+        ? fix('Cut a small hole for it', set('display', { cutout: 'punchCentre' }))
+        : fix(`Make the top border ${mm(need)}`, set('display', { bezelTop: need })),
+    );
+  },
+  (f) => {
+    const { button } = f.d.front;
+    const need = BUTTON_BORDER[button];
+    if (f.d.display.bezelBottom >= need) return false;
+    return problem(
+      'stop',
+      'front',
+      'The front button does not fit',
+      `“${choice('frontButton', button).name}” needs a lower border of ${mm(need)}.`,
+      fix(`Make the lower border ${mm(need)}`, set('display', { bezelBottom: need })),
+    );
+  },
+  (f) => {
+    const least = borders(f);
+    const { bezelSide, bezelTop, bezelBottom } = f.d.display;
+    const next = {
+      bezelSide: Math.max(bezelSide, least.bezelSide),
+      bezelTop: Math.max(bezelTop, least.bezelTop),
+      bezelBottom: Math.max(bezelBottom, least.bezelBottom),
+    };
+    if (
+      next.bezelSide === bezelSide &&
+      next.bezelTop === bezelTop &&
+      next.bezelBottom === bezelBottom
+    )
+      return false;
+    return problem(
+      'stop',
+      'display',
+      'The borders are too thin',
+      `In ${f.year} a factory needs ${mm(least.bezelSide)} at the sides, ${mm(least.bezelTop)} above and ${mm(least.bezelBottom)} below this screen.`,
+      fix('Use the thinnest possible', set('display', next)),
+    );
+  },
+  (f) =>
+    !cameraFits(f) &&
+    problem(
+      'stop',
+      'camera',
+      'The camera is too large for the back',
+      `Laid out like this, the lenses would have to shrink to ${percent(ringShare(f))} of their size.`,
+      smallerCamera(f),
+    ),
+  (f) => {
+    const [first] = crowdedOut(f.d);
+    if (!first) return false;
+    return problem(
+      'stop',
+      'details',
+      'There is not enough room along the edge',
+      `Round corners and other openings leave no space for the ${EDGE_PARTS[first]![0]}.`,
+      clearEdge(f.d, first),
+    );
+  },
+  (f) =>
+    f.cooling.id === 'fan' &&
+    ['ip67', 'ip68'].includes(f.d.inside.water) &&
+    problem(
+      'stop',
+      'inside',
+      'A fan lets water in',
+      'The fan needs open vents, so the phone cannot be waterproof.',
+      fix('Make it splashproof', set('inside', { water: 'splash' })),
+    ),
+  (f) =>
+    f.year < 2018 &&
+    !f.d.details.simTray &&
+    problem(
+      'stop',
+      'details',
+      'There is nowhere to put a SIM card',
+      `No network can connect a phone without one in ${f.year}.`,
+      fix('Add a SIM tray', set('details', { simTray: true })),
+    ),
+];

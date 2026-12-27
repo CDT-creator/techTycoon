@@ -24,4 +24,11 @@ export const backdrops: NamedColour[] = [
   { name: 'Snooker green', hex: '#0f6a49' },
   { name: 'Chestnut', hex: '#6b4433' },
   { name: 'Blackout', hex: '#222326' },
+  // Deep rooms with one light in them.
+  { name: 'Kiln', hex: '#4a1c12' },
+  { name: 'Tobacco', hex: '#3d2611' },
+  { name: 'Billiard room', hex: '#123527' },
+  { name: 'Harbour', hex: '#0c3a45' },
+  { name: 'Slate roof', hex: '#24344f' },
+  { name: 'Midnight plum', hex: '#2c1336' },
 ];

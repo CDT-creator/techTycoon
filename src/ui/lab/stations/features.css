@@ -1,0 +1,271 @@
+/* These rows already stand in the order that matters, so they need no sorting. */
+.in-order .k-options-tools {
+  display: none;
+}
+
+/* A feature: a picture, a switch and its bill */
+.lab .feature {
+  display: grid;
+  grid-template-columns: 62px 1fr auto;
+  align-items: center;
+  gap: 0 11px;
+  padding: 8px 11px 9px 8px;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--panel-2), transparent 25%);
+  text-align: left;
+  transition: background-color 0.2s;
+}
+.lab .feature-on {
+  background: var(--panel-2);
+  box-shadow: inset 3px 0 0 var(--glow);
+}
+.lab .feature[aria-disabled] {
+  cursor: default;
+}
+.feature-pic {
+  display: grid;
+  width: 62px;
+  height: 46px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--photo);
+}
+.feature-pic > * {
+  width: 100%;
+  height: 100%;
+}
+.feature[aria-disabled] :is(.feature-pic, .k-switch) {
+  opacity: 0.4;
+}
+.feature-text {
+  display: grid;
+  gap: 1px;
+  line-height: 1.25;
+}
+.feature-text b {
+  font-size: 15px;
+  font-weight: 600;
+}
+.feature-draw {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  color: var(--glow);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.feature-draw [data-over] {
+  color: var(--bad);
+}
+.feature .k-switch {
+  width: 44px;
+  height: 26px;
+}
+.feature .k-switch::after {
+  width: 20px;
+  height: 20px;
+}
+.feature[aria-checked='true'] > .k-switch::after {
+  transform: translateX(18px);
+}
+.feature-blurb {
+  grid-column: 1 / -1;
+  margin: 6px 3px 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.35;
+}
+.feature-blurb em {
+  color: var(--bad);
+  font-style: normal;
+}
+
+/* What five people make of it */
+.buyers {
+  display: grid;
+  gap: 8px;
+  container: buyers / inline-size;
+}
+.lab .buyers h3 {
+  margin: 0;
+}
+.buyers ul {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.buyers li {
+  display: grid;
+  grid-template-columns: 21px 1fr;
+  align-items: center;
+  gap: 3px 4px;
+}
+.buyers svg {
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: var(--photo);
+}
+.buyers b {
+  font-size: 14px;
+}
+.buyers li > i {
+  grid-column: 1 / -1;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--good) calc(var(--gain) * 100%),
+    var(--panel-3) calc(var(--gain) * 100%)
+  );
+}
+.buyers [data-loses] > i {
+  background: linear-gradient(
+    90deg,
+    var(--bad) calc(var(--gain) * 100%),
+    var(--panel-3) calc(var(--gain) * 100%)
+  );
+}
+.buyers [data-loses] b {
+  color: var(--bad);
+}
+.buyers span {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+}
+
+/* On the narrowest phones each face stands above its number. */
+@container buyers (max-width: 295px) {
+  .buyers li {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+  .buyers li > i {
+    justify-self: stretch;
+  }
+}
+
+.features-note {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+/* The dunk tank. It shows the depths, so the tiles under it can be low. */
+.lab .tank + .lab-family .k-card-compact .k-card-pic {
+  aspect-ratio: 1.55;
+}
+.tank {
+  position: relative;
+  margin: 0;
+  /* Not `hidden`: that would let the panel squash the picture to nothing. */
+  overflow: clip;
+  border-radius: 13px;
+  background: linear-gradient(var(--panel-2), color-mix(in srgb, var(--panel), #000 22%));
+}
+.tank svg {
+  display: block;
+  width: 100%;
+}
+.tank figcaption {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  font-size: 13px;
+  font-weight: 550;
+}
+.tank-phone {
+  transform: translate(var(--x), var(--y)) rotate(var(--lean));
+  transition: transform 0.9s var(--ease);
+}
+.tank-bubble {
+  opacity: 0;
+  animation: bubble 3.2s linear infinite;
+}
+@keyframes bubble {
+  20% {
+    opacity: 0.9;
+  }
+  85% {
+    opacity: 0.6;
+  }
+  to {
+    transform: translateY(-34px);
+  }
+}
+.tank-drop {
+  animation: drop 0.9s linear infinite;
+}
+@keyframes drop {
+  from {
+    transform: translate(3px, -12px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(-3px, 22px);
+    opacity: 0;
+  }
+}
+
+.features-group {
+  display: grid;
+  gap: 8px;
+}
+.lab .features-group h3 {
+  margin: 0;
+}
+.features-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+}
+.features-pair svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+/* The notepad */
+.notepad {
+  position: relative;
+  margin: 0;
+  /* Not `hidden`: that would let the panel squash the picture to nothing. */
+  overflow: clip;
+  border-radius: 13px;
+  background: var(--photo);
+}
+.notepad svg {
+  display: block;
+  width: 100%;
+}
+.notepad figcaption {
+  position: absolute;
+  top: 18%;
+  left: 57%;
+  color: #6c6657;
+  font-size: 12.5px;
+  font-weight: 550;
+}
+.notepad-ink path {
+  stroke-dasharray: 100;
+  animation: ink 1.1s var(--ease) both;
+}
+.notepad-ink path + path {
+  animation-delay: 0.6s;
+}
+@keyframes ink {
+  from {
+    stroke-dashoffset: 100;
+  }
+}

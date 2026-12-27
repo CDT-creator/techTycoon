@@ -1,30 +1,4 @@
-/* The screen, camera, details and inside panels. Raw colours here belong to things in
-   pictures: black chips, daylight and lines on a heat camera look the same in any theme. */
-
-.parts {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
-  container: parts / inline-size;
-}
-.parts-group {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-}
-.parts-group + .parts-group {
-  margin-top: 8px;
-}
-.parts-note {
-  color: var(--muted);
-  font-size: var(--text-m);
-  line-height: 1.4;
-}
-
-/* A handful of shapes needs no sorting. */
-.parts-plain .k-options-tools {
-  display: none;
-}
+/* Pictures of parts, and what engineering has to say about them. */
 
 /* Tabs stay in reach while the rest scrolls under them. */
 .parts-tabs {
@@ -37,38 +11,12 @@
 }
 
 /* Drawings */
-.parts .k-card-pic[data-fill] {
-  padding: 0;
-}
 .parts-line {
   fill: none;
   stroke: var(--muted);
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-.parts-tagged {
-  position: relative;
-  display: block;
-}
-.parts-tagged > :first-child {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.parts-tagged > b {
-  position: absolute;
-  left: 8px;
-  bottom: 8px;
-  max-width: calc(100% - 16px);
-  padding: 3px 8px;
-  border-radius: 7px;
-  background: var(--bad);
-  color: var(--on-bad);
-  font-size: var(--text-s);
-  font-weight: 600;
-  line-height: 1.25;
 }
 
 /* Advice from engineering */
@@ -115,435 +63,29 @@
   text-wrap: balance;
 }
 
-/* Live figures next to the choice that moves them */
-.parts-effects {
-  display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  gap: 16px;
-  margin: 0;
-}
-.parts-effects dt {
-  color: var(--muted);
-  font-size: var(--text-s);
-}
-.parts-effects dd {
-  display: grid;
-  gap: 5px;
-  margin: 0;
-}
-.parts-effects .figure {
-  font-size: 22px;
-  line-height: 1.15;
-}
-.parts-effects i {
-  position: relative;
-  height: 6px;
-  border-radius: 3px;
-  background: var(--panel-3);
-}
-.parts-effects i::before {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: calc(100% * var(--at));
-  border-radius: 3px;
-  background: var(--accent-line);
-  transition: width 0.4s var(--ease);
-}
-.parts-effects [data-mark]::after {
-  content: '';
-  position: absolute;
-  top: -4px;
-  left: calc((100% - 3px) * var(--mark));
-  width: 3px;
-  height: 14px;
-  border-radius: 2px;
-  background: var(--ink);
-  box-shadow: 0 0 0 2px var(--panel);
-}
-.parts-effects small {
-  color: var(--muted);
-  font-size: var(--text-s);
-  line-height: 1.3;
-}
-.parts-effects [data-bad] .figure {
-  color: var(--bad);
-}
-.parts-effects [data-bad] i::before {
-  background: var(--bad);
-}
-
-/* Lenses */
-.parts-slots {
-  display: grid;
-  grid-template-columns: 84px minmax(0, 1fr);
-  gap: 12px;
-  align-items: start;
-}
-.parts-map {
-  width: 84px;
-  height: 84px;
-  overflow: hidden;
-  border-radius: 14px;
-  background: var(--photo);
-}
-.parts-map svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.parts-row {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 2px;
-  touch-action: pan-y;
-}
-.parts-slot {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 1px;
-  padding: 2px 0 7px;
-  border: 0;
-  border-radius: 12px;
-  background: none;
-  cursor: pointer;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-}
-.parts-slot[aria-pressed='true'] {
-  background: var(--panel-2);
-}
-.parts-slot[aria-pressed='true']::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  width: 24px;
-  height: 4px;
-  border-radius: 4px 4px 0 0;
-  background: var(--accent-line);
-}
-.parts-slot > svg,
-.parts-slot-free {
-  width: 100%;
-  max-width: 58px;
-  aspect-ratio: 1;
-  pointer-events: none;
-}
-.parts-slot-free {
-  display: grid;
-  place-items: center;
-  color: var(--muted);
-}
-.parts-slot-free::before {
-  content: '';
-  grid-area: 1 / 1;
-  width: 74%;
-  aspect-ratio: 1;
-  border: 1.5px dashed currentColor;
-  border-radius: 50%;
-  opacity: 0.55;
-}
-.parts-slot-free svg {
-  grid-area: 1 / 1;
-}
-.parts-slot:disabled {
-  cursor: default;
-  opacity: 0.45;
-}
-.parts-slot .figure {
-  font-size: var(--text-m);
-  line-height: 1.15;
-  white-space: nowrap;
-}
-.parts-slot small {
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.25;
-}
-.parts-slot[data-held] {
-  z-index: 2;
-  background: var(--panel);
-  box-shadow: var(--shadow);
-  cursor: grabbing;
-}
-.parts-row[data-moving] .parts-slot:not([data-held]) {
-  transition: transform 0.22s var(--ease);
-}
-.parts-lens {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto auto;
-  gap: 6px;
-  align-items: center;
-}
-.parts-lens h3 {
-  font-size: var(--text-m);
-  font-weight: 600;
-  line-height: 1.3;
-}
-.parts-lens p {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--good);
-  font-size: var(--text-s);
-  font-weight: 500;
-  line-height: 1.35;
-}
-.parts-lens p svg {
-  flex: none;
-}
-.parts-lens [data-fits='no'] {
-  color: var(--bad);
-}
-.parts-pick {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
-}
+/* A phone cut open, with its lenses */
 .parts-depth {
   display: block;
   width: 100%;
   max-height: 120px;
 }
 .parts-depth .parts-solid {
-  fill: var(--panel-3);
+  stroke: rgb(127 127 127 / 0.5);
+  stroke-width: 0.2;
 }
 .parts-depth .parts-hollow {
-  fill: var(--panel);
+  fill: color-mix(in oklab, var(--room), #000 35%);
 }
 .parts-depth .parts-over {
   fill: var(--bad);
   opacity: 0.85;
 }
-@container parts (max-width: 330px) {
-  .parts-slots {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .parts-map {
-    display: none;
-  }
-}
 
-/* Screen */
-.parts-size {
-  display: grid;
-  grid-template-columns: 84px minmax(0, 1fr);
-  align-items: center;
-  gap: 18px;
-}
-.parts-size > svg {
-  display: block;
-  width: 84px;
-  height: 164px;
-}
-.parts-size > div {
-  display: grid;
-  gap: 8px;
-}
-.parts-big {
-  font-size: var(--text-l);
-  line-height: 1;
-}
-.parts-big .figure {
-  font-size: 40px;
-  letter-spacing: -0.03em;
-}
-.parts-light {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.parts-light li {
-  display: grid;
-  align-content: start;
-  padding: 10px 10px 10px;
-  border-radius: 14px;
-  color: #17181a;
-  font-size: var(--text-s);
-  line-height: 1.25;
-}
-.parts-light li > span {
-  position: relative;
-  display: grid;
-  place-items: center;
-  aspect-ratio: 0.72;
-  margin-bottom: 8px;
-  overflow: hidden;
-  border: 3px solid #17181c;
-  border-radius: 10px;
-  background-size: cover;
-}
-.parts-light b {
-  color: #fff;
-  font-size: 20px;
-}
-.parts-light i {
-  position: absolute;
-  inset: 0;
-}
-.parts-light strong {
-  font-weight: 600;
-}
-.parts-light small {
-  font-size: 12px;
-}
-.parts-cut {
-  display: grid;
-  grid-template-columns: minmax(0, 176px) minmax(0, 1fr);
-  align-items: center;
-  gap: 16px;
-}
-.parts-cut > svg {
-  display: block;
-  width: 100%;
-  border-radius: var(--radius);
-  background: var(--photo);
-}
-.parts-papers .k-grid {
-  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
-}
-.parts-papers .k-card-compact .k-card-pic {
-  aspect-ratio: 1 / 1.8;
-}
-
-/* Details */
-.parts-tagged > .parts-pair {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2px;
-}
-.parts-pair svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-}
-
-/* Inside */
-.parts-list {
-  display: grid;
-  gap: 10px;
-}
-.parts-card {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 10px 14px;
-  padding: 12px;
-}
-.parts-chip {
-  position: relative;
-  display: grid;
-  align-content: space-between;
-  justify-items: start;
-  width: 92px;
-  height: 92px;
-  padding: 10px 9px 8px;
-  border-radius: 8px;
-  background: linear-gradient(140deg, #303238, #17181b 55%);
-  box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.12),
-    0 2px 5px rgb(0 0 0 / 0.28);
-  color: #c3c7cb;
-}
-/* The dot that marks pin one. */
-.parts-chip::after {
-  content: '';
-  position: absolute;
-  top: 9px;
-  right: 9px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #6e7275;
-}
+/* Parts of the inside */
 .parts-mark {
   display: block;
   background: currentColor;
   mask: center / contain no-repeat;
-}
-.parts-chip b {
-  align-self: end;
-  font-size: var(--text-m);
-  font-weight: 700;
-  line-height: 1.1;
-}
-.parts-chip small {
-  color: #8f9498;
-  font-size: 12px;
-  line-height: 1.2;
-}
-.parts-card-text {
-  display: grid;
-  align-content: start;
-}
-.parts-card-top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: var(--text-l);
-}
-.parts-card-top b {
-  font-weight: 600;
-}
-.parts-card small {
-  color: var(--muted);
-  font-size: var(--text-s);
-}
-.parts-bars {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 1px 8px;
-  align-items: center;
-  margin-top: 6px;
-  font-size: var(--text-s);
-}
-.parts-bars > span {
-  display: contents;
-}
-.parts-bars .figure {
-  text-align: right;
-}
-.parts-bars i {
-  position: relative;
-  height: 6px;
-  overflow: hidden;
-  border-radius: 3px;
-  background: var(--panel-3);
-}
-.parts-bars i::before {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: calc(100% * var(--at));
-  border-radius: 3px;
-  background: var(--accent-line);
-}
-.parts-card-foot {
-  display: grid;
-  grid-column: 1 / -1;
-  gap: 2px;
-  font-size: var(--text-s);
-}
-.parts-card-foot strong {
-  font-weight: 600;
-}
-.parts-card-foot [data-bad] {
-  color: var(--bad);
-}
-.parts-card-foot span {
-  color: var(--muted);
-}
-.parts-card[aria-disabled] .parts-chip,
-.parts-card[aria-disabled] .parts-bars {
-  opacity: 0.5;
 }
 .parts-heat > canvas {
   grid-area: 1 / 1;
@@ -551,9 +93,6 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-.parts-tagged > .parts-heat {
-  display: grid;
 }
 .parts-heat svg {
   grid-area: 1 / 1;
@@ -571,15 +110,6 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   opacity: 0.9;
-}
-.parts-row-end {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.parts-row-end .k-btn {
-  flex: none;
 }
 .parts-share {
   display: grid;
@@ -622,27 +152,4 @@
   height: 10px;
   margin-right: 6px;
   border-radius: 3px;
-}
-
-/* The narrowest phones */
-@container parts (max-width: 330px) {
-  .parts-cut {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-  }
-  .parts-cut > svg {
-    max-width: 176px;
-  }
-  .parts-light {
-    gap: 6px;
-  }
-  .parts-light li {
-    padding: 6px;
-  }
-  .parts-light b {
-    font-size: var(--text-m);
-  }
-  .parts-size {
-    gap: 14px;
-  }
 }

@@ -26,7 +26,7 @@ import { patch } from '../design/panel';
 import { DESK, SHORT, useMedia, WIDE } from '../design/useMedia';
 import { useStage } from '../design/useStage';
 import { Button, Empty, Sheet } from '../kit';
-import { useBackdrop } from '../usePhone';
+import { useRoom } from '../lab/Backroom';
 
 export function BoxScreen({ id }: { id: string }) {
   const design = useGame((s) => s.designs.find((d) => d.id === id));
@@ -61,7 +61,7 @@ function PackagingStudio({ design }: { design: PhoneDesign }) {
     [model],
   );
   useSubject(subject);
-  useBackdrop(design.backdrop);
+  useRoom('box');
   const { spot, look, turnTo, demonstrate } = useBoxCamera(model, design, section.spot);
   const stage = useStage();
   const { onHeight } = stage;

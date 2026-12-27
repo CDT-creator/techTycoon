@@ -1,0 +1,23 @@
+/* A change that would help, with its button. */
+.help-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 12px;
+  border-radius: 12px;
+  background: var(--panel-2);
+  font-size: 13.5px;
+  line-height: 1.32;
+}
+.help-line p {
+  flex: 1;
+}
+.help-line strong {
+  font-weight: 600;
+}
+.help-line p span {
+  color: var(--muted);
+}
+.help-line .k-btn {
+  flex: none;
+}

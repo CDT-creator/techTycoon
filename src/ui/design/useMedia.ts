@@ -1,16 +1,4 @@
-import { useCallback, useSyncExternalStore } from 'react';
-
-export function useMedia(query: string): boolean {
-  const watch = useCallback(
-    (fn: () => void) => {
-      const list = matchMedia(query);
-      list.addEventListener('change', fn);
-      return () => list.removeEventListener('change', fn);
-    },
-    [query],
-  );
-  return useSyncExternalStore(watch, () => matchMedia(query).matches);
-}
+export { useMedia } from '../../app/turn';
 
 /** Room for the panel beside the phone instead of under it. */
 export const WIDE = '(min-width: 640px) and (min-aspect-ratio: 1/1)';

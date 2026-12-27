@@ -1,0 +1,60 @@
+import { catalog, pick } from '../../../design/catalog';
+import type { Panel } from '../../../design/catalog/types';
+import { limits } from '../../../design/engineering';
+import { borders } from '../../../design/engineering/problems/rules';
+import { frameLip } from '../../../design/layout';
+import type { PhoneDesign } from '../../../design/types';
+import { factsOf, figuresOf } from '../../design/figures';
+import { patch } from '../../design/panel';
+
+type Display = PhoneDesign['display'];
+
+/** The fastest step a panel can run at in a year. */
+export const fastest = (panel: Panel, year: number) =>
+  Math.max(
+    ...catalog.refresh
+      .filter((r) => r.value <= panel.maxRefresh && r.year <= year)
+      .map((r) => r.value),
+    60,
+  );
+
+/** Fits another panel. Speed and brightness stay as they were, or at the limit if they were there. */
+export function withPanel(display: Display, panel: Panel, year: number): Display {
+  const old = pick(catalog.panels, display.panel);
+  const [was, most] = [fastest(old, year), fastest(panel, year)];
+  return {
+    ...display,
+    panel: panel.id,
+    refresh: display.refresh >= was ? most : Math.min(display.refresh, most),
+    brightness:
+      display.brightness >= old.maxBrightness
+        ? panel.maxBrightness
+        : Math.min(display.brightness, panel.maxBrightness),
+  };
+}
+
+/** How far a rigid screen may be curved: engineering is asked, step by step. */
+export function mostCurve(design: PhoneDesign): number {
+  const { max, step } = limits.curve;
+  const flat = patch('body', { profile: 'flat' })(design);
+  const fails = (curve: number) =>
+    figuresOf(patch('display', { curve })(flat)).problems.some(
+      (p) => p.title === 'This screen cannot bend',
+    );
+  let curve = 0;
+  while (curve < max && !fails(curve + step)) curve = Math.round((curve + step) * 100) / 100;
+  return curve;
+}
+
+/** Black the picture needs between the frame and its first pixel, as in design/layout.ts. */
+const SEAL = 0.4;
+
+/** What stands in the way of thinner borders, in mm. */
+export function borderLimits(design: PhoneDesign) {
+  return {
+    /** The least that can be made this year. */
+    factory: borders(factsOf(design)),
+    /** The frame covers this much of each side, whatever is asked for. */
+    frame: Math.ceil((frameLip(design) + SEAL) * 10 - 1e-6) / 10,
+  };
+}

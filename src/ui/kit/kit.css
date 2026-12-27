@@ -230,7 +230,7 @@
   transform: translateX(calc(100% * var(--at)));
   transition: transform 0.28s var(--ease);
 }
-:root[data-theme='dark'] .k-seg-marker {
+.k-seg-marker {
   background: var(--panel-3);
 }
 .k-seg button {
@@ -771,7 +771,7 @@
 .k-slider-area {
   height: 44px;
   padding: 0 14px;
-  touch-action: pan-y;
+  touch-action: var(--pan-y);
   cursor: pointer;
 }
 .k-slider-track {
@@ -937,6 +937,7 @@
   inset: 0;
   z-index: 60;
   display: grid;
+  grid-template-rows: minmax(0, 1fr);
   place-items: center;
   padding: calc(16px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
   background: var(--scrim);
@@ -1016,7 +1017,7 @@
 }
 .k-sheet-head {
   flex: none;
-  touch-action: pan-x;
+  touch-action: var(--pan-x);
   cursor: grab;
 }
 .k-sheet-handle {
@@ -1052,7 +1053,7 @@
   padding: 16px 16px calc(24px + var(--safe-bottom));
 }
 .k-sheet[data-scrolls] .k-sheet-body {
-  overflow: hidden auto;
+  overflow: var(--one-way) auto;
 }
 
 /* Toasts */

@@ -1,3 +1,4 @@
+import { point } from '../../app/turn';
 import type { PointerEvent } from 'react';
 import { calmMotion } from './shared';
 import {
@@ -101,21 +102,22 @@ export class SheetMover {
   /* The header: mouse, pen or finger. */
   press(e: PointerEvent) {
     if (e.button > 0) return;
-    this.begin(e.clientX, e.clientY, e.timeStamp);
+    const at = point(e);
+    this.begin(at.x, at.y, e.timeStamp);
   }
   pull(e: PointerEvent) {
     if (!e.buttons || this.gesture === 'other') return;
     if (this.gesture === 'waiting') {
-      const dx = Math.abs(e.clientX - this.start.x);
-      const dy = Math.abs(e.clientY - this.start.y);
+      const dx = Math.abs(point(e).x - this.start.x);
+      const dy = Math.abs(point(e).y - this.start.y);
       if (Math.max(dx, dy) < SLOP) return;
       this.gesture = dy > dx ? 'sheet' : 'other';
       if (this.gesture === 'other') return;
       // Taking the pointer also stops the button underneath from being pressed.
       e.currentTarget.setPointerCapture(e.pointerId);
-      this.grab(e.clientY);
+      this.grab(point(e).y);
     }
-    this.follow(e.clientY, e.timeStamp);
+    this.follow(point(e).y, e.timeStamp);
   }
   release(t: number) {
     if (this.gesture === 'sheet') {
@@ -132,22 +134,22 @@ export class SheetMover {
     const finger = e.touches[0]!;
     const taken = e.touches.length > 1 || (e.target as Element).closest('[data-own-drag]');
     if (taken) this.gesture = 'other';
-    else this.begin(finger.clientX, finger.clientY, e.timeStamp);
+    else this.begin(point(finger).x, point(finger).y, e.timeStamp);
   };
   private touchMove = (e: TouchEvent) => {
     const finger = e.touches[0]!;
     if (this.gesture === 'waiting') {
-      const dx = finger.clientX - this.start.x;
-      const dy = finger.clientY - this.start.y;
+      const dx = point(finger).x - this.start.x;
+      const dy = point(finger).y - this.start.y;
       if (dx === 0 && dy === 0) return;
       const pullingDown = dy > 0 && this.body!.scrollTop <= 0;
       const upright = Math.abs(dy) > Math.abs(dx);
       this.gesture = upright && (!this.scrolls() || pullingDown) ? 'sheet' : 'other';
-      if (this.gesture === 'sheet') this.grab(finger.clientY);
+      if (this.gesture === 'sheet') this.grab(point(finger).y);
     }
     if (this.gesture !== 'sheet') return;
     if (e.cancelable) e.preventDefault();
-    this.follow(finger.clientY, e.timeStamp);
+    this.follow(point(finger).y, e.timeStamp);
   };
   private touchEnd = (e: TouchEvent) => this.release(e.timeStamp);
   private wheel = (e: WheelEvent) => {

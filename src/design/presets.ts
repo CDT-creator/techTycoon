@@ -76,6 +76,8 @@ function matched(d: PhoneDesign, layers: Over[]): PhoneDesign {
 export const starters: PhoneDesign[] = [
   phone('starter-lantern', 2007, early, {
     name: 'Lantern',
+    aim: 'everyday',
+    software: { support: 1 },
     tagline: 'One lit button and a brushed metal back.',
     backdrop: '#ffc229',
     body: { width: 61, height: 115, thickness: 11.4, radius: 8, profile: 'flat', backCurve: 0 },
@@ -95,6 +97,8 @@ export const starters: PhoneDesign[] = [
   }),
   phone('starter-postmark', 2008, early, {
     name: 'Postmark',
+    aim: 'business',
+    software: { support: 2 },
     tagline: 'Real call keys and a soft, warm back.',
     backdrop: '#f0bfa9',
     body: { width: 57, height: 113, thickness: 13.2, radius: 9, profile: 'bevel' },
@@ -117,6 +121,8 @@ export const starters: PhoneDesign[] = [
   }),
   phone('starter-marble', 2009, early, {
     name: 'Marble',
+    aim: 'everyday',
+    software: { support: 1 },
     tagline: 'Round, white and steered by a trackball.',
     backdrop: '#1fb3b0',
     body: { width: 57, height: 117, thickness: 13, radius: 16, backCurve: 0.5 },
@@ -138,6 +144,8 @@ export const starters: PhoneDesign[] = [
   }),
   phone('starter-sherbet', 2012, early, {
     name: 'Sherbet',
+    aim: 'students',
+    software: { support: 1 },
     tagline: 'Bright plastic that bounces.',
     backdrop: '#f78fb0',
     body: { width: 67, height: 130, thickness: 10, radius: 13, backCurve: 0.55 },
@@ -160,6 +168,8 @@ export const starters: PhoneDesign[] = [
   }),
   phone('starter-marginalia', 2013, early, {
     name: 'Marginalia',
+    aim: 'business',
+    software: { support: 2 },
     tagline: 'A large screen, a pen and a leather back.',
     backdrop: '#d9bd90',
     body: { width: 77, height: 149, thickness: 9, radius: 8, profile: 'chamfer', backCurve: 0.1 },
@@ -185,6 +195,8 @@ export const starters: PhoneDesign[] = [
   }),
   phone('starter-ingot', 2014, early, {
     name: 'Ingot',
+    aim: 'everyday',
+    software: { support: 2 },
     tagline: 'Aluminium from edge to edge.',
     backdrop: '#15254b',
     body: { width: 70, height: 145, thickness: 9.2, radius: 12, profile: 'chamfer', backCurve: 0.45 },
@@ -210,6 +222,8 @@ export const starters: PhoneDesign[] = [
   }),
   phone('starter-joinery', 2015, early, {
     name: 'Joinery',
+    aim: 'everyday',
+    software: { support: 2 },
     tagline: 'A walnut back, and no two the same.',
     backdrop: '#a9bd8e',
     body: { width: 71, height: 143, thickness: 9.4, radius: 11, profile: 'round', backCurve: 0.3 },
@@ -235,6 +249,8 @@ export const starters: PhoneDesign[] = [
   }),
   phone('starter-tideline', 2017, early, {
     name: 'Tideline',
+    aim: 'creators',
+    software: { support: 2 },
     tagline: 'Glass that runs over both sides.',
     backdrop: '#c5ccd3',
     body: { width: 71, height: 150, thickness: 8.4, radius: 11, profile: 'waterfall', backCurve: 0.9 },
@@ -266,6 +282,8 @@ export const starters: PhoneDesign[] = [
   }),
   phone('starter-nightjar', 2019, {
     name: 'Nightjar',
+    aim: 'students',
+    software: { support: 2 },
     tagline: 'Dark glass with moving colour.',
     backdrop: '#bba8ee',
     body: { width: 74, height: 158, thickness: 8.3, radius: 12, profile: 'round', backCurve: 0.6 },
@@ -298,6 +316,8 @@ export const starters: PhoneDesign[] = [
   }),
   phone('starter-tuppence', 2020, {
     name: 'Tuppence',
+    aim: 'students',
+    software: { support: 1 },
     tagline: 'The least you can pay for a phone that lasts.',
     backdrop: '#97dcbd',
     body: { width: 76, height: 165, thickness: 9.2, radius: 10, profile: 'round', backCurve: 0.3 },
@@ -326,6 +346,8 @@ export const starters: PhoneDesign[] = [
   }),
   phone('starter-quarry', 2021, {
     name: 'Quarry',
+    aim: 'business',
+    software: { support: 3 },
     tagline: 'Rubber armour for wet, cold and careless days.',
     backdrop: '#6b4433',
     body: { width: 78, height: 166, thickness: 13.2, radius: 14, profile: 'chamfer', backCurve: 0 },
@@ -357,6 +379,8 @@ export const starters: PhoneDesign[] = [
   }),
   phone('starter-jukebox', 2021, {
     name: 'Jukebox',
+    aim: 'students',
+    software: { support: 2 },
     tagline: 'Two colours, a brass frame and a headphone socket.',
     backdrop: '#e5432d',
     body: { width: 72, height: 152, thickness: 8.8, radius: 17, profile: 'round', backCurve: 0.2 },
@@ -388,6 +412,8 @@ export const starters: PhoneDesign[] = [
   }),
   phone('starter-saddler', 2022, {
     name: 'Saddler',
+    aim: 'business',
+    software: { support: 4 },
     tagline: 'Saddle leather that looks better every year.',
     backdrop: '#0f6a49',
     body: { width: 73, height: 155, thickness: 8.8, radius: 12, profile: 'flat', backCurve: 0 },
@@ -417,6 +443,8 @@ export const starters: PhoneDesign[] = [
   }),
   phone('starter-joust', 2023, {
     name: 'Joust',
+    aim: 'power',
+    software: { support: 2 },
     tagline: 'A fan, a fast screen and nothing in the way.',
     backdrop: '#5b3cc4',
     body: { width: 77, height: 170, thickness: 9.3, radius: 7, profile: 'chamfer', backCurve: 0 },
@@ -448,6 +476,8 @@ export const starters: PhoneDesign[] = [
   }),
   phone('starter-gelato', 2023, {
     name: 'Gelato',
+    aim: 'students',
+    software: { support: 2 },
     tagline: 'Scattered colour under pressed glass.',
     backdrop: '#7cc4f2',
     body: { width: 72, height: 151, thickness: 8.2, radius: 14, profile: 'flat', backCurve: 0 },
@@ -479,6 +509,8 @@ export const starters: PhoneDesign[] = [
   }),
   phone('starter-thimble', 2024, {
     name: 'Thimble',
+    aim: 'everyday',
+    software: { support: 3 },
     tagline: 'Small enough for one thumb.',
     backdrop: '#ff7a2f',
     body: { width: 59, height: 122, thickness: 9.6, radius: 13, profile: 'round', backCurve: 0.3 },
@@ -504,6 +536,8 @@ export const starters: PhoneDesign[] = [
   }),
   phone('starter-darkroom', 2025, {
     name: 'Darkroom',
+    aim: 'creators',
+    software: { support: 3 },
     tagline: 'A proper camera that makes calls.',
     backdrop: '#7c1a33',
     body: { width: 75, height: 160, thickness: 8.9, radius: 11, profile: 'flat', backCurve: 0 },
@@ -534,6 +568,8 @@ export const starters: PhoneDesign[] = [
   }),
   phone('starter-wafer', 2026, {
     name: 'Wafer',
+    aim: 'everyday',
+    software: { support: 3 },
     tagline: 'As thin as the parts allow.',
     backdrop: '#2456dc',
     body: { width: 75, height: 157, thickness: 6.1, radius: 13, profile: 'round', backCurve: 0 },
@@ -562,6 +598,8 @@ export const starters: PhoneDesign[] = [
   }),
   phone('starter-plainsong', 2026, {
     name: 'Plainsong',
+    aim: 'business',
+    software: { support: 4 },
     tagline: 'One lens, one colour and no logo.',
     backdrop: '#c5ccd3',
     body: { width: 71, height: 148, thickness: 8, radius: 10, profile: 'flat', backCurve: 0 },
@@ -643,6 +681,8 @@ export const rivals: Rival[] = [
     about: 'Steel, glass and nothing loose. It set the price that everyone else is measured by.',
     design: phone('rival-barbican', 2011, early, {
       name: 'Barbican',
+      aim: 'business',
+      software: { support: 3 },
       backdrop: '#7cc4f2',
       body: { width: 60, height: 117, thickness: 9.8, radius: 9, profile: 'chamfer', backCurve: 0 },
       frame: { material: 'steel', finish: 'brushed', colour: '#d6d8db' },
@@ -667,6 +707,8 @@ export const rivals: Rival[] = [
     about: 'The first Castellan with a picture that bends. Lovely in the hand, less lovely on a pavement.',
     design: phone('rival-oriel', 2017, early, {
       name: 'Oriel',
+      aim: 'power',
+      software: { support: 3 },
       backdrop: '#d9bd90',
       body: { width: 72, height: 151, thickness: 8.4, radius: 13, profile: 'waterfall', backCurve: 0.8 },
       frame: { material: 'steel', finish: 'polished', colour: '#d6ae5e' },
@@ -697,6 +739,8 @@ export const rivals: Rival[] = [
     about: 'The fastest chip, a long zoom and a titanium frame. It is large, heavy and the one to beat.',
     design: phone('rival-spire', 2026, {
       name: 'Spire',
+      aim: 'power',
+      software: { support: 4 },
       backdrop: '#c5ccd3',
       body: { width: 77, height: 162, thickness: 8.7, radius: 14, profile: 'round', backCurve: 0.1 },
       frame: { material: 'titanium', finish: 'polished', colour: '#a59f95' },
@@ -727,6 +771,8 @@ export const rivals: Rival[] = [
     about: 'Pale, square and calm. Halvard left out everything it could not explain in one sentence.',
     design: phone('rival-fjell', 2016, early, {
       name: 'Fjell',
+      aim: 'business',
+      software: { support: 4 },
       backdrop: '#a9bd8e',
       body: { width: 70, height: 143, thickness: 8.4, radius: 8, profile: 'flat', backCurve: 0 },
       frame: { material: 'aluminium', finish: 'matte', colour: '#d5dade' },
@@ -755,6 +801,8 @@ export const rivals: Rival[] = [
     about: 'Frosted glass and five days of thought in every corner. It is not the fastest, and never gets hot.',
     design: phone('rival-vinter', 2025, {
       name: 'Vinter',
+      aim: 'business',
+      software: { support: 4 },
       backdrop: '#7cc4f2',
       body: { width: 71, height: 149, thickness: 8.1, radius: 9, profile: 'flat', backCurve: 0 },
       frame: { material: 'recycledAluminium', finish: 'matte', colour: '#e6e3dc' },
@@ -787,6 +835,8 @@ export const rivals: Rival[] = [
     about: 'Round, orange and sold next to the sweets. Slow, tough and impossible to dislike.',
     design: phone('rival-pip', 2013, early, {
       name: 'Pip',
+      aim: 'students',
+      software: { support: 1 },
       backdrop: '#7cc4f2',
       body: { width: 63, height: 121, thickness: 11, radius: 17, backCurve: 0.7 },
       frame: { material: 'polycarbonate', finish: 'gloss', colour: '#ff7a2f' },
@@ -812,6 +862,8 @@ export const rivals: Rival[] = [
     about: 'The cheapest 5G phone in the shop. The battery is huge, and the camera is there if you need it.',
     design: phone('rival-peel', 2026, {
       name: 'Peel',
+      aim: 'students',
+      software: { support: 2 },
       backdrop: '#c3dc3c',
       body: { width: 76, height: 165, thickness: 8.9, radius: 16, profile: 'round', backCurve: 0.5 },
       frame: { material: 'polycarbonate', finish: 'satin', colour: '#ff7a2f' },
@@ -844,6 +896,8 @@ export const rivals: Rival[] = [
     about: 'A camera company’s first good phone. The moving iris is real, and so is the bump.',
     design: phone('rival-thirtyfive', 2018, early, {
       name: 'Thirty-Five',
+      aim: 'creators',
+      software: { support: 2 },
       backdrop: '#eeebe4',
       body: { width: 74, height: 152, thickness: 8.8, radius: 9, profile: 'chamfer', backCurve: 0 },
       frame: { material: 'magnesium', finish: 'satin', colour: '#d6d8db' },
@@ -875,6 +929,8 @@ export const rivals: Rival[] = [
     about: 'Still a camera first. Nothing else sees as well in the dark, or rests as badly on a table.',
     design: phone('rival-fifty', 2025, {
       name: 'Fifty',
+      aim: 'creators',
+      software: { support: 3 },
       backdrop: '#d9bd90',
       body: { width: 75, height: 159, thickness: 9.2, radius: 10, profile: 'chamfer', backCurve: 0 },
       frame: { material: 'aluminiumHard', finish: 'satin', colour: '#d6d8db' },
@@ -906,6 +962,8 @@ export const rivals: Rival[] = [
     about: 'Built for building sites. It has survived a cement mixer, and it weighs about as much as one.',
     design: phone('rival-bunker', 2019, {
       name: 'Bunker',
+      aim: 'power',
+      software: { support: 2 },
       backdrop: '#ffc229',
       body: { width: 78, height: 162, thickness: 12.8, radius: 11, profile: 'chamfer', backCurve: 0 },
       frame: { material: 'rubberised', finish: 'matte', colour: '#2b2c30' },
@@ -940,6 +998,8 @@ export const rivals: Rival[] = [
     about: 'A games console that takes calls. The fan is loud, the screen is quick and nothing slows down.',
     design: phone('rival-furnace', 2025, {
       name: 'Furnace',
+      aim: 'power',
+      software: { support: 2 },
       backdrop: '#222326',
       body: { width: 78, height: 172, thickness: 9.2, radius: 6, profile: 'chamfer', backCurve: 0 },
       frame: { material: 'aluminiumHard', finish: 'matte', colour: '#50565e' },
@@ -975,6 +1035,8 @@ export const rivals: Rival[] = [
     about: 'Bought as a present more often than as a phone. The gold is real, and the chip is ordinary.',
     design: phone('rival-matinee', 2012, early, {
       name: 'Matinee',
+      aim: 'everyday',
+      software: { support: 2 },
       backdrop: '#f0bfa9',
       body: { width: 60, height: 118, thickness: 10.4, radius: 12, profile: 'round', backCurve: 0.3 },
       frame: { material: 'goldPlated', finish: 'polished', colour: '#d6ae5e' },
@@ -1000,6 +1062,8 @@ export const rivals: Rival[] = [
     about: 'Emerald ceramic and a gold frame. It costs more to make than most phones cost to buy.',
     design: phone('rival-salon', 2026, {
       name: 'Salon',
+      aim: 'everyday',
+      software: { support: 3 },
       backdrop: '#7c1a33',
       body: { width: 72, height: 151, thickness: 8.6, radius: 15, profile: 'round', backCurve: 0.3 },
       frame: { material: 'goldPlated', finish: 'polished', colour: '#d6ae5e' },

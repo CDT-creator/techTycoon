@@ -1,5 +1,6 @@
 import { ArrowDownUp } from 'lucide-react';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { NotYet } from './NotYet';
 import { type CardVariant, CostInUse, OptionCard } from './OptionCard';
 import { SectionHeading } from './SectionHeading';
 import { cx, groupKeys, Icon, reveal, useStable } from './shared';
@@ -19,12 +20,14 @@ export interface OptionGridProps<T extends Choice> {
   figure?(option: T): string;
   /** Heading to group the card under. */
   section?(option: T): string;
-  /** Technology year. Anything later is locked. */
+  /** Technology year. Anything later goes in the "not yet" drawer. */
   year?: number;
   /** A reason when the option does not fit this design. */
   disabled?(option: T): string | false | undefined;
   /** Extra ways to sort, after cheapest and newest. */
   sorts?: Sort<T>[];
+  /** Leave out the line that says what a compact card does, where the screen says it. */
+  quiet?: boolean;
   /** `tall` two across, `wide` one across, `compact` three across. */
   variant?: CardVariant;
   /** Start scrolled to the card in use. For the long list a panel opens with. */
@@ -34,7 +37,6 @@ export interface OptionGridProps<T extends Choice> {
 export function OptionGrid<T extends Choice>(props: OptionGridProps<T>) {
   const { label, options, value, year = Infinity, variant = 'tall' } = props;
   const [sortId, setSort] = useState('');
-  const [showLocked, setShowLocked] = useState(true);
   const root = useRef<HTMLDivElement>(null);
   // After layout effects, so a Sheet around it has its size.
   useEffect(() => {
@@ -47,8 +49,14 @@ export function OptionGrid<T extends Choice>(props: OptionGridProps<T>) {
   const chosen = useMemo(() => new Set(several ? value : [value]), [several, value]);
   const sorts = useMemo(() => sortsFor(options, props.sorts), [options, props.sorts]);
   const sort = sorts.find((s) => s.id === sortId);
-  const locked = options.filter((o) => (o.year ?? 0) > year).length;
-  const sections = arrange(options, { year, sort, section: props.section, chosen, showLocked });
+  const later = options.filter((o) => (o.year ?? 0) > year && !chosen.has(o.id));
+  const sections = arrange(options, {
+    year,
+    sort,
+    section: props.section,
+    chosen,
+    showLocked: false,
+  });
 
   const onPick = useStable((id: string) => {
     const option = options.find((o) => o.id === id);
@@ -63,21 +71,9 @@ export function OptionGrid<T extends Choice>(props: OptionGridProps<T>) {
 
   return (
     <div ref={root} className="k-options">
-      {options.length > 6 && (sorts.length > 0 || locked > 0) && (
+      {options.length - later.length > 6 && sorts.length > 0 && (
         <div className="k-options-tools">
-          {sorts.length > 0 && <SortPicker sorts={sorts} value={sortId} onChange={setSort} />}
-          {locked > 0 && (
-            <button
-              type="button"
-              role="switch"
-              aria-checked={showLocked}
-              className="k-toggle k-toggle-small"
-              onClick={() => setShowLocked(!showLocked)}
-            >
-              <span>Show locked ({locked})</span>
-              <i className="k-switch" />
-            </button>
-          )}
+          <SortPicker sorts={sorts} value={sortId} onChange={setSort} />
         </div>
       )}
       <div
@@ -86,7 +82,9 @@ export function OptionGrid<T extends Choice>(props: OptionGridProps<T>) {
         onKeyDown={(e) => groupKeys(e, !several)}
       >
         <CostInUse value={inUse}>
-          {variant === 'compact' && !several && <Caption options={options} value={value} />}
+          {variant === 'compact' && !several && !props.quiet && (
+            <Caption options={options} value={value} />
+          )}
           {sections.map((s) => (
             <div key={s.title} className="k-options-section">
               {s.title && <SectionHeading title={s.title} small />}
@@ -102,7 +100,6 @@ export function OptionGrid<T extends Choice>(props: OptionGridProps<T>) {
                     fill={props.fill}
                     figure={props.figure?.(o)}
                     selected={chosen.has(o.id)}
-                    locked={(o.year ?? 0) > year ? `Arrives ${o.year}` : undefined}
                     disabled={props.disabled?.(o) || undefined}
                     variant={variant}
                     several={several}
@@ -115,6 +112,7 @@ export function OptionGrid<T extends Choice>(props: OptionGridProps<T>) {
           ))}
         </CostInUse>
       </div>
+      <NotYet items={later.map((o) => ({ ...o, year: o.year ?? 0 }))} />
     </div>
   );
 }

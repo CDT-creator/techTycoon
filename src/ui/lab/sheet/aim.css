@@ -1,0 +1,155 @@
+/* Who the phone is for: a small face in the bar, and five cards to choose from. */
+.aim-dot {
+  width: 20px;
+  height: 20px;
+  margin-right: 3px;
+  border-radius: 50%;
+  background: var(--photo);
+}
+
+.k-dialog-back:has(.aim-cards) {
+  grid-template-rows: minmax(0, 1fr);
+  padding: calc(6px + var(--safe-top)) calc(8px + var(--safe-right)) calc(6px + var(--safe-bottom))
+    calc(8px + var(--safe-left));
+}
+.k-dialog:has(.aim-cards) {
+  max-width: 1060px;
+}
+.k-dialog:has(.aim-cards) header {
+  align-items: center;
+  padding: 0 8px 0 16px;
+}
+.k-dialog:has(.aim-cards) h2 {
+  padding: 0;
+}
+.k-dialog:has(.aim-cards) .k-dialog-body {
+  padding: 0 14px 12px;
+}
+/* Every card has the same rows, so a figure stands level with its neighbours. */
+.aim-cards {
+  display: grid;
+  grid-template: repeat(7, auto) / repeat(5, minmax(0, 1fr));
+  gap: 6px 8px;
+}
+.aim-card {
+  position: relative;
+  display: grid;
+  grid-row: span 7;
+  grid-template-rows: subgrid;
+  padding: 0 10px 10px;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--panel-2);
+  font-size: 13px;
+  line-height: 1.22;
+  text-align: left;
+  cursor: pointer;
+}
+.aim-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--line);
+  pointer-events: none;
+}
+.aim-card[aria-checked='true'] {
+  background: var(--panel-3);
+}
+.aim-card[aria-checked='true']::after {
+  box-shadow: inset 0 0 0 2.5px var(--glow);
+}
+.aim-photo {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: clamp(74px, calc(23 * var(--vh)), 170px);
+  margin: 0 -10px;
+  background: var(--photo);
+}
+.aim-face {
+  flex: none;
+  height: 98%;
+  max-width: calc(100% - 68px);
+  margin-left: 2px;
+}
+.aim-photo > i {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: var(--glow);
+  color: var(--room);
+}
+.aim-fit {
+  display: grid;
+  margin: 0 0 8px;
+  line-height: 1;
+}
+.aim-fit b {
+  font-size: 27px;
+  font-weight: 650;
+}
+.aim-fit small {
+  font-size: 11.5px;
+  line-height: 1.15;
+}
+.aim-name {
+  font-size: 15.5px;
+}
+.aim-wish {
+  display: flex;
+  flex-direction: column;
+}
+.aim-wish q {
+  quotes: '\201c' '\201d';
+}
+.aim-card small {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.aim-card .aim-fit small {
+  color: inherit;
+}
+.aim-fact {
+  display: grid;
+  align-content: start;
+}
+.aim-bar {
+  height: 4px;
+  margin: 3px 0 4px;
+  border-radius: 2px;
+  background: var(--photo);
+}
+.aim-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--glow);
+}
+.aim-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  white-space: nowrap;
+}
+.aim-line .figure {
+  font-size: 15px;
+}
+@container app (max-height: 420px) {
+  .aim-words {
+    display: none;
+  }
+}
+.aim-foot {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+}

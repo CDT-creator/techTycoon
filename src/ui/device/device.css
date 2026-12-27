@@ -138,7 +138,7 @@
 .device-views button {
   min-width: 44px;
   min-height: 44px;
-  padding: 0 clamp(8px, 3.2vw, 13px);
+  padding: 0 clamp(8px, calc(3.2 * var(--vw)), 13px);
   border: 0;
   border-radius: 22px;
   background: none;
@@ -147,8 +147,7 @@
   cursor: pointer;
 }
 .device-views [aria-pressed='true'] {
-  background: var(--on-set);
-  color: var(--set);
+  background: color-mix(in srgb, var(--on-set), transparent 80%);
 }
 
 /* Always in view */
@@ -548,7 +547,7 @@
 }
 
 /* Little height: the phone gets it, and the words step back. */
-@media (max-height: 700px) {
+@container app (max-height: 700px) {
   .device-maker {
     display: none;
   }
@@ -566,12 +565,12 @@
     white-space: nowrap;
   }
 }
-@media (max-height: 600px) {
+@container app (max-height: 600px) {
   .device-tagline {
     display: none;
   }
 }
-@media (max-height: 480px) {
+@container app (max-height: 480px) {
   .device-title {
     display: grid;
     align-content: center;
@@ -590,7 +589,7 @@
     display: none;
   }
 }
-@media (max-width: 340px) {
+@container app (max-width: 340px) {
   .device-actions {
     gap: 6px;
     padding-inline: 12px;
@@ -600,7 +599,7 @@
 
 /* Beside the phone instead of under it */
 #root:has(.device-wide) {
-  --device-side: clamp(330px, 41vw, 500px);
+  --device-side: clamp(310px, calc(41 * var(--vw)), 500px);
 }
 /* The 3D view runs a little way under the panel, so no edge shows. */
 #root:has(.device-wide) .studio {
@@ -610,7 +609,7 @@
 .device-wide .device-tools {
   right: var(--device-side);
 }
-@media (min-width: 1000px) {
+@container app (min-width: 1000px) {
   .device-wide .device-top {
     padding: 24px 32px 0;
   }
@@ -625,12 +624,18 @@
   position: absolute;
   inset: 0 0 0 auto;
   width: var(--device-side);
-  overflow: hidden auto;
+  overflow: auto;
   overscroll-behavior: contain;
-  padding: calc(var(--safe-top) + 16px) 8px calc(var(--safe-bottom) + 24px);
-  border-radius: 22px 0 0 22px;
-  background: var(--panel);
-  box-shadow: var(--shadow);
+  padding: calc(var(--safe-top) + 14px) calc(var(--safe-right) + 6px)
+    calc(var(--safe-bottom) + 24px) 14px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--panel-3) transparent;
+  /* Out of the stage and into the shade, as in the lab. */
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--panel), transparent 24%),
+    var(--panel) 34px
+  );
 }
 .device-side .device-details {
   padding: 18px 16px 0;

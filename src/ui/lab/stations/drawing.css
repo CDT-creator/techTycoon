@@ -1,0 +1,40 @@
+/* The drawing board */
+.drawing-why {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+.drawing-why b {
+  font-size: 15px;
+}
+.lab .drawing-why .k-btn {
+  background: var(--panel-3);
+}
+.drawing-why p {
+  grid-column: 1 / -1;
+  color: var(--muted);
+}
+.drawing-cut {
+  overflow: clip;
+  aspect-ratio: 3;
+  border-radius: var(--radius);
+  background: var(--photo);
+}
+.drawing-cut svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.drawing-size rect {
+  fill: var(--room);
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+.drawing-size rect + rect {
+  fill: var(--glow);
+  stroke: none;
+  opacity: 0.35;
+}

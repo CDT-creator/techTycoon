@@ -10,6 +10,50 @@
 /* The cover behind the title reaches past its own column. */
 .box .design-side {
   z-index: 6;
+  padding-right: var(--safe-right);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--panel), transparent 24%),
+    var(--panel) 34px
+  );
+  box-shadow: none;
+}
+/* Figures stand on the shelves of the packing room, so they always bring some shade. */
+.box .design-top::before {
+  background: var(--room);
+  opacity: 0.74;
+}
+/* A scroller that only goes one way ignores fingers when the game is drawn turned. */
+.box .design-side-body {
+  overflow: auto;
+}
+/* Ways to look at it: words under every picture, as in the lab. */
+.box .box-views {
+  gap: 2px;
+  overflow: visible;
+  background: none;
+  color: var(--on-set);
+  box-shadow: none;
+}
+.box-views button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  width: 48px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.1;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
+  cursor: pointer;
+}
+.box-views [aria-pressed='true'] {
+  background: rgb(255 255 255 / 0.18);
 }
 /* The size is long, and needs air round it. */
 .box .design-stats .k-strip {
@@ -267,8 +311,37 @@
   margin-top: 8px;
 }
 
-@media (max-width: 350px) {
+@container app (max-width: 350px) {
   .box .k-seg button {
     font-size: var(--text-s);
+  }
+}
+/* Little height: the choices come before the words about them. */
+@container app (max-height: 480px) {
+  .box .design-panel {
+    gap: 18px;
+  }
+  .box-looks .k-heading > div {
+    flex: 1 1 130px;
+  }
+  .box-looks .k-heading h2 {
+    font-size: var(--text-l);
+  }
+  .box-looks .k-heading p,
+  .box-looks .k-options-tools {
+    display: none;
+  }
+  .box .design-side .k-rail button {
+    padding-block: 5px 8px;
+  }
+  .box .design-next {
+    height: 62px;
+  }
+  .box .design-side {
+    padding-top: calc(var(--safe-top) + 3px);
+  }
+  .box .design-views[class] {
+    right: calc(var(--side) + 4px);
+    bottom: 6px;
   }
 }

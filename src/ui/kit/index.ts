@@ -9,6 +9,8 @@ export { Empty, type EmptyProps } from './Empty';
 export { IconButton, type IconButtonProps } from './IconButton';
 export { OptionCard, type CardVariant, type OptionCardProps } from './OptionCard';
 export { OptionGrid, type OptionGridProps } from './OptionGrid';
+export { NotYet, type Coming } from './NotYet';
+export { PeekContext, type Peek, RestingContext, usePeek } from './peek';
 export { ReasonList, type Reason, type ReasonListProps } from './ReasonList';
 export { ScoreDial, type ScoreDialProps } from './ScoreDial';
 export { SectionHeading, type SectionHeadingProps } from './SectionHeading';

@@ -1,0 +1,166 @@
+import { TriangleAlert } from 'lucide-react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { sound } from '../../../audio';
+import { catalog, pick, priceIn } from '../../../design/catalog';
+import type { Chip as ChipPart } from '../../../design/catalog/types';
+import { MakerMark } from '../../design/pictures/parts';
+import { factsOf } from '../../design/figures';
+import { Chip, Icon, NotYet, OptionCard, PeekContext } from '../../kit';
+import { CostInUse } from '../../kit/OptionCard';
+import { centreIn, groupKeys, useEdges } from '../../kit/shared';
+import { ChipLid } from '../pictures/coreLid';
+import type { StationProps } from '../station';
+import { ChipSheet } from './coreSheet';
+import { chipShelf, type Klass, KLASSES, MAKERS, memoryLost, withChip } from './coreSums';
+import { useTrial } from './coreTrial';
+
+/** Below this a buyer notices that games slow down. */
+const SLOWS = 0.85;
+/** With fewer chips than this on the market there is nothing to sort out. */
+const FEW = 6;
+
+export function ChipPage({ design, edit, look, expert }: StationProps) {
+  const { inside, name, year } = design;
+  const trial = useTrial(design, edit);
+  const [klass, setKlass] = useState<Klass | null>(null);
+  const [maker, setMaker] = useState<string | null>(null);
+  const [old, setOld] = useState(false);
+  const everything = chipShelf({ year, klass: null, maker: null, chosen: inside.chip });
+  const { current, older, later } = useMemo(
+    () => chipShelf({ year, klass, maker, chosen: inside.chip }),
+    [year, klass, maker, inside.chip],
+  );
+  const shown = old ? [...older, ...current].toSorted((a, b) => a.cost - b.cost) : current;
+  /** The one card a keyboard reaches first. */
+  const tabStop = shown.find((c) => c.id === inside.chip) ?? shown[0];
+  const troubled = useMemo(
+    () =>
+      new Set(
+        catalog.chips
+          .filter((c) => c.year <= year && factsOf(withChip(c)(design)).heat.held < SLOWS)
+          .map((c) => c.id),
+      ),
+    [design, year],
+  );
+  const choose = (chip: ChipPart) => {
+    trial.edit(withChip(chip), 'inside.chip', `Put a ${chip.name} in ${name}`);
+    look('inside');
+  };
+  const filter = everything.current.length > FEW && (
+    <Filter {...{ klass, setKlass, maker, setMaker }} />
+  );
+  return (
+    <PeekContext value={trial.peek}>
+      <div className="core-pick">
+        {filter}
+        <Strip
+          chosen={inside.chip}
+          cost={priceIn(pick(catalog.chips, inside.chip), year)}
+          name={`${klass}${maker}${old}`}
+        >
+          {shown.map((chip) => (
+            <OptionCard
+              key={chip.id}
+              id={chip.id}
+              name={chip.name}
+              blurb={chip.blurb}
+              cost={chip.cost}
+              variant="compact"
+              selected={chip.id === inside.chip}
+              tabIndex={chip === tabStop ? 0 : -1}
+              onPick={() => choose(chip)}
+              picture={
+                <span className="lab-flagged">
+                  <ChipLid chip={chip} />
+                  {(troubled.has(chip.id) || !!memoryLost(inside, chip)) && (
+                    <i>
+                      <Icon of={TriangleAlert} size={13} />
+                    </i>
+                  )}
+                </span>
+              }
+            />
+          ))}
+          {older.length > 0 && (
+            <button type="button" className="core-older" onClick={() => setOld(!old)}>
+              {old ? 'Put the old ones away' : `${older.length} older, for less`}
+            </button>
+          )}
+          {!shown.length && (
+            <p className="core-none">
+              {maker} {klass ? 'makes nothing in this class' : 'has made nothing yet'}.
+            </p>
+          )}
+        </Strip>
+      </div>
+      <ChipSheet design={trial.shown} inUse={design} expert={expert} />
+      <NotYet items={later} />
+    </PeekContext>
+  );
+}
+
+interface StripProps {
+  chosen: string;
+  /** What the chip in use costs, so the others can show their difference. */
+  cost: number;
+  /** Changes when other chips are laid out, which starts the row again. */
+  name: string;
+  children: React.ReactNode;
+}
+
+/** The chips of the year in a row, cheapest first, with the one in use in the middle. */
+function Strip({ chosen, cost, name, children }: StripProps) {
+  const row = useRef<HTMLDivElement>(null);
+  useEdges(row);
+  const settled = useRef(false);
+  useLayoutEffect(() => {
+    const card = row.current!.querySelector<HTMLElement>('.k-card[aria-checked=true]');
+    if (card) centreIn(row.current!, card, settled.current);
+    else row.current!.scrollLeft = 0;
+    settled.current = true;
+  }, [chosen, name]);
+  return (
+    <div
+      ref={row}
+      className="core-strip k-scroller"
+      role="radiogroup"
+      aria-label="Chip"
+      onKeyDown={(e) => groupKeys(e)}
+    >
+      <CostInUse value={cost}>{children}</CostInUse>
+    </div>
+  );
+}
+
+interface FilterProps {
+  klass: Klass | null;
+  setKlass(klass: Klass | null): void;
+  maker: string | null;
+  setMaker(maker: string | null): void;
+}
+
+/** By class and by maker. Each one again puts everything back. */
+function Filter({ klass, setKlass, maker, setMaker }: FilterProps) {
+  const row = useRef<HTMLDivElement>(null);
+  useEdges(row);
+  const flip = <T,>(on: T | null, id: T, set: (id: T | null) => void) => {
+    sound('tick');
+    set(on === id ? null : id);
+  };
+  return (
+    <div ref={row} className="core-filter k-scroller" role="group" aria-label="Show only">
+      {KLASSES.map(({ id, label }) => (
+        <Chip key={id} selected={klass === id} onClick={() => flip(klass, id, setKlass)}>
+          {label}
+        </Chip>
+      ))}
+      <i />
+      {Object.keys(MAKERS).map((id) => (
+        <Chip key={id} selected={maker === id} onClick={() => flip(maker, id, setMaker)}>
+          <MakerMark maker={id} size={15} />
+          {id}
+        </Chip>
+      ))}
+    </div>
+  );
+}

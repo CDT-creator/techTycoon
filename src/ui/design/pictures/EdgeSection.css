@@ -1,0 +1,13 @@
+/* A phone cut through at its edge */
+.cut-air {
+  fill: color-mix(in oklab, var(--room), #000 30%);
+}
+.cut-battery {
+  fill: #4a4d54;
+  stroke: #7d8189;
+  stroke-width: 0.14;
+}
+.cut-line {
+  stroke: rgb(0 0 0 / 0.45);
+  stroke-width: 0.12;
+}

@@ -1,10 +1,13 @@
 import { describe as group, expect, it } from 'vitest';
 import { catalog, pick } from '../../../design/catalog';
+import { buyers } from '../../../design/buyers';
 import { newPhone } from '../../../design/defaults';
 import { figures, limits, typical } from '../../../design/engineering';
+import type { BuyerId } from '../../../design/types';
+import { fitFor } from '../../lab/sheet/people';
 import { logoTrouble } from '../logoCheck';
 import { distance } from '../paint';
-import { agree } from './look';
+import { agree, seenInTheDark } from './look';
 import { describe, surprise } from './index';
 
 /** The same numbers every time for the same seed. */
@@ -53,6 +56,27 @@ group.each(YEARS)('a surprise from %i', (year) => {
   it('is not the same one again', () => {
     const looks = new Set(made.map((d) => `${d.back.material} ${d.back.colour} ${d.frame.colour}`));
     expect(looks.size).toBeGreaterThan(SEEDS.length * 0.6);
+  });
+});
+
+group('aim', () => {
+  const makeFor = (aim: BuyerId) =>
+    SEEDS.map((seed) => surprise(newPhone({ aim, year: 2020 }), seeded(seed)));
+  const made = new Map(buyers.map(({ id }) => [id, makeFor(id)]));
+  const mean = (list: number[]) => list.reduce((a, b) => a + b, 0) / list.length;
+
+  it.each(buyers.map((b) => b.id))('makes phones for %s that the others would not', (aim) => {
+    const likedBy = (id: BuyerId) => mean(made.get(id)!.map((d) => fitFor(d, aim).value));
+    expect(made.get(aim)!.every((d) => d.aim === aim)).toBe(true);
+    // Students are easily pleased, so for them the price has to be right instead.
+    if (aim === 'students')
+      expect(mean(made.get(aim)!.map((d) => figures(d).cost.total))).toBeLessThan(
+        mean(made.get('creators')!.map((d) => figures(d).cost.total)) * 0.75,
+      );
+    else expect(likedBy(aim)).toBeGreaterThan(likedBy('students'));
+  });
+  it('shows up in a dark room', () => {
+    for (const d of [...made.values()].flat()) expect(seenInTheDark(d)).toBe(true);
   });
 });
 

@@ -7,6 +7,8 @@ export interface Dice {
   one<T>(list: readonly T[]): T;
   /** One of the values, each as likely as its weight. */
   weighted<T>(list: readonly (readonly [T, number])[]): T;
+  /** One of a list that runs from plain to fine: -1 leans to its start, 1 to its end. */
+  leaning<T>(list: readonly T[], lean: number): T;
 }
 
 export function diceFrom(next: () => number): Dice {
@@ -22,5 +24,7 @@ export function diceFrom(next: () => number): Dice {
       for (const [value, weight] of list) if ((at -= weight) < 0) return value;
       return list[list.length - 1]![0];
     },
+    leaning: <T>(list: readonly T[], lean: number): T =>
+      list[Math.min(list.length - 1, Math.floor(next() ** (4 ** -lean) * list.length))]!,
   };
 }

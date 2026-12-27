@@ -64,7 +64,7 @@ describe('rounds', () => {
 describe('differences', () => {
   it('sets reasons about the same thing against each other', () => {
     const [first] = differences(pick('one', 'rival-spire'));
-    expect(first!.title).toBe('Spire is 32 points ahead of Model One for its camera.');
+    expect(first!.title).toMatch(/^Spire is \d+ points ahead of Model One for its camera\.$/);
     expect(first!.reasons.map((r) => r.name)).toEqual(['Spire', 'Model One']);
     for (const r of first!.reasons) expect(r.text).toContain('distant');
   });

@@ -6,6 +6,7 @@ import { Button, OptionGrid, SectionHeading } from '../../kit';
 import { lookOf, looksFor, surprise } from '../looks';
 import type { BoxPanelProps } from '../panel';
 import { LookPhoto } from '../pictures/pictures';
+import { deepen } from '../../usePhone';
 
 /** Finished boxes to start from. */
 export const LooksPanel = memo(function LooksPanel({ design, edit, look }: BoxPanelProps) {
@@ -47,7 +48,7 @@ export const LooksPanel = memo(function LooksPanel({ design, edit, look }: BoxPa
         year={year}
         fill
         picture={({ dress, set }) => (
-          <span className="box-set" style={{ '--backdrop': set } as CSSProperties}>
+          <span className="box-set" style={{ '--backdrop': deepen(set).wall } as CSSProperties}>
             <LookPhoto dress={dress} />
           </span>
         )}

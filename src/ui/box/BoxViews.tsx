@@ -1,7 +1,14 @@
 import type { Ref } from 'react';
-import { IconButton } from '../kit';
+import type { LucideIcon } from 'lucide-react';
+import { Icon } from '../kit';
 import { BoxBack, BoxFront, BoxOpen, BoxSide } from './icons';
 import { clickFor, isOpen, type Spot } from './useBoxCamera';
+
+const VIEWS: { spot: Spot; label: string; icon: LucideIcon }[] = [
+  { spot: 'front', label: 'Front', icon: BoxFront },
+  { spot: 'side', label: 'Side', icon: BoxSide },
+  { spot: 'back', label: 'Back', icon: BoxBack },
+];
 
 interface BoxViewsProps {
   ref: Ref<HTMLDivElement>;
@@ -17,16 +24,17 @@ export function BoxViews({ ref, spot, turnTo }: BoxViewsProps) {
     turnTo(to);
   };
   return (
-    <div ref={ref} className="design-views" role="group" aria-label="View">
-      <IconButton label="Front" icon={BoxFront} onClick={() => turn('front')} />
-      <IconButton label="Side" icon={BoxSide} onClick={() => turn('side')} />
-      <IconButton label="Back" icon={BoxBack} onClick={() => turn('back')} />
-      <IconButton
-        label="Open the box"
-        icon={BoxOpen}
-        pressed={open}
-        onClick={() => turnTo(open ? 'whole' : 'contents')}
-      />
+    <div ref={ref} className="design-views box-views" role="group" aria-label="View">
+      {VIEWS.map((v) => (
+        <button key={v.spot} type="button" onClick={() => turn(v.spot)}>
+          <Icon of={v.icon} />
+          {v.label}
+        </button>
+      ))}
+      <button type="button" aria-pressed={open} onClick={() => turnTo(open ? 'whole' : 'contents')}>
+        <Icon of={BoxOpen} />
+        Open
+      </button>
     </div>
   );
 }

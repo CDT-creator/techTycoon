@@ -12,7 +12,7 @@ export function whyThickness({ needs, space, lenses, cooling }: Facts): string {
         ? `The screen, the ${inline(cooling.name)}, the board and the back sit on top of each other.`
         : 'The screen, the board and the back sit on top of each other.';
     case 'space':
-      return `The parts fill every corner, and the ${biggest.label.toLowerCase()} takes the most room. A smaller one, or a wider phone, would help.`;
+      return `The parts fill every corner. Most of the room goes to the ${biggest.label.toLowerCase()}. A smaller one, or a wider phone, would help.`;
     case 'camera':
       return `The ${deepest.name} camera needs the depth. A taller camera bump would help.`;
     case 'port':

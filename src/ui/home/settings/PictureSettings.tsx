@@ -6,11 +6,6 @@ import { Copyable } from './Copyable';
 import { version } from './version';
 
 const set = (s: Partial<Settings>) => useGame.getState().setSettings(s);
-const THEMES: Segment<Settings['theme']>[] = [
-  { id: 'auto', label: 'Automatic' },
-  { id: 'light', label: 'Light' },
-  { id: 'dark', label: 'Dark' },
-];
 const UNITS: Segment<Settings['units']>[] = [
   { id: 'metric', label: 'Grams and mm' },
   { id: 'imperial', label: 'Ounces and inches' },
@@ -28,29 +23,17 @@ const ABOUT_QUALITY: Record<Settings['quality'], string> = {
   high: 'Every pixel your screen has. Works the phone hard.',
 };
 
-export function LookSettings() {
-  const { theme, units } = useGame((s) => s.settings);
+export function UnitSettings() {
+  const units = useGame((s) => s.settings.units);
   return (
     <section>
-      <SectionHeading title="Look" />
-      <div className="home-choice">
-        <span className="k-label">Theme</span>
-        <SegmentedControl
-          label="Theme"
-          options={THEMES}
-          value={theme}
-          onChange={(id) => set({ theme: id })}
-        />
-      </div>
-      <div className="home-choice">
-        <span className="k-label">Units</span>
-        <SegmentedControl
-          label="Units"
-          options={UNITS}
-          value={units}
-          onChange={(id) => set({ units: id })}
-        />
-      </div>
+      <SectionHeading title="Weights and lengths" />
+      <SegmentedControl
+        label="Weights and lengths"
+        options={UNITS}
+        value={units}
+        onChange={(id) => set({ units: id })}
+      />
     </section>
   );
 }

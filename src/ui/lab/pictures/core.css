@@ -1,0 +1,104 @@
+/* Things on the core bench. Raw colours here are metals, epoxy and solder: they look the
+   same in any room. */
+.core-chip {
+  display: grid;
+  place-items: center;
+}
+/* The board under the lid, with its row of contacts showing round the edge. */
+.core-chip > span {
+  --lid: #26282c;
+  --lit: #44474d;
+  --etch: #d5d8db;
+  position: relative;
+  display: grid;
+  align-content: space-between;
+  width: 46px;
+  height: 46px;
+  padding: 6px 6px 4px;
+  border-radius: 5px;
+  background: linear-gradient(135deg, var(--lit), var(--lid) 42%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    inset 0 0 0 1px rgb(255 255 255 / 0.07),
+    0 0 0 3px #1d2a22,
+    0 0 0 3.5px rgb(214 174 94 / 0.75),
+    0 6px 10px rgb(0 0 0 / 0.45);
+  color: var(--etch);
+}
+.core-chip[data-class='mid'] > span {
+  width: 50px;
+  height: 50px;
+}
+.core-chip[data-class='flagship'] > span {
+  width: 54px;
+  height: 54px;
+}
+/* The dot that marks pin one. */
+.core-chip > span::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.5;
+}
+.core-chip small {
+  font-size: 11.5px;
+  line-height: 1;
+  opacity: 0.85;
+}
+/* Bare moulding, as cheap as it comes. */
+.core-chip[data-maker='Shorewell'] > span {
+  --lid: #30332f;
+  --lit: #3b3f39;
+  --etch: #b9beb2;
+}
+.core-chip[data-maker='Eastmere'] > span {
+  --lid: #22384a;
+  --lit: #4b6d86;
+  --etch: #cfe3ee;
+}
+.core-chip[data-maker='Quillon'] > span {
+  --lid: #1c1d20;
+  --lit: #50535a;
+  --etch: #e6e8ea;
+}
+/* A copper plate to carry the heat away. */
+.core-chip[data-maker='Tolvane'] > span {
+  --lid: #7c4326;
+  --lit: #d18a5c;
+  --etch: #2a120a;
+}
+.core-chip[data-maker='Lucerna'] > span {
+  --lid: #2b1846;
+  --lit: #a0487c;
+  --etch: #ffd9b0;
+}
+.core-chip[data-maker='Halden'] > span {
+  --lid: #b9bcc0;
+  --lit: #f1f2f3;
+  --etch: #23262a;
+}
+
+/* The reading in the corner of a heat camera's picture */
+.core-heat {
+  position: relative;
+  display: grid;
+}
+.core-heat > .parts-heat {
+  display: grid;
+  width: 100%;
+  height: 100%;
+}
+.core-heat > b {
+  position: absolute;
+  right: 6px;
+  bottom: 4px;
+  color: #fff;
+  font-size: 15px;
+  line-height: 1;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.8);
+}

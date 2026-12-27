@@ -1,8 +1,8 @@
-import { Hub } from '../home/Hub';
-import { NewPhone } from '../home/NewPhone';
-import { useNewPhone } from '../home/starting';
+import { Garage } from '../home/garage/Garage';
+import { NewPhone } from '../home/start/NewPhone';
+import { useHome } from '../home/starting';
 
 export function HomeScreen() {
-  const choosing = useNewPhone((s) => s.open);
-  return choosing ? <NewPhone /> : <Hub />;
+  const choosing = useHome((s) => s.choosing);
+  return choosing ? <NewPhone /> : <Garage />;
 }

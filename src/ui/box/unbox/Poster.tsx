@@ -1,3 +1,4 @@
+import { overlay } from '../../../app/overlay';
 import { createPortal } from 'react-dom';
 import type { Company, PhoneDesign } from '../../../design/types';
 import { Mark } from '../Mark';
@@ -12,7 +13,7 @@ export function PosterName({ type }: { type: PosterType }) {
         <span key={line}>{line}</span>
       ))}
     </p>,
-    document.body,
+    overlay(),
   );
 }
 

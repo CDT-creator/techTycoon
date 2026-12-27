@@ -1,0 +1,970 @@
+/* The phone lab, held sideways: a rail of benches, the phone in its pool of light,
+   and the controls on the dark side of the room. */
+.screen > .lab {
+  --rail: clamp(98px, calc(11.8 * var(--vw)), 148px);
+  --side: clamp(300px, calc(40 * var(--vw)), 480px);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--ink);
+}
+.lab > * {
+  pointer-events: auto;
+}
+/* As weak as can be, so that any class of the kit still wins. */
+:where(.lab) button {
+  border: 0;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* Shade along the left, where the rail and the figures stand. It covers the phone's
+   edge in close-ups and keeps the words clear of bright lamps in the room. */
+.lab::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--rail) + var(--safe-left) + 200px);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--room), transparent 12%) 45%,
+    color-mix(in srgb, var(--room), transparent 36%) 68%,
+    transparent
+  );
+  pointer-events: none;
+}
+/* Close up, the phone fills the stage and lies under the figures as well. */
+.lab:is(
+    [data-focus='profile'],
+    [data-focus='camera'],
+    [data-focus='keys'],
+    [data-focus='logo'],
+    [data-focus='top'],
+    [data-focus='bottom']
+  )::before {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--room), transparent 7%) 56%,
+    color-mix(in srgb, var(--room), transparent 22%) 74%,
+    transparent
+  );
+}
+
+/* The rail */
+.lab-rail {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--rail) + var(--safe-left));
+  padding-left: var(--safe-left);
+  overflow: var(--one-way) auto;
+  scrollbar-width: none;
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.42), rgb(0 0 0 / 0.14) 72%, transparent);
+}
+.lab-rail::-webkit-scrollbar {
+  display: none;
+}
+.lab-rail > div {
+  display: grid;
+  grid-auto-rows: minmax(33px, 1fr);
+  min-height: 100%;
+  padding: 3px 0;
+}
+.lab-rail button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 2px 0 8px;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.5);
+  opacity: 0.78;
+  outline-offset: -3px;
+  transition:
+    opacity 0.2s,
+    transform 0.3s var(--ease);
+}
+.lab-rail img {
+  flex: none;
+  width: 27px;
+  height: 27px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.4));
+  transition: transform 0.3s var(--ease);
+}
+.lab-rail button::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 2px 0 2px 4px;
+  border-radius: 11px;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.07));
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.lab-rail [aria-selected='true'] {
+  opacity: 1;
+  font-weight: 650;
+}
+.lab-rail [aria-selected='true']::before {
+  opacity: 1;
+}
+.lab-rail [aria-selected='true'] img {
+  transform: scale(1.12);
+}
+.lab-rail [aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  inset: 9px auto 9px 0;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--accent-line);
+}
+.lab-rail [data-place='sheet'] {
+  border-top: 1px solid rgb(255 255 255 / 0.16);
+}
+.lab-rail button > i {
+  position: absolute;
+  top: calc(50% - 15px);
+  left: 31px;
+  width: 11px;
+  height: 11px;
+  border: 2px solid rgb(0 0 0 / 0.55);
+  border-radius: 50%;
+  background: var(--warn);
+}
+.lab-rail i[data-level='stop'] {
+  background: var(--bad);
+}
+
+/* The name of what is on the bench */
+.lab-bar {
+  position: absolute;
+  top: 3px;
+  left: calc(var(--rail) + var(--safe-left));
+  display: flex;
+  align-items: center;
+  height: 46px;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
+}
+.lab-bar .k-icon {
+  width: 40px;
+}
+.lab-bar h1 {
+  overflow: hidden;
+  max-width: calc(24 * var(--vw));
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lab-bar p {
+  display: flex;
+  gap: 10px;
+}
+.lab .lab-bar p button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  color: var(--glow);
+  font-size: 14px;
+  line-height: 1.25;
+}
+/* Where the phone stands close to the figures, the words keep clear of it. */
+@container app (width < 980px) {
+  .lab-bar .aim-dot,
+  .lab-bar p button + button > svg:last-child {
+    display: none;
+  }
+}
+@container app (width < 800px) {
+  .lab .lab-bar p button {
+    font-size: 13px;
+  }
+}
+/* Small words, full-sized targets. */
+.lab-bar p button::before {
+  content: '';
+  position: absolute;
+  inset: -12px -5px;
+}
+
+/* What the design means, in real units */
+.lab-readouts {
+  position: absolute;
+  inset: 50px auto 6px calc(var(--rail) + var(--safe-left) + 6px);
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
+  width: 122px;
+  max-height: 460px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+.lab-readouts li {
+  display: grid;
+}
+.lab-readouts button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 4px;
+  border-radius: 10px;
+  text-align: left;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.55);
+  pointer-events: auto;
+}
+.lab-readouts img {
+  flex: none;
+  width: 25px;
+  height: 25px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.4));
+}
+.lab-readouts button > span {
+  display: grid;
+  line-height: 1.08;
+}
+.lab-readouts b {
+  font-size: 19px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.lab-readouts b small {
+  font-size: 12px;
+  font-weight: 550;
+  opacity: 0.8;
+}
+.lab-readouts span > i {
+  font-size: 11.5px;
+  font-style: normal;
+  opacity: 0.72;
+  white-space: nowrap;
+}
+.lab-readouts [data-over] b {
+  color: var(--bad);
+}
+.lab-readouts [data-over] span > i {
+  color: var(--bad);
+  opacity: 1;
+}
+.lab-readouts em {
+  position: absolute;
+  left: 100%;
+  padding: 2px 7px;
+  border-radius: 8px;
+  background: rgb(0 0 0 / 0.5);
+  font-size: 14px;
+  font-style: normal;
+  white-space: nowrap;
+  animation: change 0.35s var(--ease);
+}
+.lab-readouts em[data-tone='good'] {
+  color: var(--good);
+}
+.lab-readouts em[data-tone='bad'] {
+  color: var(--warn);
+}
+.lab-readouts[data-peek] b {
+  color: var(--glow);
+}
+@keyframes change {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+}
+
+/* Ways to look at it */
+.lab-tools {
+  position: absolute;
+  inset: 4px calc(var(--side) + var(--safe-right) + 1px) 5px auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  isolation: isolate;
+  pointer-events: none;
+}
+/* The words here still have to be read beside a close, pale phone. */
+.lab-tools::before {
+  --shade: color-mix(in srgb, var(--room), transparent 30%);
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -4px -36px -5px;
+  background: linear-gradient(90deg, transparent, var(--shade) 42px);
+}
+.lab-tools button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  width: 48px;
+  height: 44px;
+  border-radius: 11px;
+  font-size: 11.5px;
+  font-weight: 500;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
+  opacity: 0.85;
+  pointer-events: auto;
+}
+.lab-tools button:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+.lab-tools [aria-pressed='true'] {
+  background: rgb(255 255 255 / 0.18);
+  opacity: 1;
+}
+
+/* The controls, on the dark side of the room */
+.lab-side {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  width: calc(var(--side) + var(--safe-right));
+  padding-right: var(--safe-right);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--panel), transparent 24%),
+    var(--panel) 34px
+  );
+  animation: side 0.4s var(--ease);
+}
+@keyframes side {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+}
+.lab-side-top {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 14px 5px 16px;
+}
+.lab-side-top h2 {
+  flex: 1;
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lab-depth {
+  display: flex;
+  flex: none;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--panel-2);
+}
+.lab-depth button {
+  min-height: 30px;
+  padding: 0 8px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 550;
+}
+.lab-depth [aria-checked='true'] {
+  background: var(--panel-3);
+  color: var(--ink);
+}
+.lab-pages {
+  display: flex;
+  gap: 2px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+.lab-pages button {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 36px;
+  padding: 0 6px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 550;
+  white-space: nowrap;
+  outline-offset: -3px;
+}
+.lab-pages [aria-selected='true'] {
+  color: var(--ink);
+}
+.lab-pages [aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  inset: auto 8px -1px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--glow);
+}
+.lab-side-body {
+  flex: 1;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-height: 0;
+  padding: 13px 16px calc(12px + var(--safe-bottom));
+  overflow: var(--one-way) auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--panel-3) transparent;
+}
+.lab-side-body h3 {
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.lab-next {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 6px 14px 6px 10px;
+  border-radius: var(--radius);
+  background: var(--panel-2);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+}
+.lab-side-body > .lab-next {
+  background: var(--panel-2);
+}
+.lab-next img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+.lab-next span {
+  flex: 1;
+  line-height: 1.2;
+}
+.lab-next small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Ready-made answers */
+.lab-presets {
+  display: grid;
+  gap: 8px;
+}
+.lab .lab-preset {
+  display: grid;
+  gap: 3px;
+  padding: 11px 14px 12px;
+  border-radius: var(--radius);
+  background: var(--panel-2);
+  text-align: left;
+}
+.lab-preset > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.lab-preset b {
+  font-size: 15px;
+}
+.lab-preset .figure {
+  color: var(--glow);
+}
+.lab-preset small {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+/* A dial: a ruler that also shows the market */
+.dial-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  height: 27px;
+  font-size: 15px;
+  font-weight: 550;
+}
+.lab .dial-top button,
+.dial-top input {
+  padding: 0 0 0 10px;
+  font-size: 23px;
+  font-weight: 650;
+  line-height: 1.1;
+}
+.dial-top button:disabled {
+  color: inherit;
+  cursor: default;
+}
+.dial-top input {
+  width: 6ch;
+  padding: 0 6px;
+  border: 0;
+  border-bottom: 2px solid var(--glow);
+  background: transparent;
+  text-align: right;
+}
+.dial[data-over] .dial-top button {
+  color: var(--bad);
+}
+.dial-area {
+  padding: 7px 11px;
+  margin: 0 -11px;
+  touch-action: var(--pan-y);
+  cursor: pointer;
+}
+.dial-track {
+  position: relative;
+  height: 30px;
+  margin: 0 11px;
+  border-radius: 9px;
+  background: var(--panel-2);
+}
+/* Graduations, every fifth one longer. */
+.dial-ruler {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: repeating-linear-gradient(
+      90deg,
+      var(--muted) 0 1px,
+      transparent 1px calc(100% / var(--steps))
+    )
+    0 100% / calc(100% - 1px) 9px no-repeat;
+  opacity: 0.5;
+}
+.dial-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--at) * 100%);
+  border-radius: 9px 0 0 9px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--glow), transparent 88%),
+    color-mix(in srgb, var(--glow), transparent 48%)
+  );
+}
+.dial-stop {
+  position: absolute;
+  inset: 0 auto;
+  border-radius: 9px;
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--bad), transparent 62%) 0 3px,
+    transparent 3px 8px
+  );
+}
+.dial-thumb {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  left: calc(var(--at) * 100%);
+  width: 14px;
+  margin-left: -7px;
+  border-radius: 7px;
+  background: var(--knob);
+  box-shadow: var(--shadow-knob);
+  transition: transform 0.18s var(--ease);
+}
+.dial-thumb::after {
+  content: '';
+  position: absolute;
+  inset: 9px 6px;
+  border-radius: 1px;
+  background: rgb(0 0 0 / 0.28);
+}
+.dial[data-held] .dial-thumb {
+  transform: scale(1.12, 1.14);
+}
+.dial-rival {
+  position: absolute;
+  top: -5px;
+  width: 0;
+  height: 0;
+  margin-left: -5px;
+  border: 5px solid transparent;
+  border-top: 7px solid var(--glow);
+}
+.lab .dial-band {
+  display: flex;
+  width: 100%;
+  padding: 0 0 4px;
+  gap: 2px;
+}
+.dial-band span {
+  flex-basis: 0;
+  min-width: 3px;
+  overflow: hidden;
+  padding-top: 5px;
+  border-top: 3px solid var(--panel-3);
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.1;
+  text-align: left;
+}
+.dial-band b {
+  font-weight: 550;
+}
+.dial-band [data-wanted] {
+  border-color: color-mix(in srgb, var(--glow), transparent 40%);
+}
+.dial-band [data-here] {
+  border-color: var(--glow);
+  color: var(--ink);
+}
+.dial-why {
+  margin-top: 4px;
+  color: var(--bad);
+  font-size: 13px;
+  line-height: 1.35;
+}
+.dial-card {
+  display: grid;
+  gap: 1px;
+  margin-top: 6px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--line);
+  animation: arrive 0.25s var(--ease);
+}
+.lab .dial-card button {
+  padding: 8px 12px 9px;
+  background: var(--panel-2);
+  font-size: 13.5px;
+  line-height: 1.3;
+  text-align: left;
+}
+.dial-card small {
+  display: block;
+  color: var(--glow);
+  font-size: 12.5px;
+}
+
+/* A result with a thin bar */
+.lab-meter {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 5px 10px;
+  font-size: 13.5px;
+}
+.lab-meter > i {
+  grid-column: 1 / -1;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--panel-3);
+}
+.lab-meter > i > i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--glow);
+  transition: width 0.3s var(--ease);
+}
+.lab-meter b {
+  font-size: 16px;
+}
+.lab-meter small {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+/* A day on one charge */
+.lab-day {
+  margin: 0;
+}
+.lab-day > div {
+  position: relative;
+  height: 34px;
+  overflow: hidden;
+  border-radius: 10px;
+  /* Morning, noon, evening and night, from seven to seven. */
+  background: linear-gradient(
+    90deg,
+    #f3b27a,
+    #ffe2a6 12%,
+    #bfe0ea 26%,
+    #e9c48f 42%,
+    #b0604f 50%,
+    #2c3157 60%,
+    #171a33 78%,
+    #4c4468 94%,
+    #f3b27a
+  );
+}
+.lab-day i {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: calc((1 - var(--gone)) * 100%);
+  background: rgb(0 0 0 / 0.68);
+  border-left: 3px solid var(--knob);
+  transition: width 0.35s var(--ease);
+}
+.lab-day b {
+  position: absolute;
+  inset: 0 auto;
+  left: calc(var(--usual) * 100%);
+  border-left: 2px dashed rgb(255 255 255 / 0.75);
+}
+.lab-day figcaption {
+  margin-top: 7px;
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+/* Where a figure comes from */
+.lab-breakdown {
+  position: absolute;
+  inset: 52px auto auto calc(var(--rail) + var(--safe-left) + 8px);
+  width: min(330px, calc(100% - var(--rail) - var(--side) - 20px));
+  max-height: calc(100% - 60px);
+  padding: 10px 14px 12px;
+  overflow: var(--one-way) auto;
+  border-radius: 16px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  animation: arrive 0.2s var(--ease);
+}
+.lab-breakdown header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.lab-breakdown h2 {
+  font-size: 16px;
+}
+.lab-breakdown p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.lab-breakdown ul {
+  display: grid;
+  gap: 7px;
+  margin: 10px 0;
+  padding: 0;
+  list-style: none;
+}
+.lab-breakdown li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px 10px;
+  font-size: 13.5px;
+}
+.lab-breakdown li i {
+  grid-column: 1 / -1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--glow);
+}
+.lab-breakdown footer {
+  display: flex;
+  gap: 8px;
+}
+.lab .lab-breakdown footer button {
+  flex: 1;
+  min-height: 38px;
+  border-radius: 10px;
+  background: var(--panel-2);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+/* Not yet */
+.k-later {
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--panel-2), transparent 45%);
+}
+.k-later > button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 12px 6px 10px;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.k-later img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+.k-later button > span {
+  flex: 1;
+  line-height: 1.25;
+}
+.k-later b {
+  font-size: 14px;
+}
+.k-later small {
+  display: block;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.k-later[data-open] button > svg {
+  transform: rotate(180deg);
+}
+.k-later ul {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding: 2px 14px 14px;
+  list-style: none;
+}
+.k-later li {
+  display: grid;
+  grid-template-columns: 38px 1fr;
+  font-size: 14px;
+}
+.k-later li b {
+  color: var(--glow);
+}
+
+/* Alternatives side by side */
+.lab-family {
+  position: relative;
+  display: grid;
+  gap: 10px;
+}
+.lab-family-says {
+  min-height: 62px;
+  padding-left: 11px;
+  border-left: 3px solid var(--glow);
+  line-height: 1.35;
+}
+/* Far down a list, what a finger rests on is still put into words. */
+.lab-family-says[data-resting] {
+  position: sticky;
+  top: -13px;
+  z-index: 4;
+  background: var(--panel);
+  box-shadow: 0 10px 14px -4px var(--panel);
+}
+/* The sorting stands beside the name, so the pictures start higher. */
+.lab-family .k-options-tools {
+  position: absolute;
+  top: -9px;
+  right: 0;
+}
+.lab-family .k-sort {
+  font-size: 12.5px;
+}
+.lab-family-says b {
+  font-size: 15px;
+}
+.lab-family-says p {
+  color: var(--muted);
+  font-size: 13px;
+}
+.lab-family-says ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 3px 0 0;
+  padding: 0;
+  color: var(--glow);
+  font-size: 14px;
+  list-style: none;
+}
+.lab .k-grid-compact {
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 7px;
+}
+.lab .k-card {
+  background: var(--panel-2);
+}
+.lab .k-card::after {
+  box-shadow: inset 0 0 0 2.5px var(--glow);
+}
+.lab .k-card-badge {
+  background: var(--glow);
+  color: var(--room);
+  box-shadow: none;
+}
+.lab .k-card-compact {
+  border-radius: 12px;
+}
+.lab .k-card-compact .k-card-pic {
+  aspect-ratio: 1.32;
+  border-radius: 12px 12px 0 0;
+}
+.lab .k-card-compact .k-card-pic[data-fill] {
+  padding: 0;
+}
+.lab .k-card-compact .k-card-text {
+  gap: 1px 6px;
+  padding: 6px 8px 7px;
+}
+.lab .k-card-compact .k-card-name {
+  font-size: 12.5px;
+  line-height: 1.2;
+}
+.lab .k-card-compact :is(.k-card-figure, .k-card-cost) {
+  color: var(--glow);
+  font-size: 13px;
+}
+.lab .k-card-compact .k-card-badge {
+  top: 5px;
+  right: 5px;
+  width: 20px;
+  height: 20px;
+}
+/* Messages stay between the rail and the controls. */
+:root:has(.lab) .k-toasts {
+  left: calc(var(--safe-left) + max(108px, 12%));
+  right: calc(var(--safe-right) + max(352px, 40% + 52px));
+  bottom: 8px;
+}
+.lab-family-says [data-worry] {
+  color: var(--bad);
+  font-size: 13px;
+}
+.lab-family-says[data-resting] {
+  border-color: var(--ink);
+}
+.lab .lab-flagged {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+}
+.lab-flagged > :first-child {
+  width: 100%;
+  height: 100%;
+  object-fit: inherit;
+}
+.lab-flagged > i {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--bad);
+  color: var(--on-bad);
+}

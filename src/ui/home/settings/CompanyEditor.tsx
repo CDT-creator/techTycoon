@@ -23,7 +23,7 @@ export function CompanyEditor({ company, onClose }: { company: Company; onClose(
     name: draft.name.trim() || company.name,
   };
   const model = useCompanyPhone(tidy);
-  useTurntable(model, model && model.viewOf('back'), Math.PI * 2);
+  useTurntable(model, model && model.viewOf('back'), { turn: Math.PI * 2 });
   useBackdrop(tidy.colour);
   useAccent(tidy.colour, company.colour);
 
@@ -33,7 +33,7 @@ export function CompanyEditor({ company, onClose }: { company: Company; onClose(
   }, []);
   const keep = () => {
     sound('success');
-    useGame.setState({ company: tidy });
+    useGame.getState().setCompany(tidy);
     toast({ text: 'Every phone now wears the new look.' });
     onClose();
   };

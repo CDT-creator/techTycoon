@@ -1,5 +1,6 @@
 import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from 'react';
 import type { Object3D } from 'three';
+import { Backroom } from '../ui/lab/Backroom';
 import { Studio, type StudioStats, type View } from '../three/studio';
 
 /**
@@ -32,6 +33,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   }, []);
   return (
     <Context.Provider value={value}>
+      <Backroom />
       <canvas ref={canvas} className="studio" aria-label="3D view. Drag to turn." role="img" />
       {children}
     </Context.Provider>

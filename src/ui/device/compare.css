@@ -2,7 +2,7 @@
 .compare {
   position: absolute;
   inset: 0;
-  overflow: hidden auto;
+  overflow: auto;
   overscroll-behavior: contain;
   background: var(--set);
   color: var(--on-set);
@@ -65,7 +65,7 @@
   position: relative;
   /* As tall as the width allows, up to a share of the screen. */
   height: min(
-    max(210px, 42svh),
+    max(210px, calc(42 * var(--vh))),
     (100cqi - var(--lost)) / var(--count) / var(--broad) * var(--tall)
   );
   container-type: size;
@@ -406,7 +406,7 @@
 }
 .compare-choices {
   flex: 1;
-  overflow: hidden auto;
+  overflow: auto;
   overscroll-behavior: contain;
   padding: 4px 16px calc(var(--safe-bottom) + 24px);
 }
@@ -556,7 +556,7 @@
 /* Side by side on a wide screen: the phones stay put while the figures scroll. */
 .compare[data-wide] {
   display: grid;
-  --side: clamp(330px, 44vw, 560px);
+  --side: clamp(330px, calc(44 * var(--vw)), 560px);
   grid-template: auto 1fr / 1fr var(--side);
   overflow: hidden;
 }
@@ -579,26 +579,62 @@
   grid-row: 1 / 3;
   grid-column: 2;
   align-content: start;
-  overflow: hidden auto;
+  overflow: auto;
   overscroll-behavior: contain;
-  padding: calc(var(--safe-top) + 24px) 24px calc(var(--safe-bottom) + 32px);
-  border-radius: 22px 0 0 22px;
+  padding: calc(var(--safe-top) + 20px) calc(var(--safe-right) + 20px)
+    calc(var(--safe-bottom) + 32px) 28px;
+  border-radius: 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--panel-3) transparent;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--panel), transparent 24%),
+    var(--panel) 34px
+  );
 }
 .compare[data-wide] .compare-head {
   top: calc(var(--safe-top) * -1 - 24px);
 }
-@media (max-height: 480px) {
+@container app (max-height: 480px) {
   .compare[data-wide] .compare-label h2 {
     font-size: var(--text-m);
   }
   .compare[data-wide] .compare-label p:not(.figure) {
     display: none;
   }
-  .compare[data-wide] .compare-panel {
-    padding-inline: 16px;
+  /* Three across, and low enough that the first row shows whole over the tray. */
+  .compare-shelf {
+    margin-top: 12px;
+  }
+  .compare-shelf ul {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 226px), 1fr));
+    margin-top: 8px;
+  }
+  .compare-poster {
+    grid-template-columns: 1fr 88px;
+    min-height: 122px;
+  }
+  .compare-poster-text {
+    padding: 11px 0 10px 13px;
+  }
+  .compare-poster-name {
+    font-size: 19px;
+  }
+  .compare-poster-about {
+    margin-top: 2px;
+    line-height: 1.32;
+  }
+  .compare-poster-photo {
+    --mm: 1.04px;
+  }
+  .compare-tray {
+    padding-block: 7px calc(var(--safe-bottom) + 7px);
+  }
+  .compare-tray .k-btn {
+    min-height: 48px;
   }
 }
-@media (max-width: 360px) {
+@container app (max-width: 360px) {
   .compare-bar h1 {
     font-size: var(--text-l);
   }

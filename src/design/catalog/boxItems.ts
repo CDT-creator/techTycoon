@@ -6,7 +6,7 @@ export const boxItems: BoxItem[] = [
     name: 'Charging cable',
     blurb: 'Most buyers expect one. Leaving it out saves little and annoys many.',
     year: 2007,
-    cost: 1.2,
+    cost: 0.9,
     weight: 22,
   },
   {
@@ -14,7 +14,7 @@ export const boxItems: BoxItem[] = [
     name: 'Braided cable',
     blurb: 'Lasts for years and coils neatly. Three times the price of a plain one.',
     year: 2014,
-    cost: 3.4,
+    cost: 2.7,
     weight: 31,
   },
   {
@@ -22,7 +22,7 @@ export const boxItems: BoxItem[] = [
     name: 'Wall charger',
     blurb: 'Works out of the box. Adds weight, cost and waste if they own one already.',
     year: 2007,
-    cost: 3,
+    cost: 2,
     weight: 45,
   },
   {
@@ -30,7 +30,7 @@ export const boxItems: BoxItem[] = [
     name: 'Fast wall charger',
     blurb: 'Buyers get full charging speed from day one. Costs far more than a plain charger.',
     year: 2014,
-    cost: 8.5,
+    cost: 5.5,
     weight: 105,
   },
   {
@@ -38,7 +38,7 @@ export const boxItems: BoxItem[] = [
     name: 'Wireless charging pad',
     blurb: 'A generous gift that shows off the feature. Costs a lot to include.',
     year: 2012,
-    cost: 11,
+    cost: 10,
     weight: 82,
   },
   {
@@ -46,7 +46,7 @@ export const boxItems: BoxItem[] = [
     name: 'Quick guide',
     blurb: 'Four pages with pictures. Prevents a lot of support calls.',
     year: 2007,
-    cost: 0.15,
+    cost: 0.1,
     weight: 8,
   },
   {
@@ -54,7 +54,7 @@ export const boxItems: BoxItem[] = [
     name: 'Letter from the founder',
     blurb: 'A short signed note. Costs almost nothing, and fans keep it.',
     year: 2007,
-    cost: 0.12,
+    cost: 0.1,
     weight: 5,
   },
   {
@@ -62,7 +62,7 @@ export const boxItems: BoxItem[] = [
     name: 'SIM pin',
     blurb: 'Opens the SIM tray. Small, useful and always lost.',
     year: 2010,
-    cost: 0.06,
+    cost: 0.05,
     weight: 1,
   },
   {
@@ -70,7 +70,7 @@ export const boxItems: BoxItem[] = [
     name: 'Wired earphones',
     blurb: 'Music from the first minute. Many people already own a better pair.',
     year: 2007,
-    cost: 2.6,
+    cost: 2.2,
     weight: 14,
   },
   {
@@ -86,7 +86,7 @@ export const boxItems: BoxItem[] = [
     name: 'Headphone adapter',
     blurb: 'Keeps old headphones working when there is no socket. A reminder of what is missing.',
     year: 2016,
-    cost: 1.6,
+    cost: 1.4,
     weight: 3,
   },
   {
@@ -94,7 +94,7 @@ export const boxItems: BoxItem[] = [
     name: 'Clear case',
     blurb: 'Protects the phone and shows its colour. Turns yellow after a year.',
     year: 2012,
-    cost: 0.9,
+    cost: 0.8,
     weight: 26,
   },
   {
@@ -102,7 +102,7 @@ export const boxItems: BoxItem[] = [
     name: 'Leather sleeve',
     blurb: 'Feels like a present. Only makes sense on an expensive phone.',
     year: 2007,
-    cost: 7,
+    cost: 6.5,
     weight: 34,
   },
   {
@@ -118,7 +118,7 @@ export const boxItems: BoxItem[] = [
     name: 'Cleaning cloth',
     blurb: 'Good with glossy phones. Most end up in a drawer.',
     year: 2007,
-    cost: 0.25,
+    cost: 0.2,
     weight: 4,
   },
   {
@@ -134,7 +134,7 @@ export const boxItems: BoxItem[] = [
     name: 'Photo postcards',
     blurb: 'Five pictures taken with this phone. Quiet proof that the camera is good.',
     year: 2010,
-    cost: 0.35,
+    cost: 0.3,
     weight: 20,
   },
   {
@@ -142,7 +142,7 @@ export const boxItems: BoxItem[] = [
     name: 'Exploded-view poster',
     blurb: 'Every part drawn to scale. Engineers love it, others leave it folded.',
     year: 2009,
-    cost: 0.5,
+    cost: 0.45,
     weight: 28,
   },
   {
@@ -150,7 +150,7 @@ export const boxItems: BoxItem[] = [
     name: 'Enamel pin',
     blurb: 'A small metal badge for early buyers. Pointless in a mass-market box.',
     year: 2013,
-    cost: 0.8,
+    cost: 0.7,
     weight: 6,
   },
   {
@@ -158,7 +158,7 @@ export const boxItems: BoxItem[] = [
     name: 'Wrist strap',
     blurb: 'Stops drops before they happen. Needs somewhere to tie it.',
     year: 2007,
-    cost: 0.7,
+    cost: 0.6,
     weight: 9,
   },
   {
@@ -166,7 +166,7 @@ export const boxItems: BoxItem[] = [
     name: 'Folding stand',
     blurb: 'Handy for films and calls. Makes the box thicker.',
     year: 2011,
-    cost: 1.9,
+    cost: 1.8,
     weight: 38,
   },
   {
@@ -174,7 +174,7 @@ export const boxItems: BoxItem[] = [
     name: 'Tote bag',
     blurb: 'Free advertising in the street. Bulky, so it needs a roomy box.',
     year: 2010,
-    cost: 2.2,
+    cost: 2,
     weight: 95,
   },
   {

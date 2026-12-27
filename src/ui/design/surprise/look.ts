@@ -13,6 +13,7 @@ import { hexToHsv } from '../../kit/colour';
 import { distance, partners } from '../paint';
 import type { Dice } from './dice';
 import { fresh } from './parts';
+import type { Taste } from './taste';
 
 /** What it looks like: one strong idea for the back, and everything else in tune with it. */
 
@@ -40,14 +41,19 @@ function chooseFrame(back: Hex, year: number, dice: Dice) {
   return { material: material.id, finish: dice.one(material.finishes), colour };
 }
 
+/** Behind the phone it is always dark in the lab, so something about it has to catch the light. */
+const SHOWS = 0.42;
+export const seenInTheDark = ({ back, frame }: PhoneDesign) =>
+  Math.max(hexToHsv(back.colour).v, hexToHsv(frame.colour).v) >= SHOWS;
+
 const BUSY: BackPattern[] = ['circuit', 'terrazzo', 'grid', 'facets'];
 
-function choosePattern(material: Material, colour: Hex, year: number, dice: Dice) {
+function choosePattern(material: Material, colour: Hex, year: number, dice: Dice, often: number) {
   const natural = ['wood', 'carbon', 'metal'].includes(material.look);
   const open = choices.pattern
     .filter((p) => p.year <= year && p.id !== 'solid')
     .map((p) => p.id as BackPattern);
-  const pattern = dice.often(natural ? 0.92 : 0.6) ? 'solid' : dice.one(open);
+  const pattern = dice.often(natural ? often * 0.2 : often) ? dice.one(open) : 'solid';
   const calm = BUSY.includes(pattern) ? [0.2, 0.45] : [0.3, 0.75];
   return {
     pattern,
@@ -98,16 +104,18 @@ export function freshBody(d: PhoneDesign, year: number, dice: Dice): PhoneDesign
 }
 
 /** Dresses the phone from its back outwards. */
-export function freshLook(d: PhoneDesign, year: number, dice: Dice): PhoneDesign {
+export function freshLook(d: PhoneDesign, year: number, dice: Dice, taste: Taste): PhoneDesign {
   const material = dice.one(fresh(catalog.backs, year, 14));
-  const colour = dice.one(material.colours);
+  const mood = dice.often(taste.lively);
+  const inMood = material.colours.filter((c) => plain(c) !== mood);
+  const colour = dice.one(inMood.length ? inMood : material.colours);
   const frame = chooseFrame(colour, year, dice);
   const backdrop = chooseBackdrop(colour, frame.colour, dice);
   const back = {
     material: material.id,
     finish: dice.one(material.finishes) as Finish,
     colour,
-    ...choosePattern(material, colour, year, dice),
+    ...choosePattern(material, colour, year, dice, taste.pattern),
   };
   const lively = [colour, backdrop, back.colour2].find((c) => !plain(c)) ?? '#6893ea';
   const inks = choices.logoFinish.filter((f) => f.year <= year && f.id !== 'glow');

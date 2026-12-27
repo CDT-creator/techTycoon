@@ -1,5 +1,28 @@
+/* The frame round the whole game. Everything inside measures itself against it. */
+.app {
+  position: absolute;
+  top: 0;
+  left: 0;
+  contain: layout;
+  container: app / size;
+  overflow: hidden;
+  transform-origin: 0 0;
+}
+/* A finger is read along the real screen, not along the game. When the game is drawn
+   turned, the two directions change places, and a scroller that hides one of them
+   would ignore the finger altogether. */
+.app {
+  --pan-x: pan-x;
+  --pan-y: pan-y;
+  --one-way: hidden;
+}
+.app[data-turned] {
+  --pan-x: pan-y;
+  --pan-y: pan-x;
+  --one-way: auto;
+}
 .screen {
-  position: fixed;
+  position: absolute;
   inset: 0;
   pointer-events: none;
   animation: arrive 0.35s var(--ease);
@@ -13,6 +36,28 @@
     opacity: 0;
   }
 }
+/* A place in the building, far out of focus. */
+.backroom,
+.backroom > div,
+.backroom img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.backroom > div {
+  animation: room 0.8s var(--ease);
+}
+.backroom img {
+  object-fit: cover;
+  object-position: 30% 50%;
+}
+@keyframes room {
+  from {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+}
 .no-3d {
   position: absolute;
   inset: calc(var(--safe-top) + 72px) 16px auto;
@@ -21,7 +66,8 @@
   background: var(--panel);
   color: var(--ink);
 }
-.broken {
+.broken,
+.turn-me {
   display: grid;
   place-content: center;
   justify-items: center;
@@ -30,4 +76,40 @@
   padding: 24px;
   background: var(--panel);
   text-align: center;
+}
+.turn-me {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  background: #1d1712;
+  color: #f7f3ec;
+}
+.turn-me .k-btn {
+  background: #ffc58a;
+  color: #1d1712;
+}
+.turn-me svg {
+  width: 132px;
+  fill: none;
+  stroke: #ffc58a;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.turn-me g {
+  transform-origin: 60px 60px;
+  animation: turn-me 2.6s var(--ease) infinite;
+}
+.turn-me p {
+  margin-bottom: 14px;
+}
+@keyframes turn-me {
+  0%,
+  25% {
+    transform: none;
+  }
+  60%,
+  100% {
+    transform: rotate(90deg);
+  }
 }

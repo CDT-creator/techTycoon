@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react';
 import { type CSSProperties, memo } from 'react';
 import { Icon, onColour } from '../kit';
+import { deepen } from '../usePhone';
 import { CompanyMark } from './CompanyMark';
 import { ScalePhoto } from './Photo';
 import { figuresOf, type Phone } from './phones';
@@ -19,10 +20,8 @@ export const Poster = memo(
   function Poster({ phone, chosen, fixed, onPick }: PosterProps) {
     const { design, company, about } = phone;
     const figures = figuresOf(design);
-    const style = {
-      '--set': design.backdrop,
-      '--on-set': onColour(design.backdrop),
-    } as CSSProperties;
+    const { wall } = deepen(design.backdrop);
+    const style = { '--set': wall, '--on-set': onColour(wall) } as CSSProperties;
     return (
       <button
         type="button"

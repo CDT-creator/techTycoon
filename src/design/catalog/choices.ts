@@ -20,6 +20,7 @@ import type {
   Unlock,
   Wallpaper,
 } from '../types';
+import type { FallKind } from './prices';
 import type { Option } from './types';
 
 /** Every value a design can hold for each group. An entry is required for each one. */
@@ -136,10 +137,10 @@ const entries: { [G in ChoiceGroup]: Record<Values[G], Entry> } = {
   },
   port: {
     barrel: ['Round charger', 2007, 0.3, 'Cheap and hard to break. Charges only, with no data.'],
-    mini: ['Mini plug', 2007, 0.5, 'Charging and data through one plug. Thick, so the phone must be too.'],
-    micro: ['Micro plug', 2008, 0.5, 'Thin and used by everyone. Only fits one way up, and wears out.'],
+    mini: ['Mini plug', 2007, 0.6, 'Charging and data through one plug. Thick, so the phone must be too.'],
+    micro: ['Micro plug', 2008, 0.6, 'Thin and used by everyone. Only fits one way up, and wears out.'],
     magnetic: ['Magnetic pins', 2013, 1.6, 'Snaps on and pulls off safely. Buyers need your special cable.'],
-    reversible: ['Two-way plug', 2015, 0.9, 'Fits either way up, with fast data and charging. Costs a little more.'],
+    reversible: ['Two-way plug', 2015, 1, 'Fits either way up, with fast data and charging. Costs a little more.'],
     none: ['No port', 2019, 0, 'Nothing for water or dust to enter. Wireless charging only.'],
   },
   grille: {
@@ -165,14 +166,14 @@ const entries: { [G in ChoiceGroup]: Record<Values[G], Entry> } = {
     faceAndUnder: ['Face and fingerprint', 2020, 17, 'Works with gloves or with a mask. The dearest way to open a phone.'],
   },
   speakers: {
-    mono: ['One speaker', 2007, 0.6, 'Fine for ringing and calls. Easy to cover with a hand.'],
-    stereo: ['Stereo pair', 2012, 1.6, 'Sound from both ends for films and games. Takes space at the top.'],
-    quad: ['Four speakers', 2019, 4.2, 'Full sound with some bass. Eats into the battery.'],
+    mono: ['One speaker', 2007, 1.5, 'Fine for ringing and calls. Easy to cover with a hand.'],
+    stereo: ['Stereo pair', 2012, 3, 'Sound from both ends for films and games. Takes space at the top.'],
+    quad: ['Four speakers', 2019, 6, 'Full sound with some bass. Eats into the battery.'],
   },
   haptics: {
     none: ['None', 2007, 0, 'Saves space and money. Silent mode means missed calls.'],
-    basic: ['Simple buzz', 2007, 0.4, 'You will notice a call. Feels rattly when typing.'],
-    precise: ['Precise taps', 2015, 2.1, 'Crisp clicks that make glass feel like keys. A larger, dearer motor.'],
+    basic: ['Simple buzz', 2007, 0.7, 'You will notice a call. Feels rattly when typing.'],
+    precise: ['Precise taps', 2015, 2.4, 'Crisp clicks that make glass feel like keys. A larger, dearer motor.'],
   },
   water: {
     none: ['No protection', 2007, 0, 'Cheapest to build and to repair. Keep it away from the sink.'],
@@ -209,12 +210,12 @@ const entries: { [G in ChoiceGroup]: Record<Values[G], Entry> } = {
     plain: ['Plain', 2007, 0, 'One colour. Nothing competes with the icons.'],
   },
   boxStyle: {
-    lid: ['Lift-off lid', 2007, 1.4, 'Slides up slowly and feels special. Two parts, so it costs more than a flap.'],
-    sleeve: ['Sleeve', 2007, 1.1, 'A printed cover over a plain tray. Cheap to restyle, easy to scuff.'],
-    drawer: ['Drawer', 2008, 1.8, 'Pull a ribbon and the phone slides out. Needs a stiffer, heavier box.'],
-    magnetic: ['Magnetic flap', 2011, 3.2, 'Closes with a soft click, and people keep it. Heavy and dear to ship.'],
-    tube: ['Tube', 2010, 2.6, 'Nothing else on the shelf looks like it. Wastes space in a lorry.'],
-    slim: ['Slim', 2020, 0.8, 'Half the height, so twice as many fit in a lorry. No room for a charger.'],
+    lid: ['Lift-off lid', 2007, 0.9, 'Slides up slowly and feels special. Two parts, so it costs more than a sleeve.'],
+    sleeve: ['Sleeve', 2007, 0.5, 'A printed cover over a plain tray. Cheap to restyle, easy to scuff.'],
+    drawer: ['Drawer', 2008, 1.4, 'Pull a ribbon and the phone slides out. Needs a stiffer, heavier box.'],
+    magnetic: ['Magnetic flap', 2011, 2.5, 'Closes with a soft click, and people keep it. Heavy and dear to ship.'],
+    tube: ['Tube', 2010, 1.8, 'Nothing else on the shelf looks like it. Wastes space in a lorry.'],
+    slim: ['Slim', 2020, 0.4, 'Half the height, so twice as many fit in a lorry. No room for a charger.'],
   },
   boxArt: {
     device: ['The phone', 2007, 0.1, 'A large picture of what is inside. Clear to everyone.'],
@@ -234,28 +235,50 @@ const entries: { [G in ChoiceGroup]: Record<Values[G], Entry> } = {
     contour: ['Contour lines', 2007, 0.05, 'Like a map of hills. Rewards a closer look.'],
   },
   boxPrint: {
-    flat: ['Ink only', 2007, 0.1, 'Clean and cheap. Nothing to feel.'],
-    foil: ['Foil stamp', 2007, 0.5, 'Real metal shine on the logo and name. Harder to recycle.'],
-    emboss: ['Raised', 2007, 0.6, 'Pressed up so you can feel it. Hard to see on dark card.'],
-    spotGloss: ['Spot gloss', 2007, 0.45, 'Shiny ink on a matte lid. Shows best on dark colours.'],
+    flat: ['Ink only', 2007, 0, 'Clean and cheap. Nothing to feel.'],
+    foil: ['Foil stamp', 2007, 0.4, 'Real metal shine on the logo and name. Harder to recycle.'],
+    emboss: ['Raised', 2007, 0.5, 'Pressed up so you can feel it. Hard to see on dark card.'],
+    spotGloss: ['Spot gloss', 2007, 0.35, 'Shiny ink on a matte lid. Shows best on dark colours.'],
   },
   tray: {
-    pulp: ['Moulded pulp', 2007, 0.25, 'Made from old paper and fully recyclable. Looks rough next to a fine phone.'],
-    card: ['Folded card', 2007, 0.35, 'Neat, light and easy to recycle. Holds less firmly than foam.'],
-    foam: ['Foam', 2007, 0.6, 'Cut to fit and protects best. Cannot be recycled.'],
-    velvet: ['Velvet', 2007, 1.6, 'Like a jewellery box. Costly, and it sheds a little.'],
+    pulp: ['Moulded pulp', 2007, 0.1, 'Made from old paper and fully recyclable. Looks rough next to a fine phone.'],
+    card: ['Folded card', 2007, 0.2, 'Neat, light and easy to recycle. Holds less firmly than foam.'],
+    foam: ['Foam', 2007, 0.35, 'Cut to fit and protects best. Cannot be recycled.'],
+    velvet: ['Velvet', 2007, 1.5, 'Like a jewellery box. Costly, and it sheds a little.'],
   },
   seal: {
     none: ['None', 2007, 0, 'Opens at once with no waste. Buyers cannot tell if it is new.'],
-    sticker: ['Round sticker', 2007, 0.04, 'Proof that nobody opened it. Can tear the card.'],
-    band: ['Paper band', 2007, 0.12, 'Slides off in one piece and carries a message. Rips in rough shipping.'],
+    sticker: ['Round sticker', 2007, 0.05, 'Proof that nobody opened it. Can tear the card.'],
+    band: ['Paper band', 2007, 0.1, 'Slides off in one piece and carries a message. Rips in rough shipping.'],
     wrap: ['Clear wrap', 2007, 0.06, 'Keeps dust and rain off. Plastic that goes straight in the bin.'],
   },
 };
 
-const toList = (group: Record<string, Entry>): Option[] =>
-  Object.entries(group).map(([id, [name, year, cost, blurb]]) => ({ id, name, blurb, year, cost }));
+/** How the prices of a group fall. Shapes and looks follow the body, and the box stays as it is. */
+const FALLS: Partial<Record<ChoiceGroup, FallKind>> = {
+  cutout: 'screen',
+  arrangement: 'camera',
+  housing: 'camera',
+  flash: 'camera',
+  port: 'small',
+  unlock: 'small',
+  speakers: 'small',
+  haptics: 'small',
+  water: 'small',
+};
+const fallOf = (group: ChoiceGroup): FallKind =>
+  FALLS[group] ?? (/^(box|tray|seal)/.test(group) ? 'box' : 'body');
+
+const toList = (group: ChoiceGroup): Option[] =>
+  Object.entries<Entry>(entries[group]).map(([id, [name, year, cost, blurb]]) => ({
+    id,
+    name,
+    blurb,
+    year,
+    cost,
+    fall: fallOf(group),
+  }));
 
 export const choices = Object.fromEntries(
-  Object.entries(entries).map(([group, values]) => [group, toList(values)]),
+  (Object.keys(entries) as ChoiceGroup[]).map((group) => [group, toList(group)]),
 ) as Record<ChoiceGroup, Option[]>;

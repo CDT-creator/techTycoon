@@ -1,3 +1,4 @@
+import { overlay } from '../../app/overlay';
 import { X } from 'lucide-react';
 import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
@@ -14,7 +15,7 @@ export interface DialogProps {
 }
 
 export function Dialog(p: DialogProps) {
-  return p.open ? createPortal(<Panel {...p} />, document.body) : null;
+  return p.open ? createPortal(<Panel {...p} />, overlay()) : null;
 }
 
 const FOCUSABLE =
@@ -27,9 +28,7 @@ function Panel({ title, onClose, children, actions }: DialogProps) {
     const root = panel.current!.parentElement!;
     const before = document.activeElement as HTMLElement | null;
     // Everything behind is switched off, for fingers and screen readers alike.
-    const behind = [...document.body.children].filter(
-      (el) => el !== root && !el.hasAttribute('inert'),
-    );
+    const behind = [...overlay().children].filter((el) => el !== root && !el.hasAttribute('inert'));
     behind.forEach((el) => el.setAttribute('inert', ''));
     panel.current!.focus();
     return () => {

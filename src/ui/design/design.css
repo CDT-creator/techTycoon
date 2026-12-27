@@ -15,7 +15,7 @@
 .design-top::before {
   content: '';
   position: absolute;
-  inset: 0 -50vw -22px;
+  inset: 0 calc(-50 * var(--vw)) -22px;
   z-index: -1;
   background: var(--set);
   mask-image: linear-gradient(#000 calc(100% - 30px), transparent);
@@ -97,7 +97,7 @@
   min-width: 0;
   padding: 2px 4px;
 }
-@media (max-width: 380px) {
+@container app (max-width: 380px) {
   .design-stats {
     padding: 0;
   }
@@ -133,7 +133,7 @@
 }
 
 /* Little height: two by two takes less of it. */
-@media (max-height: 660px) and (max-aspect-ratio: 1/1) {
+@container app (max-height: 660px) and (max-aspect-ratio: 1/1) {
   .design-views {
     grid-template-columns: 1fr 1fr;
   }
@@ -334,11 +334,11 @@
 
 /* Wide screens: the panel stands beside the phone, and the photo set takes the rest. */
 .design[data-wide] {
-  --side: clamp(330px, 42vw, 460px);
+  --side: clamp(330px, calc(42 * var(--vw)), 460px);
 }
 :root:has(.design[data-wide]) .studio {
   right: auto;
-  width: calc(100% - clamp(330px, 42vw, 460px));
+  width: calc(100% - clamp(330px, calc(42 * var(--vw)), 460px));
 }
 .design[data-wide] .design-top {
   right: var(--side);
@@ -386,7 +386,7 @@
 .design-side-body {
   flex: 1;
   min-height: 0;
-  overflow: hidden auto;
+  overflow: var(--one-way) auto;
   overscroll-behavior: contain;
   border-top: 1px solid var(--line);
   padding: 16px 16px calc(24px + var(--safe-bottom));
