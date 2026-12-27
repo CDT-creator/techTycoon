@@ -365,7 +365,7 @@ def optics(cam):
         for i in range(count):
             a = 2 * math.pi * (i + 0.5 * (turn % 2)) / count + 0.2
             x, z = middle.x + r * math.cos(a), middle.z + r * 0.72 * math.sin(a)
-            if z > 0.3 and x < cam.x(0.59, 6.6):
+            if z > 0.3 and x < cam.x(0.565, 6.6):
                 tint = random.choice(['#ffd9b0', '#ffc48a', '#ffb9d8'])
                 ball(0.03, glow(tint, random.choice([25, 60, 110, 170])), (x, 6.6, z), steps=24)
 

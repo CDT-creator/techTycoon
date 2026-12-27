@@ -46,7 +46,7 @@ def main():
         dark = ''
         if name != 'garage':  # The home screen has no dark side.
             light = luminance(path)
-            brightest = float(np.percentile(light[:, int(light.shape[1] * 0.6) :], 99.9))
+            brightest = float(np.percentile(light[:, int(light.shape[1] * 0.58) :], 99.9))
             good = good and brightest < 0.12
             dark = f'{brightest:.1%}'
         failed = failed or not good
