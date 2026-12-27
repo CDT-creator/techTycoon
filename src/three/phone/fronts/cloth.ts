@@ -1,13 +1,16 @@
 import { canvas } from '../papers/sheet';
-import { type Face, ribbon, say, status, TIME } from './face';
+import { type Face, type Front, ribbon, say, status, TIME } from './face';
 
 const CREAM = '#f3ead4';
+
+const endOf = ({ h, u }: Pick<Face, 'h' | 'u'>) => Math.round(Math.min(h * 0.44, u * 66));
 
 /**
  * 2007: the cover of an exercise book, for 320 lines and few colours. A cloth spine and
  * a paper label, all with hard edges, because nothing on such a screen can be soft.
  */
-export function cloth(f: Face) {
+export const cloth: Front = { low: (on) => endOf(on) + on.u * 4, paint };
+function paint(f: Face) {
   const { c, w, h, u, tone, dye, day } = f;
   const dot = Math.max(1, Math.round(u * 0.35));
   const spine = Math.round(u * 21);
@@ -27,7 +30,7 @@ export function cloth(f: Face) {
 
   const middle = Math.round(spine * 0.5);
   const wide = Math.round(u * 9);
-  const end = Math.round(Math.min(h * 0.44, u * 66));
+  const end = endOf(f);
   c.save();
   c.translate(dot * 2, dot * 2);
   ribbon(f, middle, wide, end);

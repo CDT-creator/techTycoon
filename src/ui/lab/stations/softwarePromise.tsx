@@ -42,7 +42,7 @@ export function PromisePage({ design, edit, expert }: StationProps) {
         value={upkeep}
         max={upkeepOf(most, SOLD)}
         text={money(Math.round(upkeep / 100) * 100)}
-        note={`Paid after the launch, month by month. ${each > 0.005 ? `The promise also adds ${money(each)} to each phone.` : 'The first year is part of the licence.'}`}
+        note={`Paid after the launch, month by month. ${each > 0.005 ? `The promise also adds ${money(each)} to each phone.` : 'It adds nothing to the price of a phone.'}`}
       />
       {expert && (
         <Meter

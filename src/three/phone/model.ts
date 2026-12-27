@@ -1,11 +1,11 @@
-import { Group, Mesh } from 'three';
+import { type BufferGeometry, Group, type Material, Mesh } from 'three';
 import { calmMotion } from '../../app/motion';
 import { cameraLayout, edgeLayout, frontLayout } from '../../design/layout';
 import type { Company, Hex, PhoneDesign } from '../../design/types';
 import { fontReady, loadFont } from '../logo';
 import { solid } from '../solid';
 import type { View } from '../view';
-import { dome, surface } from '../surface';
+import { coverGlass, dome, surface } from '../surface';
 import { backPanel } from './back';
 import { buildBrand, flatFrom, isLight, taken } from './brand';
 import { buildCameras } from './camera';
@@ -26,6 +26,8 @@ export type { Focus } from './views';
 const MM = 0.1;
 /** Millimetres the cover glass moves forward when the phone is fully apart. */
 const PANE_AWAY = 30;
+/** How clearly it is seen then. */
+const PANE_SEEN = 0.26;
 
 /** 0 for anything with a colour to show, up to 1 for a phone that is black all over. */
 function darkness({ back, frame }: PhoneDesign): number {
@@ -159,7 +161,7 @@ export class PhoneModel {
     sections.make('frame', this.group, [outer, frame], () => buildFrame(design, shape));
     sections.make('glass', this.front, [outer, front.colour], () => {
       const g = dome(solid({ ...size, profile: shape.glass, capFront: true, capBack: true }));
-      const glass = new Mesh(g, surface('glass', 'gloss', front.colour));
+      const glass = new Mesh(g, coverGlass(front.colour));
       // A hair lower, so its curved edge never cuts through the coarser screen on top.
       glass.position.z = -0.05;
       return glass;
@@ -206,7 +208,7 @@ export class PhoneModel {
     sections.make('pane', this.group, [design.body, design.display.curve], () => {
       const { width, height, radius } = shape;
       const m = surface('glass', 'gloss', '#e9f4f2');
-      m.setValues({ transparent: true, opacity: 0.26, depthWrite: false });
+      m.setValues({ transparent: true, depthWrite: false });
       const pane = new Mesh(
         solid({ width, height, radius, profile: shape.glass, capFront: true }),
         m,
@@ -273,10 +275,12 @@ export class PhoneModel {
     this.front.position.z = 17 * Math.pow(t, 1.2);
     const keys = this.sections.get('details')?.getObjectByName('front');
     if (keys) keys.position.z = this.front.position.z;
-    const pane = this.sections.get('pane');
+    const pane = this.sections.get('pane') as Mesh<BufferGeometry, Material> | undefined;
     if (pane) {
       pane.position.z = PANE_AWAY * t;
       pane.visible = t > 0;
+      // It fades as it closes, or a grey veil lies on the screen until the last moment.
+      pane.material.opacity = PANE_SEEN * t * t;
     }
     // Light falls between the layers once they are apart.
     this.group.userData.wallShadow = 1 - 0.6 * t;

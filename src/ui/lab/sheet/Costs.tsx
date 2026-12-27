@@ -104,8 +104,8 @@ function PriceRuler({ pricing, design }: { pricing: Pricing; design: PhoneDesign
   const at = (n: number) => `${((n - from) / (end - from)) * 100}%`;
   const span = ([low, high]: readonly [number, number]) =>
     ({ '--low': at(low), '--high': at(high) }) as CSSProperties;
-  /** Past the middle, the words end with the range instead of beginning with it. */
-  const late = ([low]: readonly [number, number]) => (low - from) / (end - from) > 0.5;
+  /** The words begin with the range, or end with it where they would run past the margin. */
+  const late = ([low]: readonly [number, number]) => (low - from) / (end - from) > 1 / 3;
   return (
     <div className="flight-price">
       {room && <i className="flight-room" style={span(room)} />}

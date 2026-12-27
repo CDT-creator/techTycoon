@@ -53,7 +53,7 @@ export function Fresh({ year, klass, company, onPick }: FreshProps) {
         })}
       </div>
       <div className="start-says">
-        <p>{starts.find((s) => s.id === klass)!.text(year)}</p>
+        <p>{starts.find((s) => s.id === klass)!.text}</p>
         <p className="figure">
           {[
             `${screen.diagonal.toFixed(1)}-inch screen`,

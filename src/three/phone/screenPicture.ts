@@ -11,8 +11,7 @@ import type { PhoneDesign } from '../../design/types';
 import { paintAgainWithFont } from './camera';
 import { roomOn } from './fronts/face';
 import { canvas } from './papers/sheet';
-import { paintFace } from './screenFace';
-import { paintWallpaper } from './screenPapers';
+import { paintFace, paintPaper } from './screenFace';
 
 /** Older panels have washed-out colour and black that glows. On a test bench you look harder. */
 function throughPanel(c: CanvasRenderingContext2D, w: number, h: number, design: PhoneDesign) {
@@ -132,8 +131,8 @@ function paintPicture(design: PhoneDesign): HTMLCanvasElement {
   return large.canvas;
 }
 
-function paintBare(c: CanvasRenderingContext2D, w: number, h: number, { display }: PhoneDesign) {
-  paintWallpaper(c, w, h, display.wallpaper, display.wallpaperColour);
+function paintBare(c: CanvasRenderingContext2D, w: number, h: number, design: PhoneDesign) {
+  paintPaper(c, w, h, design);
   c.fillStyle = 'rgb(0 0 0 / 0.45)';
   c.fillRect(0, 0, w, h);
 }

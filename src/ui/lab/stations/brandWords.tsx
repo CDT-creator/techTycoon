@@ -42,7 +42,7 @@ export function Words({ design, change, company }: WordsProps) {
           label="Small print"
           max={LONGEST_PRINT}
           value={brand.smallPrint}
-          placeholder="At the foot of the back, very small"
+          placeholder="Tiny, at the foot of the back"
           onChange={write}
         />
       </Idea>

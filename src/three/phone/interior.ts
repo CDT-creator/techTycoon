@@ -1,8 +1,8 @@
 import { Group } from 'three';
 import { calmMotion } from '../../app/motion';
+import { touch } from '../../app/touch';
 import { measure } from '../../design/engineering';
 import type { PhoneDesign } from '../../design/types';
-import { finger } from '../finger';
 import { fontReady } from '../logo';
 import { buildInside, type Inside } from './inside';
 import type { BodyShape } from './shape';
@@ -42,7 +42,7 @@ export class Interior {
   private shape!: BodyShape;
   private waiting = 0;
   /** The touch that made the last change, and how many it has made. */
-  private touch = { number: 0, changes: 0 };
+  private mover = { began: 0, changes: 0 };
   private spot: Spot | null = null;
   private marks = new Group();
   /** How far the board is turned over, and how far it should be. */
@@ -67,8 +67,8 @@ export class Interior {
     this.wanted = madeFrom(design);
     if (!this.inside) this.build();
     else if (this.wanted !== old) {
-      if (this.touch.number !== finger.touch) this.touch = { number: finger.touch, changes: 0 };
-      this.touch.changes++;
+      if (this.mover.began !== touch.began) this.mover = { began: touch.began, changes: 0 };
+      this.mover.changes++;
       this.inside.stretch(design, shape);
       this.buildSoon();
     }
@@ -118,7 +118,7 @@ export class Interior {
     this.waiting = window.setTimeout(() => {
       // A finger that has changed it more than once is on a dial. One that rests on a card
       // makes a single change, and is there to see it.
-      if (finger.down && this.touch.changes > 1) return this.buildSoon();
+      if (touch.ended === Infinity && this.mover.changes > 1) return this.buildSoon();
       this.build();
       this.rebuilt();
     }, REST);
@@ -139,5 +139,7 @@ export class Interior {
     if (!this.inside) return;
     const warmth = this.spot ? measure(this.design).heat.skin : 0;
     light(this.inside.lit, this.marks, this.spot, warmth);
+    // Seen through, a board that floats would be a smear beside the phone.
+    this.inside.layBoard(this.spot === 'cooling');
   }
 }

@@ -2,12 +2,12 @@ import { TriangleAlert } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { type Choice, Icon, OptionGrid, type OptionGridProps, RestingContext } from '../kit';
 import { RestHint } from './RestHint';
-import { useEffectsOf } from './useEffectsOf';
+import { useOutcomes } from './useOutcomes';
 import './family.css';
 
 interface FamilyProps<T extends Choice> extends Omit<
   OptionGridProps<T>,
-  'variant' | 'value' | 'onChange' | 'picture'
+  'variant' | 'value' | 'onChange' | 'picture' | 'effects' | 'differences'
 > {
   value: string;
   onPick(option: T): void;
@@ -33,7 +33,12 @@ export function Family<T extends Choice>({
   const [resting, setResting] = useState<string | null>(null);
   const about = props.options.find((o) => o.id === (resting ?? props.value));
   const worry = about && trouble?.(about);
-  const effects = useEffectsOf(props.options, props.year ?? Infinity, onPick);
+  const { effects, differences } = useOutcomes(
+    props.options,
+    props.value,
+    props.year ?? Infinity,
+    onPick,
+  );
   return (
     <div className="lab-family">
       {about && (
@@ -56,7 +61,8 @@ export function Family<T extends Choice>({
       <RestingContext value={setResting}>
         <OptionGrid
           {...props}
-          effects={(o) => effects.get(o.id)}
+          effects={(o) => effects(o.id)}
+          differences={differences}
           variant="compact"
           quiet
           picture={(o) => <Flagged on={!!trouble?.(o)}>{picture(o)}</Flagged>}

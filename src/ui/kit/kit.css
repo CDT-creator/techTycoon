@@ -442,6 +442,7 @@
   object-fit: contain;
 }
 .k-card-text {
+  container-type: inline-size;
   display: flex;
   flex-wrap: wrap;
   flex: 1;
@@ -460,6 +461,12 @@
   font-size: var(--text-m);
   font-weight: 600;
   overflow-wrap: break-word;
+}
+/* "Polycarbonate" is one word and stays one: on a narrow card its letters are narrow too. */
+@container (width < 104px) {
+  .k-card-name[data-long] {
+    font-stretch: 78%;
+  }
 }
 .k-card-figure {
   font-size: var(--text-l);

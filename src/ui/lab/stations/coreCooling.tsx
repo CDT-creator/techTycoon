@@ -8,7 +8,7 @@ import { patch } from '../../design/panel';
 import { useVerdicts } from '../../design/pictures/parts';
 import { useUnits } from '../../design/units';
 import { inline } from '../../design/words';
-import { measure, PeekContext } from '../../kit';
+import { measure, PeekContext, signed } from '../../kit';
 import { Family } from '../Family';
 import { Meter } from '../Meter';
 import { HeatPicture } from '../pictures/coreHeat';
@@ -22,7 +22,7 @@ const fitted = (cooling: string) => patch('inside', { cooling });
 
 export function CoolingPage({ design, edit, look, expert }: StationProps) {
   const { body, inside, name, year } = design;
-  const { weight, thick } = useUnits();
+  const units = useUnits();
   const trial = useTrial(design, edit);
   const options = useMemo(
     () => pricedIn(catalog.coolings, year).toSorted((a, b) => b.watts - a.watts),
@@ -33,6 +33,17 @@ export function CoolingPage({ design, edit, look, expert }: StationProps) {
     [design, options],
   );
   const rules = useVerdicts(design, options, fitted, (d) => d.inside.cooling);
+  const used = pick(catalog.coolings, inside.cooling);
+  /** The one in use says what it weighs and how thick it is, the others what they would change. */
+  const bulk = (o: Cooling) => {
+    const mine = o.id === used.id;
+    const told = (n: number, by: number, write: (n: number) => string) =>
+      write(mine ? n : by) === write(0) ? [] : [mine ? write(n) : signed(by, write)];
+    return [
+      ...told(o.weight, o.weight - used.weight, units.weight),
+      ...told(o.thickness, o.thickness - used.thickness, units.thick),
+    ];
+  };
   const choose = (o: Cooling) => {
     trial.edit(fitted(o.id), 'inside.cooling', `Changed the cooling of ${name}: ${inline(o.name)}`);
     look('cooling');
@@ -53,11 +64,7 @@ export function CoolingPage({ design, edit, look, expert }: StationProps) {
           onPick={choose}
           disabled={(o) => rules(o).blocked}
           trouble={(o) => rules(o).tag}
-          facts={(o) => [
-            `Keeps ${percent(heat.get(o.id)!.held)} of the speed`,
-            ...(o.weight ? [`+${weight(o.weight)}`] : []),
-            ...(o.thickness ? [`+${thick(o.thickness)}`] : []),
-          ]}
+          facts={(o) => [`Keeps ${percent(heat.get(o.id)!.held)} of the speed`, ...bulk(o)]}
           fill
           picture={(o) => <HeatPicture cooling={o} skin={heat.get(o.id)!.skin} body={body} />}
         />

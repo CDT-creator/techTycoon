@@ -1,6 +1,7 @@
 import type { PhoneDesign } from '../../types';
 import { along, total } from '../maths';
 import type { Facts } from '../measure';
+import { networkOf, satellite } from '../network';
 import type { Score } from '../types';
 import { say } from '../words';
 import { keysOf, portOf } from './habits';
@@ -162,15 +163,14 @@ export function extrasScore(f: Facts): Score {
       along(reach, [-2, -6], [-1, 2], [0, 11], [0.5, 14], [1, 15]) - (1 - signal) * 16,
       signal < 0.72
         ? `${modem.name} is let down by a body that blocks the signal.`
-        : say(
-            reach,
-            [0.25, `${modem.name} is ahead of most phones of ${year}.`],
-            [-0.6, `${modem.name} is what buyers expect in ${year}.`],
-            [-1.2, `${modem.name} is a step behind in ${year}.`],
-            [-9, `${modem.name} is slow for ${year}.`],
-          ),
+        : {
+            ahead: `${modem.name} is ahead of most phones of ${year}.`,
+            expected: `${modem.name} is what buyers expect in ${year}.`,
+            behind: `${modem.name} is a step behind in ${year}.`,
+            slow: `${modem.name} is slow for ${year}.`,
+          }[networkOf(modem, usual.generation)],
     ],
-    /atellite/.test(modem.id) && [3, 'It can send a message where there is no network at all.'],
+    satellite(modem) && [3, 'It can send a message where there is no network at all.'],
     supportOf(f),
     boxOf(f),
   ]);

@@ -78,12 +78,6 @@
   font-size: var(--text-s);
   line-height: 1.2;
 }
-/* "Polycarbonate" is one word, and should stay one. */
-@container app (width < 800px) {
-  .lab .k-card-compact .k-card-name {
-    font-stretch: 80%;
-  }
-}
 .lab .k-card-compact :is(.k-card-figure, .k-card-cost) {
   color: var(--glow);
   font-size: var(--text-s);

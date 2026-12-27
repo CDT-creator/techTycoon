@@ -1,4 +1,4 @@
-import { type Face, lifted, ribbon, say, status, TIME, tug, veil } from './face';
+import { type Face, type Front, lifted, ribbon, say, status, TIME, tug, veil } from './face';
 
 const PLANS = [
   ['12', '30', 'Lunch with Priya'],
@@ -8,8 +8,11 @@ const PLANS = [
 const PENCIL = '#4b4234';
 const PEN = '#2f4f9a';
 
+const endOf = ({ h, u }: Pick<Face, 'h' | 'u'>) => Math.min(h * 0.4, u * 62);
+
 /** 2010: enough lines for shine and shadow. Satin over the picture, and a page of a diary below it. */
-export function satin(f: Face) {
+export const satin: Front = { low: (on) => endOf(on) + on.u * 8, paint };
+function paint(f: Face) {
   const { c, h, u, dye, day, ink, bright } = f;
   veil(f, h * 0.62);
   status(f, u * 4.2, ink(0.95), true);
@@ -17,7 +20,7 @@ export function satin(f: Face) {
 
   const wide = u * 14;
   const middle = f.eyelet ?? u * 14.5;
-  const end = Math.min(h * 0.4, u * 62);
+  const end = endOf(f);
   const across = c.createLinearGradient(middle - wide / 2, 0, middle + wide / 2, 0);
   for (const [at, light, strength] of [
     [0, -0.18, 1],

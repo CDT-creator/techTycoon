@@ -7,7 +7,10 @@ import { keysShown, readerKey } from './keys';
 import type { BodyShape } from './shape';
 import { isSpot, type Lit, type Spot, viewOfSpot } from './spotlight';
 
-/** Something to look at. `size` is the whole phone among others of its year, and `reader` whatever opens it. */
+/**
+ * Something to look at. `size` is the whole phone among others of its year, `lenses` the camera
+ * and nothing else, and `reader` whatever opens it.
+ */
 export type Focus =
   | 'whole'
   | 'size'
@@ -15,6 +18,7 @@ export type Focus =
   | 'back'
   | 'profile'
   | 'camera'
+  | 'lenses'
   | 'top'
   | 'bottom'
   | 'keys'
@@ -89,6 +93,16 @@ export function viewOf(part: Focus, phone: Posed): View {
         Math.max(3.6, height * MM + 1.6),
       );
     }
+    case 'lenses': {
+      const { lenses, flash } = cameraLayout(design);
+      const eyes = flash ? [...lenses, flash] : lenses;
+      const [left, right] = reach(eyes.map(({ x, r }) => [x, r]));
+      const [low, high] = reach(eyes.map(({ y, r }) => [y, r]));
+      // As near to a small camera as to an ordinary one, so that it looks small.
+      const window = Math.max(CLOSE, Math.max(right - left, high - low) * MM + 1);
+      const middle = at((-(left + right) / 2) * MM, ((low + high) / 2) * MM, -t / 2);
+      return aim(middle, Math.PI + side * 0.36, 0.14, window, window);
+    }
     case 'top':
       return aim(at(0, h / 2 - DOWN, t / 2), -0.34, 0.92, w * 1.16, 9);
     case 'bottom':
@@ -125,18 +139,28 @@ export function viewOf(part: Focus, phone: Posed): View {
 const DOWN = 5;
 /** The largest phone there is room for on the stage, next to the top phone of the year. */
 const LARGE = 1.12;
+/** Centimetres of the back in a picture of the lenses alone. */
+const CLOSE = 2.7;
+/** From the lowest to the highest point of circles that lie `at` a place and are `r` in radius. */
+const reach = (circles: [at: number, r: number][]) =>
+  [
+    Math.min(...circles.map(([at, r]) => at - r)),
+    Math.max(...circles.map(([at, r]) => at + r)),
+  ] as const;
 /** From this near, the closer edge of a turned phone looks this much larger. */
 const NEARER = 1.06;
 
 /**
- * Along a side of the phone at some height in millimetres. The front is only a sliver, so the
- * edge is what counts. Turned a little less, the glass would mirror one of the strip lights.
+ * How far to walk round a phone to look at its edge, in radians. The front is only a sliver then.
+ * Turned a little less, the glass would mirror one of the strip lights.
  */
+export const EDGE_ON = 1.42;
+
+/** Along a side of the phone at some height in millimetres. */
 function edgeOn({ width, half }: BodyShape, y: number, side: 1 | -1, tall = 5.2): View {
-  const turn = 1.42;
-  const wide = width * MM * Math.cos(turn) + half * 2 * MM * Math.sin(turn);
+  const wide = width * MM * Math.cos(EDGE_ON) + half * 2 * MM * Math.sin(EDGE_ON);
   const near = at((side * width * MM) / 2, y * MM);
-  const view = aim(near, side * turn, 0.24, wide + 1.1, Math.max(5.2, tall));
+  const view = aim(near, side * EDGE_ON, 0.24, wide + 1.1, Math.max(5.2, tall));
   // The edge itself lies to one side of the glass, and both are to be in the picture.
   return { ...view, x: side * 0.3 };
 }

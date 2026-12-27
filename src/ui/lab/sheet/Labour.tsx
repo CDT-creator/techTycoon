@@ -19,11 +19,11 @@ export function Labour({ design, goTo }: Pick<SheetProps, 'design' | 'goTo'>) {
       <p className="flight-heads flight-labour">
         <span>
           <b className="figure">+{days}</b>
-          <small>days of development, {usual.days} for an ordinary phone</small>
+          <small>days of development, {usual.days} for a middle phone</small>
         </span>
         <span>
           <b className="figure">+{hundredth(faults)}</b>
-          <small>in 100 come back broken, {hundredth(usual.faults)} for an ordinary phone</small>
+          <small>in 100 come back broken, {hundredth(usual.faults)} for a middle phone</small>
         </span>
       </p>
       {most.length > 0 && (

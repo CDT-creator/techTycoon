@@ -80,10 +80,20 @@
   line-height: 1.2;
   white-space: nowrap;
 }
+/* Four columns of labels are wider than the smallest panel. */
+@container app (width < 800px) {
+  .material-says dt {
+    font-stretch: 84%;
+  }
+}
 .material-says dd {
   margin: 0;
+  white-space: nowrap;
   font-size: 15px;
   line-height: 1.2;
+}
+.material-says dd small {
+  font-size: 11px;
 }
 .material-says div > i {
   display: block;

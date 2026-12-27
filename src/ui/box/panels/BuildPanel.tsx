@@ -5,6 +5,7 @@ import { limits } from '../../../design/engineering';
 import type { BoxStyle } from '../../../design/types';
 import { useGame } from '../../../state/store';
 import { figuresOf } from '../../design/figures';
+import { unitsFor } from '../../design/units';
 import { measure, OptionGrid, SectionHeading, Slider } from '../../kit';
 import { boxFacts, gapAt, perPallet, showSize } from '../facts';
 import type { BoxPanelProps } from '../panel';
@@ -15,6 +16,7 @@ import { RoomPlan } from '../pictures/RoomPlan';
 export const BuildPanel = memo(function BuildPanel(p: BoxPanelProps) {
   const { design, edit, look, demonstrate } = p;
   const units = useGame((s) => s.settings.units);
+  const { length } = unitsFor(units);
   const { box, name, year } = design;
   const { size } = useMemo(() => boxFacts(design, figuresOf(design)), [design]);
   const pick = (style: string) => {
@@ -43,7 +45,7 @@ export const BuildPanel = memo(function BuildPanel(p: BoxPanelProps) {
           value={box.room}
           {...limits.room}
           standard={0.3}
-          format={(room) => measure(Math.round(gapAt(design, room)), 1, 'mm')}
+          format={(room) => length(Math.round(gapAt(design, room)))}
           ends={['Snug', 'Roomy']}
           onChange={(room) => {
             sound('tick');

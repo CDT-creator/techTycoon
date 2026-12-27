@@ -17,7 +17,11 @@ export interface Sheet {
   light: number;
 }
 
-export type Paint = (s: Sheet) => void;
+/**
+ * A wallpaper. Words will cover it down to `low`, so a ring or a planet, which they
+ * would run across, stands below that.
+ */
+export type Paint = (s: Sheet & { low: number }) => void;
 
 export function wash({ c, w, h }: Sheet, stops: [number, string][], from = [0, 0], to = [0, 1]) {
   const g = c.createLinearGradient(from[0]! * w, from[1]! * h, to[0]! * w, to[1]! * h);

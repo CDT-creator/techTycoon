@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useStudio, useSubject } from '../../app/studio';
 import { useAppSize } from '../../app/turn';
 import { sound } from '../../audio';
-import type { StationId } from '../../design/stations';
 import type { PhoneDesign } from '../../design/types';
 import { useGame } from '../../state/store';
 import { type DialogName, Dialogs } from '../design/Dialogs';
@@ -13,14 +12,13 @@ import { useWarnings } from '../design/useWarnings';
 import { Button, Empty, PeekContext } from '../kit';
 import { useRoom } from '../lab/Backroom';
 import { Breakdown } from '../lab/Breakdown';
-import { useLeft } from '../lab/depths';
 import '../lab/lab.css';
 import { LabBar } from '../lab/LabBar';
 import { type ReadoutId, Readouts } from '../lab/Readouts';
 import { SheetPanel } from '../lab/SheetPanel';
 import { StationPanel } from '../lab/StationPanel';
 import { type PlaceId, StationRail } from '../lab/StationRail';
-import { stationViews } from '../lab/stations';
+import { focusOf } from '../lab/stations';
 import { useLab } from '../lab/useLab';
 import { ViewKeys } from '../lab/ViewKeys';
 import { NotSaved } from '../saves';
@@ -34,10 +32,7 @@ export function LabScreen({ id }: { id: string }) {
 /** The place each phone was left in, for coming back to it. */
 const leftIn = new Map<string, PlaceId>();
 
-const pageOf = (place: StationId, page?: string) => {
-  const { pages } = stationViews[place];
-  return pages.find((p) => p.id === page) ?? pages[0]!;
-};
+const viewFor = (place: PlaceId) => (place === 'sheet' ? 'whole' : focusOf(place));
 
 function Lab({ design }: { design: PhoneDesign }) {
   const { id } = design;
@@ -48,24 +43,21 @@ function Lab({ design }: { design: PhoneDesign }) {
   );
   const [dialog, setDialog] = useState<DialogName | null>(null);
   const [breakdown, setBreakdown] = useState<ReadoutId | null>(null);
-  const page = useLeft((s) => (open === 'sheet' ? undefined : s.page[open]));
   const { edit, peek, peeked } = useLab(design);
-  const start = open === 'sheet' ? 'whole' : pageOf(open, page).focus;
 
   useRoom(open);
   const model = usePhoneModel(peeked ?? design);
   useSubject(model);
-  const { focus, look, turnTo } = useCamera(model, peeked ?? design, start);
+  const { focus, look, turnTo } = useCamera(model, peeked ?? design, viewFor(open));
   useStageRoom(open === 'sheet');
 
   const goTo = useCallback(
-    (to: PlaceId, topic?: string) => {
+    (to: PlaceId) => {
       sound('open');
       leftIn.set(id, to);
       setBreakdown(null);
       setOpen(to);
-      if (to === 'sheet') turnTo('whole');
-      else turnTo(pageOf(to, topic ?? useLeft.getState().page[to]).focus);
+      turnTo(viewFor(to));
     },
     [id, turnTo],
   );

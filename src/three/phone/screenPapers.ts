@@ -22,15 +22,16 @@ const paints: Record<Wallpaper, Paint> = {
   plain,
 };
 
-/** Paints a wallpaper on a canvas of any size. Menus use it for their thumbnails. */
+/** Paints a wallpaper on a canvas of any size. Menus use it for their thumbnails, without words. */
 export function paintWallpaper(
   c: CanvasRenderingContext2D,
   w: number,
   h: number,
   wallpaper: Wallpaper,
   colour: Hex,
+  low = 0,
 ) {
   c.save();
-  paints[wallpaper]({ c, w, h, ...tonesOf(colour) });
+  paints[wallpaper]({ c, w, h, low, ...tonesOf(colour) });
   c.restore();
 }

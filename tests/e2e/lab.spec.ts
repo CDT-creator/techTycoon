@@ -28,6 +28,20 @@ for (const { year, depth } of walks)
     await expect(page.getByRole('tabpanel', { name: 'Pre-flight sheet' })).toBeVisible();
   });
 
+test('the simple depth has a view of its own, and Full goes back to the one of its page', async ({
+  page,
+}) => {
+  await toTheLab(page);
+  await goTo(page, 'Looks', 'Screen');
+  const view = (name: string) =>
+    page.getByRole('group', { name: 'View' }).getByRole('button', { name });
+  await expect(view('Front')).toHaveAttribute('aria-pressed', 'true');
+  await panel(page).getByRole('radio', { name: 'Simple', exact: true }).tap();
+  await expect(view('Back')).toHaveAttribute('aria-pressed', 'true');
+  await panel(page).getByRole('radio', { name: 'Full', exact: true }).tap();
+  await expect(view('Front')).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('a dial follows the finger, and one undo brings it back', async ({ page, finger }) => {
   await toTheLab(page);
   await goTo(page, 'Battery', 'Battery');

@@ -426,6 +426,13 @@
 .lab-aim[data-met] b {
   color: var(--good);
 }
+/* A whole sentence has to fit beside the score. */
+.lab-aim .aim-news {
+  margin-left: 6px;
+  font-size: var(--text-xs);
+  font-stretch: 75%;
+  letter-spacing: -0.02em;
+}
 .lab-aim em {
   margin-left: 4px;
   font-style: normal;
@@ -597,12 +604,16 @@
   color: var(--warn);
   white-space: nowrap;
 }
-/* The wider sheet leaves it less of the stage, up to the keys for the view. */
+/* On a phone the stage is narrow, and beside the wider sheet it is narrower still. */
+@container app (width < 980px) {
+  .lab > .lab-lost {
+    padding: 4px 8px 4px 6px;
+    font-size: var(--text-xs);
+    font-stretch: 80%;
+  }
+}
 .lab[data-place='sheet'] > .lab-lost {
   right: auto;
-  padding: 4px 8px 4px 6px;
-  font-size: var(--text-xs);
-  font-stretch: 80%;
 }
 :root:has(.flight) .k-toasts {
   right: calc(clamp(340px, 48 * var(--vw), 620px) + var(--safe-right) + 8px);

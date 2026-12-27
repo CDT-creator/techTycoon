@@ -27,5 +27,7 @@ export interface StationPage {
 }
 export interface Station {
   id: StationId;
+  /** What the camera stays on while only the ready-made answers show: whatever they change most. */
+  simple: Focus;
   pages: StationPage[];
 }

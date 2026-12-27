@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { catalog, pick, pricedIn } from '../../../design/catalog';
 import type { Modem } from '../../../design/catalog/types';
+import { networkOf } from '../../../design/engineering/network';
 import type { PhoneDesign } from '../../../design/types';
 import { factsOf, figuresOf } from '../../design/figures';
 import { patch } from '../../design/panel';
@@ -20,12 +21,13 @@ import { Feature } from './featuresSwitch';
 const fitted = (modem: string) => patch('inside', { modem });
 
 /** How a network compares with what the shops of the year advertise. */
-function standing({ generation }: Modem, usual: number, year: number): string {
-  const reach = generation - usual;
-  if (reach >= 0.25) return `Ahead of most phones of ${year}`;
-  if (reach >= -0.6) return `What buyers expect in ${year}`;
-  return reach >= -1.2 ? 'A step behind' : `Slow for ${year}`;
-}
+const standing = (modem: Modem, usual: number, year: number) =>
+  ({
+    ahead: `Ahead of most phones of ${year}`,
+    expected: `What buyers expect in ${year}`,
+    behind: 'A step behind',
+    slow: `Slow for ${year}`,
+  })[networkOf(modem, usual)];
 
 export function RadioPage({ design, edit, look, expert }: StationProps) {
   const { inside, name, year } = design;

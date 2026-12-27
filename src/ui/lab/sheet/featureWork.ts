@@ -26,7 +26,7 @@ const WITHOUT: [name: string, leaveOut: Change][] = [
 export interface FeatureWork extends Work {
   /** What takes most of the days, the greediest first. */
   most: { name: string; days: number }[];
-  /** The same for the ordinary phone of its year. */
+  /** The same for the middle phone of its year. */
   usual: Work;
 }
 

@@ -114,8 +114,8 @@ export function viewOfSpot({ layers, chips, away }: Lit, spot: Spot, side: numbe
       0,
       // Most of these parts lie near the top. No higher than this, or half the stage is empty.
       Math.min((low + high) / 2, top - wide * 0.66) * MM,
-      // Between the board and the frame, which are both to be seen.
-      away * 0.72 * MM,
+      // Between the board and the frame, which are both to be seen. Over the cooling it lies down.
+      away * (spot === 'cooling' ? 0.24 : 0.72) * MM,
     ),
     Math.PI + side * turn,
     0.26,

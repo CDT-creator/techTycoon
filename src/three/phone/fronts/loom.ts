@@ -1,12 +1,25 @@
-import { type Face, font, lifted, say, status, TIME, tug, veil } from './face';
+import { type Face, font, type Front, lifted, say, status, TIME, tug, veil } from './face';
+
+/** As wide as the screen, and the line its words stand on. */
+function figuresOn({ c, w, h }: Pick<Face, 'c' | 'w' | 'h'>) {
+  c.font = font(100, 600);
+  const size = Math.min((w * 88) / c.measureText(TIME).width, h * 0.24);
+  return { size, y: h * 0.15 + size * 0.72 };
+}
 
 /** 2023: figures as wide as the screen, and a silk ribbon threaded through the nought. */
-export function loom(f: Face) {
+export const loom: Front = {
+  low(on) {
+    const { size, y } = figuresOn(on);
+    return y + size * 0.62;
+  },
+  paint,
+};
+function paint(f: Face) {
   const { c, w, h, u, day, ink } = f;
   veil(f, h * 0.55);
   status(f, u * 3.8, ink(0.95));
-  c.font = font(100, 600);
-  const size = Math.min((w * 88) / c.measureText(TIME).width, h * 0.24);
+  const { size, y } = figuresOn(f);
   c.font = font(size, 600);
   const [all, one, nought] = [TIME, '1', '0'].map((s) => c.measureText(s).width) as [
     number,
@@ -14,7 +27,6 @@ export function loom(f: Face) {
     number,
   ];
   const left = (w - all) / 2;
-  const y = h * 0.15 + size * 0.72;
   const figures = () => say(f, TIME, left, y, size, { weight: 600, colour: ink(0.98) });
   figures();
   const middle = left + one + nought / 2;

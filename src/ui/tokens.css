@@ -104,6 +104,11 @@
   box-sizing: border-box;
   min-width: 0;
 }
+html {
+  /* Phones like to enlarge text by themselves, which would push words out of their boxes. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
 html,
 body,
 #root {

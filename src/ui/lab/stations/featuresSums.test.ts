@@ -3,7 +3,15 @@ import { newPhone } from '../../../design/defaults';
 import { figures } from '../../../design/engineering';
 import { patch } from '../../design/panel';
 import { withButton } from './featuresButton';
-import { drawOf, gainsOf, secondsToOpen, timeSpent, workIn } from './featuresSums';
+import {
+  billOf,
+  changeOf,
+  drawOf,
+  gainsOf,
+  secondsToOpen,
+  timeSpent,
+  workIn,
+} from './featuresSums';
 
 const phone = newPhone();
 
@@ -24,6 +32,16 @@ describe('what a feature takes', () => {
     expect(workIn({ days: 1, faults: 0.001 })).toEqual(['+1 day', 'hardly any risk']);
     expect(workIn({ days: 5, faults: 0.003 })[1]).toBe('a little risk');
     expect(workIn({ days: 0, faults: 0 })).toEqual([]);
+    expect(workIn({ days: -2, faults: -0.003 })).toEqual(['\u22122 days']);
+  });
+  it('is said of the choice in use, and of another only as far as it differs', () => {
+    const sealed = (water: 'none' | 'splash' | 'ip68') => patch('inside', { water })(phone);
+    const [none, splash, ip68] = [sealed('none'), sealed('splash'), sealed('ip68')];
+    expect(billOf(drawOf(none, ip68))[0]).toBe('Takes 0.60\u00a0cm³');
+    expect(billOf(drawOf(none, none))).toEqual(['Takes no room']);
+    expect(changeOf(drawOf(ip68, splash))).toEqual(['Takes 0.4\u00a0cm³ less', '\u22126 days']);
+    expect(changeOf(drawOf(splash, ip68))[0]).toBe('Takes 0.4\u00a0cm³ more');
+    expect(changeOf(drawOf(ip68, ip68))).toEqual(['Takes the same room']);
   });
 });
 

@@ -3,7 +3,7 @@ import type { Chip } from '../../../design/catalog/types';
 import { drinkersOf, gigabytes } from '../../../design/engineering';
 import type { PhoneDesign } from '../../../design/types';
 import { MakerMark } from '../../design/pictures/parts';
-import { factsOf } from '../../design/figures';
+import { factsOf, figuresOf } from '../../design/figures';
 import { cx, measure, money, signed } from '../../kit';
 import { Meter } from '../Meter';
 import { degrees, MAKERS, memoryLost } from './coreSums';
@@ -23,15 +23,14 @@ export function ChipSheet({ design, inUse, expert }: SheetProps) {
   const chip = pick(catalog.chips, design.inside.chip);
   const now = pick(catalog.chips, inUse.inside.chip);
   const { year, name } = design;
-  const cost = priceIn(chip, year);
+  // Not one price against the other: a chip can also make the memory smaller.
+  const by = figuresOf(design).cost.total - figuresOf(inUse).cost.total;
   const lost = memoryLost(inUse.inside, chip);
   return (
     <section className="core-sheet" aria-label={chip.name} aria-live="polite">
       <header>
         <h3>{chip.name}</h3>
-        <b className="figure">
-          {chip === now ? money(cost) : signed(cost - priceIn(now, year), money)}
-        </b>
+        <b className="figure">{chip === now ? money(priceIn(chip, year)) : signed(by, money)}</b>
         <p>
           <MakerMark maker={chip.maker} size={13} /> {chip.maker}. {MAKERS[chip.maker]}
         </p>

@@ -5,6 +5,7 @@ import type { unitsFor } from '../../design/units';
 import { scoreNames } from '../../device/phones';
 import { measure, money } from '../../kit';
 import type { ReadoutId } from '../Readouts';
+import { finest } from './budgets';
 import { type Move, type MoveKind, moveKinds, movesOf } from './moves';
 import { called, fitFor, MOST_FIT } from './people';
 
@@ -24,7 +25,12 @@ interface Goal {
   value(d: PhoneDesign): number;
   /** An improvement worth getting up for. Several of them are worth paying for. */
   step(d: PhoneDesign): number;
-  kinds: MoveKind[];
+  /** The smallest one that shows in the words. */
+  least(u: Units): number;
+  /** The best there is. Getting there counts, however little is missing. */
+  most?: number;
+  /** Where to look, for a score that only a few things make. Everything else is looked for everywhere. */
+  kinds?: MoveKind[];
   /** What follows from the change by itself. */
   finish?(d: PhoneDesign): PhoneDesign;
   says(by: number, after: number, u: Units): string;
@@ -36,76 +42,50 @@ const slim = (d: PhoneDesign): PhoneDesign => ({
   body: { ...d.body, thickness: Math.max(limits.thickness.min, figuresOf(d).thinnest) },
 });
 
-const LIGHTER: MoveKind[] = ['battery', 'frame', 'back', 'cooling', 'width', 'lenses'];
 const goals: Record<ReadoutId, Goal> = {
   hours: {
     value: (d) => figuresOf(d).battery.hours,
     step: (d) => factsOf(d).usual.hours * 0.08,
-    kinds: ['battery', 'refresh', 'resolution', 'brightness', 'panel', 'chip', 'modem'],
+    least: () => 0.1,
     says: (by) => `would add ${measure(by, 0.1, 'hours')}`,
   },
   weight: {
     value: (d) => -figuresOf(d).weight,
     step: () => 7,
-    kinds: LIGHTER,
+    least: (u) => finest(u).weight,
     says: (by, _, u) => `would take off ${u.weight(by)}`,
   },
   thickness: {
     // A phone that is too thin for its parts counts as thick as it would have to be.
     value: (d) => -Math.max(d.body.thickness, figuresOf(d).thinnest),
     step: () => 0.3,
+    least: (u) => finest(u).thick,
     finish: slim,
-    kinds: [
-      'thickness',
-      'battery',
-      'bump',
-      'lens',
-      'cooling',
-      'panel',
-      'socket',
-      'width',
-      'frame',
-      'back',
-    ],
     says: (_, after, u) => `would make it ${u.thick(-after)} thick`,
   },
   heat: {
     value: (d) => -figuresOf(d).heat.skin,
     step: () => 2,
-    kinds: ['cooling', 'chip', 'back', 'frame', 'modem', 'thickness'],
+    least: () => 0.5,
     says: (by) => `would keep the back ${measure(by, 1, '°C')} cooler`,
   },
   speed: {
-    value: (d) => figuresOf(d).heat.held * 100,
+    value: (d) => Math.round(figuresOf(d).heat.held * 100),
     step: () => 5,
-    kinds: ['cooling', 'chip', 'back', 'frame', 'modem', 'thickness'],
-    says: (_, after) => `would hold ${Math.round(after)}% of its speed`,
+    least: () => 1,
+    most: 100,
+    says: (_, after) => `would hold ${after}% of its speed`,
   },
   space: {
     value: (d) => figuresOf(d).space.total - figuresOf(d).space.used,
     step: (d) => figuresOf(d).space.total * 0.03,
-    kinds: ['cooling', 'battery', 'lens', 'lenses', 'thickness', 'width', 'socket', 'speakers'],
+    least: () => 0.1,
     says: (by) => `would free ${measure(by, 0.1, 'cm³')}`,
   },
   cost: {
     value: (d) => -figuresOf(d).cost.total,
     step: (d) => figuresOf(d).cost.total * 0.03,
-    kinds: [
-      'chip',
-      'panel',
-      'resolution',
-      'glass',
-      'ram',
-      'storage',
-      'lens',
-      'lenses',
-      'modem',
-      'unlock',
-      'frame',
-      'back',
-      'speakers',
-      'wireless',
-    ],
+    least: () => 0.1,
     says: (by) => `would save ${money(by)}`,
   },
 };
@@ -122,6 +102,7 @@ const RAISES: Record<ScoreId, MoveKind[]> = {
 const scoreGoal = (score: ScoreId): Goal => ({
   value: (d) => figuresOf(d).scores[score].value,
   step: () => 4,
+  least: () => 3,
   kinds: RAISES[score],
   says: (_, after) => `would raise the ${score} score to ${after}`,
 });
@@ -130,7 +111,7 @@ const scoreGoal = (score: ScoreId): Goal => ({
 const fitGoal: Goal = {
   value: (d) => fitFor(d, d.aim).exact,
   step: () => 0.1,
-  kinds: moveKinds,
+  least: () => 0.06,
   says: (_, after) => `would raise the fit to ${Math.min(MOST_FIT, Math.max(0, after)).toFixed(1)}`,
 };
 
@@ -139,20 +120,31 @@ const stopsOf = (d: PhoneDesign, level: 'stop' | 'warn') =>
     .problems.filter((p) => p.level === level)
     .map((p) => p.title);
 
+/** What a change gains, in steps of the goal. */
+function gainOf(d: PhoneDesign, next: PhoneDesign, goal: Goal, u: Units): number {
+  const [before, after] = [goal.value(d), goal.value(next)];
+  const by = after - before;
+  // Free of the dust that comes of taking one figure from another.
+  if (by < goal.least(u) - 1e-6) return 0;
+  const steps = by / goal.step(d);
+  return goal.most !== undefined && after >= goal.most ? Math.max(1, steps) : steps;
+}
+
 /** How good a trade is: what it gains, less what the buyers and the purse lose by it. */
-function worth(d: PhoneDesign, next: PhoneDesign, goal: Goal): number {
-  const by = goal.value(next) - goal.value(d);
-  const gain = by / goal.step(d);
-  if (gain < 0.6) return -Infinity;
+function worth(d: PhoneDesign, next: PhoneDesign, gain: number): number {
+  if (!gain) return -Infinity;
   const known = stopsOf(d, 'stop');
   if (stopsOf(next, 'stop').some((title) => !known.includes(title))) return -Infinity;
   const grumbles = stopsOf(next, 'warn').length - stopsOf(d, 'warn').length;
   const [before, after] = [figuresOf(d).cost.total, figuresOf(next).cost.total];
   const dearer = Math.max(0, after - before) / (before * 0.05);
-  // Twice as much is not twice as good, or the answer would always be the largest battery.
   const lost = Math.max(0, fitGoal.value(d) - fitGoal.value(next));
-  return Math.sqrt(gain) - lost * 7 - dearer - grumbles * 1.5;
+  // Twice as much is not twice as good, or the answer would always be the largest battery.
+  return Math.min(gain, Math.sqrt(gain)) - lost * 7 - dearer - grumbles * 1.5;
 }
+
+/** From here on, in steps, a gain is worth getting up for. */
+const WORTH_IT = 0.6;
 
 /** The figure or the score the question was about. It is not mentioned again. */
 interface Apart {
@@ -197,12 +189,16 @@ function takesOf(d: PhoneDesign, next: PhoneDesign, u: Units, apart: Apart): str
 
 function bestOf(d: PhoneDesign, goal: Goal, apart: Apart, u: Units, most: number): Help[] {
   const { finish } = goal;
-  const ranked = movesOf(d, goal.kinds, u)
+  const good = movesOf(d, goal.kinds ?? moveKinds, u)
     .map((move) => (finish ? { ...move, apply: (p: PhoneDesign) => finish(move.apply(p)) } : move))
     .map((move) => ({ move, next: move.apply(d) }))
-    .map((m) => ({ ...m, worth: worth(d, m.next, goal) }))
+    .map((m) => ({ ...m, gain: gainOf(d, m.next, goal, u) }))
+    .map((m) => ({ ...m, worth: worth(d, m.next, m.gain) }))
     .filter((m) => m.worth > 0)
     .sort((a, b) => b.worth - a.worth);
+  // Trifles only where there is nothing better, or the page would say that nothing helps at all.
+  const large = good.filter((m) => m.gain >= WORTH_IT);
+  const ranked = large.length ? large : good;
   // Two answers of the same kind are one answer.
   const picked = ranked.filter(
     (m, i) => ranked.findIndex((n) => n.move.kind === m.move.kind) === i,

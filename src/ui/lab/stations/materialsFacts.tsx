@@ -10,6 +10,8 @@ import { touchOf } from './materialsKinds';
 interface Fact {
   label: string;
   text: string;
+  /** Said after it, smaller. */
+  unit?: string;
   /** Share of a thin bar, for the ones that can be compared by eye. */
   at?: number;
   bad?: boolean;
@@ -50,7 +52,7 @@ export function MaterialFacts(p: MaterialFactsProps) {
         },
   ];
   const fine: Fact[] = [
-    { label: 'Density', text: measure(m.density, 0.01, 'g/cm³') },
+    { label: 'Density', text: measure(m.density, 0.01), unit: 'g/cm³' },
     { label: 'Feel', text: `${Math.round(m.feel * 100)}`, at: m.feel },
     { label: 'Sheds heat', text: `${Math.round(m.heat * 100)}`, at: m.heat },
     { label: 'Lets radio in', text: `${Math.round(m.radio * 100)}%`, at: m.radio },
@@ -70,7 +72,10 @@ export function MaterialFacts(p: MaterialFactsProps) {
         {[...facts, ...(expert ? fine : [])].map((f) => (
           <div key={f.label} data-bad={f.bad || undefined}>
             <dt>{f.label}</dt>
-            <dd className="figure">{f.text}</dd>
+            <dd className="figure">
+              {f.text}
+              {f.unit && <small> {f.unit}</small>}
+            </dd>
             {f.at !== undefined && <i style={{ '--at': f.at } as CSSProperties} />}
           </div>
         ))}

@@ -107,6 +107,24 @@ const arrivalOf = (id: CameraArrangement) => choices.arrangement.find((a) => a.i
 /** The first year in which a phone can have a second lens. */
 export const FIRST_PAIR = Math.min(...LAYOUTS.map(arrivalOf));
 
+/** With two lenses a ring, a triangle and a square are all a stack, and nothing reaches across. */
+const OF_TWO: CameraArrangement[] = ['row', 'column', 'diagonal'];
+/** Lenses that stand in a line. Round any others a pill is as wide as it is long, so a circle. */
+const IN_LINE: CameraArrangement[] = ['single', 'row', 'column', 'bar'];
+
+/** The ways to lay out the lenses of a camera that differ to the eye. One in use is always listed. */
+export const waysToLay = ({ lenses, arrangement }: PhoneDesign['camera']) =>
+  choices.arrangement.filter(
+    ({ id }) =>
+      id === arrangement ||
+      (lenses.length === 2 ? (OF_TWO as string[]).includes(id) : id !== 'single'),
+  );
+/** What can hold them, without the pill where it would only be a dearer or cheaper circle. */
+export const waysToHold = ({ arrangement, housing }: PhoneDesign['camera']) =>
+  choices.housing.filter(
+    ({ id }) => id !== 'pill' || housing === 'pill' || IN_LINE.includes(arrangement),
+  );
+
 const ZOOMS: Kind[] = ['tele', 'periscope'];
 /** The quality of the best lens on sale that does the same job. */
 export const bestOfKind = (type: Kind, year: number) =>

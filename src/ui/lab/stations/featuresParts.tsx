@@ -3,8 +3,8 @@ import { type ChoiceGroup, choices, pricedIn } from '../../../design/catalog';
 import type { Option } from '../../../design/catalog/types';
 import type { PhoneDesign } from '../../../design/types';
 import { type Verdict, verdict } from '../../design/pictures/parts';
-import { measure, NotYet } from '../../kit';
-import { drawOf, workIn } from './featuresSums';
+import { NotYet } from '../../kit';
+import { billOf, changeOf, drawOf } from './featuresSums';
 
 /** The sections every drawing of an edge needs. */
 export const edgeOf = ({ body, display, details, inside, frame, back }: PhoneDesign) => ({
@@ -35,14 +35,14 @@ export function useGroup(
   const settled = useDeferredValue<PhoneDesign | null>(design, null);
   const worked = useMemo(() => {
     if (!settled) return null;
-    const plain = fitting(options[0]!.id)(settled);
+    const plain = fitting(options.find((o) => o.id === 'none')?.id ?? options[0]!.id)(settled);
     return new Map<string, { rule: Verdict; bill: string[] }>(
       options.map((o) => {
         const phone = fitting(o.id)(settled);
-        const { space, ...draw } = drawOf(plain, phone);
-        const room = space < 0.005 ? 'Takes no room' : `Takes ${measure(space, 0.01, 'cm³')}`;
-        const rule = verdict(settled, () => phone, kept);
-        return [o.id, { rule, bill: [room, ...workIn(draw)] }];
+        // The one in use says what it takes, the others what they would change.
+        const bill =
+          o.id === kept(settled) ? billOf(drawOf(plain, phone)) : changeOf(drawOf(settled, phone));
+        return [o.id, { rule: verdict(settled, () => phone, kept), bill }];
       }),
     );
     // `fitting` and `kept` only say which field the group is about.
@@ -56,7 +56,7 @@ export function useGroup(
     only: out.length === 1 ? out[0] : undefined,
     blocked: (o: Option) => worked?.get(o.id)?.rule.blocked,
     trouble: (o: Option) => worked?.get(o.id)?.rule.tag,
-    /** "Takes 0.35 cm³", "+5 days", "a little risk": what it takes, next to the plainest. */
+    /** "Takes 0.35 cm³", "+5 days", "a little risk". */
     bill: (o: Option) => worked?.get(o.id)?.bill ?? [],
   };
 }

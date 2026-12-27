@@ -1,10 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { catalog } from '../catalog';
+import { catalog, choices, pick } from '../catalog';
 import { leastFor } from '../selwick';
 import { klasses, presetsFor, template } from '../templates';
 import type { PhoneDesign } from '../types';
 import { YEARS } from '../years';
-import { type Figures, figures, flatAt, gigabytes, imperial, measure, PORT_WATTS } from './index';
+import {
+  drinkersOf,
+  type Figures,
+  figures,
+  flatAt,
+  gigabytes,
+  imperial,
+  measure,
+  PORT_WATTS,
+} from './index';
+import { networkOf } from './network';
 
 type Part = 'body' | 'display' | 'front' | 'camera' | 'details' | 'inside';
 const change =
@@ -29,6 +39,16 @@ describe('a day', () => {
       const { days } = figures(template(year, 'middle')).battery;
       expect(days, String(year)).toBeGreaterThan(1);
       expect(days, String(year)).toBeLessThan(2);
+    }
+  });
+
+  it('is shared out among what drinks the battery, to the last per cent', () => {
+    for (const year of YEARS) {
+      const shares = drinkersOf(measure(template(year, 'middle'))).map((d) => d.share);
+      expect(
+        shares.reduce((a, b) => a + Math.round(b * 100), 0),
+        String(year),
+      ).toBe(100);
     }
   });
 
@@ -86,6 +106,17 @@ describe('memory and storage', () => {
 });
 
 describe('the network', () => {
+  it('is never what buyers expect when it needs a satellite', () => {
+    const says = (modem: string, year: number) =>
+      textOf(figures(change('inside', { modem })(template(year, 'top'))), 'extras');
+    for (const year of [2023, 2024, 2025, 2026])
+      expect(says('5gSatellite', year)).toContain(
+        `5G with satellite is ahead of most phones of ${year}.`,
+      );
+    expect(says('5g', 2024)).toContain('5G is what buyers expect in 2024.');
+    expect(networkOf(pick(catalog.modems, '3g'), 4)).toBe('behind');
+    expect(networkOf(pick(catalog.modems, '2g'), 4)).toBe('slow');
+  });
   it('goes dark for the oldest radios, and says when', () => {
     const old = change('inside', { modem: '2g' })(template(2020, 'entry'));
     const stop = figures(old).problems.find((p) => p.title === 'No network answers it')!;
@@ -219,6 +250,23 @@ describe('features', () => {
 });
 
 describe('words', () => {
+  it('write long numbers with a comma, and only years without one', () => {
+    const parts = [...Object.values(catalog), ...Object.values(choices)].flat();
+    const said = [
+      ...parts.flatMap((o) => ('blurb' in o && o.blurb ? [o.blurb] : [])),
+      ...YEARS.flatMap((year) => klasses.map((klass) => template(year, klass)))
+        .map(change('display', { resolution: 'qhd', refresh: 120 }))
+        .flatMap((d) => {
+          const { scores, problems } = figures(d);
+          const reasons = Object.values(scores).flatMap((s) => s.reasons.map((r) => r.text));
+          return [...reasons, ...problems.map((p) => p.detail)];
+        }),
+    ];
+    expect(said.filter((text) => /1,440 lines/.test(text)).length).toBeGreaterThan(3);
+    // The code that people pick is not a number.
+    const plain = said.map((text) => text.replace('people pick 1234', ''));
+    expect(plain.filter((text) => /(?<![\d,.])(?!(19|20)\d\d(?!\d))\d{4,}/.test(text))).toEqual([]);
+  });
   it('writes memory in the unit people use', () => {
     expect([0.125, 0.5, 8, 1024, 2048].map(gigabytes)).toEqual([
       '128\u00a0MB',

@@ -19,7 +19,7 @@ function screenAppetite(f: Facts): string {
     [f.panel.power, `The ${inline(f.panel.name)} is a hungry kind of screen.`],
     [
       f.resolution.power,
-      `The ${f.resolution.across} lines of the screen take extra power to light.`,
+      `The ${thousands(f.resolution.across)} lines of the screen take extra power to light.`,
     ],
     [
       1 + (refresh - f.usual.refresh) * 0.0045,

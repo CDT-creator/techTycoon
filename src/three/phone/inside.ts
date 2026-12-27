@@ -53,6 +53,8 @@ export interface Inside {
   setApart(t: number): void;
   /** Turns the board over, from 0 to 1, to show what lies on the side facing the screen. */
   turnBoard(t: number): void;
+  /** Lays the board down where it belongs, or holds it out so that both its sides can be seen. */
+  layBoard(down: boolean): void;
   /** Looks as nearly as it can like the inside of a design that has changed a little, in no time. */
   stretch(design: PhoneDesign, shape: BodyShape): void;
   /** What a light on one part of it needs to know. */
@@ -1567,11 +1569,15 @@ export function buildInside(design: PhoneDesign, shape: BodyShape): Inside {
   const named = Object.fromEntries(layers.map(({ object }) => [object.name, object]));
   const pivot = thick / 2 - z;
   let [apart, turned, sunk] = [0, 0, 0];
+  let laid = false;
+  // Inner layers set off a little later, so the stack opens from the back.
+  const move = (object: Object3D, away: number) => {
+    object.position.z = away * Math.pow(apart, 1.6 + (0.6 * away) / AWAY.lids);
+  };
   const place = () => {
-    // Inner layers set off a little later, so the stack opens from the back.
-    for (const { object, away } of layers)
-      object.position.z = away * Math.pow(apart, 1.6 + (0.6 * away) / AWAY.lids);
-    const { board, battery } = named;
+    for (const { object, away } of layers) move(object, away);
+    const { board, battery, cooling } = named;
+    if (laid) move(board!, cooling ? -AWAY.cooling : 0);
     battery!.position.z += sunk;
     const angle = turned * Math.PI;
     board!.rotation.y = angle;
@@ -1594,6 +1600,10 @@ export function buildInside(design: PhoneDesign, shape: BodyShape): Inside {
     },
     turnBoard(t) {
       turned = t;
+      place();
+    },
+    layBoard(down) {
+      laid = down;
       place();
     },
     stretch(next, nextShape) {

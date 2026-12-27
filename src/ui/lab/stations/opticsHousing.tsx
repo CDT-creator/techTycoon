@@ -1,5 +1,4 @@
 import { useDeferredValue, useMemo } from 'react';
-import { choices } from '../../../design/catalog';
 import { limits } from '../../../design/engineering';
 import { rocks } from '../../../design/engineering/scores/hand';
 import type { PhoneDesign } from '../../../design/types';
@@ -11,12 +10,14 @@ import { SwatchGrid } from '../../kit';
 import { Dial } from '../Dial';
 import type { StationProps } from '../station';
 import { WayFamily } from './opticsLayout';
+import { waysToHold } from './opticsRules';
 
 /** What holds the lenses, how far it stands out and what colour it is. */
 export function HousingPage(props: StationProps) {
   const { name } = props.design;
   // While a dial or a colour moves, the small backs catch up when there is time.
   const settled = useDeferredValue(props.design);
+  const ways = useMemo(() => waysToHold(settled.camera), [settled.camera]);
   return (
     <div className="optics-plain">
       <WayFamily
@@ -24,7 +25,7 @@ export function HousingPage(props: StationProps) {
         design={settled}
         label="Housing"
         field="housing"
-        options={choices.housing}
+        options={ways}
         note={(way) => `Chose the camera housing of ${name}: ${way}`}
       />
       <Bump {...props} />

@@ -11,7 +11,7 @@ import { inline } from '../../design/words';
 import { Button, Slider } from '../../kit';
 import { Family } from '../Family';
 import type { StationProps } from '../station';
-import { FIRST_PAIR, oneMore, useOptics, withLenses } from './opticsRules';
+import { FIRST_PAIR, oneMore, useOptics, waysToLay, withLenses } from './opticsRules';
 
 type Camera = PhoneDesign['camera'];
 type Key = 'arrangement' | 'housing' | 'place';
@@ -91,15 +91,13 @@ function Alone({ design, edit, look }: StationProps) {
   );
 }
 
-/** Two lenses cannot sit in one place, so that way is only listed where an old design still has it. */
-const LAID = choices.arrangement.filter((o) => o.id !== 'single');
-
 /** Where the lenses sit on the back, and how large they look. */
 export function LayoutPage(props: StationProps) {
   const { design, edit, look } = props;
   const { camera, name } = design;
   // While the slider moves, the small backs catch up when there is time.
   const settled = { ...props, design: useDeferredValue(design) };
+  const ways = useMemo(() => waysToLay(camera), [camera]);
   return (
     <div className="optics-plain">
       {camera.lenses.length > 1 ? (
@@ -107,7 +105,7 @@ export function LayoutPage(props: StationProps) {
           {...settled}
           label="Arrangement"
           field="arrangement"
-          options={camera.arrangement === 'single' ? choices.arrangement : LAID}
+          options={ways}
           note={(way) => `Set the lenses of ${name} to ${way}`}
         />
       ) : (

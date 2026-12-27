@@ -4,7 +4,7 @@ import type { PhoneDesign } from '../../design/types';
 import { figuresOf } from '../design/figures';
 import { useUnits } from '../design/units';
 import { measure, money, signed } from '../kit';
-import { standingOf } from './dialMaths';
+import { classesOf, standingOf } from './dialMaths';
 
 /** Dials on which nobody is ahead, only larger. */
 const LARGEST: Partial<Record<DialId, string>> = {
@@ -78,15 +78,15 @@ export function DialCard({ design, dial, band, last, less, format, onPick }: Dia
           </>,
           'The same as this one',
         )}
-      {(['entry', 'middle', 'top'] as const).map((name) =>
+      {classesOf(band).map(({ value, called }) =>
         row(
-          name,
-          band[name],
+          called,
+          value,
           <>
             <b>
-              {name[0]!.toUpperCase() + name.slice(1)} class of {design.year}
+              {called} class of {design.year}
             </b>{' '}
-            {format(band[name])}
+            {dial === 'wireless' && !value ? 'goes without' : format(value)}
           </>,
           'Where you are',
         ),

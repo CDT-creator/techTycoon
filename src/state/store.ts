@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { touch, type Touch } from '../app/touch';
 import { newPhone } from '../design/defaults';
 import type { PhoneDesign } from '../design/types';
 import { browserDrawer, type Drawer } from './drawer';
@@ -7,7 +8,6 @@ import { sequelName } from './naming';
 import { findPrivateStore, mayHavePrivateStore } from './privateStore';
 import { ROOT, Shelf } from './shelf';
 import { asDraft, breaksSeal, inkBetween, joinInk, type Step, withoutInk } from './steps';
-import { type Touch, watchTouch } from './touch';
 import type { GameState, Screen } from './types';
 
 export { defaultSettings } from './save';
@@ -32,10 +32,9 @@ const HISTORY = 60;
 const DIARY = 80;
 /** Milliseconds between two changes that still belong together. */
 const QUICK = 1000;
-const NO_TOUCH: Touch = { began: 0, ended: 0 };
 
 /** One running game on top of a drawer. The app has one; tests make several, like tabs. */
-export function openGame(drawer: Drawer, touch = NO_TOUCH) {
+export function openGame(drawer: Drawer, lastTouch: Touch = touch) {
   const keeper = new Keeper(new Shelf(drawer));
   let lastGroup = '';
   let lastEdit = 0;
@@ -71,7 +70,7 @@ export function openGame(drawer: Drawer, touch = NO_TOUCH) {
     const carriesOn = (group: string | undefined, now: number) =>
       !!group &&
       group === lastGroup &&
-      (now - lastEdit < QUICK || (touch.began <= lastEdit && now - touch.ended < QUICK));
+      (now - lastEdit < QUICK || (lastTouch.began <= lastEdit && now - lastTouch.ended < QUICK));
 
     return {
       version: 1,
@@ -224,7 +223,7 @@ function without(stack: Screen[], id: string): Screen[] {
 }
 
 const inPage = typeof document !== 'undefined';
-const { useGame, keeper } = openGame(browserDrawer(), inPage ? watchTouch() : undefined);
+const { useGame, keeper } = openGame(browserDrawer());
 export { useGame };
 
 if (inPage) {

@@ -4,13 +4,13 @@ import {
   Group,
   Mesh,
   MeshBasicMaterial,
-  MeshPhysicalMaterial,
+  type MeshPhysicalMaterial,
   type Object3D,
 } from 'three';
 import { catalog, pick } from '../../design/catalog';
 import { frontLayout, notchEdge, screenBox } from '../../design/layout';
 import type { PhoneDesign } from '../../design/types';
-import { surface } from '../surface';
+import { coverGlass } from '../surface';
 import { assemble, box, glassParts, loft, moved, part, solidParts } from './camera';
 import { frontCamera, sensor } from './details';
 import { screenTexture } from './screenPicture';
@@ -73,19 +73,11 @@ const glowOf = (nits: number) => 0.62 + 0.39 * Math.log10(Math.max(nits, 100) / 
 
 function panelMaterial(design: PhoneDesign, on: boolean): MeshPhysicalMaterial {
   const { kind } = pick(catalog.panels, design.display.panel);
-  const m = new MeshPhysicalMaterial({
-    // Switched off, an LCD is a dark grey sheet; an OLED is as black as its border.
-    color: kind === 'lcd' ? 0x0f1013 : 0x030304,
-    roughness: kind === 'lcd' ? 0.3 : 0.12,
-    specularIntensity: 0.5,
-    clearcoat: 1,
-    clearcoatRoughness: 0.02,
-  });
+  // Switched off, an LCD is a dark grey sheet; an OLED is as black as its border.
+  const m = coverGlass(kind === 'lcd' ? 0x0f1013 : 0x030304);
   if (!on) return m;
   m.emissive.set(0xffffff);
   m.emissiveMap = screenTexture(design);
-  // The base would add a second reflection under the clear coat and turn black to grey.
-  m.specularIntensity = 0;
   return m;
 }
 
@@ -121,7 +113,7 @@ function notchPatch(design: PhoneDesign, shape: BodyShape): Mesh | null {
   g.setAttribute('position', new Float32BufferAttribute(position, 3));
   g.setIndex(index);
   g.computeVertexNormals();
-  return new Mesh(g, surface('glass', 'gloss', design.front.colour));
+  return new Mesh(g, coverGlass(design.front.colour));
 }
 
 let hidden: MeshBasicMaterial | null = null;

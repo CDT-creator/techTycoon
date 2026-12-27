@@ -1,11 +1,13 @@
 import type { Facts } from './measure';
+import { addUp } from './rounding';
 import { VOLTS } from './typical';
 
-/** One thing that empties the battery, in watts and as a share of the whole. */
+/** One thing that empties the battery. */
 export interface Drinker {
   id: 'screen' | 'chip' | 'radio' | 'rest';
   label: string;
   watts: number;
+  /** Of the whole, in hundredths that add up to 1, so that every page writes the same per cent. */
   share: number;
 }
 const LABELS: Record<Drinker['id'], string> = {
@@ -18,8 +20,13 @@ const LABELS: Record<Drinker['id'], string> = {
 /** Where the battery goes, the thirstiest first. */
 export function drinkersOf({ drains }: Facts): Drinker[] {
   const all = drains.screen + drains.chip + drains.radio + drains.rest;
-  return (Object.keys(LABELS) as Drinker['id'][])
-    .map((id) => ({ id, label: LABELS[id], watts: drains[id], share: drains[id] / all }))
+  const ids = Object.keys(LABELS) as Drinker['id'][];
+  const shares = addUp(
+    ids.map((id) => drains[id] / all),
+    0.01,
+  );
+  return ids
+    .map((id, i) => ({ id, label: LABELS[id], watts: drains[id], share: shares[i]! }))
     .sort((a, b) => b.watts - a.watts);
 }
 

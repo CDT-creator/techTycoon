@@ -1,6 +1,8 @@
 import type { ScoreId } from '../../design/engineering';
 import type { PhoneDesign } from '../../design/types';
+import { useGame } from '../../state/store';
 import { figuresOf } from '../design/figures';
+import { unitsFor } from '../design/units';
 import { scoreNames } from '../device/phones';
 import { type Effect, measure, signed } from '../kit';
 
@@ -39,7 +41,7 @@ export function effectsOf(from: PhoneDesign, to: PhoneDesign): Effect[] {
       weight,
       NOTICED.weight,
       -1,
-      signed(weight, (n) => measure(n, 1, 'g')),
+      signed(weight, unitsFor(useGame.getState().settings.units).weight),
     ),
     weigh(
       heat,

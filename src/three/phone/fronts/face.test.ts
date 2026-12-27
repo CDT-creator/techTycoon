@@ -2,7 +2,13 @@ import { Color, SRGBColorSpace } from 'three';
 import { describe, expect, it } from 'vitest';
 import { newPhone } from '../../../design/defaults';
 import type { Cutout } from '../../../design/types';
-import { dyeOn, roomOn } from './face';
+import { cloth } from './cloth';
+import { dyeOn, roomOn, unitOf } from './face';
+import { loom } from './loom';
+import { margin } from './margin';
+import { satin } from './satin';
+import { slips } from './slips';
+import { tape } from './tape';
 
 const withHole = (cutout: Cutout, width = 74) => {
   const phone = newPhone();
@@ -36,5 +42,20 @@ it('finds a dye that stands apart from every wallpaper colour', () => {
       const wallpaper = new Color().setHSL(hue / 360, 0.65, light, SRGBColorSpace);
       const apart = Math.abs(hueOf(dyeOn(`#${wallpaper.getHexString()}`)) - hue);
       expect(Math.min(apart, 360 - apart), `hue ${hue}`).toBeGreaterThan(40);
+    }
+});
+
+it('leaves room for a ring or a planet under the words, on tall and on squat screens', () => {
+  // As wide as the time is in the typeface of the game.
+  const c = {
+    font: '',
+    measureText: () => ({ width: 290 }),
+  } as unknown as CanvasRenderingContext2D;
+  const w = 100;
+  for (const h of [130, 150, 178, 215])
+    for (const [name, { low }] of Object.entries({ cloth, satin, tape, margin, slips, loom })) {
+      const words = low({ c, w, h, u: unitOf(w, h) });
+      expect(words, `${name} at ${h}`).toBeGreaterThan(h * 0.25);
+      expect(words, `${name} at ${h}`).toBeLessThan(h * 0.75);
     }
 });

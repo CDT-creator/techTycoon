@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { template } from '../../design/templates';
 import type { PhoneDesign } from '../../design/types';
+import { useGame } from '../../state/store';
 import { unitsFor } from '../design/units';
 import { effectsOf } from './effects';
 import { readingsOf, sayChange } from './readings';
@@ -55,6 +56,13 @@ describe('what a choice gives and takes', () => {
     expect(gain?.good).toBe(true);
     expect(loss?.good).toBe(false);
     expect(more).toBeUndefined();
+  });
+  it('counts in the units the player reads', () => {
+    const heavier = () => effectsOf(phone, withBattery(9000)).map((e) => e.text);
+    expect(heavier().join()).toMatch(/\d\u00a0g/);
+    useGame.getState().setSettings({ units: 'imperial' });
+    expect(heavier().join()).toMatch(/\d\u00a0oz/);
+    useGame.getState().setSettings({ units: 'metric' });
   });
   it('leaves out what nobody would notice', () => {
     expect(effectsOf(phone, withBattery(phone.inside.battery + 50))).toEqual([]);

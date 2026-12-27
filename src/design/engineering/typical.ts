@@ -3,7 +3,7 @@ import type { Chip, Lens, Panel } from '../catalog/types';
 import { FIRST_YEAR, LAST_YEAR, YEARS } from '../years';
 import { along, clamp, type Curve } from './maths';
 
-/** A good, ordinary phone of each year, read along these lines. */
+/** The usual phone of each year: what buyers are used to, whatever class they buy from. */
 // prettier-ignore
 const usualLines = {
   /** Inches */

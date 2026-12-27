@@ -17,6 +17,16 @@ const SEALS: Record<BoxDesign['seal'], string> = {
 /** What to do with a box that is still shut. */
 export const promptFor = ({ box }: PhoneDesign): string => SEALS[box.seal];
 
+/** Names that say how the material feels need no finish in front: no "Matte matte plastic". */
+const SAYS_FINISH = /^(matte|glossy|frosted)/i;
+/** The back in words, with its finish unless that is plain or was never a choice. */
+function backWords({ material, finish }: PhoneDesign['back']): string {
+  const { name, finishes } = pick(catalog.backs, material);
+  if (SAYS_FINISH.test(name) || finishes.length < 2) return name;
+  const word = finish === 'gloss' ? 'Glossy' : pick(choices.finish, finish).name;
+  return `${word} ${lower(name)}`;
+}
+
 const lower = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 
 /** Words for what is on show at each stage, taken from the design. */
@@ -35,7 +45,7 @@ export function captionOf(stage: UnboxStage, d: PhoneDesign): Caption | null {
     case 'turn': {
       const main = camera.lenses[0] && pick(catalog.lenses, camera.lenses[0]);
       return {
-        line: `${pick(choices.finish, back.finish).name} ${lower(pick(catalog.backs, back.material).name)}.`,
+        line: `${backWords(back)}.`,
         detail: [
           `${pick(catalog.frames, frame.material).name} frame`,
           main && `${measure(main.megapixels, 0.1).replace(/\.0$/, '')} MP camera`,

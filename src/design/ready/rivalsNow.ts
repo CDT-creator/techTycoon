@@ -420,7 +420,7 @@ export const rivalsNow: Rival[] = [
     about: 'Emerald ceramic and a gold frame. It costs more to make than most phones cost to buy.',
     design: phone('rival-salon', 2026, {
       name: 'Salon',
-      aim: 'everyday',
+      aim: 'business',
       software: { support: 5 },
       backdrop: '#7c1a33',
       body: { width: 72, height: 151, thickness: 8.6, radius: 15, profile: 'round', backCurve: 0.3 },

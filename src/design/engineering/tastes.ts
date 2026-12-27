@@ -1,6 +1,6 @@
 import { marketOf } from '../buyers';
 import type { BuyerId } from '../types';
-import { along, share } from './maths';
+import { along, type Curve, share } from './maths';
 import type { Facts } from './measure';
 import { dropsOf } from './scores/hand';
 import type { Taste } from './types';
@@ -10,8 +10,15 @@ type Likes = [effect: number, text: string][];
 
 /** A sound margin starts at this many times what a phone costs to make. */
 export const LEAST_MARKUP = 1.7;
-/** Dearer than their purse by this share, and it is not a phone for them at all. */
-const HOPELESS = 0.8;
+/**
+ * Points of Fit for a phone that is dearer than their purse by some share of it. The first tenth
+ * takes half of them, because a price they cannot pay is a no long before it is absurd.
+ */
+const TOO_DEAR: Curve = [
+  [0, 0],
+  [0.1, -0.6],
+  [0.5, -1.2],
+];
 /** Below this a taste is not worth a sentence. */
 const FELT = 0.02;
 
@@ -21,7 +28,7 @@ function purse(f: Facts, cost: number, id: BuyerId): Likes {
   const least = cost * LEAST_MARKUP;
   return [
     [
-      -1.2 * share((least / most - 1) / HOPELESS),
+      along(least / most - 1, ...TOO_DEAR),
       `It has to sell for $${thousands(least)}, and they stop at $${thousands(most)}.`,
     ],
   ];

@@ -1,7 +1,7 @@
 import { along, round, share } from '../maths';
 import type { Facts } from '../measure';
 import type { Score } from '../types';
-import { gigabytes, mm, percent, say } from '../words';
+import { gigabytes, mm, percent, say, thousands } from '../words';
 import { paceOf, standing } from '../typical';
 import { tally } from './tally';
 
@@ -90,7 +90,7 @@ export function speedScore(f: Facts): Score {
     ],
     strain > 1 && [
       -8 * share(strain - 1),
-      `Filling ${f.resolution.across} lines ${f.d.display.refresh} times a second is hard work for this chip.`,
+      `Filling ${thousands(f.resolution.across)} lines ${f.d.display.refresh} times a second is hard work for this chip.`,
     ],
   ]);
 }

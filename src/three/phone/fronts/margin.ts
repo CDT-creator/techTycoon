@@ -1,4 +1,4 @@
-import { type Face, ribbon, say, status, TIME, veil } from './face';
+import { type Face, type Front, ribbon, say, status, TIME, veil } from './face';
 
 const PLANS = [
   [12.5, 'Lunch with Priya'],
@@ -8,17 +8,25 @@ const PLANS = [
 const NOW = 10.4;
 const LAST = 22;
 
+const endOf = ({ h, u }: Pick<Face, 'h' | 'u'>) => Math.min(h * 0.32, u * 56);
+/** Where an hour stands on the thread. */
+const placeOf = (hour: number, on: Pick<Face, 'h' | 'u'>) =>
+  endOf(on) + ((on.h * 0.93 - endOf(on)) * (hour - NOW)) / (LAST - NOW);
+
 /** 2015: the ribbon is a thread down the margin, and the hours of the day stand beside it. */
-export function margin(f: Face) {
+export const margin: Front = {
+  low: (on) => placeOf(PLANS.at(-1)![0], on) + on.u * 4,
+  paint,
+};
+function paint(f: Face) {
   const { c, h, u, dye, day, ink } = f;
   veil(f, h, 0.85);
   status(f, u * 3.8, ink(0.95));
   const middle = f.eyelet ?? u * 17;
-  const end = Math.min(h * 0.32, u * 56);
-  const low = h * 0.93;
-  const at = (hour: number) => end + ((low - end) * (hour - NOW)) / (LAST - NOW);
+  const end = endOf(f);
+  const at = (hour: number) => placeOf(hour, f);
   c.fillStyle = ink(0.5);
-  c.fillRect(middle - u * 0.25, end, u * 0.5, low - end);
+  c.fillRect(middle - u * 0.25, end, u * 0.5, at(LAST) - end);
   for (let hour = 11; hour <= LAST; hour++) {
     c.fillStyle = ink(0.5);
     c.fillRect(middle, at(hour) - u * 0.25, u * 2.4, u * 0.5);

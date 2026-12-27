@@ -9,6 +9,7 @@ import { RadioPage } from './coreRadio';
 /** The amber clean room, where the phone stands pulled apart. */
 export const core: Station = {
   id: 'core',
+  simple: 'chip',
   pages: [
     { id: 'chip', label: 'Chip', focus: 'chip', Page: ChipPage },
     { id: 'memory', label: 'Memory', focus: 'memory', Page: MemoryPage },

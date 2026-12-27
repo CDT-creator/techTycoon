@@ -10,6 +10,7 @@ import { WaterPage } from './featuresWater';
 /** The olive test room, sorted by what a buyer needs. */
 export const features: Station = {
   id: 'features',
+  simple: 'bottom',
   pages: [
     { id: 'unlock', label: 'Unlock', focus: 'reader', Page: UnlockPage },
     { id: 'water', label: 'Water', focus: 'bottom', Page: WaterPage },

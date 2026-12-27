@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { newPhone } from '../../design/defaults';
 import { lastModelOf } from './lastModel';
-import { heldTo, readNumber, standingOf, writtenLike } from './dialMaths';
+import { classesOf, heldTo, readNumber, standingOf, writtenLike } from './dialMaths';
 
 describe('a number typed on a dial', () => {
   it('may have a decimal comma', () => {
@@ -61,5 +61,15 @@ describe('our last model', () => {
   it('is never a draft, itself or a phone from the future', () => {
     const shelf = [phone('Sketch', 2009, 'draft', 3), phone('Later', 2014, 'locked', 4), now];
     expect(lastModelOf(now, shelf)).toBeNull();
+  });
+});
+
+describe('the classes on the card of a dial', () => {
+  it('share a line when they stand together', () => {
+    const called = (entry: number, middle: number, top: number) =>
+      classesOf({ entry, middle, top }).map((c) => `${c.called} ${c.value}`);
+    expect(called(1, 2, 3)).toEqual(['Entry 1', 'Middle 2', 'Top 3']);
+    expect(called(0, 0, 15)).toEqual(['Entry and middle 0', 'Top 15']);
+    expect(called(0, 0, 0)).toEqual(['Every 0']);
   });
 });

@@ -1,14 +1,18 @@
-import { type Face, lifted, ribbon, say, status, TIME, tug, veil } from './face';
+import { type Face, type Front, lifted, ribbon, say, status, TIME, tug, veil } from './face';
+
+const clockOf = ({ h, u }: Pick<Face, 'h' | 'u'>) => Math.min(h * 0.27, u * 58);
 
 /** 2019: sheets of soft colour that lie on each other. What arrives is tucked under the ribbon. */
-export function slips(f: Face) {
+/** The slips hide what is behind them, so only the words above them count. */
+export const slips: Front = { low: (on) => clockOf(on) + on.u * 9, paint };
+function paint(f: Face) {
   const { c, w, h, u, dye, day, ink, tone } = f;
   veil(f, h * 0.6);
   status(f, u * 3.8, ink(0.95));
   const wide = u * 11;
   const middle = f.eyelet ?? u * 14;
   const left = middle + wide / 2 + u * 5.5;
-  const clock = Math.min(h * 0.27, u * 58);
+  const clock = clockOf(f);
   say(f, TIME, left - u, clock, u * 27, { weight: 600 });
   say(f, day, left, clock + u * 8, u * 5.2, { weight: 600 });
 

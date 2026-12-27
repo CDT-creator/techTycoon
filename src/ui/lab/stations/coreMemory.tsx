@@ -2,8 +2,9 @@ import { useMemo } from 'react';
 import { catalog, pick, priceIn } from '../../../design/catalog';
 import type { Amount } from '../../../design/catalog/types';
 import { gigabytes } from '../../../design/engineering';
-import { bandOf, type DialId } from '../../../design/market';
+import { bandOf, type DialId, withValue } from '../../../design/market';
 import { leastFor, versionOf } from '../../../design/selwick';
+import { figuresOf } from '../../design/figures';
 import { MemoryPicture } from '../../design/pictures/parts';
 import { measure, money, NotYet } from '../../kit';
 import { Dial } from '../Dial';
@@ -120,17 +121,19 @@ function Amounts({ design, edit, dial, label, list, most, least, children }: Amo
 function Prices({ design }: Pick<StationProps, 'design'>) {
   const { inside, year } = design;
   const rows = [
-    ['Memory', catalog.ram, inside.ram],
-    ['Storage', catalog.storage, inside.storage],
+    ['Memory', 'ram', catalog.ram, inside.ram],
+    ['Storage', 'storage', catalog.storage, inside.storage],
   ] as const;
   return (
     <>
-      {rows.map(([label, list, value]) => {
+      {rows.map(([label, dial, list, value]) => {
         const sizes = list.filter((a) => a.year <= year).toSorted((a, b) => a.value - b.value);
         const at = sizes.findIndex((a) => a.value === value);
         const [here, next] = [sizes[at], sizes[at + 1]];
         if (!here) return null;
         const cost = priceIn(here, year);
+        // Asked of the whole phone: with enough memory the system costs more as well.
+        const costWith = (gb: number) => figuresOf(withValue(dial, gb)(design)).cost.total;
         return (
           <Meter
             key={label}
@@ -140,7 +143,7 @@ function Prices({ design }: Pick<StationProps, 'design'>) {
             text={money(cost)}
             note={
               next
-                ? `${gigabytes(next.value)} costs ${money(priceIn(next, year) - cost)} more. Next year this size is ${money(priceIn(here, year + 1))}.`
+                ? `${gigabytes(next.value)} costs ${money(costWith(next.value) - costWith(value))} more. Next year this size is ${money(priceIn(here, year + 1))}.`
                 : `The most there is in ${year}. Next year it is ${money(priceIn(here, year + 1))}.`
             }
           />

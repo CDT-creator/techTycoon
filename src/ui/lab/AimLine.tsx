@@ -57,21 +57,24 @@ export function AimLine({ station, design }: AimLineProps) {
       <button type="button" className="lab-aim" data-met={met || undefined} onClick={ask}>
         <Face id={aim} round />
         <span>
-          {name} <b className="figure">{written(shown.ours)}</b>
+          {!news && `${name} `}
+          <b className="figure">{written(shown.ours)}</b>
           {moved && (
             <em className="figure" data-tone={by > 0 ? 'good' : 'bad'}>
               {signed(by, written)}
             </em>
           )}
-          {shown.wanted === null && ` of ${MOST_FIT} for ${called(aim)}`}.{' '}
           {news ? (
-            <span className={cx(news.effect < 0 && 'aim-off')}>{news.text}</span>
+            <span className={cx('aim-news', news.effect < 0 && 'aim-off')}>{news.text}</span>
+          ) : shown.wanted === null ? (
+            ` of ${MOST_FIT} for ${called(aim)}.`
           ) : (
-            shown.wanted !== null && `${moved ? 'They' : group} want ${shown.wanted}.`
+            `. ${moved ? 'They' : group} want ${shown.wanted}.`
           )}
           <span className="visually-hidden"> Choose who it is for</span>
         </span>
-        <Icon of={ChevronDown} size={13} />
+        {/* While a finger rests there is more to say, and nothing to open. */}
+        {!news && <Icon of={ChevronDown} size={13} />}
         {minded && (
           <span className="aim-off" data-cured={!still || undefined}>
             {(still ?? minded).text}

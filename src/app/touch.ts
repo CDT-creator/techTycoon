@@ -1,15 +1,19 @@
-/** The last touch, by finger or mouse. Whatever one touch does to a slider is one step for undo. */
+/**
+ * The last touch, by finger or mouse. Whatever one touch does to a dial is one step for undo, and
+ * what takes long to draw waits until it is over.
+ */
 export interface Touch {
   began: number;
   /** Infinity while it lasts. */
   ended: number;
 }
 
-/** Follows the fingers on the page. */
-export function watchTouch(): Touch {
-  const touch: Touch = { began: 0, ended: 0 };
+export const touch: Touch = { began: 0, ended: 0 };
+
+// Tests of plain logic run without a page.
+if (typeof document !== 'undefined') {
   const down = new Set<number>();
-  const on = (
+  const listen = (
     type: 'pointerdown' | 'pointerup' | 'pointercancel',
     run: (e: PointerEvent) => void,
   ) =>
@@ -19,7 +23,7 @@ export function watchTouch(): Touch {
     down.delete(e.pointerId);
     if (!down.size) touch.ended = Date.now();
   };
-  on('pointerdown', (e) => {
+  listen('pointerdown', (e) => {
     // The first finger. One that left the window without a word does not count any more.
     if (e.isPrimary) {
       down.clear();
@@ -28,7 +32,6 @@ export function watchTouch(): Touch {
     }
     down.add(e.pointerId);
   });
-  on('pointerup', lift);
-  on('pointercancel', lift);
-  return touch;
+  listen('pointerup', lift);
+  listen('pointercancel', lift);
 }

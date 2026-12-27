@@ -18,7 +18,7 @@ export const sightAdvice: Check[] = [
       'tip',
       'display',
       'Too many pixels for the chip',
-      `The ${f.chip.name} cannot fill ${f.resolution.across} lines at ${f.d.display.refresh}${NBSP}Hz in games.`,
+      `The ${f.chip.name} cannot fill ${thousands(f.resolution.across)} lines at ${f.d.display.refresh}${NBSP}Hz in games.`,
       fix(`Use ${inline(target.name)}`, set('display', { resolution: target.id })),
     );
   },

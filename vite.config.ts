@@ -6,6 +6,13 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig(({ mode }) => ({
   base: './',
   plugins: [react(), ...(mode === 'single' ? [viteSingleFile()] : [])],
-  build: { target: 'es2022', chunkSizeWarningLimit: 1500 },
+  build: {
+    target: 'es2022',
+    // The oldest browsers with everything the styles use (`:has`, container sizes, `color-mix`).
+    // For older ones the packer folds lists of selectors into `:is()`, which makes rules stronger
+    // than they were written, so the packed game would look different.
+    cssTarget: ['chrome111', 'firefox121', 'safari16.4'],
+    chunkSizeWarningLimit: 1500,
+  },
   test: { include: ['src/**/*.test.ts', 'src/**/*.test.tsx'], environment: 'node' },
 }));

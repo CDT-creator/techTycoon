@@ -133,7 +133,7 @@ export const withValue =
     dials[dial].set(d, value);
 
 /** A rival is on sale in its own year and the two after it. */
-const ON_SALE = 2;
+export const ON_SALE = 2;
 const bands = new Map<string, Band>();
 
 /** Where this year's phones stand on a dial. Worked out once for each year. */

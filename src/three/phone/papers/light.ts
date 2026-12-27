@@ -1,14 +1,14 @@
 import { dice, glow, type Paint, wash } from './sheet';
 
 export const orbit: Paint = (s) => {
-  const { c, w, h, tone, light } = s;
+  const { c, w, h, tone, light, low } = s;
   wash(s, [
     [0, tone(0.1, 0.45, -24)],
     [1, tone(0.045, 0.35, -30)],
   ]);
   const cx = w * 0.47;
-  const cy = h * 0.63;
-  const r = Math.min(w * 0.34, h * 0.25);
+  const r = Math.min(w * 0.34, h * 0.25, (h - low) / 2.2);
+  const cy = Math.max(h * 0.63, low + r * 1.1);
   const next = dice(7);
   for (let i = 0; i < 130; i++) {
     c.fillStyle = `rgba(255,255,255,${0.12 + 0.6 * next() ** 3})`;
@@ -76,7 +76,7 @@ export const orbit: Paint = (s) => {
   c.fillRect(-r, -r, r * 2, r * 2);
   c.restore();
   ringSet(0, Math.PI);
-  const moon = { x: w * 0.8, y: h * 0.4, r: r * 0.13 };
+  const moon = { x: w * 0.8, y: Math.max(h * 0.4, low + r * 0.25), r: r * 0.13 };
   const m = c.createRadialGradient(
     moon.x - moon.r * 0.5,
     moon.y - moon.r * 0.5,
@@ -146,14 +146,14 @@ export const prism: Paint = (s) => {
 };
 
 export const halo: Paint = (s) => {
-  const { c, w, h, tone } = s;
+  const { c, w, h, tone, low } = s;
   wash(s, [
     [0, tone(0.07, 0.5, -20)],
     [1, tone(0.13, 0.7, -10)],
   ]);
   const cx = w / 2;
-  const cy = h * 0.52;
-  const r = Math.min(w * 0.36, h * 0.27);
+  const r = Math.min(w * 0.36, h * 0.27, (h - low) / 2.2);
+  const cy = Math.max(h * 0.52, low + r * 1.1);
   glow(s, cx, cy, r * 2.6, [
     [0, tone(0.2, 0.9, 0, 0.35)],
     [0.385, tone(0.5, 1, 0, 0.55)],

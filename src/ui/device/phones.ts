@@ -1,5 +1,6 @@
 import { catalog } from '../../design/catalog';
 import type { ScoreId } from '../../design/engineering';
+import { ON_SALE } from '../../design/market';
 import { rivals } from '../../design/presets';
 import type { Company, Hex, PhoneDesign } from '../../design/types';
 
@@ -36,9 +37,6 @@ export function allPhones(
   const own = designs.map((d) => ({ id: d.id, name: d.name, design: d, company, own: true }));
   return { own, rivals: rivalPhones };
 }
-
-/** Years a phone stays in the shops after the one it came out in. */
-const ON_SALE = 1;
 
 /** Phones as a buyer of one year would see them, the nearest first. */
 export function shelvesIn(year: number, phones: Phone[]) {

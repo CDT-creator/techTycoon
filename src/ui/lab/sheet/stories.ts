@@ -1,6 +1,7 @@
 import { drinkersOf, type Facts, typical } from '../../../design/engineering';
-import { BATTERY_WEIGHT } from '../../../design/engineering/measure';
 import { up } from '../../../design/engineering/maths';
+import { BATTERY_WEIGHT } from '../../../design/engineering/measure';
+import { addUp, inSteps, sidesOf } from '../../../design/engineering/rounding';
 import type { PhoneDesign } from '../../../design/types';
 import { factsOf, figuresOf } from '../../design/figures';
 import { whyThickness } from '../../design/thinness';
@@ -8,7 +9,7 @@ import type { unitsFor } from '../../design/units';
 import { inline } from '../../design/words';
 import { measure, money } from '../../kit';
 import type { ReadoutId } from '../Readouts';
-import { addUp, finest, inSteps, sidesOf } from './rounding';
+import { finest } from './budgets';
 
 type Units = ReturnType<typeof unitsFor>;
 
@@ -79,6 +80,7 @@ export function storyOf(id: ReadoutId, d: PhoneDesign, u: Units): Story {
   const f = figuresOf(d);
   const facts = factsOf(d);
   const usual = typical(d.year);
+  const held = Math.round(f.heat.held * 100);
   switch (id) {
     case 'hours': {
       const drinkers = drinkersOf(facts).map((d) => ({ label: d.label, amount: d.share * 100 }));
@@ -141,26 +143,30 @@ export function storyOf(id: ReadoutId, d: PhoneDesign, u: Units): Story {
       };
     }
     case 'heat': {
-      const [made, shed] = [inSteps(facts.load, 0.1), inSteps(facts.carry, 0.1)];
+      const spare = inSteps(facts.carry, 0.1) - inSteps(facts.load, 0.1);
+      // The two can look alike as they are written, and only one of them slows the chip down.
+      const much = Math.abs(spare) < 0.05 ? 'a little' : watts(Math.abs(spare));
       return {
         figure: measure(f.heat.skin, 1, '°C'),
         about: 'at the back',
         says:
-          made > shed
-            ? `After half an hour of a hard game. It makes ${watts(made - shed)} more than it can shed, so the chip slows down to save itself.`
-            : `After half an hour of a hard game. It could shed ${watts(shed - made)} more, so the chip never has to slow down.`,
+          held < 100
+            ? `After half an hour of a hard game. It makes ${much} more than it can shed, so the chip slows down to ${held}% of its speed.`
+            : spare > 0.05
+              ? `After half an hour of a hard game. It could shed ${much} more, so the chip never has to slow down.`
+              : 'After half an hour of a hard game. It sheds just as much as it makes, so the chip never has to slow down.',
         heading: 'Heat made, and heat shed',
         lines: heatLines(facts),
       };
     }
     case 'speed':
       return {
-        figure: `${Math.round(f.heat.held * 100)}%`,
+        figure: `${held}%`,
         about: 'of its speed held',
         says:
-          f.heat.held > 0.995
+          held === 100
             ? `The ${facts.chip.name} runs flat out for as long as the battery lasts.`
-            : `Cold, the ${facts.chip.name} gives all it has. Warm, it has to settle for ${Math.round(f.heat.held * 100)}% of that.`,
+            : `Cold, the ${facts.chip.name} gives all it has. Warm, it has to settle for ${held}% of that.`,
         heading: 'Heat made, and heat shed',
         lines: heatLines(facts),
       };

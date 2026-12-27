@@ -134,13 +134,13 @@ export const rivalsThen: Rival[] = [
         panel: 'oledEarly', resolution: 'wvga', brightness: 280, bezelSide: 4.2, bezelTop: 14, bezelBottom: 18,
         wallpaper: 'ink', wallpaperColour: '#62646a',
       },
-      front: { button: 'touch', colour: '#17181a' },
+      front: { button: 'touch', selfie: 'selfie03', colour: '#17181a' },
       camera: {
         lenses: ['wide8early'], place: 'centre', housing: 'circle', bump: 1, flash: 'single', scale: 1.2,
         colour: '#2b2c30', ring: '#d6d8db',
       },
       details: { port: 'micro', sideKey: 'camera', antennaLines: true, keyColour: '#cc1224' },
-      inside: { chip: 'flare1', ram: 0.25, storage: 16, battery: 1900, modem: '3g' },
+      inside: { chip: 'anvil2', ram: 0.25, storage: 16, battery: 1900, modem: '3g' },
       brand: { place: 'lower', finish: 'foil', colour: '#d6d8db', size: 0.8, wordmark: true },
       box: {
         stock: 'coated', colour: '#17181a', accent: '#cc1224', inside: '#cc1224', print: 'spotGloss', art: 'wordmark',
@@ -183,7 +183,7 @@ export const rivalsThen: Rival[] = [
       aim: 'power',
       software: { support: 3 },
       backdrop: '#7cc4f2',
-      body: { width: 60, height: 117, thickness: 9.8, radius: 9, profile: 'chamfer', backCurve: 0 },
+      body: { width: 60, height: 117, thickness: 10.2, radius: 9, profile: 'chamfer', backCurve: 0 },
       frame: { material: 'steel', finish: 'brushed', colour: '#d6d8db' },
       back: { material: 'glass', finish: 'gloss', colour: '#0f172b' },
       display: {
@@ -193,7 +193,7 @@ export const rivalsThen: Rival[] = [
       front: { button: 'touch', selfie: 'selfie1', colour: '#0f172b' },
       camera: { lenses: ['wide8'], place: 'right', housing: 'squircle', bump: 0.4, flash: 'single', scale: 0.8, ring: '#888d94' },
       details: { port: 'micro', sideKey: 'mute', antennaLines: true },
-      inside: { cooling: 'graphite', chip: 'anvilduo', ram: 1, storage: 32, battery: 1450, modem: '3gFast' },
+      inside: { cooling: 'graphite', chip: 'anvilduo', ram: 1, storage: 32, battery: 1750, modem: '3gFast' },
       brand: { place: 'lower', finish: 'mirror', colour: '#d6d8db', size: 0.9 },
       box: {
         stock: 'coated', colour: '#0f172b', accent: '#d6d8db', inside: '#d6d8db', room: 0.2, ribbon: false,

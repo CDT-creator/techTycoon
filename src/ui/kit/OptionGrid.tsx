@@ -1,7 +1,14 @@
 import { ArrowDownUp } from 'lucide-react';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { NotYet } from './NotYet';
-import { type CardVariant, CostInUse, type Effect, OptionCard } from './OptionCard';
+import {
+  type CardVariant,
+  CENT,
+  type Differences,
+  DifferencesContext,
+  type Effect,
+  OptionCard,
+} from './OptionCard';
 import { SectionHeading } from './SectionHeading';
 import { cx, groupKeys, Icon, reveal, useStable } from './shared';
 import { arrange, type Choice, type Sort, sortsFor } from './arrange';
@@ -20,6 +27,13 @@ export interface OptionGridProps<T extends Choice> {
   figure?(option: T): string;
   /** What choosing it would give and take. Hand back the same list while nothing changes. */
   effects?(option: T): readonly Effect[] | undefined;
+  /**
+   * What choosing each would really do to the cost, where that is more than one price
+   * against another. Empty while it is being worked out.
+   */
+  differences?: Differences;
+  /** What the one in use makes up of the cost, where that is not its price. */
+  share?: number;
   /** Heading to group the card under. */
   section?(option: T): string;
   /** Technology year. Anything later goes in the "not yet" drawer. */
@@ -49,7 +63,11 @@ export function OptionGrid<T extends Choice>(props: OptionGridProps<T>) {
   }, []);
   const several = typeof value !== 'string';
   const chosen = useMemo(() => new Set(several ? value : [value]), [several, value]);
-  const sorts = useMemo(() => sortsFor(options, props.sorts), [options, props.sorts]);
+  const { differences } = props;
+  const sorts = useMemo(
+    () => sortsFor(options, props.sorts, (o) => differences?.get(o.id) ?? o.cost),
+    [options, props.sorts, differences],
+  );
   const sort = sorts.find((s) => s.id === sortId);
   const later = options.filter((o) => (o.year ?? 0) > year && !chosen.has(o.id));
   const sections = arrange(options, {
@@ -64,8 +82,13 @@ export function OptionGrid<T extends Choice>(props: OptionGridProps<T>) {
     const option = options.find((o) => o.id === id);
     if (option) props.onChange(id, option);
   });
-  const inUse = several ? 0 : (options.find((o) => o.id === value)?.cost ?? 0);
-  const priced = options.some((o) => o.cost !== options[0]?.cost);
+  const listed = useMemo(() => {
+    const inUse = several ? 0 : (options.find((o) => o.id === value)?.cost ?? 0);
+    return new Map(options.map((o) => [o.id, (o.cost ?? 0) - inUse]));
+  }, [options, several, value]);
+  const priced =
+    options.some((o) => o.cost !== options[0]?.cost) ||
+    (!!differences && [...differences.values()].some((by) => Math.abs(by) >= CENT));
   const first = sections[0]?.options[0]?.id;
   const tabStop = sections.some((s) => s.options.some((o) => chosen.has(o.id)))
     ? [...chosen][0]
@@ -83,7 +106,7 @@ export function OptionGrid<T extends Choice>(props: OptionGridProps<T>) {
         aria-label={label}
         onKeyDown={(e) => groupKeys(e, !several)}
       >
-        <CostInUse value={inUse}>
+        <DifferencesContext value={differences ?? listed}>
           {variant === 'compact' && !several && !props.quiet && (
             <Caption options={options} value={value} />
           )}
@@ -97,7 +120,8 @@ export function OptionGrid<T extends Choice>(props: OptionGridProps<T>) {
                     id={o.id}
                     name={o.name}
                     blurb={o.blurb}
-                    cost={priced ? o.cost : undefined}
+                    cost={chosen.has(o.id) ? (props.share ?? o.cost) : o.cost}
+                    priced={priced}
                     picture={props.picture?.(o)}
                     fill={props.fill}
                     figure={props.figure?.(o)}
@@ -113,7 +137,7 @@ export function OptionGrid<T extends Choice>(props: OptionGridProps<T>) {
               </div>
             </div>
           ))}
-        </CostInUse>
+        </DifferencesContext>
       </div>
       <NotYet items={later.map((o) => ({ ...o, year: o.year ?? 0 }))} />
     </div>

@@ -40,7 +40,7 @@ describe('rounds', () => {
   it('knows that less weight, depth and cost is better', () => {
     const raw = rawRounds(pick('rival-spire', 'rival-barbican'), 'metric');
     expect(round(raw, 'weight').result).toMatch(/^Barbican, \d+\u00a0g lighter$/);
-    expect(round(raw, 'thickness').result).toBe('Spire, 1.1\u00a0mm thinner');
+    expect(round(raw, 'thickness').result).toBe('Spire, 1.5\u00a0mm thinner');
   });
 
   it('writes sound sentences for every pair of rivals', () => {

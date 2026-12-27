@@ -31,7 +31,7 @@ export function PresetPicture({ station, phone }: PresetPictureProps) {
     case 'brand':
       return <Shot phone={phone} view="back" />;
     case 'optics':
-      return <Shot phone={phone} view="camera" />;
+      return <Shot phone={phone} view="lenses" />;
     case 'display':
       return (
         <PanelPicture

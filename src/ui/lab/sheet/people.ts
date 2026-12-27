@@ -57,6 +57,14 @@ export const bestFor = (design: PhoneDesign): BuyerId =>
   buyers.map(({ id }) => id).reduce((a, b) => (exactly(design, b) > exactly(design, a) ? b : a));
 const exactly = (design: PhoneDesign, id: BuyerId) => fitFor(design, id).exact;
 
+/** A quarter of a point of Fit. Less than that is a matter of taste, and no reason to aim elsewhere. */
+const CLEARLY = 0.25;
+/** The group that likes a phone clearly better than the one it is meant for, if there is one. */
+export function betterFor(design: PhoneDesign): BuyerId | undefined {
+  const best = bestFor(design);
+  return exactly(design, best) - exactly(design, design.aim) > CLEARLY ? best : undefined;
+}
+
 /** The most Fit there is, and what a phone gets that grants every wish exactly. */
 export const MOST_FIT = 4;
 export const WISHES_MET = 3;

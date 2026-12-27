@@ -3,6 +3,7 @@ import { figures } from '../../../design/engineering';
 import { starters } from '../../../design/presets';
 import type { PhoneDesign } from '../../../design/types';
 import { LAST_YEAR, YEARS } from '../../../design/years';
+import { betterFor } from '../../lab/sheet/people';
 import {
   agedIn,
   type Choice,
@@ -37,6 +38,13 @@ describe('a phone by class', () => {
     expect(phoneOf(choice({ klass: 'entry' })).aim).toBe('students');
     expect(phoneOf(choice({ klass: 'entry', aim: 'business' })).aim).toBe('business');
   });
+  it('is never told at once that it is for somebody else', () => {
+    for (const year of YEARS) {
+      for (const { id } of starts)
+        expect(betterFor(phoneOf(choice({ klass: id, year }))), `${id} ${year}`).toBeUndefined();
+      expect(phoneOf(choice({ klass: 'middle', year })).aim, String(year)).toBe('everyday');
+    }
+  });
 });
 
 describe('a blank phone', () => {
@@ -44,12 +52,6 @@ describe('a blank phone', () => {
     const cost = (d: PhoneDesign) => figures(d).cost.total;
     expect(cost(startIn(year, 'blank'))).toBeLessThan(cost(startIn(year, 'entry')));
   });
-});
-
-it('does not say that everybody has a touch phone before they do', () => {
-  const { text } = starts.find((s) => s.id === 'middle')!;
-  expect(text(2007)).toBe('The usual touch phone of 2007.');
-  expect(text(2016)).toBe('What most people carry this year.');
 });
 
 it('says where a phone came from', () => {

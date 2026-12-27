@@ -27,8 +27,10 @@ tests/e2e/       plays the game by touch in a real browser
 ```
 
 `design/` knows none of the others, `three/` and `state/` know only `design/`, and `ui/` may use them
-all. There are two small exceptions: `design/` and `state/` borrow types from `three/`, and everything that
-reads a finger or the room it has asks `app/turn.ts`. Tests of logic lie beside the file they test.
+all. There are two small exceptions: `design/` and `state/` borrow types from `three/`, and three small files in
+`app/` may be asked by anybody: `turn.ts` for the room there is and where a finger is, `touch.ts` for how long it
+has been down, and `motion.ts` for whether the player wants less movement. Tests of logic lie beside the file
+they test.
 
 ## A design
 
@@ -42,11 +44,16 @@ the same way:
 | What is it like? Cost, weight, hours, heat, room, seven scores with reasons, problems with remedies | `figures(design)` in `design/engineering/`                                               |
 | What is ordinary in a year?                                                                         | `template(year, class)` in `design/templates/`, `typical(year)` in `design/engineering/` |
 | Where do this year's phones and rivals stand on a dial?                                             | `bandOf(dial, year)` in `design/market.ts`                                               |
-| Who wants it, and how much?                                                                         | `fitOf` in `design/buyers.ts`                                                            |
+| Who wants it, and how much?                                                                         | `fitFor(design, group)` in `ui/lab/sheet/people.ts`, by the rules of `design/buyers.ts`  |
 | Which bench solves a problem?                                                                       | `stationOf` in `design/stations.ts`                                                      |
 
 `measure` turns a design into plain numbers once, and cost, scores and problems all read those, so
 they cannot disagree. A problem's level is `stop` (cannot be built), `warn` or `tip`.
+
+A **class** and the **usual phone** are two things. A class, `template(year, 'middle')`, is a phone somebody could
+buy, put together from parts. The usual phone, `typical(year)`, is what buyers are used to, read off lines that
+run through the years, and most scores are measured against it. So a middle-class phone may weigh ten grams less
+than the usual one. In words, never call a class "usual".
 
 Designs are never changed in place. A change is a function from one design to the next, such as
 `patch('body', { width: 74 })`.
@@ -54,27 +61,31 @@ Designs are never changed in place. A change is a function from one design to th
 ## How a change travels
 
 1. **The control.** A page of a bench gets `design` and `edit`. A `Dial`, a card of a `Family` or a
-   `Slider` calls `edit(change, group, note)`. `group` joins quick changes to the same thing into one
-   undo step, so a drag is undone in one go. `note` is a plain sentence for the welcome-back recap.
+   `Slider` calls `edit(change, group, note)`. `group` names the thing that is changed, for undo. `note` is a
+   plain sentence for the welcome-back recap.
 2. **The store.** `useLab` passes it to `edit` in `state/store.ts`, which puts the design as it was on
-   the list for undo and the new one in its place. A pause of a second, or another `group`, starts a new
-   step. A signed design becomes a draft again, unless only its box, its buyers or the wall behind it
-   changed.
+   the list for undo and the new one in its place. A signed design becomes a draft again, unless only its
+   box, its buyers or the wall behind it changed.
 3. **The figures.** `figuresOf(design)` in `ui/design/figures.ts` remembers the answer for each design,
    so the readouts, the dots on the rail, the warnings and the sheet can all ask. It also turns every
    sentence of the rules into inches and ounces for a player who reads those. `Readouts` flashes the
    difference.
 4. **The phone.** `usePhoneModel` hands the design to `PhoneModel.update`, which rebuilds only the parts
    whose data changed. `useCamera` keeps the part in view. The studio draws only when something moved.
+   The inside takes far too long for every step of a dial, so `three/phone/interior.ts` stretches the old one
+   while the finger is down and builds the new one a moment after the dial is let go.
 5. **The save.** `state/keeper.ts` saves a moment later.
 
 **Resting on a choice** runs the very same action as a trial (`ui/kit/peek.ts`, `ui/lab/trying.ts`):
 `edit` works the change out and keeps it aside, and the figures and the phone show it until the finger
-lifts. The small gains and losses on the cards ("+3.3 h", "Too thick") are trials as well. So a choice needs
+lifts. The small gains and losses on the cards ("+3.3 h", "Does not fit") are trials as well. So a choice needs
 no code of its own to be previewed, but its action must do nothing besides `edit`, `look` and `sound`.
 
-**Undo** steps belong to one phone, and take back the line in the diary too. Opening another phone, signing
-and reopening clear them.
+**Undo.** Whatever one touch does to one `group` is one step, however long the finger rests on the way, and so
+are quick taps on the same thing, less than a second apart. A step takes back its line in the diary too. Steps
+belong to one phone: they wait while the player is in the garage, and opening another phone clears them, as
+signing and "Reopen the design" do. A change that breaks a signature is a step like any other, so undoing it
+brings the signature back, and a message offers that at once.
 
 ## The one 3D view
 
@@ -83,9 +94,18 @@ and reopening clear them.
 `studio.setPadding`. One unit is a centimetre and the front faces +Z.
 
 - `tick` returns `false` once nothing moves, or the battery of a real phone pays for it.
-- Free the geometry and textures you replace (`dispose` in `three/phone/model.ts`).
+- Free the geometry and textures you replace (`dispose` in `three/phone/sections.ts`).
 - `photograph` in `three/photo.ts` makes pictures of phones for menus and remembers them.
 - `window.studio` exists while developing, to try views in the console.
+
+**Views of the phone** have names, listed as `Focus` in `three/phone/views.ts`: `back`, `camera`, `profile`, `keys`
+and so on. `viewOf` works out from the design where the camera has to stand, so a view fits every phone. A page
+of a bench names its view, a bench names one for its simple depth, and a control calls `look('keys')`. For a new
+one, add its name to `Focus` and a case to `viewOf`.
+
+Four of them, `chip`, `memory`, `cooling` and `radio`, are **spots** (`three/phone/spotlight.ts`): the phone comes
+apart, whatever lies in front is taken away, the rest is dimmed, and the part is marked with a ring or its own
+warmth. The board is turned over when its chips lie on the side of the screen.
 
 ## Pictures
 
@@ -108,8 +128,11 @@ and reopening clear them.
 - **Drawings** are SVG or canvas components in `ui/design/pictures` and `ui/lab/pictures`. They draw from
   the figures of a part, so most new parts need none.
 
-- **Lock screens** are painted in `three/phone/fronts/`, a file for each look the system has had. The years and
-  the words for them are in `design/selwick.ts`.
+- **Lock screens** are painted in `three/phone/fronts/`, a file for each look the system has had. To add one, give
+  it a row in `looks` in `design/selwick.ts`, with its first year and its words. Then write its file with a `Front`:
+  `paint` draws it, and `low` says how far down its words reach, so that the wallpaper stays calm behind them. Name
+  it in `fronts` in `three/phone/screenFace.ts`. What `paint` is given (`Face`) holds the unit for all sizes,
+  colours that can be read on that wallpaper, and the places a camera in the screen leaves free.
 
 ## Words
 
@@ -123,7 +146,9 @@ part in `design/catalog/`, reasons in `design/engineering/scores/`, troubles and
 - `article`, `listed`, `inline`, `gigabytes` and `duration` write "an 8 MP lens", "a port, a socket and a tray",
   "flexible OLED", "512 MB" and "1.5 hours". Use them, or the slips come back.
 - When two places judge one thing, both ask one function: how a screen fares in the sun (`glare.ts`), when the
-  battery is empty (`day.ts`), what the phone weighs in its year (`typical.ts`).
+  battery is empty and what drinks it (`day.ts`), whether a radio is ahead of its year (`network.ts`), whether a
+  phone suits other buyers clearly better (`betterFor` in `ui/lab/sheet/people.ts`).
+- Parts of a sum go through `addUp` in `design/engineering/rounding.ts`, so that they add up as they are written.
 
 ## The frame and the fingers
 
@@ -137,11 +162,15 @@ nothing of this, so:
   about room.
 - Use `touch-action: var(--pan-y)` or `var(--pan-x)`: which way a finger scrolls turns as well.
 - Dialogs go into `overlay()`, inside the frame.
+- Mark a panel, or a row of tools, on the right with `data-clear`, and messages stand to the left of it.
+- Few icons speak for themselves, so give an `IconButton` a `word` to stand under its icon. Its `label` is what a
+  screen reader says, and has that word in it.
 
-Three more things are looked after in `app/`. `back.ts`: the phone's own Back button closes what is on top,
+Four more things are looked after in `app/`. `back.ts`: the phone's own Back button closes what is on top,
 then goes back a screen, so anything that opens over a screen calls `useBack(close)`. `echo.ts`: when a tap
-has brought something new under the finger, a quick second tap is let by. `window.ts`: a keyboard on the
-screen slides the game up and does not reshape it.
+has brought something new under the finger, a quick second tap is let by. `touch.ts`: when the last touch began and
+ended, for undo and for whatever is too slow to draw while a dial is held. `window.ts`: a keyboard on the screen
+slides the game up and does not reshape it.
 
 ## Saves
 
@@ -171,7 +200,7 @@ sites, sound only after a tap, and storage that may refuse.
    been on sale for a year, and one sentence with a plus and a minus. Later prices follow from
    `catalog/prices.ts`.
 2. `npm test` says what is wrong with it. No part may be better and cheaper than another of its time.
-3. If ordinary phones should use it, add it to `design/templates/usual.ts`.
+3. If one of the three classes should use it, add it to `design/templates/usual.ts`.
 4. A material needs its sample (above). A cooler needs a drawing in `ui/design/pictures/heat.tsx`, a radio
    one in `ui/lab/pictures/coreMast.tsx`.
 
@@ -186,8 +215,8 @@ a search for the id of its neighbour finds the rest.
 1. Write a component that takes `StationProps`, in `ui/lab/stations/` beside the other pages of its bench.
    Use `Dial` for an amount, `Family` for alternatives, `Meter` for a figure, and put arithmetic in a
    file of its own with a test.
-2. Add it to `pages` of the bench, with the part of the phone to look at. The tabs, the camera, the three
-   depths and the browser tests follow from that list.
+2. Add it to `pages` of the bench, with the view of the phone to turn to. The tabs, the camera and the browser
+   tests follow from that list.
 3. A new amount on a dial also needs a rule in `design/market.ts`, and its ends and step in
    `design/engineering/limits.ts`.
 4. If it can go wrong, see that `stationOf` sends the problem to this bench.
@@ -199,10 +228,11 @@ The ready-made answers of the simple depth are in `design/templates/presets/`.
 1. Raise `LAST_YEAR` in `design/years.ts`.
 2. Give it colours in `design/templates/looks.ts` and its headline in `ui/home/years.ts`. These two have
    a row for every year.
-3. Add the parts that arrive, and to `design/templates/usual.ts` whatever ordinary phones change to. Everything that moves
-   in lines (`design/engineering/typical.ts`, prices, wishes of buyers) keeps its last value until it is told more.
-4. Add rivals in `design/ready/`. Two makers have to be on sale in every year, and a phone stays on sale for
-   two years after its own.
+3. Add the parts that arrive, and to `design/templates/usual.ts` whatever the three classes change to. Everything
+   that moves in lines (`design/engineering/typical.ts`, prices, wishes of buyers) keeps its last value until it is
+   told more.
+4. Add rivals in `design/ready/`, each aimed at buyers who like it. Two makers have to be on sale in every year,
+   and a phone stays on sale for two years after its own.
 5. Run the tests. They try every year; a few name the last one.
 
 ## Checks
@@ -216,5 +246,5 @@ npm run test:e2e
 
 The browser tests find things by role and name, as a screen reader would, and touch with `Finger` in
 `tests/e2e/play.ts`. Any error in the console fails a test. They draw 3D in software, so they show that
-the game works, never how fast it is. `PORT=5173 npm run test:e2e -- lab` tries the benches of the game that
-`npm run dev` is already serving.
+the game works, never how fast it is, and take about three minutes. `PORT=5173 npm run test:e2e -- lab` tries
+the benches of the game that `npm run dev` is already serving.

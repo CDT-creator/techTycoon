@@ -4,6 +4,7 @@ import { Vector3 } from 'three';
 import { sound } from '../../audio';
 import type { PhoneDesign } from '../../design/types';
 import { type Screen, useGame } from '../../state/store';
+import { EDGE_ON } from '../../three/phone/views';
 import { aim } from '../../three/studio';
 import type { ProductView } from '../device/captions';
 import '../device/device.css';
@@ -132,9 +133,9 @@ function useHeight() {
   return [ref, height] as const;
 }
 
-/** The whole phone from the side, turned just enough to catch the screen. */
+/** The whole phone from the side, with only a sliver of the screen. */
 const edgeOn = ({ body }: PhoneDesign) =>
-  aim(new Vector3(), 1.3, 0.06, body.width / 20, (body.height / 10) * 1.09);
+  aim(new Vector3(), EDGE_ON, 0.06, body.width / 20, (body.height / 10) * 1.09);
 
 /** A phone that cannot be built yet says so before anything else. */
 function Unfinished({ design, onEdit }: { design: PhoneDesign; onEdit(): void }) {

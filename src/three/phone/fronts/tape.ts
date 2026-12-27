@@ -1,13 +1,16 @@
-import { type Face, ribbon, say, status, TIME, veil } from './face';
+import { type Face, type Front, ribbon, say, status, TIME, veil } from './face';
+
+const endOf = ({ h, u }: Pick<Face, 'h' | 'u'>) => Math.min(h * 0.42, u * 72);
 
 /** 2012: shine and shadow have gone. One broad band of flat colour, with the date printed on it. */
-export function tape(f: Face) {
+export const tape: Front = { low: endOf, paint };
+function paint(f: Face) {
   const { c, h, u, dye, onDye, day, ink } = f;
   veil(f, h * 0.7);
   status(f, u * 4, ink(0.95), true);
   const wide = u * 27;
   const middle = u * 20;
-  const end = Math.min(h * 0.42, u * 72);
+  const end = endOf(f);
   ribbon(f, middle, wide, end, u * 6);
   c.fillStyle = dye(0);
   c.fill();

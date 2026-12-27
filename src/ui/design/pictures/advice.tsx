@@ -56,7 +56,10 @@ export function Advice({
       {problems.slice(0, limit).map(({ level, title, detail, fix }) => (
         <li key={title} data-level={level}>
           <Icon of={ICONS[level]} size={20} />
-          <strong>{title}</strong>
+          <div>
+            <strong>{title}</strong>
+            <p>{detail}</p>
+          </div>
           {fix && (
             <Button
               kind="quiet"
@@ -69,7 +72,6 @@ export function Advice({
               {fix.label}
             </Button>
           )}
-          <p>{detail}</p>
         </li>
       ))}
     </ul>

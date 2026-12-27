@@ -68,7 +68,7 @@ export const resolutions: Resolution[] = [
   {
     id: 'fhd',
     name: 'Full HD',
-    blurb: '1080 lines. Sharp at any normal phone size, with sensible power use.',
+    blurb: '1,080 lines. Sharp at any normal phone size, with sensible power use.',
     year: 2013,
     cost: 8,
     across: 1080,
@@ -77,7 +77,7 @@ export const resolutions: Resolution[] = [
   {
     id: 'fine1220',
     name: '1.5K',
-    blurb: '1220 lines. Crisper than Full HD for a small cost in battery.',
+    blurb: '1,220 lines. Crisper than Full HD for a small cost in battery.',
     year: 2021,
     cost: 6.2,
     across: 1220,
@@ -86,7 +86,7 @@ export const resolutions: Resolution[] = [
   {
     id: 'qhd',
     name: 'Quad HD',
-    blurb: '1440 lines. Very fine detail up close. The chip and battery work harder.',
+    blurb: '1,440 lines. Very fine detail up close. The chip and battery work harder.',
     year: 2014,
     cost: 13,
     across: 1440,
@@ -96,7 +96,7 @@ export const resolutions: Resolution[] = [
     id: 'uhd',
     name: '4K',
     blurb:
-      '2160 lines. More than eyes can see, at a heavy cost in power. A folly, and a proud one.',
+      '2,160 lines. More than eyes can see, at a heavy cost in power. A folly, and a proud one.',
     year: 2015,
     cost: 25,
     across: 2160,

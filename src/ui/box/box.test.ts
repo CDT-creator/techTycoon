@@ -158,6 +158,20 @@ describe('unboxing', () => {
     );
   });
 
+  it('says what the back is like once', () => {
+    const turn = (back: Partial<PhoneDesign['back']>) => {
+      const d = newPhone();
+      return captionOf('turn', { ...d, back: { ...d.back, ...back } })?.line;
+    };
+    expect(turn({ material: 'polycarbonate', finish: 'matte' })).toBe('Matte plastic.');
+    expect(turn({ material: 'plasticGloss', finish: 'gloss' })).toBe('Glossy plastic.');
+    expect(turn({ material: 'glass', finish: 'gloss' })).toBe('Glossy glass.');
+    expect(turn({ material: 'cork', finish: 'matte' })).toBe('Cork.');
+    for (const { id, finishes } of catalog.backs)
+      for (const finish of finishes)
+        expect(turn({ material: id, finish })).not.toMatch(/(matte|gloss).*(matte|gloss)/i);
+  });
+
   it('breaks a name into lines of similar length', () => {
     expect(posterLines('Lantern')).toEqual(['Lantern']);
     expect(posterLines('Model One')).toEqual(['Model', 'One']);

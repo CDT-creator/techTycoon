@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { unitsFor } from '../../design/units';
-import { addUp, finest, inSteps, sidesOf } from './rounding';
+import { addUp, inSteps, sidesOf } from './rounding';
 
 const total = (list: number[]) => Number(list.reduce((a, b) => a + b, 0).toFixed(4));
 
@@ -25,11 +24,5 @@ describe('what is needed and what there is', () => {
     expect(sidesOf(10.28, 10.31, 0.1)).toEqual([10.3, 10.3]);
     expect(sidesOf(9, 8.4, 0.1)).toEqual([9, 8.4]);
     expect(sidesOf(8.4, 8.4, 0.1)).toEqual([8.4, 8.4]);
-  });
-  it('follows the units of the player', () => {
-    expect(finest(unitsFor('metric')).thick).toBe(0.1);
-    const u = unitsFor('imperial');
-    const [need, have] = sidesOf(8.5, 8.4, finest(u).thick);
-    expect([need, have].map(u.thick)).toEqual(['0.34\u00a0in', '0.33\u00a0in']);
   });
 });

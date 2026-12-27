@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { newPhone } from '../../design/defaults';
+import { ON_SALE } from '../../design/market';
 import { rivals, starters } from '../../design/presets';
+import { YEARS } from '../../design/years';
 import { whenWas } from './dates';
 import { edgePath } from './outlines';
 import { allPhones, colourName, findPhones, shelvesIn } from './phones';
@@ -140,9 +142,15 @@ describe('the shelves of a year', () => {
   it.each([2007, 2016, 2026])('put every rival on one of them, the nearest to %s first', (year) => {
     const { onSale, earlier, later } = shelvesIn(year, everyone);
     expect([...onSale, ...earlier, ...later]).toHaveLength(everyone.length);
-    expect(onSale.every((p) => p.design.year <= year && p.design.year >= year - 1)).toBe(true);
+    expect(onSale.every((p) => p.design.year <= year && p.design.year >= year - ON_SALE)).toBe(
+      true,
+    );
     const years = (list: typeof onSale) => list.map((p) => p.design.year);
     expect(years(earlier)).toEqual(years(earlier).toSorted((a, b) => b - a));
     expect(years(later)).toEqual(years(later).toSorted((a, b) => a - b));
+  });
+  it.each(YEARS)('hold phones of two makers or more that are on sale in %i', (year) => {
+    const { onSale } = shelvesIn(year, everyone);
+    expect(new Set(onSale.map((p) => p.company!.name)).size).toBeGreaterThan(1);
   });
 });

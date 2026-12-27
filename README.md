@@ -79,7 +79,7 @@ npm test            # the rules, prices, saves and other logic
 npm run test:e2e    # the game itself, played by touch in a browser
 ```
 
-The browser tests build the game first and take about two minutes. They need Chromium once:
+The browser tests build the game first and take about three minutes. They need Chromium once:
 `npx playwright install chromium`, or give the path of your own in `CHROMIUM_PATH`.
 
 ## Build it

@@ -1,4 +1,4 @@
-import { catalog, pick } from '../../../design/catalog';
+import { catalog, pick, priceIn } from '../../../design/catalog';
 import type { Panel } from '../../../design/catalog/types';
 import { limits } from '../../../design/engineering';
 import { borders } from '../../../design/engineering/problems/rules';
@@ -31,6 +31,12 @@ export function withPanel(display: Display, panel: Panel, year: number): Display
         ? panel.maxBrightness
         : Math.min(display.brightness, panel.maxBrightness),
   };
+}
+
+/** What the panel makes up of the cost. A larger screen takes more of it, as in design/engineering/cost.ts. */
+export function panelShare(design: PhoneDesign): number {
+  const { panel, screen, usual, year } = factsOf(design);
+  return priceIn(panel, year) * (0.55 + 0.45 * Math.min(2, screen.diagonal / usual.diagonal));
 }
 
 /** How far a rigid screen may be curved: engineering is asked, step by step. */

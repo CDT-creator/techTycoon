@@ -4,17 +4,22 @@ import { money, signed } from './format';
 import { usePeek } from './peek';
 import { cx, Icon, sameProps } from './shared';
 
+/** Dollars that each choice would add to the cost or take from it, by its id. */
+export type Differences = ReadonlyMap<string, number>;
 /**
- * Cost of the choice in use, so every card can show its difference. It arrives
- * by context: a new choice then redraws the prices and not the pictures.
+ * They arrive by context: a new choice then redraws the prices and not the pictures.
+ * One that is still being worked out is missing. Null where cards stand by themselves.
  */
-export const CostInUse = createContext<number | null>(null);
+export const DifferencesContext = createContext<Differences | null>(null);
 
 /** One thing a choice gives or takes: "+1.4 h". */
 export interface Effect {
   text: string;
   good: boolean;
 }
+
+/** A name with a word of so many letters may be wider than a small card. */
+const LONG = /[^\s-]{11}/;
 
 export type CardVariant = 'tall' | 'wide' | 'compact';
 export interface OptionCardProps {
@@ -27,8 +32,10 @@ export interface OptionCardProps {
   figure?: string;
   /** One plain sentence. Compact cards only read it out. */
   blurb?: string;
-  /** Dollars each. Shown as a difference inside an OptionGrid. */
+  /** Dollars each. A card that is not in use shows its difference inside an OptionGrid. */
   cost?: number;
+  /** Has a line for its price. Usually it has one when it has a cost. */
+  priced?: boolean;
   /** What choosing it would give and take, beside the money. */
   effects?: readonly Effect[];
   selected?: boolean;
@@ -42,7 +49,7 @@ export interface OptionCardProps {
 }
 
 export const OptionCard = memo(function OptionCard(p: OptionCardProps) {
-  const { variant = 'tall', disabled: reason } = p;
+  const { variant = 'tall', disabled: reason, priced = p.cost !== undefined } = p;
   const pick = () => !reason && p.onPick(p.id);
   const { skipClick, ...peek } = usePeek(pick, p.id);
   return (
@@ -63,9 +70,11 @@ export const OptionCard = memo(function OptionCard(p: OptionCardProps) {
         </span>
       )}
       <span className="k-card-text">
-        <span className="k-card-name">{p.name}</span>
+        <span className="k-card-name" data-long={LONG.test(p.name) || undefined}>
+          {p.name}
+        </span>
         {p.figure && <span className="k-card-figure figure">{p.figure}</span>}
-        {!reason && p.cost !== undefined && <Cost cost={p.cost} selected={p.selected} />}
+        {!reason && priced && <Cost id={p.id} cost={p.cost} selected={p.selected} />}
         {!reason &&
           !p.selected &&
           p.effects?.map(({ text, good }) => (
@@ -92,14 +101,20 @@ export const OptionCard = memo(function OptionCard(p: OptionCardProps) {
   );
 }, sameProps);
 
+/** Less than this is no difference, and would be written as $0.00. */
+export const CENT = 0.005;
+
 /** The chosen card shows its price, the others what changing to them would do. */
-function Cost({ cost, selected }: Pick<OptionCardProps, 'selected'> & { cost: number }) {
-  const inUse = useContext(CostInUse);
-  const text =
-    inUse === null || selected
-      ? money(cost)
-      : cost === inUse
-        ? 'Same cost'
-        : signed(cost - inUse, money);
+function Cost({ id, cost, selected }: Pick<OptionCardProps, 'id' | 'cost' | 'selected'>) {
+  const differences = useContext(DifferencesContext);
+  // Until the answer comes its line is kept free, so that nothing moves.
+  let text = '\u00a0';
+  if (selected || !differences) {
+    if (cost === undefined) return null;
+    text = money(cost);
+  } else {
+    const by = differences.get(id);
+    if (by !== undefined) text = Math.abs(by) < CENT ? 'Same cost' : signed(by, money);
+  }
   return <span className="k-card-cost figure">{text}</span>;
 }

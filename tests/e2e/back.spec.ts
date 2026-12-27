@@ -1,14 +1,21 @@
+import type { Page } from '@playwright/test';
 import { button, expect, openCompany, startPhone, step, test } from './play';
 
 // The Back button of an Android phone. It never leaves the game while there is a step to go back.
+
+/** The game gets ready for the next Back a moment after it has answered the last one. */
+async function goBack(page: Page) {
+  await page.waitForTimeout(100);
+  await page.goBack();
+}
 
 test('in the opening it goes back one step at a time', async ({ page }) => {
   await page.goto('/');
   await step(button(page, /^Continue as/), button(page, /^Call it/));
   await step(button(page, /^Call it/), button(page, 'Open for business'));
-  await page.goBack();
+  await goBack(page);
   await expect(button(page, /^Call it/)).toBeVisible();
-  await page.goBack();
+  await goBack(page);
   await expect(button(page, /^Continue as/)).toBeVisible();
 });
 
@@ -16,9 +23,9 @@ test('from the choice of a new phone it leads to the garage', async ({ page }) =
   await page.goto('/');
   await openCompany(page);
   await step(button(page, /who is it for/), button(page, 'Take it to the lab'));
-  await page.goBack();
+  await goBack(page);
   await expect(page.getByRole('heading', { name: 'A new phone' })).toBeVisible();
-  await page.goBack();
+  await goBack(page);
   await expect(button(page, /Your first phone goes here/)).toBeVisible();
 });
 
@@ -32,7 +39,7 @@ test('a second company that is not founded leads back to the first', async ({ pa
   await saves.getByRole('button', { name: /Slot 2/ }).tap();
   await saves.getByRole('button', { name: 'New company' }).tap();
   await expect(button(page, /^Continue as/)).toBeVisible();
-  await page.goBack();
+  await goBack(page);
   await expect(sign).toBeVisible();
 });
 
@@ -45,19 +52,19 @@ test('in the lab it closes a sum before it leaves, and in the box it retraces th
   await button(page, /hours/).first().tap();
   const sum = page.getByRole('complementary');
   await expect(sum).toBeVisible();
-  await page.goBack();
+  await goBack(page);
   await expect(sum).toBeHidden();
-  await page.goBack();
+  await goBack(page);
   await button(page, 'Its box').tap();
 
   const section = (name: string) => page.getByRole('tab', { name, exact: true });
   await expect(section('Looks')).toHaveAttribute('aria-selected', 'true');
   await section('Paper').tap();
   await section('Seal').tap();
-  await page.goBack();
+  await goBack(page);
   await expect(section('Paper')).toHaveAttribute('aria-selected', 'true');
-  await page.goBack();
+  await goBack(page);
   await expect(section('Looks')).toHaveAttribute('aria-selected', 'true');
-  await page.goBack();
+  await goBack(page);
   await expect(button(page, 'Its box')).toBeVisible();
 });

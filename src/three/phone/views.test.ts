@@ -40,6 +40,21 @@ describe('the stage', () => {
     expect(look('keys', keyed('camera')).yaw).toBe(-look('keys', keyed('mute')).yaw);
   });
 
+  it('comes close enough to tell one camera from another', () => {
+    /** How far off the camera stands to fit its view into a square picture. */
+    const from = (part: Focus, design: PhoneDesign) => {
+      const { distance, aspect = 1 } = look(part, design);
+      return distance * Math.max(1, aspect);
+    };
+    for (const year of YEARS) {
+      const top = template(year, 'top');
+      expect(from('lenses', top), `${year}`).toBeLessThan(from('camera', top) * 0.8);
+    }
+    // A pinhole is not blown up until it looks like a large lens.
+    const [entry, middle] = [template(2007, 'entry'), template(2007, 'middle')];
+    expect(from('lenses', entry)).toBeCloseTo(from('lenses', middle), 0);
+  });
+
   it('looks at the reader that is in use, on the side where it is', () => {
     const opened = (unlock: Unlock) => ({ ...phone, inside: { ...phone.inside, unlock } });
     expect(look('reader', opened('rear'))).toEqual(look('back', opened('rear')));

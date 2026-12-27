@@ -11,7 +11,7 @@ export const TIME = '10:24';
 
 /** A lock screen in the making: the wallpaper is painted, and one of the looks goes over it. */
 export interface Face extends Sheet {
-  /** One hundredth of the width. Less where a screen is short, so everything still fits. */
+  /** The unit all sizes are given in. */
   u: number;
   /** True when the wallpaper behind the clock is too light for white words. */
   bright: boolean;
@@ -28,6 +28,13 @@ export interface Face extends Sheet {
   eyelet: number | null;
   /** Where the battery stands: clear of the round corner and of a camera on the right. */
   corner: { x: number; y: number };
+}
+
+/** One of the looks the system has had. */
+export interface Front {
+  /** How far down its words and its ribbon reach over the wallpaper. */
+  low(on: Pick<Face, 'c' | 'w' | 'h' | 'u'>): number;
+  paint(face: Face): void;
 }
 
 /** Three dyes from the haberdasher. One of them stands out on any wallpaper. */
@@ -80,6 +87,9 @@ export function roomOn(design: PhoneDesign): Room {
   };
 }
 
+/** One hundredth of the width. Less where a screen is short, so everything still fits. */
+export const unitOf = (w: number, h: number) => Math.min(w, h / 1.4) / 100;
+
 export function faceOn(
   c: CanvasRenderingContext2D,
   w: number,
@@ -96,7 +106,7 @@ export function faceOn(
     w,
     h,
     ...tones,
-    u: Math.min(w, h / 1.4) / 100,
+    u: unitOf(w, h),
     bright,
     unrest,
     ink: (alpha = 1) =>

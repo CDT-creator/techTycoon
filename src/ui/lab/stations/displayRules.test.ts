@@ -5,7 +5,7 @@ import { figures } from '../../../design/engineering';
 import { screenBox } from '../../../design/layout';
 import type { PhoneDesign } from '../../../design/types';
 import { patch } from '../../design/panel';
-import { borderLimits, mostCurve, withPanel } from './displayRules';
+import { borderLimits, mostCurve, panelShare, withPanel } from './displayRules';
 
 const phone = newPhone();
 const panel = (id: string) => pick(catalog.panels, id);
@@ -31,6 +31,18 @@ describe('another panel', () => {
       refresh: 90,
       brightness: 900,
     });
+  });
+});
+
+describe('the panel in use', () => {
+  it('shows what it makes up of the cost, whatever the size of the screen', () => {
+    const cost = (d: PhoneDesign) => figures(d).cost.total;
+    const wide = patch('body', { width: 82, height: 170 })(phone);
+    for (const d of [phone, wide]) {
+      const other = patch('display', { panel: 'lcdBasic' })(d);
+      expect(panelShare(d) - panelShare(other)).toBeCloseTo(cost(d) - cost(other), 1);
+    }
+    expect(panelShare(wide)).toBeGreaterThan(panelShare(phone));
   });
 });
 

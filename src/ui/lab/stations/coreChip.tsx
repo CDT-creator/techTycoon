@@ -1,15 +1,16 @@
 import { TriangleAlert } from 'lucide-react';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { sound } from '../../../audio';
-import { catalog, pick, priceIn } from '../../../design/catalog';
+import { catalog, pick } from '../../../design/catalog';
 import type { Chip as ChipPart } from '../../../design/catalog/types';
 import { MakerMark } from '../../design/pictures/parts';
 import { factsOf } from '../../design/figures';
 import { Chip, Icon, NotYet, OptionCard, PeekContext } from '../../kit';
-import { CostInUse } from '../../kit/OptionCard';
+import { type Differences, DifferencesContext } from '../../kit/OptionCard';
 import { centreIn, groupKeys, useEdges } from '../../kit/shared';
 import { ChipLid } from '../pictures/coreLid';
 import type { StationProps } from '../station';
+import { useOutcomes } from '../useOutcomes';
 import { ChipSheet } from './coreSheet';
 import { chipShelf, degrees, type Klass, KLASSES, MAKERS, memoryLost, withChip } from './coreSums';
 import { PartTag } from './coreTag';
@@ -31,7 +32,10 @@ export function ChipPage({ design, edit, look, expert }: StationProps) {
     () => chipShelf({ year, klass, maker, chosen: inside.chip }),
     [year, klass, maker, inside.chip],
   );
-  const shown = old ? [...older, ...current].toSorted((a, b) => a.cost - b.cost) : current;
+  const shown = useMemo(
+    () => (old ? [...older, ...current].toSorted((a, b) => a.cost - b.cost) : current),
+    [old, older, current],
+  );
   /** The one card a keyboard reaches first. */
   const tabStop = shown.find((c) => c.id === inside.chip) ?? shown[0];
   const troubled = useMemo(
@@ -47,6 +51,7 @@ export function ChipPage({ design, edit, look, expert }: StationProps) {
     trial.edit(withChip(chip), 'inside.chip', `Put the ${chip.name} in ${name}`);
     look('chip');
   };
+  const { differences } = useOutcomes(shown, inside.chip, year, choose);
   const filter = everything.current.length > FEW && (
     <Filter {...{ klass, setKlass, maker, setMaker }} />
   );
@@ -58,11 +63,7 @@ export function ChipPage({ design, edit, look, expert }: StationProps) {
       </PartTag>
       <div className="core-pick">
         {filter}
-        <Strip
-          chosen={inside.chip}
-          cost={priceIn(pick(catalog.chips, inside.chip), year)}
-          name={`${klass}${maker}${old}`}
-        >
+        <Strip chosen={inside.chip} differences={differences} name={`${klass}${maker}${old}`}>
           {shown.map((chip) => (
             <OptionCard
               key={chip.id}
@@ -106,15 +107,15 @@ export function ChipPage({ design, edit, look, expert }: StationProps) {
 
 interface StripProps {
   chosen: string;
-  /** What the chip in use costs, so the others can show their difference. */
-  cost: number;
+  /** What each of the others would do to the cost of the phone. */
+  differences: Differences;
   /** Changes when other chips are laid out, which starts the row again. */
   name: string;
   children: React.ReactNode;
 }
 
 /** The chips of the year in a row, cheapest first, with the one in use in the middle. */
-function Strip({ chosen, cost, name, children }: StripProps) {
+function Strip({ chosen, differences, name, children }: StripProps) {
   const row = useRef<HTMLDivElement>(null);
   useEdges(row);
   const settled = useRef(false);
@@ -132,7 +133,7 @@ function Strip({ chosen, cost, name, children }: StripProps) {
       aria-label="Chip"
       onKeyDown={(e) => groupKeys(e)}
     >
-      <CostInUse value={cost}>{children}</CostInUse>
+      <DifferencesContext value={differences}>{children}</DifferencesContext>
     </div>
   );
 }

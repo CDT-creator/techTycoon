@@ -2,6 +2,7 @@ import {
   type BufferGeometry,
   CanvasTexture,
   Color,
+  type ColorRepresentation,
   Float32BufferAttribute,
   MeshPhysicalMaterial,
   type MeshPhysicalMaterialParameters,
@@ -83,6 +84,13 @@ export function surface(look: Look, finish: Finish, colour: Hex): MeshPhysicalMa
   if (params.sheen) params.sheenColor = color.clone().lerp(new Color(1, 1, 1), 0.35);
   return new MeshPhysicalMaterial({ ...params, color });
 }
+
+/**
+ * The glass over a screen, and the border round it. Treated against glare: it mirrors half as much
+ * as other glass, and far less from the side, where plain glass would turn into a grey plate.
+ */
+export const coverGlass = (color: ColorRepresentation) =>
+  new MeshPhysicalMaterial({ color, roughness: 0.02, ior: 1.75, specularIntensity: 0.3 });
 
 /** A drawing as a texture. `picture` is false for drawings that hold data, not colours. */
 export function canvasTexture(canvas: HTMLCanvasElement, picture = true): CanvasTexture {

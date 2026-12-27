@@ -1,13 +1,13 @@
 import { type CSSProperties, useState } from 'react';
 import { sound } from '../../../audio';
-import type { Fit, FitLine } from '../../../design/buyers';
+import type { FitLine } from '../../../design/buyers';
 import type { ScoreId, Taste } from '../../../design/engineering';
 import type { PhoneDesign } from '../../../design/types';
 import { figuresOf } from '../../design/figures';
 import { scoreNames } from '../../device/phones';
 import { cx, ReasonList } from '../../kit';
 import { Face } from './Face';
-import { bestFor, called, fitFor, MOST_FIT, percent } from './people';
+import { betterFor, called, fitFor, MOST_FIT, percent } from './people';
 import type { SheetProps } from './sections';
 import { points, Tastes } from './Tastes';
 import { useAim } from './useAim';
@@ -32,7 +32,7 @@ export function Buyers({ design, edit, goTo }: SheetProps) {
             <small> of {MOST_FIT}</small>
           </b>
           <small>
-            Fit for {called(design.aim)}. {elsewhere(design, fit)}
+            Fit for {called(design.aim)}. {elsewhere(design)}
           </small>
         </button>
         {dialog}
@@ -74,14 +74,11 @@ export function Buyers({ design, edit, goTo }: SheetProps) {
   );
 }
 
-/** Clearly better, and not by a rounding error. */
-const CLEARLY = 0.2;
 /** The way to another group, and which one it is when the phone was meant for the wrong people. */
-function elsewhere(design: PhoneDesign, fit: Fit): string {
-  const best = bestFor(design);
-  const theirs = fitFor(design, best);
-  return theirs.exact - fit.exact > CLEARLY
-    ? `It suits ${called(best)} better, at ${theirs.value.toFixed(1)}. Tap to aim there.`
+function elsewhere(design: PhoneDesign): string {
+  const better = betterFor(design);
+  return better
+    ? `It suits ${called(better)} better, at ${fitFor(design, better).value.toFixed(1)}. Tap to aim there.`
     : 'Tap to aim elsewhere.';
 }
 

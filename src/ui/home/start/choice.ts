@@ -4,6 +4,7 @@ import { starters } from '../../../design/presets';
 import { type Klass, template } from '../../../design/templates';
 import type { BuyerId, Company, PhoneDesign } from '../../../design/types';
 import { backdate } from '../../design/backdate';
+import { betterFor } from '../../lab/sheet/people';
 import { modelName, sequelName } from '../../../state/naming';
 import { plainPhone } from './plain';
 
@@ -20,32 +21,26 @@ export interface Choice {
   /** The phone of your own to copy. */
   yours?: PhoneDesign;
   ready: PhoneDesign;
-  /** Who it is for. Until the player says so, it follows from the class. */
+  /** Who it is for. Until the player says so, it follows from the phone. */
   aim?: BuyerId;
 }
 
-export const starts: { id: Start; name: string; text(year: number): string }[] = [
-  { id: 'entry', name: 'Entry', text: () => 'Cheap parts that have been about for a while.' },
-  { id: 'middle', name: 'Middle', text: usualIn },
-  { id: 'top', name: 'Top', text: () => 'New parts, good materials and a bill to match.' },
+export const starts: { id: Start; name: string; text: string }[] = [
+  { id: 'entry', name: 'Entry', text: 'Cheap parts that have been about for a while.' },
+  { id: 'middle', name: 'Middle', text: 'Proven parts at a price most people pay.' },
+  { id: 'top', name: 'Top', text: 'New parts, good materials and a bill to match.' },
   {
     id: 'blank',
     name: 'Blank',
-    text: () => 'Grey plastic and the least that works. The most freedom, and the most work.',
+    text: 'Grey plastic and the least that works. The most freedom, and the most work.',
   },
 ];
-/** Until about then, most people still carried a phone with keys. */
-const TOUCH_IS_USUAL = 2012;
-function usualIn(year: number) {
-  return year < TOUCH_IS_USUAL
-    ? `The usual touch phone of ${year}.`
-    : 'What most people carry this year.';
-}
+/** Who each class is made for. */
 const AIMS: Record<Start, BuyerId> = {
   entry: 'students',
   middle: 'everyday',
   top: 'creators',
-  blank: 'everyday',
+  blank: 'students',
 };
 /** The phone that a start stands for in a year. */
 export const startIn = (year: number, start: Start): PhoneDesign =>
@@ -55,7 +50,9 @@ export const startIn = (year: number, start: Start): PhoneDesign =>
 export function phoneOf({ way, year, klass, yours, ready, aim }: Choice): PhoneDesign {
   if (way === 'ready') return { ...ready, aim: aim ?? ready.aim };
   if (way === 'yours' && yours) return { ...movedTo(yours, year), aim: aim ?? yours.aim };
-  return { ...startIn(year, klass), aim: aim ?? AIMS[klass] };
+  const made = { ...startIn(year, klass), aim: aim ?? AIMS[klass] };
+  // In some years the parts of a class suit others clearly better than the group it is made for.
+  return aim ? made : { ...made, aim: betterFor(made) ?? made.aim };
 }
 
 /** A phone copied to another year. Going back, parts from the future make way for older ones. */

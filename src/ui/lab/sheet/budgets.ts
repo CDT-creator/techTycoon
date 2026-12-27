@@ -1,11 +1,11 @@
 import type { Facts } from '../../../design/engineering';
+import { sidesOf } from '../../../design/engineering/rounding';
 import type { PhoneDesign } from '../../../design/types';
 import { factsOf, figuresOf } from '../../design/figures';
 import type { unitsFor } from '../../design/units';
 import { inline } from '../../design/words';
 import { measure } from '../../kit';
 import type { ReadoutId } from '../Readouts';
-import { finest, sidesOf } from './rounding';
 
 type Units = ReturnType<typeof unitsFor>;
 
@@ -20,6 +20,10 @@ export interface Budget {
   /** What is left, as a sentence. */
   says: string;
 }
+
+/** The least that is written of a weight and a thickness, in grams and millimetres. */
+export const finest = (u: Units) =>
+  u.weight(0).endsWith('oz') ? { weight: 2.835, thick: 0.254 } : { weight: 1, thick: 0.1 };
 
 const NBSP = '\u00a0';
 const TENTH = 0.1;

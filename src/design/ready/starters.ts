@@ -86,9 +86,9 @@ export const starters: PhoneDesign[] = [
       bezelSide: 3.4, bezelTop: 11, bezelBottom: 14, wallpaper: 'bloom', wallpaperColour: '#ff5f9a',
     },
     front: { button: 'touch', selfie: 'selfie2', colour: '#0c0c0e' },
-    camera: { lenses: ['wide5bright'], housing: 'squircle', bump: 0.6, flash: 'single', colour: '#17181a', ring: '#ae1c50' },
+    camera: { lenses: ['wide5cheap'], housing: 'squircle', bump: 0.6, flash: 'single', colour: '#17181a', ring: '#ae1c50' },
     details: { grille: 'dots', sideKey: 'camera', keyColour: '#ae1c50' },
-    inside: { chip: 'tern40', ram: 1, storage: 8, battery: 2200, modem: '3gFast' },
+    inside: { chip: 'minnow3', ram: 1, storage: 8, battery: 2200, modem: '3gFast' },
     brand: { place: 'centre', finish: 'print', colour: '#ae1c50', size: 0.9 },
     box: {
       style: 'sleeve', stock: 'gloss', colour: '#ae1c50', accent: '#f7e04a', inside: '#f7e04a',

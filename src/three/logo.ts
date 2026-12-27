@@ -4,15 +4,13 @@ import type { Company } from '../design/types';
 /** The game's typeface, for lettering drawn on products. */
 export const FONT = '"Instrument Sans Variable", "Instrument Sans", system-ui, sans-serif';
 
-/** One or two letters from a company name: "Harbour Light" gives "HL". */
+/** One or two letters from a company name: "Harbour Light" gives "HL", "Kettle & Spark" gives "KS". */
 export function monogram(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  const letters =
-    words.length > 1 ? words.slice(0, 2).map(firstLetter).join('') : firstLetter(name.trim());
-  return letters.toUpperCase() || 'T';
+  const firsts = name.split(/\s+/).flatMap((word) => word.match(/[\p{L}\p{N}]/u) ?? []);
+  // A name of nothing but signs keeps the first of them.
+  const letters = firsts.slice(0, 2).join('') || [...name.trim()][0];
+  return letters?.toUpperCase() ?? 'T';
 }
-
-const firstLetter = (word: string) => [...word][0] ?? '';
 
 /** Fills the company's mark into a square of `size`, with its top left corner at 0, 0. */
 export function drawLogo(

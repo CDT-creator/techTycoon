@@ -90,6 +90,7 @@ export function Picker({ phones, slot, onDone, onClose }: PickerProps) {
         <IconButton
           label={slot === null ? 'Go back' : 'Close'}
           icon={slot === null ? ArrowLeft : X}
+          word={slot === null ? 'Back' : undefined}
           onClick={onClose}
         />
         <h1 ref={heading} tabIndex={-1}>
@@ -148,8 +149,13 @@ interface TrayProps {
 function Tray({ phones, order, onRemove, onDone }: TrayProps) {
   const list = order.map((id) => phones.find((p) => p.id === id)).filter((p) => p !== undefined);
   const missing = 2 - list.length;
+  const next = missing === 2 ? 'Choose two' : missing === 1 ? 'Choose one more' : 'Compare';
   return (
     <footer className="compare-tray">
+      {/* Beside the button and not in it, or the button would have no name. */}
+      <p className="visually-hidden" role="status">
+        {next}
+      </p>
       <ul>
         {list.map((p) => (
           <li key={p.id}>
@@ -170,9 +176,7 @@ function Tray({ phones, order, onRemove, onDone }: TrayProps) {
         disabled={missing > 0}
         onClick={onDone}
       >
-        <span role="status">
-          {missing === 2 ? 'Choose two' : missing === 1 ? 'Choose one more' : 'Compare'}
-        </span>
+        {next}
       </Button>
     </footer>
   );

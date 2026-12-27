@@ -221,6 +221,8 @@ function Zones({ marks, at, less, wanted, label, open, onToggle }: ZonesProps) {
   const [low, middle, high] = marks.toSorted((a, b) => a - b) as [number, number, number];
   const edges = [0, (low + middle) / 2, (middle + high) / 2, 1];
   const names = less ? CLASSES.toReversed() : CLASSES;
+  // In some years they all stand in one spot, and a stretch for the last would call it the top.
+  const together = high - low < 0.001;
   return (
     <button
       type="button"
@@ -229,7 +231,16 @@ function Zones({ marks, at, less, wanted, label, open, onToggle }: ZonesProps) {
       aria-label={label}
       onClick={onToggle}
     >
-      {names.map((name, i) => {
+      {together && (
+        <span
+          style={{ flexGrow: 1, textAlign: low > 0.5 ? 'right' : 'left' }}
+          data-wanted
+          data-here={Math.abs(at - low) < 0.001 || undefined}
+        >
+          <b>every class</b>
+        </span>
+      )}
+      {(together ? [] : names).map((name, i) => {
         const [from, to] = [edges[i]!, edges[i + 1]!];
         const here = at >= from && (at < to || i === 2);
         return (

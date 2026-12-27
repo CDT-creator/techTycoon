@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { catalog, type ChoiceGroup, choices } from './catalog';
 import type { Amount, Option } from './catalog/types';
 import { figures, limits } from './engineering';
+import { ON_SALE } from './market';
 import { rivals, starters } from './presets';
 import type { PhoneDesign } from './types';
 import { YEARS } from './years';
@@ -181,7 +182,7 @@ describe('rivals', () => {
 
   it('leave no year without at least two of them on sale, from two makers', () => {
     for (const year of YEARS) {
-      const onSale = rivals.filter((r) => r.design.year <= year && r.design.year >= year - 2);
+      const onSale = rivals.filter((r) => r.design.year <= year && r.design.year >= year - ON_SALE);
       expect(new Set(onSale.map((r) => r.company)).size, String(year)).toBeGreaterThanOrEqual(2);
     }
     const years = rivals.map((r) => r.design.year);

@@ -56,6 +56,7 @@ function PortPage({ design, edit, look }: StationProps) {
 
 export const power: Station = {
   id: 'power',
+  simple: 'inside',
   pages: [
     { id: 'battery', label: 'Battery', focus: 'inside', Page: BatteryPage },
     { id: 'charging', label: 'Charging', focus: 'bottom', Page: ChargingPage },

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buyerBy, buyers, fitOf, marketOf, peopleIn, wishesOf } from './buyers';
-import { figures, type ScoreId } from './engineering';
+import { figures, LEAST_MARKUP, measure, type ScoreId } from './engineering';
+import { tastesOf } from './engineering/tastes';
 import { klasses, template } from './templates';
 import { rivals, starters } from './presets';
 import type { BuyerId, PhoneDesign } from './types';
@@ -232,6 +233,21 @@ describe('phones and the people they are for', () => {
     const dear = fullFit(template(2026, 'top'), 'students').tastes[0]!;
     expect(dear.effect).toBeCloseTo(-1.2, 5);
     expect(dear.text).toMatch(/^It has to sell for \$[\d,]+, and they stop at \$\d+\.$/);
+  });
+
+  it('takes half of what a price can cost with the first tenth above a purse', () => {
+    const d = template(2007, 'middle');
+    const [, most] = marketOf('students', 2007).price;
+    const dearerBy = (share: number) =>
+      tastesOf(measure(d), (most * (1 + share)) / LEAST_MARKUP).students;
+    expect(
+      dearerBy(0)
+        .map((t) => t.effect)
+        .every((effect) => effect > 0),
+    ).toBe(true);
+    expect(dearerBy(0.1)[0]!.effect).toBeCloseTo(-0.6, 5);
+    expect(dearerBy(0.5)[0]!.effect).toBeCloseTo(-1.2, 5);
+    expect(dearerBy(3)[0]!.effect).toBeCloseTo(-1.2, 5);
   });
 
   it('rewards a long promise of support, most of all from Business', () => {

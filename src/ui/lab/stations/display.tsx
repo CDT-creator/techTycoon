@@ -14,7 +14,7 @@ import type { Station, StationProps } from '../station';
 import './display.css';
 import { GlassPage } from './displayGlass';
 import { LightPage } from './displayLight';
-import { fastest, withPanel } from './displayRules';
+import { fastest, panelShare, withPanel } from './displayRules';
 import { ShapePage } from './displayShape';
 import { SharpnessPage } from './displaySharpness';
 import { testCard, useShow } from './displayShow';
@@ -55,6 +55,7 @@ function PanelPage({ design, edit, look, expert }: StationProps) {
         label="Panel"
         options={options}
         value={display.panel}
+        share={panelShare(design)}
         year={year}
         section={(p) =>
           p.kind === 'oled' ? 'OLED: every dot is its own light' : 'LCD: one light behind them all'
@@ -99,6 +100,7 @@ function PanelPage({ design, edit, look, expert }: StationProps) {
 
 export const display: Station = {
   id: 'display',
+  simple: 'screen',
   pages: [
     { id: 'panel', label: 'Panel', focus: 'screen', Page: PanelPage },
     { id: 'sharpness', label: 'Sharpness', focus: 'screen', Page: SharpnessPage },

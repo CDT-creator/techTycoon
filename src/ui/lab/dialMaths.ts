@@ -67,3 +67,13 @@ export function standingOf(value: number, leader: number, top: number, less = fa
   const ahead = (a: number, b: number) => (less ? a < b - 1e-9 : a > b + 1e-9);
   return { first: ahead(value, leader), behind: ahead(top, leader) };
 }
+
+/** The classes of phone and where they stand. Those that stand together share one line. */
+export function classesOf(band: Pick<Band, 'entry' | 'middle' | 'top'>) {
+  const names = ['entry', 'middle', 'top'] as const;
+  return [...new Set(names.map((n) => band[n]))].map((value) => {
+    const here = names.filter((n) => band[n] === value);
+    const words = here.length === names.length ? 'every' : here.join(' and ');
+    return { value, called: words[0]!.toUpperCase() + words.slice(1) };
+  });
+}

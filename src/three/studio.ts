@@ -143,6 +143,7 @@ export class Studio {
     this.renderer.dispose();
   }
 
+  /** A new size empties the canvas, so it is drawn on at once: a slow device shows a gap for long. */
   private resize() {
     const w = Math.max(1, this.canvas.clientWidth);
     const h = Math.max(1, this.canvas.clientHeight);
@@ -150,7 +151,13 @@ export class Studio {
     // On a large screen the whole game is enlarged, but the picture is not to get coarser.
     this.renderer.setPixelRatio(this.sharpness.ratio * appRoom().scale);
     this.renderer.setSize(w, h, false);
-    this.invalidate();
+    this.draw();
+  }
+
+  private draw() {
+    this.dirty = false;
+    this.place();
+    this.renderer.render(this.scene, this.camera);
   }
 
   private tick = (now: number) => {
@@ -161,10 +168,8 @@ export class Studio {
     const moving = this.advance(dt);
     const busy = this.onFrame?.(dt) ?? false;
     if (this.dirty || moving || busy) {
-      this.dirty = false;
-      this.place();
-      this.renderer.render(this.scene, this.camera);
       if (this.judging && (moving || busy) && this.sharpness.timed(real, now)) this.resize();
+      else this.draw();
     }
     // Something drawn this frame may already have asked for the next one.
     if (!this.raf && (moving || busy || this.pointers.size))

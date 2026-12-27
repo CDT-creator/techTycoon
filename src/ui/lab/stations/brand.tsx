@@ -9,6 +9,7 @@ import { ScreenPage } from './brandScreen';
 /** The playground: colour, pattern, logo, wallpaper and the name. Nearly free, and straight on the phone. */
 export const brand: Station = {
   id: 'brand',
+  simple: 'back',
   pages: [
     { id: 'colour', label: 'Colour', focus: 'back', Page: ColourPage },
     { id: 'pattern', label: 'Pattern', focus: 'back', Page: PatternPage },

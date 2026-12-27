@@ -9,6 +9,7 @@ import { inline, withArticle } from '../../design/words';
 import { NotYet, OptionGrid, RestingContext } from '../../kit';
 import { groupKeys } from '../../kit/shared';
 import type { StationProps } from '../station';
+import { useOutcomes } from '../useOutcomes';
 import { MaterialFacts } from './materialsFacts';
 import { drawersOf, type KindId, kindOf } from './materialsKinds';
 
@@ -34,15 +35,16 @@ export function Shelf({ part, design, edit, look, expert }: StationProps & { par
     <ShelfSample part={part} material={m.id} colour={remake(part, m.id)(design)[part].colour} />
   );
   const about = all.find((m) => m.id === resting) ?? used;
-  const pick = (id: string, m: Material) => {
+  const pick = (m: Material) => {
     sound('pick');
     edit(
-      remake(part, id),
+      remake(part, m.id),
       `${part}.material`,
       `Gave ${name} ${withArticle(inline(m.name))} ${part}`,
     );
     look(VIEW[part]);
   };
+  const { differences } = useOutcomes(open.materials, inUse, year, pick);
   return (
     <div className="materials">
       <div
@@ -93,7 +95,8 @@ export function Shelf({ part, design, edit, look, expert }: StationProps & { par
           fill
           disabled={(m) => rules.get(m.id)?.blocked}
           picture={sample}
-          onChange={pick}
+          differences={differences}
+          onChange={(_, m) => pick(m)}
         />
       </RestingContext>
       <NotYet items={all.filter((m) => m.year > year && m.id !== inUse)} />

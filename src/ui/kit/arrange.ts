@@ -18,16 +18,20 @@ export interface Section<T> {
   options: T[];
 }
 
-/** Cheapest and newest are offered whenever the options differ in them. */
+/**
+ * Cheapest and newest are offered whenever the options differ in them. `price` is what the
+ * cards show, where that is not the price in the catalogue.
+ */
 export function sortsFor<T extends Choice>(
   options: readonly T[],
   extra: Sort<T>[] = [],
+  price: (o: T) => number | undefined = (o) => o.cost,
 ): Sort<T>[] {
   const differ = (get: (o: T) => number | undefined) =>
     options.some((o) => get(o) !== get(options[0]!));
   const sorts: Sort<T>[] = [];
   if (differ((o) => o.cost))
-    sorts.push({ id: 'cost', label: 'Lowest cost', by: (o) => o.cost ?? 0 });
+    sorts.push({ id: 'cost', label: 'Lowest cost', by: (o) => price(o) ?? 0 });
   if (differ((o) => o.year))
     sorts.push({ id: 'year', label: 'Newest', by: (o) => o.year ?? 0, descending: true });
   return [...sorts, ...extra];

@@ -1,15 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { buyerBy, buyers } from '../../../design/buyers';
-import { starters } from '../../../design/presets';
+import { rivals, starters } from '../../../design/presets';
 import { template } from '../../../design/templates';
 import type { PhoneDesign } from '../../../design/types';
+import { YEARS } from '../../../design/years';
 import { backdate } from '../../design/backdate';
 import { figuresOf } from '../../design/figures';
 import { unitsFor } from '../../design/units';
-import { budgetsOf } from './budgets';
+import { sidesOf } from '../../../design/engineering/rounding';
+import { budgetsOf, finest } from './budgets';
 import { featureWork } from './featureWork';
 import { newParts } from './newParts';
-import { bestFor, crowd, fitFor, weighsMost, WISHES_MET } from './people';
+import { bestFor, betterFor, crowd, fitFor, weighsMost, WISHES_MET } from './people';
 import { adviceOn, pricingOf } from './price';
 import { storyOf } from './stories';
 import { arrivedBetween, swapsOf } from './swaps';
@@ -45,6 +47,12 @@ describe('budgets', () => {
         const by = /(\d+\.\d)\u00a0(?:cm³|W|hours)/.exec(says);
         if (by) expect(Math.abs(have - need), says).toBeCloseTo(Number(by[1]), 5);
       }
+  });
+  it('are as fine as the units of the player', () => {
+    expect(finest(units).thick).toBe(0.1);
+    const u = unitsFor('imperial');
+    const [need, have] = sidesOf(8.5, 8.4, finest(u).thick);
+    expect([need, have].map(u.thick)).toEqual(['0.34\u00a0in', '0.33\u00a0in']);
   });
   it('leaves the thickness that the drawing board leaves', () => {
     for (const d of starters)
@@ -88,6 +96,11 @@ describe('people', () => {
     expect(crowd(4_815_000)).toBe('4.8 million');
     expect(crowd(400_000)).toBe('400,000');
     expect(weighsMost(buyerBy('everyday'))).toBe('Camera, battery and screen');
+  });
+  it('sends a phone to another group only when they like it clearly better', () => {
+    for (const d of [...starters, ...rivals.map((r) => r.design)])
+      expect(betterFor(d), d.name).toBeUndefined();
+    expect(betterFor({ ...by('Darkroom'), aim: 'students' })).toBe('creators');
   });
   it('fits a phone to a group, score by score', () => {
     const { value, lines } = fitFor(nightjar, 'power');
@@ -164,6 +177,14 @@ describe('swaps', () => {
 });
 
 describe('stories', () => {
+  it('say the same of the heat as of the speed that is left', () => {
+    for (const d of [...starters, ...YEARS.map((year) => template(year, 'middle'))]) {
+      const [heat, speed] = [storyOf('heat', d, units), storyOf('speed', d, units)];
+      const calm = speed.figure === '100%';
+      expect(heat.says, d.name).toMatch(calm ? /never has to slow down/ : `to ${speed.figure} of`);
+      expect(heat.says).not.toContain('0.0');
+    }
+  });
   it('adds up to the figure it explains', () => {
     for (const d of starters) {
       const total = (id: 'cost' | 'weight' | 'space') =>

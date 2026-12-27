@@ -1,4 +1,4 @@
-import type { unitsFor } from '../../design/units';
+import { total } from './maths';
 
 /**
  * Rounded figures that still add up. Whoever does the sum on the page gets what the page
@@ -13,7 +13,6 @@ export const inSteps = (n: number, step: number) => clean(Math.round(n / step) *
 export function addUp(parts: number[], step: number): number[] {
   const exact = parts.map((n) => clean(n / step));
   const down = exact.map(Math.floor);
-  const total = (list: number[]) => list.reduce((a, b) => a + b, 0);
   const lost = Math.round(total(exact)) - total(down);
   const nearest = exact
     .map((n, i) => ({ i, left: n - down[i]! }))
@@ -28,7 +27,3 @@ export function sidesOf(need: number, have: number, step: number): [need: number
   const [a, b] = [inSteps(need, step), inSteps(have, step)];
   return need > have + step / 100 && a <= b ? [clean(b + step), b] : [a, b];
 }
-
-/** The least that is written of a weight and a thickness, in grams and millimetres. */
-export const finest = (u: ReturnType<typeof unitsFor>) =>
-  u.weight(0).endsWith('oz') ? { weight: 2.835, thick: 0.254 } : { weight: 1, thick: 0.1 };

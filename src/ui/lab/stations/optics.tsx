@@ -10,6 +10,7 @@ import { TestPage } from './opticsTest';
 /** The plum room, with the back of the phone close under the lamp. */
 export const optics: Station = {
   id: 'optics',
+  simple: 'camera',
   pages: [
     { id: 'lenses', label: 'Lenses', focus: 'camera', Page: LensesPage },
     { id: 'layout', label: 'Layout', focus: 'camera', Page: LayoutPage },
