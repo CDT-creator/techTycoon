@@ -68,8 +68,9 @@ export const useAppSize = (): Size => useAppRoom();
 
 /** Where a finger is, in the game's own directions and pixels. */
 export const point = (e: { clientX: number; clientY: number }) => {
-  const { turned, scale } = room;
-  const [x, y] = turned ? [e.clientY, innerWidth - e.clientX] : [e.clientX, e.clientY];
+  const { height, turned, scale } = room;
+  // Turned, the height of the game lies along the width of the window.
+  const [x, y] = turned ? [e.clientY, height * scale - e.clientX] : [e.clientX, e.clientY];
   return { x: x / scale, y: y / scale };
 };
 
@@ -78,7 +79,7 @@ export function boxOf(el: Element) {
   const r = el.getBoundingClientRect();
   const { turned, scale } = room;
   const [left, top, width, height] = turned
-    ? [r.top, innerWidth - r.right, r.height, r.width]
+    ? [r.top, room.height * scale - r.right, r.height, r.width]
     : [r.left, r.top, r.width, r.height];
   return {
     left: left / scale,

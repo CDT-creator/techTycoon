@@ -1,4 +1,5 @@
 import { catalog, pick } from '../../design/catalog';
+import { gigabytes } from '../../design/engineering';
 import type { Company, PhoneDesign } from '../../design/types';
 import { random } from '../grain';
 import { type Area, logo } from './artwork';
@@ -28,7 +29,7 @@ export function labelText(d: PhoneDesign, company: Company): LabelText {
     company,
     sideText: d.box.sideText.trim(),
     lines: [
-      `${capacity(inside.storage)} storage, ${capacity(inside.ram)} memory`,
+      `${gigabytes(inside.storage)} storage, ${gigabytes(inside.ram)} memory`,
       `${(across / 25.4).toFixed(1)}-inch screen, ${display.refresh} Hz`,
       `${inside.battery.toLocaleString('en-GB')} mAh battery`,
       `${body.height} x ${body.width} x ${body.thickness} mm`,
@@ -36,11 +37,6 @@ export function labelText(d: PhoneDesign, company: Company): LabelText {
     inTheBox: ['phone', ...items].join(', '),
     code: Array.from({ length: 12 }, () => Math.floor(digits() * 10)).join(''),
   };
-}
-
-function capacity(gigabytes: number): string {
-  if (gigabytes < 1) return `${Math.round(gigabytes * 1024)} MB`;
-  return gigabytes >= 1024 ? `${gigabytes / 1024} TB` : `${gigabytes} GB`;
 }
 
 /** The big name along one side. */

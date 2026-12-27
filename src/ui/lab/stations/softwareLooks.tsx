@@ -1,140 +1,92 @@
-import { useMemo } from 'react';
+import { useState } from 'react';
+import { sound } from '../../../audio';
+import { screenBox } from '../../../design/layout';
+import { type Look, lookIn, looks } from '../../../design/selwick';
 import type { PhoneDesign } from '../../../design/types';
-import { paintWallpaper } from '../../../three/phone/screen';
-import { looks, lookOf } from './softwareVersions';
+import type { Show } from '../../../three/phone/screen';
+import { paintFace } from '../../../three/phone/screenFace';
+import { ordinary, paintLockScreen } from '../../design/pictures/lockScreen';
+import { Painted } from '../../design/pictures/painted';
+import { useShow } from './displayShow';
 
-const WIDE = 60;
-/** How tall screens were for their width when each look began. */
-const TALL = [90, 107, 118, 124];
+/** As wide as a miniature gets while there are few of them. */
+const WIDE = 64;
 
-/** The four looks the system has had, on small screens with this phone's own wallpaper. */
+/**
+ * Every look the system has had so far, painted by the same hand as the phone. A tap puts
+ * one on the phone on the bench, for as long as the page is open.
+ */
 export function Looks({ design }: { design: PhoneDesign }) {
-  const { wallpaper, wallpaperColour } = design.display;
-  const paper = useMemo(() => {
-    const c = document.createElement('canvas');
-    [c.width, c.height] = [120, 250];
-    paintWallpaper(c.getContext('2d')!, 120, 250, wallpaper, wallpaperColour);
-    return c.toDataURL('image/jpeg', 0.85);
-  }, [wallpaper, wallpaperColour]);
-  const now = lookOf(design.year);
+  const now = lookIn(design.year);
+  const [tried, setTried] = useState<Look | null>(null);
+  // The phone may be moved to another year meanwhile.
+  const look = tried && tried.from < now.from ? tried : now;
+  const show: Show = {
+    name: `look ${look.id}`,
+    paint: (c, w, h, { inside, ...phone }) => {
+      // None of the older looks knew a finger could be read through the screen.
+      const then = { ...phone, year: look.from, inside: { ...inside, unlock: 'pin' as const } };
+      c.drawImage(paintFace(then, w, h).canvas, 0, 0);
+    },
+  };
+  useShow(look === now ? null : show);
+  const next = looks.find(({ from }) => from > design.year);
   return (
-    <ol className="looks" aria-label="How the lock screen has looked">
-      {looks.map((look, i) => (
-        <li key={look.name} data-now={i === now || undefined} data-later={i > now || undefined}>
-          <svg viewBox="0 0 64 128" aria-hidden>
-            <rect
-              x="0.5"
-              y={127 - TALL[i]! - 3.5}
-              width="63"
-              height={TALL[i]! + 3}
-              rx={4 + i * 2}
-              fill="#0b0c14"
-              stroke="#fff"
-              strokeOpacity="0.3"
-            />
-            {i <= now && (
-              <svg
-                x="2"
-                y={125 - TALL[i]!}
-                width={WIDE}
-                height={TALL[i]}
-                viewBox={`0 0 ${WIDE} ${TALL[i]}`}
-              >
-                <image
-                  href={paper}
-                  width={WIDE}
-                  height={TALL[i]}
-                  preserveAspectRatio="xMidYMid slice"
-                />
-                <Face look={i} tall={TALL[i]!} />
-              </svg>
-            )}
-          </svg>
-          <b>{i > now ? 'Not yet' : look.name}</b>
-          <span className="figure">{look.from}</span>
-        </li>
-      ))}
-    </ol>
+    <>
+      <div className="looks" role="radiogroup" aria-label="How the lock screen has looked">
+        {looks
+          .filter(({ from }) => from <= design.year)
+          .map((l) => (
+            <button
+              key={l.id}
+              type="button"
+              role="radio"
+              aria-checked={l === look}
+              onClick={() => {
+                if (l === look) return;
+                sound('tick');
+                setTried(l);
+              }}
+            >
+              <Miniature year={l === now ? design.year : l.from} design={design} />
+              <b>{l.name}</b>
+              <span className="figure">{l.from}</span>
+            </button>
+          ))}
+        {next && (
+          <p className="looks-next">
+            <b>Not yet</b>
+            <span className="figure">{next.from}</span>
+          </p>
+        )}
+      </div>
+      <p className="software-say">{look.about}</p>
+      {look !== now && (
+        <p className="software-note">
+          Only to look at. A phone of {design.year} is sold with {now.name}.
+        </p>
+      )}
+    </>
   );
 }
 
-/** The clock and the way in, drawn the way each look draws them. */
-function Face({ look, tall }: { look: number; tall: number }) {
-  const clock = { x: WIDE / 2, textAnchor: 'middle', fill: '#fff' } as const;
-  switch (look) {
-    case 0:
-      return (
-        <>
-          <rect width={WIDE} height="25" fill="#101218" opacity="0.62" />
-          <rect width={WIDE} height="12.5" fill="#fff" opacity="0.16" />
-          <text {...clock} y="16" fontSize="14" fontWeight="500">
-            10:24
-          </text>
-          <rect y={tall - 19} width={WIDE} height="19" fill="#101218" opacity="0.62" />
-          <rect
-            x="5"
-            y={tall - 15}
-            width={WIDE - 10}
-            height="11"
-            rx="3"
-            fill="#000"
-            opacity="0.5"
-          />
-          <rect x="6" y={tall - 14} width="16" height="9" rx="2.500" fill="#e8eaee" />
-          <path
-            d={`M10 ${tall - 9.5}h7m-2.500-2.500 2.500 2.500-2.500 2.500`}
-            fill="none"
-            stroke="#555c6b"
-            strokeWidth="1.300"
-          />
-        </>
-      );
-    case 1:
-      return (
-        <>
-          <text {...clock} y="31" fontSize="21" fontWeight="400" letterSpacing="-0.8">
-            10:24
-          </text>
-          <path
-            d={`M26 ${tall - 7}l4-2 4 2`}
-            fill="none"
-            stroke="#fff"
-            strokeWidth="1"
-            strokeLinecap="round"
-          />
-        </>
-      );
-    case 2:
-      return (
-        <>
-          <text {...clock} y="30" fontSize="18" fontWeight="550" letterSpacing="-0.5">
-            10:24
-          </text>
-          <rect x="4" y="42" width={WIDE - 8} height="19" rx="3.500" fill="#fff" opacity="0.88" />
-          <rect x="7.500" y="45.500" width="5" height="5" rx="1.300" fill="#5b6cc7" />
-          <path
-            d="M15 48H30M8 56.500H46"
-            stroke="#1d1e21"
-            strokeWidth="1.700"
-            strokeLinecap="round"
-            opacity="0.7"
-          />
-          <rect x="20" y={tall - 4} width="20" height="1.200" rx="0.600" fill="#fff" />
-        </>
-      );
-    default:
-      return (
-        <>
-          <text {...clock} y="33" fontSize="22" fontWeight="700" letterSpacing="-0.9">
-            10:24
-          </text>
-          <circle cx="12" cy="45" r="5" fill="#fff" opacity="0.28" />
-          <circle cx="24" cy="45" r="5" fill="#fff" opacity="0.28" />
-          <rect x="32" y="40" width="22" height="10" rx="3" fill="#fff" opacity="0.28" />
-          <circle cx="11" cy={tall - 12} r="4.500" fill="#12131a" opacity="0.5" />
-          <circle cx={WIDE - 11} cy={tall - 12} r="4.500" fill="#12131a" opacity="0.5" />
-          <rect x="20" y={tall - 4} width="20" height="1.200" rx="0.600" fill="#fff" />
-        </>
-      );
-  }
+/** The look of a year on an ordinary phone of that year. */
+function Miniature({ year, design }: { year: number; design: PhoneDesign }) {
+  const { wallpaper, wallpaperColour } = design.display;
+  const phone = ordinary(year, wallpaper, wallpaperColour);
+  const { width, height, radius } = screenBox(phone);
+  const round = radius + 3;
+  return (
+    <span
+      className="looks-phone"
+      style={{ borderRadius: `${(round / width) * 100}% / ${(round / height) * 100}%` }}
+    >
+      <Painted
+        name={`look ${year} ${wallpaper} ${wallpaperColour}`}
+        width={WIDE}
+        height={Math.round((WIDE * height) / width)}
+        paint={(c, w, h) => paintLockScreen(c, phone, w, h)}
+      />
+    </span>
+  );
 }

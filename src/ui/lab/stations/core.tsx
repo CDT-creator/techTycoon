@@ -10,9 +10,9 @@ import { RadioPage } from './coreRadio';
 export const core: Station = {
   id: 'core',
   pages: [
-    { id: 'chip', label: 'Chip', focus: 'inside', Page: ChipPage },
-    { id: 'memory', label: 'Memory', focus: 'inside', Page: MemoryPage },
-    { id: 'cooling', label: 'Cooling', focus: 'inside', Page: CoolingPage },
-    { id: 'radio', label: 'Radio', focus: 'inside', Page: RadioPage },
+    { id: 'chip', label: 'Chip', focus: 'chip', Page: ChipPage },
+    { id: 'memory', label: 'Memory', focus: 'memory', Page: MemoryPage },
+    { id: 'cooling', label: 'Cooling', focus: 'cooling', Page: CoolingPage },
+    { id: 'radio', label: 'Radio', focus: 'radio', Page: RadioPage },
   ],
 };

@@ -9,7 +9,7 @@ const NEWS: [title: string, about: string][] = [
   ['Copies ten things', 'Not just the last one. It also keeps the sentence you thought better of.'],
   [
     'A drawer of tools',
-    'Torch, timer and shopping list on the lock screen. The torch shops close.',
+    'Torch, timer and shopping list, one pull from the lower edge. The torch shops close.',
   ],
   ['A guest mode', 'Hand it to a child, and they get a clock, a game and none of your letters.'],
   ['A dark side', 'Black behind everything. Easy on eyes, and on an OLED battery.'],
@@ -43,15 +43,6 @@ export function versionIn(year: number): Version {
 }
 /** Whether the list of news reaches a year. */
 export const isWritten = (year: number) => versionOf(year) <= NEWS.length;
-
-/** The four looks the system has had, and the year each one began. */
-export const looks = [
-  { from: 2007, name: 'Glass', about: 'Shine on everything, and a slider to open it.' },
-  { from: 2013, name: 'Flat', about: 'Thin figures and a great deal of space.' },
-  { from: 2017, name: 'Cards', about: 'Messages arrive on cards, over a firm clock.' },
-  { from: 2020, name: 'Bold', about: 'A heavy clock, small tools and two shortcuts.' },
-] as const;
-export const lookOf = (year: number) => looks.findLastIndex((l) => l.from <= year);
 
 /** App makers support the current version and the two before it. */
 export const APPS_REACH_BACK = 2;

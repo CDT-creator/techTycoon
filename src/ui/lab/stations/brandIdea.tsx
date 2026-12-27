@@ -1,7 +1,7 @@
 import { Dices } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { sound } from '../../../audio';
-import { Button } from '../../kit';
+import { IconButton } from '../../kit';
 
 interface IdeaProps {
   /** Said of the dice: "Another name". */
@@ -16,10 +16,11 @@ export function Idea({ label, onIdea, children }: IdeaProps) {
   return (
     <div className="idea">
       {children}
-      <Button
+      <IconButton
+        label={label}
         icon={Dices}
-        aria-label={label}
-        title={label}
+        word="Idea"
+        kind="solid"
         onClick={() => {
           sound('tick');
           onIdea();

@@ -67,7 +67,7 @@ const shorewell = line('Shorewell', [
   ['minnow6', 'Minnow 6', 'budget', 2019, 17, 12, 8, 2.0, 4.9, 8.5, 5.0, 2.5, 4, 'A big step up from the Minnow 5. Still made to be cheap, and you can tell.'],
   ['minnow7', 'Minnow 7', 'budget', 2021, 19, 12, 8, 2.3, 9.0, 12, 8.0, 2.9, 6, 'Scrolls smoothly and is easy on the battery. Large photos take a moment.'],
   ['minnow8', 'Minnow 8', 'budget', 2023, 22, 6, 8, 2.2, 17, 17, 13, 3.3, 8, 'Does what most people ask of a phone. Demanding games are out of reach.'],
-  ['minnow9', 'Minnow 9', 'budget', 2025, 25, 6, 8, 2.5, 23, 25, 19, 3.5, 12, 'A fifth of the price of a flagship chip, and a quarter of the speed.'],
+  ['minnow9', 'Minnow 9', 'budget', 2025, 25, 6, 8, 2.5, 23, 25, 19, 3.5, 12, 'A fifth of the price of the best chips of its day, and under a third of the speed.'],
 ]);
 
 /** Low power first, speed second. */
@@ -81,7 +81,7 @@ const eastmere = line('Eastmere', [
   ['lark6', 'Lark 6', 'mid', 2020, 36, 7, 8, 2.4, 12.5, 16, 12, 3.0, 8, 'Smooth without a cooling system. Large apps keep you waiting.'],
   ['lark7', 'Lark 7', 'mid', 2022, 40, 6, 8, 2.5, 19, 24, 18, 3.2, 12, 'Holds full speed for hours, because full speed is modest.'],
   ['lark8', 'Lark 8', 'mid', 2024, 46, 4, 8, 2.7, 32, 34, 30, 3.8, 16, 'Cool to the touch whatever you do. Others draw faster graphics for the money.'],
-  ['lark9', 'Lark 9', 'mid', 2026, 56, 3, 8, 3.2, 52, 52, 44, 4.3, 16, 'Half the speed of a flagship chip, for less than half the power.'],
+  ['lark9', 'Lark 9', 'mid', 2026, 56, 3, 8, 3.2, 52, 52, 44, 4.3, 16, 'Half the speed of the best chips of its day, for less than half the power.'],
 ]);
 
 /** Balanced, sensibly priced, no surprises. */
@@ -91,10 +91,10 @@ const quillon = line('Quillon', [
   ['tern30', 'Tern 30', 'mid', 2010, 31, 45, 1, 0.8, 0.9, 0.55, 0.8, 0.9, 0.5, 'Handles email, maps and music. Struggles with busy web pages.'],
   ['tern40', 'Tern 40', 'mid', 2012, 32, 28, 2, 1.2, 2.0, 1.9, 1.9, 1.4, 1, 'Two cores keep the screen moving while apps load. Average graphics.'],
   ['tern50', 'Tern 50', 'mid', 2015, 34, 28, 8, 1.5, 4.0, 6.8, 4.5, 2.8, 4, 'Eight small cores share the work well. No single one is quick.'],
-  ['tern60', 'Tern 60', 'mid', 2017, 36, 14, 8, 2.2, 9.0, 12, 9.0, 3.1, 6, 'Feels close to a flagship until you open a large game.'],
+  ['tern60', 'Tern 60', 'mid', 2017, 36, 14, 8, 2.2, 9.0, 12, 9.0, 3.1, 6, 'Quick enough for nearly everything, until you open a large game.'],
   ['tern70', 'Tern 70', 'mid', 2019, 38, 8, 8, 2.3, 14.5, 17, 14, 3.6, 8, 'Quick and cheap to cool. Photo processing is a step behind.'],
   ['tern80', 'Tern 80', 'mid', 2021, 42, 6, 8, 2.4, 20.5, 26, 22, 4.3, 12, 'Plenty for a good mid-price phone. Shows its age sooner than a top chip.'],
-  ['tern90', 'Tern 90', 'mid', 2023, 48, 4, 8, 2.9, 38, 38, 38, 5.8, 16, 'Close to an older flagship at half the price. Warm in long games.'],
+  ['tern90', 'Tern 90', 'mid', 2023, 48, 4, 8, 2.9, 38, 38, 38, 5.8, 16, 'As quick as the best of two years before it, at half the price. Warm in long games.'],
   ['tern100', 'Tern 100', 'mid', 2025, 55, 4, 8, 3.3, 50, 56, 55, 6.6, 16, 'Never the fastest, never far behind. Cooling and price stay reasonable.'],
 ]);
 
@@ -149,7 +149,7 @@ const lucernaMid = line('Lucerna', [
   ['glint2', 'Glint 2', 'mid', 2016, 38, 14, 6, 1.9, 6.6, 9.2, 10.5, 3.6, 4, 'Twice the graphics of a Tern. Shorter battery life.'],
   ['glint3', 'Glint 3', 'mid', 2019, 43, 8, 8, 2.4, 14, 17.5, 21, 4.6, 8, 'A gaming phone on a budget. Needs better cooling than a Tern.'],
   ['glint4', 'Glint 4', 'mid', 2021, 48, 6, 8, 2.5, 20, 27, 31, 5.3, 12, 'High frame rates at medium settings. Apps open no faster than on a Tern.'],
-  ['glint5', 'Glint 5', 'mid', 2023, 56, 4, 8, 3.0, 37, 40, 52, 7.0, 16, 'Flagship graphics, a year or two late and at half the money. Runs warm.'],
+  ['glint5', 'Glint 5', 'mid', 2023, 56, 4, 8, 3.0, 37, 40, 52, 7.0, 16, 'The best graphics of the year before it, for half the money. Runs warm.'],
   ['glint6', 'Glint 6', 'mid', 2025, 64, 4, 8, 3.4, 51, 58, 71, 8.2, 16, 'Handles any game well. The dearest and hungriest of the mid-price chips.'],
 ]);
 

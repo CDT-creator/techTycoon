@@ -35,9 +35,14 @@ export const storage: Amount[] = [
 /** Times a second the picture can change, in hertz. */
 export const refresh: Amount[] = [
   { value: 60, year: 2007, cost: 0, blurb: 'Smooth enough to read by, and easy on the battery.' },
-  { value: 75, year: 2018, cost: 0.6, blurb: 'A slight improvement that costs almost nothing.' },
+  { value: 75, year: 2018, cost: 0.6, blurb: 'A slight improvement, at a slight price.' },
   { value: 90, year: 2019, cost: 1.2, blurb: 'Clearly smoother scrolling for a little power.' },
-  { value: 120, year: 2017, cost: 3, blurb: 'Very smooth. Uses up to a fifth more battery.' },
+  {
+    value: 120,
+    year: 2017,
+    cost: 3,
+    blurb: 'Very smooth, and the battery pays for it.',
+  },
   { value: 144, year: 2019, cost: 4, blurb: 'For fast games. Hard to tell from 120 elsewhere.' },
   { value: 165, year: 2021, cost: 5.5, blurb: 'As much as an eye can follow, and hungry with it.' },
 ];

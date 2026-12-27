@@ -76,11 +76,11 @@ function Bump({ design, edit }: StationProps) {
       />
       <p className="display-note">
         {tips
-          ? 'It rocks on a table each time you tap the screen. Below 1.5 mm nobody would notice, and a centred camera or a bar never does it.'
+          ? `It rocks on a table each time you tap the screen. Below ${thick(1.5)} nobody would notice, and a centred camera or a bar never does it.`
           : level && camera.bump > 0
             ? 'The camera is centred or runs right across, so the phone lies still however tall the bump is.'
             : camera.bump >= 1
-              ? 'It leans a little on a table, but lies still. From 1.5 mm it starts to rock.'
+              ? `It leans a little on a table, but lies still. From ${thick(1.5)} it starts to rock.`
               : 'It lies flat on a table.'}
       </p>
     </>

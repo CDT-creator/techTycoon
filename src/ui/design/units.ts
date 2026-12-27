@@ -5,12 +5,16 @@ import { measure } from '../kit';
 const GRAMS = 28.35;
 const MILLIMETRES = 25.4;
 
+/** The last digit is a tenth or a hundredth, and one more where that would read as nothing. */
+const fine = (n: number, step: number, unit: string) =>
+  measure(n, n !== 0 && Math.abs(n) < step / 2 ? step / 10 : step, unit);
+
 /** Writes lengths and weights the way the player reads them. The design itself stays metric. */
 export function unitsFor(units: Settings['units']) {
   if (units === 'imperial') {
-    const inches = (mm: number) => measure(mm / MILLIMETRES, 0.01, 'in');
+    const inches = (mm: number) => fine(mm / MILLIMETRES, 0.01, 'in');
     return {
-      weight: (grams: number) => measure(grams / GRAMS, 0.1, 'oz'),
+      weight: (grams: number) => fine(grams / GRAMS, 0.1, 'oz'),
       thick: inches,
       length: inches,
     };

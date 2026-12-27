@@ -1,4 +1,5 @@
 import { typical } from '../../design/engineering';
+import { HEAVY } from '../../design/engineering/problems/remedies';
 import type { PhoneDesign } from '../../design/types';
 import { figuresOf } from '../design/figures';
 import type { unitsFor } from '../design/units';
@@ -48,10 +49,10 @@ export function readingsOf(d: PhoneDesign, u: ReturnType<typeof unitsFor>): Read
       text: f.battery.hours.toFixed(1),
       unit: 'hours',
       better: 1,
-      over: f.battery.hours < typical(d.year).hours * 0.72,
+      over: f.battery.days < 1,
       step: 0.05,
       change: by(0.1, 'h'),
-      said: than(['more of use', 'less of use'], (n) => measure(n, 0.1, 'hours')),
+      said: (n) => `${measure(Math.abs(n), 0.1)} ${n > 0 ? 'more' : 'fewer'} hours of use`,
     },
     {
       id: 'weight',
@@ -60,7 +61,7 @@ export function readingsOf(d: PhoneDesign, u: ReturnType<typeof unitsFor>): Read
       value: f.weight,
       text: u.weight(f.weight),
       better: -1,
-      over: f.weight > 260,
+      over: f.weight > typical(d.year).weight * HEAVY,
       step: 0.5,
       change: (n) => sign(n, u.weight(Math.abs(n))),
       said: than(['heavier', 'lighter'], u.weight),
@@ -88,7 +89,9 @@ export function readingsOf(d: PhoneDesign, u: ReturnType<typeof unitsFor>): Read
       over: f.heat.skin > 45,
       step: 0.5,
       change: by(1, '°C'),
-      said: than(['warmer', 'cooler'], (n) => measure(n, 1, 'degrees')),
+      said: than(['warmer', 'cooler'], (n) =>
+        measure(n, 1, Math.round(n) === 1 ? 'degree' : 'degrees'),
+      ),
     },
     {
       id: 'speed',
@@ -146,7 +149,7 @@ export function sayChange(before: Reading[], after: Reading[]): string {
 }
 const LIMITS: Record<ReadoutId, string> = {
   hours: 'It does not last long enough now.',
-  weight: 'It is too heavy now.',
+  weight: 'It is heavy for its year now.',
   thickness: 'The body is too thin for it now.',
   heat: 'It gets too hot now.',
   speed: 'It slows down too much now.',

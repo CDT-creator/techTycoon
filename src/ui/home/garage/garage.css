@@ -2,7 +2,6 @@
 .screen > .garage {
   --paper: color-mix(in oklab, var(--glow) 42%, var(--ink));
   --shade: color-mix(in srgb, var(--room), transparent 22%);
-  --go: var(--accent);
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -48,13 +47,6 @@
   height: 42px;
   background: radial-gradient(closest-side, rgb(255 232 208 / 0.3), transparent);
   mix-blend-mode: plus-lighter;
-}
-
-/* A company in black still needs a button that can be found in the dark. */
-@supports (color: oklch(from red max(l, 0.5) c h)) {
-  .screen > :is(.garage, .start) {
-    --go: oklch(from var(--accent) max(l, 0.42) c h);
-  }
 }
 
 /* A word of welcome on the dark wall */
@@ -145,7 +137,7 @@
   display: grid;
   grid-template-rows: var(--board) auto;
   justify-items: center;
-  width: max(62px, calc(var(--stand) * 0.9));
+  width: max(74px, calc(var(--stand) * 0.9));
 }
 .garage-standing {
   position: relative;
@@ -255,7 +247,7 @@
   background: var(--room);
 }
 .garage-tag b {
-  max-width: 20ch;
+  max-width: 25ch;
   overflow: hidden;
   font-size: clamp(15px, calc(3.2 * var(--vh)), 22px);
   font-weight: 700;
@@ -287,8 +279,13 @@
   background: var(--paper);
 }
 .garage-tag[data-small] b {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   font-size: clamp(12px, calc(2.5 * var(--vh)), 17px);
   font-stretch: 75%;
+  overflow-wrap: break-word;
+  white-space: normal;
 }
 .garage-label {
   position: absolute;
@@ -334,6 +331,11 @@
   right: calc(var(--safe-right) + 12px);
 }
 
+/* Messages stand on the front of the bench, over the keys and beside the main button. */
+.app:has(.garage) > .k-toasts {
+  bottom: calc(var(--safe-bottom) + 64px);
+}
+
 /* On to the lab */
 .garage-go {
   position: absolute;
@@ -364,9 +366,9 @@
   width: 100%;
   min-height: 56px;
   padding: 0 16px;
-  background: var(--go);
+  background: var(--accent-fill);
   box-shadow: var(--shadow-key), var(--shadow);
-  color: var(--on-accent);
+  color: var(--on-accent-fill);
   font-size: 13px;
   font-weight: 550;
   line-height: 1.2;
@@ -383,18 +385,6 @@
 }
 .garage-go svg {
   flex: none;
-}
-
-/* Music, down on the left where the boxes are */
-.garage .home-playing {
-  position: absolute;
-  bottom: calc(var(--safe-bottom) + 12px);
-  left: calc(var(--safe-left) + 12px);
-  gap: 2px;
-  width: min(calc(25 * var(--vw)), 260px);
-  margin: 0;
-  padding: 0;
-  border: 0;
 }
 
 /* Before there is a phone: its outline in chalk */

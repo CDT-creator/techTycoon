@@ -1,8 +1,9 @@
 import { catalog } from '../../catalog';
 import { leastFor } from '../../selwick';
+import type { Finish } from '../../types';
 import { choice, find, THIRSTY } from '../parts';
 import { dropsOf } from '../scores/hand';
-import { gigabytes, inline, watts } from '../words';
+import { gigabytes, inline, listed, watts } from '../words';
 import { fix, inBox, pack, set } from './change';
 import { currentModem, LAST_CALL, logoCrowded, useless } from './remedies';
 import { BULKY, type Check, highest, lowestFrom, problem } from './rules';
@@ -122,13 +123,14 @@ export const detailAdvice: Check[] = [
     const part = wrong[0];
     if (!part) return false;
     const { name, finishes } = f[part];
+    const called = (id: Finish) => choice('finish', id).name.toLowerCase();
     return problem(
       'warn',
       part,
       'This finish does not suit the material',
-      `${name} cannot be made ${choice('finish', f.d[part].finish).name.toLowerCase()}.`,
+      `${name} does not take a ${called(f.d[part].finish)} finish.`,
       fix(
-        `Use ${choice('finish', finishes[0]!).name.toLowerCase()}`,
+        `Use a ${called(finishes[0]!)} finish`,
         ...wrong.map((p) => set(p, { finish: f[p].finishes[0]! })),
       ),
     );
@@ -177,8 +179,11 @@ export const detailAdvice: Check[] = [
       'warn',
       'box',
       'Something in the box does not fit this phone',
-      `This phone cannot use the ${names.join(' or the ')}.`,
-      fix(wrong.length > 1 ? 'Take them out' : 'Take it out', pack([], wrong)),
+      `This phone cannot use the ${listed(names, 'or')}.`,
+      fix(
+        wrong.length > 1 || names[0]!.endsWith('s') ? 'Take them out' : 'Take it out',
+        pack([], wrong),
+      ),
     );
   },
   (f) =>

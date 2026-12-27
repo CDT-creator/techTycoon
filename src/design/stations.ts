@@ -41,17 +41,20 @@ export const stations: StationInfo[] = [
 ];
 export const stationBy = (id: StationId) => stations.find((s) => s.id === id)!;
 
+/** What the features wall decides about the insides, in the words of parts and problems. */
+const FEATURES =
+  /water|unlock|finger|face|code|reader|speaker|stereo|buzz|taps|pay in|stylus|splash/i;
+
 /**
  * Where a problem is solved. A few depend on what the problem is about, so the
  * title is asked too. The box has a screen of its own.
  */
 export function stationOf(group: ProblemGroup, title = ''): StationId | null {
   if (group === 'inside') {
-    if (/batter|charg|power bank/i.test(title)) return 'power';
-    if (/water|unlock|finger|face|speaker|buzz|pay|stylus|splash/i.test(title)) return 'features';
-    return 'core';
+    if (/batter|charg|power bank|runs flat/i.test(title)) return 'power';
+    return FEATURES.test(title) ? 'features' : 'core';
   }
-  if (group === 'details') return /charg|port|plug/i.test(title) ? 'power' : 'features';
+  if (group === 'details') return /charg|port|plug|pins/i.test(title) ? 'power' : 'features';
   const at: Record<Exclude<ProblemGroup, 'inside' | 'details'>, StationId | null> = {
     body: 'drawing',
     frame: 'materials',

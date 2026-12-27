@@ -7,8 +7,8 @@ money. Every brand, phone and person in it is invented.
 It is made for a phone held sideways, and also runs in a browser on a computer. There are no adverts
 and nothing to buy inside. "Tech Tycoon" is a working title.
 
-The whole plan is in [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md). How the code is put together is in
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+The whole plan is in [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md), with a list at its end of what has changed
+since it was approved. How the code is put together is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Where it stands
 

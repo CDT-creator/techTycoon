@@ -34,7 +34,7 @@ export const coolings: Cooling[] = [
   {
     id: 'graphite',
     name: 'Graphite sheet',
-    blurb: 'Spreads heat across the whole back and weighs nothing. Limited in long games.',
+    blurb: 'Spreads heat across the whole back and weighs next to nothing. Limited in long games.',
     year: 2011,
     cost: 0.9,
     watts: 4.2,
@@ -54,7 +54,7 @@ export const coolings: Cooling[] = [
   {
     id: 'graphiteStack',
     name: 'Layered graphite',
-    blurb: 'Several sheets and thermal gel. Light and even, but not enough for a hot flagship.',
+    blurb: 'Several sheets and thermal gel. Light and even, but not enough for the hottest chips.',
     year: 2016,
     cost: 1.8,
     watts: 5,

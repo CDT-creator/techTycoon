@@ -9,6 +9,7 @@
 .screen > .lab {
   /* A bench has one light. The company keeps its mark on the rail and its main button. */
   --accent-line: var(--glow);
+  --on-accent-line: var(--knob);
   position: absolute;
   inset: 0;
   overflow: clip;
@@ -148,12 +149,15 @@
   left: calc(var(--rail) + var(--safe-left));
   display: flex;
   align-items: center;
+  gap: 5px;
   width: calc(var(--column) + 32px);
   height: 46px;
   text-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
 }
 .lab-bar .k-icon {
   width: 36px;
+  min-width: 0;
+  padding: 0;
 }
 .lab-bar h1 {
   overflow: hidden;
@@ -162,6 +166,19 @@
   line-height: 1.15;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* A long name takes narrower letters, and then a second line before it is cut. */
+.lab-bar h1[data-long] {
+  font-stretch: 80%;
+}
+.lab-bar h1[data-long='very'] {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: var(--text-m);
+  font-stretch: 75%;
+  line-height: 1;
+  white-space: normal;
 }
 .lab .lab-bar div button {
   position: relative;
@@ -339,9 +356,11 @@
   gap: 0 9px;
   padding: calc(5px + var(--safe-top)) 14px 3px 16px;
 }
-/* On a bench there is a second row: what the buyers want from it. */
+/* On a bench there is a second row: what the buyers want from it. However wide the
+   panel, it never shares the first one, where the name needs the room. */
 .lab-side-top:has(.lab-aim) {
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
 }
 .lab-side-top h2 {
   flex: 1;
@@ -374,10 +393,10 @@
 .lab .lab-aim {
   position: relative;
   display: flex;
-  flex: 0 1 auto;
+  grid-column: 1 / -1;
+  justify-self: start;
   align-items: center;
   max-width: 100%;
-  margin-right: auto;
   padding: 0;
   color: var(--muted);
   font-size: var(--text-s);
@@ -500,87 +519,6 @@
   font-weight: 500;
 }
 
-/* Ready-made answers */
-.lab-presets {
-  display: grid;
-  gap: 8px;
-}
-.lab .lab-preset {
-  position: relative;
-  display: flex;
-  gap: 12px;
-  min-height: 80px;
-  padding: 0;
-  overflow: hidden;
-  border-radius: var(--radius);
-  background: var(--panel-2);
-  text-align: left;
-}
-.lab-preset[aria-checked='true']::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: inset 0 0 0 2.5px var(--glow);
-}
-.lab-preset[aria-checked='true'] .k-card-badge {
-  top: auto;
-  right: 9px;
-  bottom: 9px;
-  width: 20px;
-  height: 20px;
-  opacity: 1;
-  transform: none;
-}
-.lab-preset-pic {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 84px;
-  overflow: hidden;
-  background: var(--photo);
-}
-.lab-preset-pic > * {
-  width: 100%;
-  height: 100%;
-}
-.lab-preset-pic :is(canvas, img) {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-/* The magnifying glass over a screen stands on the right. */
-.lab-preset-pic canvas {
-  object-position: 92% 50%;
-}
-.lab-preset-text {
-  flex: 1;
-  display: grid;
-  grid-template-columns: auto auto 1fr auto;
-  align-content: center;
-  align-items: baseline;
-  gap: 1px 12px;
-  padding: 8px 12px 9px 0;
-}
-.lab-preset-text b {
-  grid-column: 1 / 4;
-  font-size: var(--text-m);
-}
-.lab-preset-text > .figure {
-  color: var(--glow);
-}
-.lab-preset-text small {
-  grid-column: 1 / -1;
-  color: var(--muted);
-  font-size: var(--text-s);
-  line-height: 1.3;
-}
-.lab-preset-text em {
-  font-size: var(--text-s);
-  font-style: normal;
-  white-space: nowrap;
-}
-
 /* The sum behind a score */
 .lab-sums {
   padding-top: 12px;
@@ -642,11 +580,29 @@
 }
 
 /* Messages stand on the stage, under the product, and never over a figure or a control. */
-:root:has(.lab) .k-toasts {
+:root:has(.lab) .k-toasts,
+.lab > .lab-lost {
   left: calc(var(--rail) + var(--safe-left) + var(--column) + 10px);
   right: calc(var(--side) + var(--safe-right) + 50px);
   bottom: calc(8px + var(--safe-bottom));
   padding: 0;
+}
+/* The warning that nothing is saved lies there for as long as it is true. */
+.lab > .lab-lost {
+  position: absolute;
+  width: fit-content;
+  margin-inline: auto;
+  padding: 5px 11px 5px 9px;
+  background: color-mix(in srgb, var(--warn), var(--room) 84%);
+  color: var(--warn);
+  white-space: nowrap;
+}
+/* The wider sheet leaves it less of the stage, up to the keys for the view. */
+.lab[data-place='sheet'] > .lab-lost {
+  right: auto;
+  padding: 4px 8px 4px 6px;
+  font-size: var(--text-xs);
+  font-stretch: 80%;
 }
 :root:has(.flight) .k-toasts {
   right: calc(clamp(340px, 48 * var(--vw), 620px) + var(--safe-right) + 8px);
@@ -655,10 +611,6 @@
   max-width: min(100%, 360px);
   padding: 2px 13px;
   font-size: var(--text-s);
-}
-/* Under the words there is room for the remedy from edge to edge. */
-:root:has(.lab) .k-toast div > button {
-  margin-right: -34px;
 }
 
 /* Thin sliders look like the dials, only without a market. */

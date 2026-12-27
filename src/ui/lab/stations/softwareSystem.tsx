@@ -6,14 +6,7 @@ import { Icon, money } from '../../kit';
 import { objects } from '../objects';
 import type { StationProps } from '../station';
 import { Looks } from './softwareLooks';
-import {
-  APPS_REACH_BACK,
-  isWritten,
-  lookOf,
-  looks,
-  type Version,
-  versionIn,
-} from './softwareVersions';
+import { APPS_REACH_BACK, isWritten, type Version, versionIn } from './softwareVersions';
 
 export function SystemPage({ design, expert }: StationProps) {
   const { year } = design;
@@ -22,7 +15,7 @@ export function SystemPage({ design, expert }: StationProps) {
   return (
     <>
       <header className="selwick">
-        <SelwickMark shiny={lookOf(year) === 0} />
+        <SelwickMark />
         <div>
           <h3>Selwick {now.number}</h3>
           <p>The system you license, like nearly everybody else.</p>
@@ -34,7 +27,10 @@ export function SystemPage({ design, expert }: StationProps) {
         )}
       </header>
       <Looks design={design} />
-      <p className="software-say">{looks[lookOf(year)]!.about}</p>
+      <p className="software-note">
+        Selwick printed paper diaries before it made systems, and kept the ribbon. It grows longer
+        as the day goes on, and a pull opens the phone.
+      </p>
       <News version={now} when={`New in ${now.number}`} />
       {isWritten(year + 1) && (
         <p className="software-note">
@@ -48,32 +44,20 @@ export function SystemPage({ design, expert }: StationProps) {
   );
 }
 
-/** Two strokes of a pen and a spark: the invented maker's mark, shiny until shine went out. */
-function SelwickMark({ shiny }: { shiny: boolean }) {
+/** The maker's mark, invented like the maker: a diary ribbon folded into an S. */
+function SelwickMark() {
   return (
     <svg className="selwick-mark" viewBox="0 0 60 60" aria-hidden>
       <defs>
         <linearGradient id="selwick" x1="0" x2="0.4" y1="0" y2="1">
-          <stop offset="0" stopColor="#7f8cff" />
-          <stop offset="1" stopColor="#4a3fb4" />
+          <stop offset="0" stopColor="#6d7bf2" />
+          <stop offset="1" stopColor="#40369f" />
         </linearGradient>
       </defs>
       <rect width="60" height="60" rx="15" fill="url(#selwick)" />
-      <path
-        d="M38 19C31 14 20 17 21 25 22 33 39 28 39 37 39 45 27 47 20 41"
-        fill="none"
-        stroke="#fff"
-        strokeWidth="6"
-        strokeLinecap="round"
-      />
-      <circle cx="45" cy="14" r="3.600" fill="#ffc88a" />
-      {shiny && (
-        <path
-          d="M0 15A15 15 0 0 1 15 0H45A15 15 0 0 1 60 15V24C40 33 20 33 0 24Z"
-          fill="#fff"
-          opacity="0.25"
-        />
-      )}
+      <path d="M17 24 28 13 46 36 35 47Z" fill="#d3b98a" />
+      <path d="M28 13H49L44 18.500 49 24H17Z" fill="#fff6e2" />
+      <path d="M35 47H11L16 41.500 11 36H46Z" fill="#fff6e2" />
     </svg>
   );
 }

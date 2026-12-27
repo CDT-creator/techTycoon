@@ -303,13 +303,11 @@
   align-items: start;
   gap: 8px;
 }
-.lab .idea .k-btn {
+.idea .k-icon {
   /* As far down as the label is tall. */
   margin-top: 29px;
-  width: 48px;
-  min-height: 48px;
-  padding: 0;
-  background: var(--panel-2);
+  min-width: 48px;
+  height: 48px;
 }
 .poster {
   --lamp: calc(100% - 64px) 42%;

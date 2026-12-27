@@ -1,7 +1,7 @@
 import { Component, type ReactNode, useEffect, useLayoutEffect, useRef } from 'react';
 import { music, setSounds } from '../audio';
 import { type Screen, useGame } from '../state/store';
-import { Button, clearToast, onColour, toast, ToastHost } from '../ui/kit';
+import { clearToast, toast, ToastHost, wearAccent } from '../ui/kit';
 import { focusIfLost } from '../ui/kit/shared';
 import { Backroom } from '../ui/lab/Backroom';
 import { BoxScreen } from '../ui/screens/BoxScreen';
@@ -14,6 +14,7 @@ import { UnboxScreen } from '../ui/screens/UnboxScreen';
 import { WelcomeScreen } from '../ui/screens/WelcomeScreen';
 import { SaveNotices } from '../ui/saves';
 import { useBackButton } from './back';
+import { Broken } from './Broken';
 import { Frame } from './Frame';
 import { NoPicture } from './NoPicture';
 import { StudioProvider, useStudio } from './studio';
@@ -96,9 +97,7 @@ function Look() {
     document.documentElement.dataset.look = bright ? 'bright' : 'deep';
   }, [bright]);
   useEffect(() => {
-    if (!accent) return;
-    document.documentElement.style.setProperty('--accent', accent);
-    document.documentElement.style.setProperty('--on-accent', onColour(accent));
+    if (accent) wearAccent(accent);
   }, [accent]);
   useEffect(() => studio?.setQuality(quality), [studio, quality]);
   useEffect(() => {
@@ -140,29 +139,17 @@ function Sound() {
 }
 
 /** If a screen breaks, the saved game is safe and one tap gets back home. */
-class Guard extends Component<{ children: ReactNode }, { broken: boolean }> {
-  override state = { broken: false };
+class Guard extends Component<{ children: ReactNode }, { broken: boolean; times: number }> {
+  override state = { broken: false, times: 0 };
   static getDerivedStateFromError() {
     return { broken: true };
   }
   override componentDidCatch(error: unknown) {
     console.error(error);
+    this.setState((s) => ({ times: s.times + 1 }));
   }
   override render() {
     if (!this.state.broken) return this.props.children;
-    return (
-      <div className="broken" role="alert">
-        <h1>Something went wrong</h1>
-        <p>Your designs are saved.</p>
-        <Button
-          onClick={() => {
-            useGame.setState((s) => ({ stack: [{ name: s.company ? 'home' : 'welcome' }] }));
-            this.setState({ broken: false });
-          }}
-        >
-          Go back
-        </Button>
-      </div>
-    );
+    return <Broken times={this.state.times} onRetry={() => this.setState({ broken: false })} />;
   }
 }

@@ -3,8 +3,9 @@ import type { StationId } from '../../design/stations';
 import type { PhoneDesign } from '../../design/types';
 import { figuresOf } from '../design/figures';
 import { scoreNames } from '../device/phones';
-import { measure, ReasonList, type ReasonListProps } from '../kit';
-import { called, fitFor, WISHES_MET } from './sheet/people';
+import { ReasonList, type ReasonListProps } from '../kit';
+import { called, fitFor, MOST_FIT, WISHES_MET } from './sheet/people';
+import { inHundredths, points } from './sheet/Tastes';
 
 /** The score each bench does most for. Looks have none: they are free play. */
 export const MADE_HERE: Record<StationId, ScoreId | null> = {
@@ -27,24 +28,35 @@ export function ScoreSums({ station, design }: { station: StationId; design: Pho
   const score = MADE_HERE[station];
   if (!score) return <FitSums design={design} />;
   const { value, reasons } = figuresOf(design).scores[score];
-  return <Sums what={scoreNames[score].toLowerCase()} total={`${value}`} reasons={reasons} />;
+  return (
+    <Sums
+      what={`the ${scoreNames[score].toLowerCase()} score`}
+      total={`${value}`}
+      reasons={reasons}
+    />
+  );
 }
 
 function FitSums({ design }: { design: PhoneDesign }) {
-  const { value, lines } = fitFor(design, design.aim);
-  const reasons = lines
-    .toSorted((a, b) => Math.abs(b.effect) - Math.abs(a.effect))
-    .map(({ score, ours, wanted, effect }) => ({
-      text: `${scoreNames[score]} is ${ours} and they want ${wanted}.`,
-      effect,
-    }));
+  const { exact, lines, tastes } = fitFor(design, design.aim);
+  const scores = lines.map(({ score, ours, wanted, effect }) => ({
+    text: `${scoreNames[score]}: ${ours}, and they want ${wanted}.`,
+    effect,
+  }));
+  const reasons = [...scores, ...tastes].sort((a, b) => Math.abs(b.effect) - Math.abs(a.effect));
+  const end =
+    exact < 0
+      ? ', and no phone gets less than 0'
+      : exact > MOST_FIT
+        ? `, and ${MOST_FIT} is the most there is`
+        : '';
   return (
     <Sums
       what={`the fit for ${called(design.aim)}`}
-      total={value.toFixed(1)}
-      start={`Granting every wish to the point makes ${WISHES_MET}. From there:`}
+      total={exact < 0 ? points(exact) : inHundredths(exact)}
+      start={`Meeting every wish exactly makes ${WISHES_MET}${end}. From there:`}
       reasons={reasons}
-      format={(n) => measure(n, 0.01)}
+      format={inHundredths}
     />
   );
 }

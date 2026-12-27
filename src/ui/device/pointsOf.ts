@@ -45,20 +45,22 @@ const WEAK: Record<ScoreId, string> = {
   comfort: 'It is a little awkward to hold',
   extras: 'It is short on extras',
 };
-/** Parts whose first reason decides the score, whichever way it goes. */
-const DECIDED: ScoreId[] = ['speed', 'screen', 'camera', 'battery'];
-
 /** Most reasons add points even when they grumble, so the words have to tell. */
 const GRUMBLES =
-  /\b(but|no|not|cannot|nothing|only|slow|slowly|thin|little|soft|poor|pale|grainy|crack|flexes|bend|bulges|stretch|tiring|drags|scratched|slippery|sharp and)\b|two hands|out of reach/;
-const grumbles = ({ text, effect }: Reason) =>
-  effect < 0 || (GRUMBLES.test(text) && !/does not flex/.test(text));
+  /\b(but|no|not|cannot|nothing|only|slow|slowly|thin|little|soft|poor|pale|grainy|blurs|crack|flexes|bend|bulges|stretch|tiring|drags|scratched|slippery|stains|peels|cheap|cheaper|copes|sharp and(?! flattering))\b|two hands|out of reach|needs bright|let down|step behind|short for|small (?:battery )?for|none to spare|lost in full|just be made out|worse than|dimmer than|are smoother|jerky|costs battery|(?:extra|more) power/;
+export const grumbles = ({ text, effect }: Reason) =>
+  effect < 0 || (GRUMBLES.test(text) && !/does not flex|no hole/.test(text));
+const PRAISES = /very large|as (?:quick|good) as|apps fast/;
 
-/** Why a score is no higher: what took the most away, or else what holds it back. */
+/**
+ * Why a score is no higher: what took the most away, or else what holds it back. The chip
+ * and the battery come with a figure, which says enough without a grumble.
+ */
 export function mainFault(id: ScoreId, reasons: Reason[]): Reason | undefined {
-  const last = reasons[reasons.length - 1]!;
+  const [first, last] = [reasons[0]!, reasons[reasons.length - 1]!];
   if (last.effect <= -3) return last;
-  return DECIDED.includes(id) ? reasons[0] : reasons.find(grumbles);
+  const counted = (id === 'speed' || id === 'battery') && !PRAISES.test(first.text);
+  return counted ? first : reasons.find(grumbles);
 }
 /** What earns a good score most of its points. */
 export const mainStrength = (reasons: Reason[]): Reason | undefined =>

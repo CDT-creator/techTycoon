@@ -1,5 +1,6 @@
 import { catalog, type ChoiceGroup, choices, pick } from '../../design/catalog';
 import type { Lens } from '../../design/catalog/types';
+import { gigabytes } from '../../design/engineering';
 import type { Hex, PhoneDesign } from '../../design/types';
 import { measure as amountOf, money } from '../kit/format';
 import { colourName, factsOf, figuresOf } from './phones';
@@ -44,8 +45,6 @@ export const grams = (n: number, units: Units) =>
   units === 'metric' ? `${Math.round(n)}${NBSP}g` : `${tidy(n / 28.35, 1)}${NBSP}oz`;
 /** One or two places at most, and no zeros at the end. */
 const tidy = (n: number, digits: number) => String(Number(n.toFixed(digits)));
-export const gigabytes = (n: number) =>
-  n >= 1024 ? `${n / 1024}${NBSP}TB` : n < 1 ? `${Math.round(n * 1024)}${NBSP}MB` : `${n}${NBSP}GB`;
 /** Always with one decimal, as beside the phone in the lab, so the two never seem to differ. */
 export const hours = (n: number) => amountOf(n, 0.1, 'hours');
 export const toTenth = (n: number) => Math.round(n * 10) / 10;

@@ -5,7 +5,7 @@ import type { PhoneDesign } from '../../design/types';
 import { type BoxModel, LID_OFF } from '../../three/box/model';
 import type { View } from '../../three/studio';
 import { calmMotion } from '../kit/shared';
-import { overTray, sealAngle, upperPart, wordsYaw } from './pictures/views';
+import { onSealedSide, upperPart, wordsYaw } from './pictures/views';
 
 /** Something about the box worth looking at. */
 export type Spot =
@@ -17,7 +17,6 @@ export type Spot =
   | 'words'
   | 'seal'
   | 'opened'
-  | 'inside'
   | 'message'
   | 'contents';
 
@@ -37,9 +36,9 @@ const spots: Record<Spot, Place> = {
   // Near enough to see the grain, from the corner where the light runs across it.
   paper: { open: 0, close: true, view: (d) => upperPart(d, 0.62, 0.24) },
   words: { open: 0, close: true, view: (d) => upperPart(d, wordsYaw(d.box.style), 0.08) },
-  seal: { open: 0, view: (d, m) => ({ ...m.viewOf('whole'), ...sealAngle(d) }) },
+  seal: { open: 0, view: (d) => onSealedSide(d) },
+  // The tray and the whole of the open lid, where the lining shows.
   opened: { open: LID_OFF, view: (_, m) => m.viewOf('whole') },
-  inside: { open: LID_OFF, close: true, view: (d) => overTray(d) },
   message: { open: LID_OFF, close: true, view: (_, m) => m.viewOf('lid') },
   contents: { open: 1, view: (_, m) => m.viewOf('whole') },
 };

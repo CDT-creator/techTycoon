@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { useBack } from '../../app/back';
 import { useSubject } from '../../app/studio';
 import type { PhoneDesign } from '../../design/types';
 import { useGame } from '../../state/store';
@@ -44,6 +45,8 @@ function PackagingStudio({ design }: { design: PhoneDesign }) {
   const wide = useMedia(WIDE);
   const short = useMedia(SHORT);
   const [open, setOpen] = useState(() => leftIn.get(id) ?? 'looks');
+  /** The sections on the way here, for the Back button of a phone. Each is there once. */
+  const [trail, setTrail] = useState<BoxSectionId[]>([]);
   const section = sections.find((s) => s.id === open)!;
 
   const model = useBoxModel(design, company);
@@ -84,10 +87,25 @@ function PackagingStudio({ design }: { design: PhoneDesign }) {
     },
     [id, spot, turnTo],
   );
+  const walk = useCallback(
+    (to: BoxSectionId) => {
+      if (to !== open) setTrail((t) => [...t.filter((s) => s !== to), open]);
+      show(to);
+    },
+    [open, show],
+  );
+  useBack(
+    trail.length
+      ? () => {
+          setTrail(trail.slice(0, -1));
+          show(trail.at(-1)!);
+        }
+      : null,
+  );
 
   // The pictures in the rail may lag a slider by a frame or two instead of holding it up.
   const shown = useDeferredValue(design);
-  const rail = <BoxRail design={shown} company={company} open={open} onOpen={show} next={!wide} />;
+  const rail = <BoxRail design={shown} company={company} open={open} onOpen={walk} next={!wide} />;
   const Content = section.panel;
   const panel = (
     <Panel key={open} label={section.label}>
@@ -107,7 +125,7 @@ function PackagingStudio({ design }: { design: PhoneDesign }) {
         </div>
         <BoxViews ref={stage.tools} spot={spot} turnTo={turnTo} />
         {wide ? (
-          <section className="design-side" aria-label="Packaging">
+          <section className="design-side" aria-label="Packaging" data-clear>
             {rail}
             <div className="design-side-body">{panel}</div>
             <OpenButton id={id} />

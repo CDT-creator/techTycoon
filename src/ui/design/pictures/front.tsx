@@ -11,12 +11,13 @@ import type { Cutout, FrontButton, Hex, Unlock, Wallpaper } from '../../../desig
 import { paintWallpaper } from '../../../three/phone/screen';
 import { onColour } from '../../kit';
 import { Finger, LIT } from './finger';
+import { lockScreenUrl, useYearOnBench } from './lockScreen';
 import { blank } from './painted';
 import { type Parts, REST, whole } from './whole';
 
 const papers = new Map<string, string>();
-/** A small copy of the wallpaper that a drawing can use. */
-export function paperUrl(wallpaper: Wallpaper, colour: Hex): string {
+/** A small copy of the wallpaper alone, for a phone that somebody is opening. */
+function paperUrl(wallpaper: Wallpaper, colour: Hex): string {
   const key = wallpaper + colour;
   let url = papers.get(key);
   if (!url) {
@@ -53,6 +54,7 @@ export const FrontPicture = memo(function FrontPicture({
   ...p
 }: FrontProps) {
   const id = useId();
+  const year = useYearOnBench();
   const display = {
     ...p.display,
     cutout: p.cutout ?? p.display.cutout,
@@ -63,9 +65,10 @@ export const FrontPicture = memo(function FrontPicture({
     display,
     front: { ...front, button: p.button ?? front.button },
     inside: { ...REST.inside, unlock },
+    year,
   });
   const layout = frontLayout(design);
-  const { screen, cutout } = layout;
+  const { screen } = layout;
   const lip = frameLip(design);
   const { width, height, radius } = body;
   const pane = {
@@ -96,14 +99,13 @@ export const FrontPicture = memo(function FrontPicture({
       <path d={boxPath(pane)} fill={front.colour} />
       <g clipPath={`url(#${id})`}>
         <image
-          href={paperUrl(display.wallpaper, display.wallpaperColour)}
+          href={mark ? paperUrl(display.wallpaper, display.wallpaperColour) : lockScreenUrl(design)}
           x={screen.x - screen.width / 2}
           y={-screen.y - screen.height / 2}
           width={screen.width}
           height={screen.height}
           preserveAspectRatio="xMidYMid slice"
         />
-        {crop !== 'bottom' && <StatusBar screen={screen} cutout={cutout} kind={display.cutout} />}
         <path d={cutoutPath(design)} fill="#050507" />
       </g>
       {layout.earpiece && (
@@ -146,25 +148,6 @@ export const FrontPicture = memo(function FrontPicture({
 });
 
 type Rect = { x: number; y: number; width: number; height: number; radius: number };
-
-/** The clock and the battery make way for a hole in their corner. */
-function StatusBar({ screen, cutout, kind }: { screen: Rect; cutout: Rect | null; kind: Cutout }) {
-  const y = -screen.y - screen.height / 2 + 4.6;
-  const inset = 2.6 + screen.radius * 0.34;
-  const past = cutout ? Math.abs(cutout.x) + cutout.width / 2 + 1.6 : 0;
-  const left =
-    kind === 'punchLeft' ? -(cutout!.x + cutout!.width / 2 + 1.6) : screen.width / 2 - inset;
-  const right = kind === 'punchRight' ? past - (cutout!.width + 3.2) : screen.width / 2 - inset;
-  return (
-    <g fill={LIT}>
-      <text x={-left} y={y} fontSize="3.4" fontWeight="600" dominantBaseline="middle">
-        10:24
-      </text>
-      <rect x={right - 5} y={y - 1.4} width="4.6" height="2.4" rx="0.8" />
-      <rect x={right - 0.2} y={y - 0.7} width="0.5" height="1" rx="0.25" />
-    </g>
-  );
-}
 
 function FrontMark({
   mark,

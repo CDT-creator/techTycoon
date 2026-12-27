@@ -27,7 +27,7 @@ export function ScreenPage({ design, edit, look }: StationProps) {
     <>
       <Paints
         rolled
-        label="Wallpaper"
+        label="Wallpaper colour"
         suits={suits}
         value={display.wallpaperColour}
         onChange={(hex) => {

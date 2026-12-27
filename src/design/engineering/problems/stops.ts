@@ -3,7 +3,17 @@ import { chipFor, leastFor, versionOf } from '../../selwick';
 import { round, up } from '../maths';
 import { CHARGES_THROUGH, PORT_HEIGHT, PORT_WATTS, STYLUS } from '../measure';
 import { choice } from '../parts';
-import { gigabytes, inline, lensName, mm, NBSP, percent, thousands, watts } from '../words';
+import {
+  article,
+  gigabytes,
+  inline,
+  lensName,
+  mm,
+  NBSP,
+  percent,
+  thousands,
+  watts,
+} from '../words';
 import { fix, remake, set } from './change';
 import {
   clearEdge,
@@ -46,7 +56,7 @@ export const stops: Check[] = [
       'stop',
       group,
       'Not invented yet',
-      `“${name}” arrives in ${year}, and this phone is from ${f.year}.${more}`,
+      `Nobody makes “${name}” before ${year}, and this phone is from ${f.year}.${more}`,
       fix(`Move to ${year}`, (d) => ({ ...d, year })),
     );
   },
@@ -56,9 +66,12 @@ export const stops: Check[] = [
     if (!isThin([layers, space], thickness)) return false;
     const need = up(Math.max(layers, space, port, socket, stylus));
     const largest = f.space.lines.reduce((top, l) => (l.volume > top.volume ? l : top));
+    const holds = round(f.space.total, 1);
+    // However little is missing, the two figures must not look alike.
+    const asked = Math.max(round(f.space.used, 1), round(holds + 0.1, 1));
     const detail =
       space > layers
-        ? `The parts need ${round(f.space.used - f.space.total, 1) || 0.1}${NBSP}cm³ more than there is. The ${largest.label.toLowerCase()} takes ${round(largest.volume, 1)} of the ${round(f.space.total, 1)}${NBSP}cm³ inside.`
+        ? `The parts need ${asked}${NBSP}cm³, and the body holds ${holds}. Of what they need, ${round(largest.volume, 1)} is ${largest.label.toLowerCase()}.`
         : `The screen, the board and the back stack up to ${mm(up(layers))}, and the phone is ${mm(thickness)} thick.`;
     return problem('stop', 'body', 'The insides do not fit', detail, fitFix(f, need));
   },
@@ -159,7 +172,7 @@ export const stops: Check[] = [
       'stop',
       'details',
       'The plug cannot carry that much',
-      `“${choice('port', port).name}” takes ${watts(most)} at most, not ${watts(charge)}.`,
+      `“${choice('port', port).name}”: ${watts(most)} at most, not ${watts(charge)}.`,
       larger
         ? fix('Use the two-way plug', set('details', { port: 'reversible' }))
         : fix(`Charge at ${watts(less)}`, set('inside', { charge: less })),
@@ -290,7 +303,7 @@ export const stops: Check[] = [
       'stop',
       'display',
       'The camera cannot hide under this screen',
-      `Light only gets through a flexible OLED, and this is a ${inline(f.panel.name)}.`,
+      `Light only gets through a flexible OLED, and this is ${article(inline(f.panel.name))}.`,
       fix('Cut a small hole instead', set('display', { cutout: 'punchCentre' })),
     ),
   (f) => {
@@ -362,7 +375,7 @@ export const stops: Check[] = [
       'stop',
       'front',
       'The front button does not fit',
-      `“${choice('frontButton', button).name}” needs a lower border of ${mm(need)}.`,
+      `The lower border has to be ${mm(need)} tall for “${choice('frontButton', button).name}”.`,
       fix(`Make the lower border ${mm(need)}`, set('display', { bezelBottom: need })),
     );
   },

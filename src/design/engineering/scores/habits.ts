@@ -61,7 +61,7 @@ const PORTS: Record<Details['port'], Habit> = {
   barrel: {
     points: [[2007, 0], [2009, -4], [2017, -8]],
     liked: 'The round charger is hard to break and easy to find in the dark.',
-    tired: 'Owners have to carry its own round charger everywhere.',
+    tired: 'Owners carry the round charger everywhere, because nothing else fits.',
   },
   mini: {
     points: [[2007, 1], [2010, -2], [2016, -6]],

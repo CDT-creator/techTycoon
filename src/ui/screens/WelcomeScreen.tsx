@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight, LibraryBig } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Vector3 } from 'three';
+import { useBack } from '../../app/back';
 import { sound } from '../../audio';
 import type { Company } from '../../design/types';
 import { useGame } from '../../state/store';
@@ -20,6 +21,7 @@ import { useAccent } from '../home/useAccent';
 import { useTurntable } from '../home/useTurntable';
 import { Button, IconButton } from '../kit';
 import { SavesDialog } from '../saves';
+import { play } from '../saves/actions';
 import { useBackdrop } from '../usePhone';
 
 /** A name in a sentence, whichever way it is written. */
@@ -90,6 +92,11 @@ export function WelcomeScreen() {
     useGame.getState().found(company);
     offerNewPhone();
   };
+  const back = () => {
+    sound('close');
+    setStep(step - 1);
+  };
+  useBack(step > 0 ? back : null);
   const button = [
     <Fitting key="founder" long={<>Continue as {named(company.founder)}</>} short="Continue" />,
     <Fitting key="name" long={<>Call it {named(company.name)}</>} short="Call it that" />,
@@ -146,17 +153,7 @@ export function WelcomeScreen() {
           </>
         )}
         <div className="home-next">
-          {step > 0 && (
-            <IconButton
-              label="Back"
-              icon={ArrowLeft}
-              kind="solid"
-              onClick={() => {
-                sound('close');
-                setStep(step - 1);
-              }}
-            />
-          )}
+          {step > 0 && <IconButton label="Back" icon={ArrowLeft} kind="solid" onClick={back} />}
           <Button kind="primary" size="l" iconEnd={ArrowRight} onClick={next}>
             {button[step]}
           </Button>
@@ -166,11 +163,19 @@ export function WelcomeScreen() {
   );
 }
 
+/** A second company was begun from the first, so Back leads there and not out of the game. */
+function playLast() {
+  const saved = useGame.getState().slots.filter((slot) => slot.company);
+  const last = saved.toSorted((a, b) => b.lastPlayed - a.lastPlayed)[0];
+  if (last) play(last.slot);
+}
+
 /** The way back to companies that are already there. Without any, the opening has the place to itself. */
 function Others() {
   const some = useGame((s) => s.slots.some((slot) => slot.company));
   const looking = useGame((s) => s.cloud === 'looking');
   const [open, setOpen] = useState(false);
+  useBack(some ? playLast : null);
   if (!some)
     return looking && <p className="home-looking">Looking for companies you already have…</p>;
   return (

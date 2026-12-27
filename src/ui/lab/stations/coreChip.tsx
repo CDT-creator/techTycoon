@@ -11,7 +11,8 @@ import { centreIn, groupKeys, useEdges } from '../../kit/shared';
 import { ChipLid } from '../pictures/coreLid';
 import type { StationProps } from '../station';
 import { ChipSheet } from './coreSheet';
-import { chipShelf, type Klass, KLASSES, MAKERS, memoryLost, withChip } from './coreSums';
+import { chipShelf, degrees, type Klass, KLASSES, MAKERS, memoryLost, withChip } from './coreSums';
+import { PartTag } from './coreTag';
 import { useTrial } from './coreTrial';
 
 /** Below this a buyer notices that games slow down. */
@@ -43,14 +44,18 @@ export function ChipPage({ design, edit, look, expert }: StationProps) {
     [design, year],
   );
   const choose = (chip: ChipPart) => {
-    trial.edit(withChip(chip), 'inside.chip', `Put a ${chip.name} in ${name}`);
-    look('inside');
+    trial.edit(withChip(chip), 'inside.chip', `Put the ${chip.name} in ${name}`);
+    look('chip');
   };
   const filter = everything.current.length > FEW && (
     <Filter {...{ klass, setKlass, maker, setMaker }} />
   );
   return (
     <PeekContext value={trial.peek}>
+      <PartTag>
+        {pick(catalog.chips, trial.shown.inside.chip).name},{' '}
+        {degrees(factsOf(trial.shown).heat.skin)}
+      </PartTag>
       <div className="core-pick">
         {filter}
         <Strip

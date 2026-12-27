@@ -1,4 +1,4 @@
-import type { PhoneDesign } from '../../design/types';
+import type { PhoneDesign } from '../design/types';
 
 /** Letters a phone's name may have, wherever it comes from. */
 export const NAME_ROOM = 24;

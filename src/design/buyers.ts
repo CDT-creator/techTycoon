@@ -162,6 +162,8 @@ const MOST = 4;
 const ABOVE = 0.05;
 const BELOW = 0.1;
 const NOTICED = 20;
+/** Every effect is counted as it is written, so that anybody can add them up. */
+const hundredths = (n: number) => Math.round(n * 100) / 100;
 
 /**
  * How well a phone suits a group in a year, with a line for each of the seven scores.
@@ -178,10 +180,11 @@ export function fitOf(
   const lines = (Object.keys(weights) as ScoreId[]).map((score): FitLine => {
     const [ours, wanted, weight] = [scores[score], wishes[score], weights[score]];
     const by = ours - wanted;
-    const effect = weight * (by < 0 ? by * BELOW : Math.min(by, NOTICED) * ABOVE);
+    const effect = hundredths(weight * (by < 0 ? by * BELOW : Math.min(by, NOTICED) * ABOVE));
     return { score, ours, wanted, weight, effect };
   });
-  const exact = [...lines, ...tastes].reduce((sum, { effect }) => sum + effect, MET);
+  const felt = tastes.map((t) => ({ ...t, effect: hundredths(t.effect) }));
+  const exact = hundredths([...lines, ...felt].reduce((sum, { effect }) => sum + effect, MET));
   const value = Math.round(Math.min(MOST, Math.max(0, exact)) * 10) / 10;
-  return { value, exact, lines, tastes };
+  return { value, exact, lines, tastes: felt };
 }

@@ -123,7 +123,7 @@ function LogoColour({ design, change }: { design: PhoneDesign; change: Change })
   return (
     <Paints
       rolled
-      label={shiny ? 'Metal' : 'Ink'}
+      label={shiny ? 'Logo metal' : 'Logo colour'}
       suits={suits}
       value={brand.colour}
       onChange={(colour) => change({ colour }, 'colour', paintNote('logo', name, colour))}

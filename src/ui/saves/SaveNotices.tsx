@@ -86,8 +86,7 @@ function ClashDialog({ clash }: { clash: Clash }) {
 
 interface VersionProps {
   title: string;
-  /** With the last line of its diary, when it has one. */
-  side: Side & { did?: string };
+  side: Side;
   newer: boolean;
 }
 

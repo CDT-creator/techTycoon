@@ -43,6 +43,7 @@ export function Stage({ label, top, away, tall, place, children }: StageProps) {
         className="home-panel"
         aria-label={label}
         data-tall={tall || undefined}
+        data-clear
         inert={away || undefined}
       >
         {children}

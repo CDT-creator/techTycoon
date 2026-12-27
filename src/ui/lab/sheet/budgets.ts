@@ -1,10 +1,11 @@
 import type { Facts } from '../../../design/engineering';
 import type { PhoneDesign } from '../../../design/types';
-import { factsOf } from '../../design/figures';
+import { factsOf, figuresOf } from '../../design/figures';
 import type { unitsFor } from '../../design/units';
 import { inline } from '../../design/words';
 import { measure } from '../../kit';
 import type { ReadoutId } from '../Readouts';
+import { finest, sidesOf } from './rounding';
 
 type Units = ReturnType<typeof unitsFor>;
 
@@ -21,10 +22,10 @@ export interface Budget {
 }
 
 const NBSP = '\u00a0';
-/** Under this share of the usual battery life, buyers complain. The same line engineering draws. */
-const ENOUGH = 0.72;
+const TENTH = 0.1;
 
-const LAYERS: Record<Exclude<keyof Facts['needs'], 'space'>, (f: Facts) => string> = {
+const LAYERS: Record<keyof Facts['needs'], (f: Facts) => string> = {
+  space: () => 'the parts inside',
   layers: () => 'the screen, board and back on top of each other',
   camera: (f) =>
     `the ${inline(f.lenses.reduce((a, b) => (b.depth > a.depth ? b : a)).name)} camera`,
@@ -34,71 +35,81 @@ const LAYERS: Record<Exclude<keyof Facts['needs'], 'space'>, (f: Facts) => strin
 };
 
 function spaceOf({ space }: Facts): Budget {
-  const left = space.total - space.used;
-  const cm = (n: number) => measure(Math.abs(n), 0.1, 'cm³');
+  const [used, total] = sidesOf(space.used, space.total, TENTH);
+  const cm = (n: number) => measure(n, TENTH, 'cm³');
+  const left = total - used;
   return {
     id: 'space',
     name: 'Space',
-    used: space.used / Math.max(space.total, 0.1),
-    text: `${measure(space.used, 0.1)} / ${cm(space.total)}`,
+    used: space.used / Math.max(space.total, TENTH),
+    text: `${measure(used, TENTH)} / ${cm(total)}`,
     says:
-      left < -0.05
-        ? `The parts need ${cm(left)} more than there is.`
+      left < 0
+        ? `The parts need ${cm(-left)} more than there is.`
         : left < 0.35
           ? `${cm(left)} is left inside, which is less than a pea.`
           : `${cm(left)} is left inside.`,
   };
 }
 
-function thicknessOf(f: Facts, u: Units): Budget {
+function thicknessOf(f: Facts, least: number, u: Units): Budget {
   const { needs, body } = f;
-  const stacks = Object.entries(needs).filter(([id]) => id !== 'space');
-  const [part, need] = stacks.reduce((a, b) => (b[1] > a[1] ? b : a));
-  const what = LAYERS[part as keyof typeof LAYERS](f);
-  const left = body.thickness - need;
+  const [part] = Object.entries(needs).reduce((a, b) => (b[1] > a[1] ? b : a));
+  const what = LAYERS[part as keyof Facts['needs']](f);
+  const [need, have] = sidesOf(least, body.thickness, finest(u).thick);
+  const left = have - need;
   return {
     id: 'thickness',
     name: 'Thickness',
-    used: need / body.thickness,
-    text: `${u.thick(need).split(NBSP)[0]} / ${u.thick(body.thickness)}`,
+    used: least / body.thickness,
+    text: `${u.thick(need).split(NBSP)[0]} / ${u.thick(have)}`,
     says:
-      left < -0.05
+      left < 0
         ? `It is ${u.thick(-left)} too thin for ${what}.`
-        : `${what[0]!.toUpperCase()}${what.slice(1)} leaves ${u.thick(Math.max(0, left))} of the thickness.`,
+        : left === 0
+          ? `It is as thin as it can be over ${what}.`
+          : `It has ${u.thick(left)} to spare over ${what}.`,
   };
 }
 
 function heatOf({ load, carry, heat }: Facts): Budget {
-  const watts = (n: number) => measure(Math.abs(n), 0.1, 'W');
+  const watts = (n: number) => measure(n, TENTH, 'W');
+  const held = Math.round(heat.held * 100);
+  // A hair too much heat slows nothing down.
+  const [made, shed] = sidesOf(held < 100 ? load : Math.min(load, carry), carry, TENTH);
   return {
     id: 'heat',
     name: 'Heat',
-    used: load / Math.max(carry, 0.1),
-    text: `${measure(load, 0.1)} / ${watts(carry)}`,
+    used: made / Math.max(shed, TENTH),
+    text: `${measure(made, TENTH)} / ${watts(shed)}`,
     says:
-      load > carry
-        ? `It makes ${watts(load - carry)} more heat than it can shed, so it slows to ${Math.round(heat.held * 100)}% in a long game.`
-        : `It could shed ${watts(carry - load)} more before it has to slow down.`,
+      made > shed
+        ? `It makes ${watts(made - shed)} more heat than it can shed, so it slows to ${held}% in a long game.`
+        : `It could shed ${watts(shed - made)} more before it has to slow down.`,
   };
 }
 
+/** The shortest day is the one engineering counts with, so both complain at the same moment. */
 function hoursOf({ hours, usual, year }: Facts): Budget {
-  const least = usual.hours * ENOUGH;
-  const time = (n: number) => measure(Math.abs(n), 0.1, 'hours');
+  const time = (n: number) => measure(n, TENTH, 'hours');
+  const [least, ours] = sidesOf(usual.day, hours, TENTH);
   return {
     id: 'hours',
     name: 'Battery',
-    used: least / Math.max(hours, 0.1),
-    text: `${measure(least, 0.1)} / ${measure(hours, 0.1, 'h')}`,
+    used: usual.day / Math.max(hours, TENTH),
+    text: `${measure(least, TENTH)} / ${measure(ours, TENTH, 'h')}`,
     says:
-      hours < least
-        ? `It stops ${time(least - hours)} before the shortest day buyers of ${year} accept.`
-        : `It lasts ${time(hours - least)} longer than buyers of ${year} insist on.`,
+      least > ours
+        ? `It stops ${time(least - ours)} before the shortest day that buyers of ${year} accept.`
+        : `It lasts ${time(ours - least)} longer than buyers of ${year} insist on.`,
   };
 }
 
 /** The budgets of a phone, the tightest first. */
 export function budgetsOf(design: PhoneDesign, u: Units): Budget[] {
   const f = factsOf(design);
-  return [spaceOf(f), thicknessOf(f, u), heatOf(f), hoursOf(f)].sort((a, b) => b.used - a.used);
+  const { thinnest } = figuresOf(design);
+  return [spaceOf(f), thicknessOf(f, thinnest, u), heatOf(f), hoursOf(f)].sort(
+    (a, b) => b.used - a.used,
+  );
 }

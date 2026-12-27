@@ -52,7 +52,7 @@ const PRAISE: Record<string, string[]> = {
   battery: ['Still awake when you are not', 'Leave the charger at home'],
   build: ['Made to be put down hard', 'Survives you'],
   comfort: ['Forget it is there', 'Fits the hand you have'],
-  extras: ['It does that as well', 'One more thing, several times over'],
+  extras: ['It does that as well', 'You will not use half of it'],
 };
 const ANY = [
   'A phone. A good one.',

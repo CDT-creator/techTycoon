@@ -46,7 +46,7 @@ export function fitFix(f: Facts, need: number): Fix {
   const { thickness } = f.body;
   const smaller = roundDown(f.batteryRoom - 10);
   if (need - thickness > 1.2 && f.needs.layers <= thickness && smaller >= f.battery * 0.75)
-    return fix(`Fit a ${mAh(smaller)} battery`, set('inside', { battery: smaller }));
+    return fix(`Fit a smaller battery, ${mAh(smaller)}`, set('inside', { battery: smaller }));
   if (need <= 16) return thicker(need);
   // Far too much for this body: grow it, then take what is left out of the battery.
   const grow = set('body', {
@@ -57,7 +57,7 @@ export function fitFix(f: Facts, need: number): Fix {
   const room = roundDown(measure(grow(f.d)).batteryRoom - 10);
   const size = clamp(Math.min(f.battery, room), limits.battery);
   return fix(
-    `Use a larger body and a ${mAh(size)} battery`,
+    `Use a larger body and ${article(mAh(size))} battery`,
     grow,
     set('inside', { battery: size }),
   );
@@ -168,7 +168,7 @@ export function longerLife(f: Facts): Fix | false {
     Math.ceil((f.battery * 0.85 * f.usual.hours) / Math.max(f.hours, 0.1) / 50) * 50,
   );
   if (target <= f.batteryRoom - 10)
-    return fix(`Fit a ${mAh(target)} battery`, set('inside', { battery: target }));
+    return fix(`Fit ${article(mAh(target))} battery`, set('inside', { battery: target }));
   const larger = measure(set('inside', { battery: target })(f.d));
   const thickness = up(Math.max(larger.needs.space, f.body.thickness));
   return (
@@ -209,7 +209,7 @@ export function lighter(f: Facts, most: number): Fix | false {
       f.back.density > 3.5,
       fix(`Use ${article(inline(find.back(back).name))} back`, remake('back', back)),
     ],
-    [lasts, fix(`Fit a ${mAh(battery)} battery`, set('inside', { battery }))],
+    [lasts, fix(`Fit a smaller battery, ${mAh(battery)}`, set('inside', { battery }))],
   ];
   const works = swaps.find(([helps, { apply }]) => helps && measure(apply(f.d)).weight <= most);
   return !!works && works[1];

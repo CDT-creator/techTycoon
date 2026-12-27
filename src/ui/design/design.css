@@ -158,8 +158,8 @@
   padding: 4px;
   border: 0;
   border-radius: 14px;
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--accent-fill);
+  color: var(--on-accent-fill);
   box-shadow: var(--shadow-key);
   cursor: pointer;
   transition: transform 0.14s var(--ease);

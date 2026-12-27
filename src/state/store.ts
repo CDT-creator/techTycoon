@@ -3,9 +3,11 @@ import { newPhone } from '../design/defaults';
 import type { PhoneDesign } from '../design/types';
 import { browserDrawer, type Drawer } from './drawer';
 import { Keeper } from './keeper';
+import { sequelName } from './naming';
 import { findPrivateStore, mayHavePrivateStore } from './privateStore';
 import { ROOT, Shelf } from './shelf';
-import { breaksSeal, inkBetween, joinInk, withoutInk } from './steps';
+import { asDraft, breaksSeal, inkBetween, joinInk, type Step, withoutInk } from './steps';
+import { type Touch, watchTouch } from './touch';
 import type { GameState, Screen } from './types';
 
 export { defaultSettings } from './save';
@@ -28,9 +30,12 @@ export type {
 
 const HISTORY = 60;
 const DIARY = 80;
+/** Milliseconds between two changes that still belong together. */
+const QUICK = 1000;
+const NO_TOUCH: Touch = { began: 0, ended: 0 };
 
 /** One running game on top of a drawer. The app has one; tests make several, like tabs. */
-export function openGame(drawer: Drawer) {
+export function openGame(drawer: Drawer, touch = NO_TOUCH) {
   const keeper = new Keeper(new Shelf(drawer));
   let lastGroup = '';
   let lastEdit = 0;
@@ -57,17 +62,16 @@ export function openGame(drawer: Drawer) {
     };
 
     /** Signing off or reopening closes the chapter: undo does not reach across it. */
-    const stage = (id: string, next: PhoneDesign['stage'], text: (name: string) => string) => {
-      const d = find(id);
-      if (!d || d.stage === next) return false;
-      set({
-        designs: swap({ ...d, stage: next, updatedAt: Date.now() }),
-        past: [],
-        future: [],
-      });
-      get().note(`stage:${id}`, text(d.name), id);
-      return true;
+    const turnPage = (design: PhoneDesign, text: string) => {
+      set({ designs: swap({ ...design, updatedAt: Date.now() }), past: [], future: [] });
+      get().note(`stage:${design.id}`, text, design.id);
     };
+
+    /** The same thing changed again at once, or by the finger that is still on it. */
+    const carriesOn = (group: string | undefined, now: number) =>
+      !!group &&
+      group === lastGroup &&
+      (now - lastEdit < QUICK || (touch.began <= lastEdit && now - touch.ended < QUICK));
 
     return {
       version: 1,
@@ -78,11 +82,11 @@ export function openGame(drawer: Drawer) {
       ...keeper.begin(),
 
       go: (screen) =>
-        set((s) => ({ stack: [...s.stack, screen], ...freshHistory(s.stack, screen) })),
+        set((s) => ({ stack: [...s.stack, screen], ...freshHistory(s.past, s.future, screen) })),
       replace: (screen) =>
         set((s) => ({
           stack: [...s.stack.slice(0, -1), screen],
-          ...freshHistory(s.stack, screen),
+          ...freshHistory(s.past, s.future, screen),
         })),
       back: () => set((s) => (s.stack.length > 1 ? { stack: s.stack.slice(0, -1) } : {})),
 
@@ -103,7 +107,7 @@ export function openGame(drawer: Drawer) {
       setSettings: (settings) => set((s) => ({ settings: { ...s.settings, ...settings } })),
 
       start: (over) => {
-        const design: PhoneDesign = { ...newPhone(over), stage: 'draft' };
+        const design = asDraft(newPhone(over));
         set((s) => ({ designs: [design, ...s.designs] }));
         get().note(`new:${design.id}`, `Started designing ${design.name}`, design.id);
         get().go({ name: 'design', id: design.id });
@@ -116,13 +120,13 @@ export function openGame(drawer: Drawer) {
         const changed = change(before);
         if (changed === before) return;
         const now = Date.now();
-        const joined = !!group && group === lastGroup && now - lastEdit < 1000;
+        const joined = carriesOn(group, now);
         lastGroup = group ?? '';
         lastEdit = now;
         const { diary, past } = get();
         const opened = before.stage === 'locked' && breaksSeal(before, changed);
-        const stage = opened ? 'draft' : before.stage;
-        set({ designs: swap({ ...changed, stage, updatedAt: now }) });
+        const next = { ...changed, stage: before.stage, updatedAt: now };
+        set({ designs: swap(opened ? asDraft(next) : next) });
         if (opened) get().note(`stage:${id}`, `Reopened the design of ${before.name}`, id);
         if (note) get().note(`${id}:${group ?? note}`, note, id);
         const ink = inkBetween(diary, get().diary);
@@ -137,24 +141,25 @@ export function openGame(drawer: Drawer) {
       undo: () => step('past', 'future'),
       redo: () => step('future', 'past'),
 
-      lock: (id) => {
-        if (stage(id, 'locked', (name) => `Signed off the design of ${name}`))
-          keeper.keepAuto(`Signed off ${find(id)!.name}`);
+      lock: (id, signature) => {
+        const d = find(id);
+        if (!d || d.stage === 'locked') return;
+        const line = signature ? { signature } : {};
+        const signed: PhoneDesign = { ...d, stage: 'locked', signedAt: Date.now(), ...line };
+        turnPage(signed, `Signed off the design of ${d.name}`);
+        keeper.keepAuto(`Signed off ${d.name}`);
       },
-      unlock: (id) => void stage(id, 'draft', (name) => `Reopened the design of ${name}`),
+      unlock: (id) => {
+        const d = find(id);
+        if (d?.stage === 'locked') turnPage(asDraft(d), `Reopened the design of ${d.name}`);
+      },
 
       duplicate: (id) => {
         const from = find(id);
         if (!from) return null;
         const { id: newId, createdAt, updatedAt } = newPhone();
-        const copy: PhoneDesign = {
-          ...structuredClone(from),
-          id: newId,
-          createdAt,
-          updatedAt,
-          stage: 'draft',
-          name: `${from.name} copy`,
-        };
+        const name = sequelName(from.name, get().designs);
+        const copy = asDraft({ ...structuredClone(from), id: newId, createdAt, updatedAt, name });
         set((s) => ({ designs: [copy, ...s.designs] }));
         get().note(`new:${newId}`, `Made a copy of ${from.name}`, newId);
         return newId;
@@ -201,11 +206,10 @@ export function openGame(drawer: Drawer) {
   return { useGame, keeper };
 }
 
-/** Undo steps belong to one design, so they are dropped when another opens. */
-function freshHistory(stack: Screen[], next: Screen) {
-  const last = [...stack].reverse().find((s) => 'id' in s);
-  const same = last && 'id' in last && 'id' in next && last.id === next.id;
-  return same || !('id' in next) ? {} : { past: [], future: [] };
+/** Undo steps belong to one design. They are dropped when another opens, and wait at home. */
+function freshHistory(past: Step[], future: Step[], next: Screen) {
+  const others = 'id' in next && [...past, ...future].some(({ design }) => design.id !== next.id);
+  return others ? { past: [], future: [] } : {};
 }
 
 /** The screens that are left once a phone is gone. */
@@ -219,10 +223,11 @@ function without(stack: Screen[], id: string): Screen[] {
   return left.length ? left : [{ name: 'home' }];
 }
 
-const { useGame, keeper } = openGame(browserDrawer());
+const inPage = typeof document !== 'undefined';
+const { useGame, keeper } = openGame(browserDrawer(), inPage ? watchTouch() : undefined);
 export { useGame };
 
-if (typeof document !== 'undefined') {
+if (inPage) {
   document.addEventListener('visibilitychange', () =>
     document.hidden ? keeper.hide() : keeper.show(),
   );

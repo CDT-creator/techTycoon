@@ -70,6 +70,16 @@ describe('differences', () => {
     expect(first!.reasons.map((r) => r.name)).toEqual(['Spire', 'Model One']);
     for (const r of first!.reasons) expect(r.text).toContain('distant');
   });
+  it('never explains why a phone is behind with something good about it', () => {
+    const ids = rivals.map((r) => r.design.id);
+    for (const a of ids)
+      for (const b of ids)
+        for (const { reasons } of differences(pick(a, b), 7))
+          if (reasons[1])
+            expect(reasons[1].text).not.toMatch(
+              /enough for (?:a good|most|calls)|good ones at night|as good as|very large|flattering|true blacks|opens apps fast/,
+            );
+  });
   it('says nothing about phones that are alike', () => {
     expect(differences(pick('one', 'two'))).toEqual([]);
   });
@@ -77,21 +87,28 @@ describe('differences', () => {
 
 describe('the verdict', () => {
   it('does not recommend an old phone for something newer ones do better', () => {
-    const text = said('rival-spire', 'rival-barbican');
-    expect(text).toContain('Barbican suits small hands');
-    expect(text).toContain('Its camera was the bigger achievement for 2011');
+    const { suits } = verdict(pick('rival-spire', 'rival-barbican'));
+    expect(suits).toMatch(/^Barbican is ahead on comfort and camera\. It suits small hands/);
+    // Its camera is ahead for 2011 alone.
+    const { suits: three } = verdict(pick('one', 'rival-spire', 'rival-barbican'));
+    expect(three).toContain('Barbican is ahead on camera for its year.');
   });
-  it('gives a newer phone credit for beating older ones outright', () => {
-    expect(said('one', 'rival-thirtyfive')).toMatch(
-      /Model One suits .* On raw figures its .* well ahead\./,
-    );
-  });
-  it('names who wins which score, and never a total', () => {
-    const phones = pick('rival-spire', 'rival-barbican');
+  it('names who wins what, whoever wins most first, and never a total', () => {
+    const phones = pick('rival-barbican', 'rival-spire');
     const { opening } = verdict(phones);
-    expect(opening).toMatch(/^Spire is ahead on .*battery.*\. Barbican is ahead on .*camera/);
+    expect(opening).toMatch(/^Spire is ahead on four of seven scores, \w+ most of all\. It suits/);
     expect(opening).not.toMatch(/\d|overall/);
     expect(scoreRounds(phones)).toHaveLength(7);
+  });
+  it('takes no more than two short sentences for each phone', () => {
+    const ids = rivals.map((r) => r.design.id);
+    for (const a of ids)
+      for (const b of ids) {
+        const { opening, suits } = verdict(pick(a, b, 'one'));
+        const sentences = `${opening} ${suits}`.split(/(?<=\.) (?=[A-Z])/);
+        expect(sentences.length).toBeLessThanOrEqual(6);
+        for (const sentence of sentences) expect(sentence.length).toBeLessThan(120);
+      }
   });
   it('mentions years only when they differ', () => {
     expect(said('one', 'rival-spire')).not.toContain('its own year');

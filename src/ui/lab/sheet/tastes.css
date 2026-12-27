@@ -1,0 +1,28 @@
+/* What buyers like or mind beyond the seven scores: the points, then the reason. */
+.tastes {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tastes .taste {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px;
+}
+.taste {
+  font-size: var(--text-s);
+  line-height: 1.32;
+}
+.taste > span {
+  color: var(--ink);
+}
+.taste b {
+  color: var(--good);
+  font-size: 14.5px;
+}
+.taste[data-tone='bad'] b {
+  color: var(--bad);
+}

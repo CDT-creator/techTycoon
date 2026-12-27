@@ -5,6 +5,7 @@ import { Icon } from '../kit';
 import { Face } from '../lab/sheet/Face';
 import { SignedPaper } from '../lab/sheet/Paper';
 import { called, fitFor, fitWords, MOST_FIT } from '../lab/sheet/people';
+import { Tastes } from '../lab/sheet/Tastes';
 import { whenWas } from './dates';
 
 export interface SummaryActions {
@@ -45,8 +46,8 @@ interface SummaryProps {
 
 /** How it suits the people it is for, and the signature once it has one. */
 export function Summary({ ref, design }: SummaryProps) {
-  const { value } = fitFor(design, design.aim);
-  const signed = design.stage === 'locked';
+  const { value, tastes } = fitFor(design, design.aim);
+  const { signedAt } = design;
   return (
     <div ref={ref} className="device-summary">
       <div className="device-fit">
@@ -60,10 +61,11 @@ export function Summary({ ref, design }: SummaryProps) {
           </p>
         </div>
       </div>
-      {signed && (
+      {tastes.length > 0 && <Tastes tastes={tastes} />}
+      {signedAt && (
         <figure className="device-signed">
           <SignedPaper design={design} />
-          <figcaption>Signed off {lower(whenWas(design.updatedAt, Date.now()))}</figcaption>
+          <figcaption>Signed off {lower(whenWas(signedAt, Date.now()))}</figcaption>
         </figure>
       )}
     </div>

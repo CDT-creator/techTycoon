@@ -42,7 +42,7 @@ export function MaterialFacts(p: MaterialFactsProps) {
     { label: 'Toughness', text: `${Math.round(m.toughness * 100)}`, at: m.toughness },
     { label: 'Touch', text: touch.word, at: touch.warmth },
     part === 'back'
-      ? { label: 'On a pad', text: passes ? 'Charges' : 'Blocked', bad: !passes }
+      ? { label: 'Pad charging', text: passes ? 'Works' : 'Blocked', bad: !passes }
       : {
           label: 'Signal',
           text: passes ? 'Clear' : design.details.antennaLines ? 'Has lines' : 'Needs lines',

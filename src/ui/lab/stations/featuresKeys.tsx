@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { choices } from '../../../design/catalog';
 import type { FrontButton, PhoneDesign, SideKey } from '../../../design/types';
 import { patch } from '../../design/panel';
@@ -10,6 +10,7 @@ import { useTrial } from './coreTrial';
 import { withButton } from './featuresButton';
 import { edgeOf, type Fitting } from './featuresParts';
 import { Group } from './featuresSound';
+import { useFollow } from './opticsFollow';
 
 const keyed: Fitting = (id) => patch('details', { sideKey: id as SideKey });
 const fronted: Fitting = (id) => (d) => withButton(d, id as FrontButton);
@@ -17,6 +18,8 @@ const fronted: Fitting = (id) => (d) => withButton(d, id as FrontButton);
 export function KeysPage({ design, edit, look }: StationProps) {
   const { front, name } = design;
   const trial = useTrial(design, edit);
+  const second = useRef<HTMLHeadingElement>(null);
+  useFollow(second, look, 'keys', 'front');
   // Each button brings the border it needs, so its picture has to show that too.
   const borders = useMemo(
     () =>
@@ -42,6 +45,7 @@ export function KeysPage({ design, edit, look }: StationProps) {
         picture={(o, d) => <Sides design={d} sideKey={o.id as SideKey} />}
       />
       <Group
+        ref={second}
         label="Button on the front"
         group="frontButton"
         design={design}

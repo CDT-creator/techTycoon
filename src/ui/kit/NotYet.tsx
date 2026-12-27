@@ -31,9 +31,8 @@ export function NotYet({ items }: { items: readonly Coming[] }) {
         <span>
           <b>Not yet</b>
           <small>
-            {next.length > 1
-              ? `${next.length} more to come. Next: ${first.name}, ${first.year}`
-              : `${first.name} arrives in ${first.year}`}
+            {next.length > 1 && `${next.length} more to come. Next is `}
+            {first.name}: {first.year}
           </small>
         </span>
         <Icon of={ChevronDown} size={18} />

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Hex } from '../../design/types';
 import { arrange, type Choice, sortsFor } from './arrange';
-import { contrast, hexToHsv, hsvToHex, onColour, parseHex } from './colour';
+import { chroma, contrast, hexToHsv, hsvToHex, isDull, onColour, parseHex } from './colour';
 import { changes, measure, money, signed, snapTo } from './format';
 import { nextInGroup } from './group';
 import { landing, nextStop, resist, sheetStops, speedOf, spring, tame } from './snap';
@@ -73,6 +73,18 @@ describe('colours', () => {
           const hex = hsvToHex({ h, s, v });
           expect(contrast(hex, onColour(hex))).toBeGreaterThan(4.1);
         }
+  });
+  it('measures how much colour there is, whatever the brightness', () => {
+    expect(chroma('#ffffff')).toBeCloseTo(0, 3);
+    expect(chroma('#7f7f7f')).toBeCloseTo(0, 3);
+    // As the browser gives it for oklch(from #ff0000 l c h).
+    expect(chroma('#ff0000')).toBeCloseTo(0.2577, 3);
+  });
+  it('knows the colours in which a button would look switched off', () => {
+    const dull: Hex[] = ['#111111', '#222326', '#414449', '#888d94'];
+    const alive: Hex[] = ['#eeebe4', '#ffffff', '#f2663c', '#15254b', '#6b4433', '#a9bd8e'];
+    expect(dull.map(isDull)).toEqual(dull.map(() => true));
+    expect(alive.map(isDull)).toEqual(alive.map(() => false));
   });
 });
 

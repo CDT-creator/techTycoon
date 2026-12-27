@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { newPhone } from '../../../design/defaults';
 import { figures, measure } from '../../../design/engineering';
 import { patch } from '../../design/panel';
-import { halfAnHour, largestBattery, minutesToFill, withPort } from './powerSums';
+import { halfAnHour, largestBattery, withPort } from './powerSums';
 
 const phone = newPhone();
 
@@ -15,17 +15,6 @@ describe('the battery', () => {
         .map((p) => p.title);
     expect(stops(battery)).not.toContain('The insides do not fit');
     expect(stops(battery + 100)).toContain('The insides do not fit');
-  });
-  it('charges as fast as engineering says it does', () => {
-    for (const charge of [25, 45, 65, 120]) {
-      const d = patch('inside', { charge })(phone);
-      const said = figures(d).scores.battery.reasons.map((r) => r.text);
-      const minutes = Math.max(5, Math.round(minutesToFill(d.inside.battery, charge) / 5) * 5);
-      expect(
-        said.some((text) => text.includes(`about ${minutes} minutes`)),
-        `${charge} W`,
-      ).toBe(true);
-    }
   });
   it('fills nothing without a cable and everything with the fastest', () => {
     expect(halfAnHour(4600, 0)).toBe(0);

@@ -125,7 +125,12 @@ export function cameraScore(f: Facts): Score {
           say(
             zoomLevel,
             [0.75, `The ${lensName(zoom)} brings distant things close and keeps them sharp.`],
-            [0.45, `The ${lensName(zoom)} is useful for portraits and stages.`],
+            [
+              0.45,
+              zoom.zoom < 5
+                ? `The ${lensName(zoom)} is useful for portraits and stages.`
+                : `The ${lensName(zoom)} reaches the stage from the back row.`,
+            ],
             [0, `The ${lensName(zoom)} zooms, but the pictures are poor.`],
           ),
         ]

@@ -36,6 +36,7 @@ const side = (game: Game): Side => ({
   company: game.company.name,
   phones: game.designs.length,
   at: game.lastSeen,
+  did: game.diary[0]?.text,
 });
 const NOTHING = { company: null, designs: [], diary: [], past: [], future: [] };
 

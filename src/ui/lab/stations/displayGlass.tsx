@@ -31,7 +31,7 @@ export function GlassPage({ design, edit, look }: StationProps) {
       <SegmentedControl
         label="Show the phone"
         options={[
-          { id: 'new', label: 'Fresh from the box' },
+          { id: 'new', label: 'Brand new' },
           { id: 'year', label: 'After a year' },
         ]}
         value={age}

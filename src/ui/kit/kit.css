@@ -86,7 +86,7 @@
 }
 .k-btn-primary {
   background: var(--accent-fill);
-  color: var(--on-accent);
+  color: var(--on-accent-fill);
 }
 /* A hairline keeps the shape when the company colour matches the panel. */
 .k-btn-primary::after {
@@ -145,6 +145,16 @@
 .k-icon:disabled {
   opacity: 0.35;
   cursor: default;
+}
+.k-icon-word {
+  align-content: center;
+  gap: 2px;
+  width: auto;
+  min-width: 44px;
+  padding: 0 3px;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  line-height: 1.05;
 }
 .k-icon-solid {
   background: var(--panel-2);
@@ -494,7 +504,7 @@
   height: 26px;
   border-radius: 50%;
   background: var(--accent-fill);
-  color: var(--on-accent);
+  color: var(--on-accent-fill);
   box-shadow: 0 0 0 2px var(--photo);
   opacity: 0;
   transform: scale(0.5);
@@ -970,6 +980,7 @@
   background: var(--accent-line);
 }
 [aria-checked='true'] > .k-switch::after {
+  background: var(--on-accent-line);
   transform: translateX(20px);
 }
 .k-toggle:disabled .k-switch {
@@ -986,6 +997,7 @@
   padding: calc(16px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
   background: var(--scrim);
   animation: k-fade 0.18s;
+  transition: padding 0.2s var(--ease);
 }
 .k-dialog {
   display: flex;
@@ -1103,12 +1115,23 @@
 /* Toasts */
 .k-toasts {
   position: fixed;
-  inset: auto 0 calc(max(var(--toast-lift), var(--safe-bottom)) + 14px);
-  z-index: 50;
+  inset: auto var(--taken) calc(max(var(--toast-lift), var(--safe-bottom)) + 14px) 0;
+  z-index: 70;
   display: grid;
   justify-items: center;
+  container: toasts / inline-size;
   padding: 0 16px;
   pointer-events: none;
+}
+/* A dialog moves up for them, so that both can be read and pressed. */
+.app:has(.k-dialog-back) > .k-toasts.k-toasts {
+  inset: auto 0 calc(var(--safe-bottom) + 10px);
+}
+.app:has(.k-dialog-back) > .k-toasts.k-toasts .k-toast {
+  max-width: 560px;
+}
+.app:has(> .k-toasts > .k-toast) > .k-dialog-back {
+  padding-bottom: calc(var(--toast-room, 48px) + 20px + var(--safe-bottom));
 }
 .k-toast {
   position: relative;
@@ -1156,6 +1179,12 @@
   right: 2px;
   background: none;
   opacity: 0.7;
+}
+/* So narrow that the remedy always stands under the words, where it has the full width. */
+@container toasts (max-width: 240px) {
+  .k-toast div > button {
+    margin-right: -34px;
+  }
 }
 
 /* Bars */
@@ -1262,42 +1291,6 @@
   .k-stat-value {
     font-size: var(--text-l);
   }
-}
-
-/* Score dial */
-.k-dial {
-  position: relative;
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: var(--size);
-  height: var(--size);
-}
-.k-dial svg {
-  position: absolute;
-  inset: 0;
-}
-.k-dial line {
-  stroke: var(--panel-3);
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  transition: stroke 0.2s;
-}
-.k-dial [data-lit] {
-  stroke: var(--accent-line);
-}
-.k-dial-value {
-  font-size: calc(var(--size) * 0.34);
-  line-height: 1;
-}
-.k-dial-label {
-  position: absolute;
-  bottom: 0;
-  max-width: 100%;
-  font-size: var(--text-s);
-  font-weight: 500;
-  line-height: 1.1;
-  text-align: center;
 }
 
 /* Reasons: each one pushes right or left from a middle line. */

@@ -14,7 +14,7 @@ import { ColourChoice } from './ColourChoice';
 
 type Part = 'message' | 'tray' | 'lining';
 const parts: (Segment<Part> & { spot: Spot })[] = [
-  { id: 'tray', label: 'Tray', spot: 'inside' },
+  { id: 'tray', label: 'Tray', spot: 'opened' },
   { id: 'lining', label: 'Lining', spot: 'opened' },
   { id: 'message', label: 'Message', spot: 'message' },
 ];
@@ -77,7 +77,7 @@ function TrayChoice({ design, edit, look }: BoxPanelProps) {
           sound('pick');
           const tray = id as BoxDesign['tray'];
           edit({ tray }, 'tray', `Laid ${name} in ${o.name.toLowerCase()}`);
-          look('inside');
+          look('opened');
         }}
       />
       <OptionGrid
@@ -94,7 +94,7 @@ function TrayChoice({ design, edit, look }: BoxPanelProps) {
           const ribbon = id === 'with';
           const note = `${ribbon ? 'Added a ribbon to' : 'Took the ribbon out of'} the ${name} box`;
           edit({ ribbon }, 'ribbon', note);
-          look('inside');
+          look('opened');
         }}
       />
       <ColourChoice
@@ -104,7 +104,7 @@ function TrayChoice({ design, edit, look }: BoxPanelProps) {
         range="card"
         phone={phone}
         edit={edit}
-        onLook={() => look('inside')}
+        onLook={() => look('opened')}
       />
     </>
   );

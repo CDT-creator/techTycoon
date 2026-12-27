@@ -5,7 +5,8 @@ import type { Panel } from '../../../design/catalog/types';
 import type { PhoneDesign } from '../../../design/types';
 import { factsOf } from '../../design/figures';
 import { PanelPicture, useVerdicts } from '../../design/pictures/parts';
-import { inline } from '../../design/words';
+import { useUnits } from '../../design/units';
+import { inline, withArticle } from '../../design/words';
 import { measure } from '../../kit';
 import { Family } from '../Family';
 import { Meter } from '../Meter';
@@ -30,6 +31,7 @@ const swap = (id: string) => (d: PhoneDesign) => ({
 function PanelPage({ design, edit, look, expert }: StationProps) {
   const { display, name, year } = design;
   const panel = pick(catalog.panels, display.panel);
+  const { thick } = useUnits();
   useShow(testCard);
   const options = useMemo(() => pricedIn(catalog.panels, year).toSorted(byYear), [year]);
   const rules = useVerdicts(design, options, swap, (d) => d.display.panel);
@@ -66,7 +68,7 @@ function PanelPage({ design, edit, look, expert }: StationProps) {
         facts={facts}
         onPick={(p) => {
           sound('pick');
-          edit(swap(p.id), 'display.panel', `Gave ${name} a ${inline(p.name)} screen`);
+          edit(swap(p.id), 'display.panel', `Gave ${name} ${withArticle(inline(p.name))} screen`);
           look('screen');
         }}
         fill
@@ -86,8 +88,8 @@ function PanelPage({ design, edit, look, expert }: StationProps) {
             label="Thickness"
             value={panel.thickness}
             max={2.6}
-            text={measure(panel.thickness, 0.1, 'mm')}
-            note="Every tenth of a millimetre comes out of the room for the battery."
+            text={thick(panel.thickness)}
+            note="A thicker panel leaves less room for the battery."
           />
         </>
       )}

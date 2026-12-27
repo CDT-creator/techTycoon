@@ -34,8 +34,25 @@ describe('settings', () => {
 
 describe('designs', () => {
   it('leaves a whole design as it is', () => {
-    const phone = { ...newPhone(), aim: 'power', stage: 'locked', software: { support: 4 } };
+    const phone = {
+      ...newPhone(),
+      aim: 'power',
+      stage: 'locked',
+      signedAt: 7,
+      signature: '(z P',
+      software: { support: 4 },
+    };
     expect(repairDesign(structuredClone(phone))).toEqual(phone);
+  });
+
+  it('takes a signature only where one belongs, and dates the old ones', () => {
+    const signed = newPhone({ stage: 'locked', signature: '(z P', updatedAt: 99 });
+    expect(repairDesign(signed)).toMatchObject({ signature: '(z P', signedAt: 99 });
+    for (const signature of ['~~{}', '', 7, 'P'.repeat(1201)])
+      expect(repairDesign({ ...signed, signature })).not.toHaveProperty('signature');
+    const draft = repairDesign({ ...signed, stage: 'draft', signedAt: 7 });
+    expect(draft).not.toHaveProperty('signature');
+    expect(draft).not.toHaveProperty('signedAt');
   });
 
   it('gives new fields their usual values when they are missing or odd', () => {

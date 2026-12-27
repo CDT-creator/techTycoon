@@ -16,13 +16,23 @@ const said = (to: PhoneDesign) => sayChange(readingsOf(phone, metric), readingsO
 describe('a change put into words', () => {
   it('names only the figures that moved', () => {
     const words = said(withBattery(phone.inside.battery + 250));
-    expect(words).toMatch(/hours more of use/);
+    expect(words).toMatch(/\d more hours of use/);
     expect(words).toMatch(/heavier/);
     expect(words).toMatch(/dearer to make/);
     expect(words).not.toMatch(/warmer|cooler|thicker|thinner/);
   });
   it('says when the phone can no longer be built', () => {
     expect(said(withBattery(9000))).toMatch(/The insides no longer fit\./);
+  });
+  it('counts one degree as one degree', () => {
+    const heat = readingsOf(phone, metric).find((r) => r.id === 'heat')!;
+    expect(heat.said(-1)).toBe('1\u00a0degree cooler');
+    expect(heat.said(2.2)).toBe('2\u00a0degrees warmer');
+  });
+  it('never writes a change that reads as nothing', () => {
+    const weight = readingsOf(phone, unitsFor('imperial')).find((r) => r.id === 'weight')!;
+    expect(weight.change(1)).toBe('+0.04\u00a0oz');
+    expect(weight.change(-30)).toBe('−1.1\u00a0oz');
   });
   it('has nothing to say about nothing', () => {
     expect(said({ ...phone, name: 'Another name' })).toBe('');

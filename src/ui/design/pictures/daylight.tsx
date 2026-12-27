@@ -1,27 +1,18 @@
 import { memo } from 'react';
 import type { Panel } from '../../../design/catalog/types';
+import { FULL_SUN, glareOf, type Sight, sightIn, whiteOf } from '../../../design/engineering/glare';
 import type { PhoneDesign } from '../../../design/types';
-import { paintWallpaper } from '../../../three/phone/screen';
 import { area, block, oval, type Pen, upright } from './brushes';
+import { ordinary, paintLockScreen, shapeOf, useYearOnBench } from './lockScreen';
 import { blank, Painted } from './painted';
 
-/** Reflections off the glass, as a share of the light that falls on it. */
-const MIRROR: Record<string, number> = { clearCoat: 0.012, paperGlass: 0.024 };
-const glareOf = (lux: number, glass: string) => (lux * (MIRROR[glass] ?? 0.045)) / Math.PI;
-
-/** How many times brighter white is than the glare on the glass. */
-export const contrastIn = (nits: number, lux: number, glass: string) => {
-  const glare = glareOf(lux, glass);
-  return (nits + glare) / (glare + 0.5);
+/** What people say about a picture they can or cannot make out. */
+const SAID: Record<Sight, string> = {
+  lost: 'Lost in glare',
+  hard: 'Hard to read',
+  fair: 'Readable',
+  easy: 'Easy to read',
 };
-const readable = (contrast: number) =>
-  contrast > 9
-    ? 'Easy to read'
-    : contrast > 3
-      ? 'Readable'
-      : contrast > 1.7
-        ? 'Hard to read'
-        : 'Lost in glare';
 
 export type PlaceId = 'cinema' | 'office' | 'beach';
 interface Place {
@@ -81,7 +72,7 @@ export const PLACES: Place[] = [
   {
     id: 'beach',
     name: 'Beach',
-    lux: 60000,
+    lux: FULL_SUN,
     white: 8500,
     tint: [255, 246, 226],
     paint(c) {
@@ -111,7 +102,7 @@ const seems = (nits: number, white: number) => Math.min(1, (nits / white) ** 0.4
 /** How the darkest and brightest parts of the screen look in a place. */
 export function rangeIn({ lux, white }: Place, { nits, glass, panel }: Screen) {
   // Nobody runs a screen at full power in the dark, so there it settles near the room.
-  const peak = Math.min(nits, white * 1.5);
+  const peak = Math.min(whiteOf(lux, { nits, panel: panel.id }), white * 1.5);
   const leak = panel.kind === 'lcd' ? peak * (1 - panel.contrast) * 0.03 : 0;
   const glare = glareOf(lux, glass);
   return { black: seems(leak + glare, white), white: seems(peak + glare, white) };
@@ -119,7 +110,7 @@ export function rangeIn({ lux, white }: Place, { nits, glass, panel }: Screen) {
 
 /** What people would say about the screen there. In the dark it is all about black. */
 export function saidIn(place: Place, { nits, glass, panel }: Screen): string {
-  if (place.id !== 'cinema') return readable(contrastIn(nits, place.lux, glass));
+  if (place.id !== 'cinema') return SAID[sightIn(place.lux, { nits, glass, panel: panel.id })];
   if (panel.kind === 'oled') return 'Black is black';
   return panel.contrast > 0.7
     ? 'Nearly black'
@@ -128,7 +119,7 @@ export function saidIn(place: Place, { nits, glass, panel }: Screen): string {
       : 'It glows';
 }
 
-function paintPlace(c: Pen, w: number, h: number, place: Place, screen: Screen) {
+function paintPlace(c: Pen, w: number, h: number, place: Place, screen: Screen, year: number) {
   const far = blank(24, 30);
   place.paint(far);
   c.imageSmoothingEnabled = true;
@@ -139,16 +130,12 @@ function paintPlace(c: Pen, w: number, h: number, place: Place, screen: Screen) 
   soft.drawImage(far.canvas, 0, 0, 72, 90);
   c.drawImage(soft.canvas, 0, 0, w, h);
 
-  const [pw, ph] = [Math.round(w * 0.56), Math.round(h * 0.8)];
+  const phone = ordinary(year, screen.wallpaper, screen.wallpaperColour);
+  const pw = Math.round(w * 0.56);
+  const ph = Math.round(pw * shapeOf(phone));
   const [x, y] = [(w - pw) / 2, h * 0.14];
   const lit = blank(pw, ph);
-  paintWallpaper(lit, pw, ph, screen.wallpaper, screen.wallpaperColour);
-  lit.fillStyle = '#fff';
-  lit.textAlign = 'center';
-  lit.font = `700 ${pw * 0.31}px "Instrument Sans Variable", sans-serif`;
-  lit.fillText('10:24', pw / 2, ph * 0.29);
-  lit.font = `500 ${pw * 0.1}px "Instrument Sans Variable", sans-serif`;
-  lit.fillText('Thursday 9 April', pw / 2, ph * 0.4);
+  paintLockScreen(lit, phone, pw, ph);
   // The eye has got used to the place; the screen has to keep up with it.
   const { black, white } = rangeIn(place, screen);
   const grey = Math.round(255 * Math.max(0, white - black));
@@ -178,12 +165,13 @@ function paintPlace(c: Pen, w: number, h: number, place: Place, screen: Screen) 
 export const PlacePicture = memo(
   function PlacePicture({ place, screen }: { place: Place; screen: Screen }) {
     const { nits, glass, panel, wallpaper, wallpaperColour } = screen;
+    const year = useYearOnBench();
     return (
       <Painted
-        name={`place ${place.id} ${nits} ${glass} ${panel.id} ${wallpaper} ${wallpaperColour}`}
+        name={`place ${place.id} ${year} ${nits} ${glass} ${panel.id} ${wallpaper} ${wallpaperColour}`}
         width={98}
         height={92}
-        paint={(c, w, h) => paintPlace(c, w, h, place, screen)}
+        paint={(c, w, h) => paintPlace(c, w, h, place, screen, year)}
       />
     );
   },

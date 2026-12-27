@@ -1,8 +1,8 @@
 import { describe as group, expect, it } from 'vitest';
 import { catalog, pick } from '../../../design/catalog';
-import { buyers } from '../../../design/buyers';
+import { buyers, marketOf } from '../../../design/buyers';
 import { newPhone } from '../../../design/defaults';
-import { figures, limits, typical } from '../../../design/engineering';
+import { figures, LEAST_MARKUP, limits, typical } from '../../../design/engineering';
 import type { BuyerId } from '../../../design/types';
 import { fitFor } from '../../lab/sheet/people';
 import { logoTrouble } from '../logoCheck';
@@ -66,14 +66,18 @@ group('aim', () => {
   const mean = (list: number[]) => list.reduce((a, b) => a + b, 0) / list.length;
 
   it.each(buyers.map((b) => b.id))('makes phones for %s that the others would not', (aim) => {
-    const likedBy = (id: BuyerId) => mean(made.get(id)!.map((d) => fitFor(d, aim).value));
+    const likedBy = (id: BuyerId) => mean(made.get(id)!.map((d) => fitFor(d, aim).exact));
     expect(made.get(aim)!.every((d) => d.aim === aim)).toBe(true);
-    // Students are easily pleased, so for them the price has to be right instead.
-    if (aim === 'students')
-      expect(mean(made.get(aim)!.map((d) => figures(d).cost.total))).toBeLessThan(
-        mean(made.get('creators')!.map((d) => figures(d).cost.total)) * 0.75,
-      );
-    else expect(likedBy(aim)).toBeGreaterThan(likedBy('students'));
+    const others = buyers.map((b) => b.id).filter((id) => id !== aim);
+    for (const other of others) expect(likedBy(aim), other).toBeGreaterThan(likedBy(other));
+  });
+  it.each([2007, 2012, 2016, 2020, 2026])('never draws one they cannot pay for in %i', (year) => {
+    for (const { id: aim } of buyers)
+      for (const seed of SEEDS.slice(0, 8)) {
+        const d = surprise(newPhone({ aim, year }), seeded(seed));
+        const [, most] = marketOf(aim, year).price;
+        expect(figures(d).cost.total * LEAST_MARKUP, `${aim}, ${year}`).toBeLessThanOrEqual(most);
+      }
   });
   it('shows up in a dark room', () => {
     for (const d of [...made.values()].flat()) expect(seenInTheDark(d)).toBe(true);

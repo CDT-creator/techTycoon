@@ -7,7 +7,7 @@ import { factsOf, figuresOf } from '../../design/figures';
 import { patch } from '../../design/panel';
 import { useUnits } from '../../design/units';
 import { inline } from '../../design/words';
-import { measure, ReasonList, signed } from '../../kit';
+import { measure, signed } from '../../kit';
 import { Dial } from '../Dial';
 import { Family } from '../Family';
 import type { Size } from '../pictures/bodyPull';
@@ -21,7 +21,7 @@ const resized = (design: PhoneDesign, { width, height }: Size) =>
   patch('body', { width, height })(design);
 
 /** How large it is: pulled into shape on the sheet, set on a dial, or taken ready-made. */
-export function SizePage({ design, edit, look, expert }: StationProps) {
+export function SizePage({ design, edit, look }: StationProps) {
   const { name, year } = design;
   // The sheet and the dials follow a size that is only being tried.
   const shown = useTrying((s) => s.phone) ?? design;
@@ -30,10 +30,9 @@ export function SizePage({ design, edit, look, expert }: StationProps) {
   const { length, weight } = useUnits();
   const sizes = useMemo(() => readySizes(year), [year]);
   const shared = { design: shown, edit, note: `Changed the size of ${name}`, format: length };
-  const { comfort } = figuresOf(shown).scores;
   const draw = (size: Size) => {
     edit(patch('body', size), 'body.size', `Drew ${name} a new outline`);
-    look('whole');
+    look('size');
   };
   return (
     <>
@@ -63,18 +62,10 @@ export function SizePage({ design, edit, look, expert }: StationProps) {
         onPick={(s) => {
           sound('pick');
           edit((d) => resized(d, s), 'body.size', `Gave ${name} the ${inline(s.name)} size`);
-          look('whole');
+          look('size');
         }}
         picture={(s) => <SizePicture size={s} design={design} />}
       />
-      {expert && (
-        <>
-          <h3>
-            Comfort <span className="figure">{comfort.value}</span>
-          </h3>
-          <ReasonList reasons={comfort.reasons} />
-        </>
-      )}
     </>
   );
 }

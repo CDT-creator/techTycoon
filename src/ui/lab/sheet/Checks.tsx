@@ -6,10 +6,11 @@ import { backdate, TOO_NEW } from '../../design/backdate';
 import { figuresOf } from '../../design/figures';
 import type { EditPhone } from '../../design/panel';
 import { useUnits } from '../../design/units';
-import { inline } from '../../design/words';
 import { Icon } from '../../kit';
 import { type Budget, budgetsOf } from './budgets';
+import { Labour } from './Labour';
 import { newParts } from './newParts';
+import { RemedyButton } from './RemedyButton';
 import type { SheetProps } from './sections';
 import { StationLink } from './StationLink';
 import { TryButton } from './TryButton';
@@ -23,13 +24,15 @@ const LEVELS = [
 /** How close it is to its limits, everything engineering found, and what no factory has made yet. */
 export function Checks({ design, edit, goTo }: SheetProps) {
   const { problems } = figuresOf(design);
+  const budgets = budgetsOf(design, useUnits());
   return (
     <>
-      <Budgets design={design} />
+      <Budgets budgets={budgets} />
       {!problems.length && (
         <p className="flight-clear">
           <Icon of={CircleCheck} size={22} />
-          Nothing to fix. The engineers have gone for lunch.
+          {budgets[0]!.used > 1 ? 'Nothing else' : 'Nothing'} to fix. The engineers have gone for
+          lunch.
         </p>
       )}
       {LEVELS.map(({ level, title, icon }) => {
@@ -51,13 +54,13 @@ export function Checks({ design, edit, goTo }: SheetProps) {
           )
         );
       })}
+      <Labour design={design} goTo={goTo} />
       <FirstOfTheirKind design={design} goTo={goTo} />
     </>
   );
 }
 
-function Budgets({ design }: Pick<SheetProps, 'design'>) {
-  const budgets = budgetsOf(design, useUnits());
+function Budgets({ budgets }: { budgets: Budget[] }) {
   const tightest = budgets[0]!;
   return (
     <div className="flight-says">
@@ -99,19 +102,14 @@ interface FaultProps {
 }
 
 function Fault({ problem, name, edit, goTo }: FaultProps) {
-  const { title, detail, group, fix } = problem;
+  const { title, detail, group } = problem;
   const station = stationOf(group, title);
   return (
     <li>
       <strong>{title}</strong>
       <p>{detail}</p>
       <div>
-        {fix && (
-          <TryButton
-            label={fix.label}
-            run={() => edit(fix.apply, `fix:${title}`, `Fixed ${name}: ${inline(fix.label)}`)}
-          />
-        )}
+        <RemedyButton {...{ problem, name, edit }} />
         {title === TOO_NEW && (
           <TryButton
             label="Use older parts"

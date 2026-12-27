@@ -98,7 +98,7 @@ function Product({ design }: { design: PhoneDesign }) {
         onScrap={() => scrap(design)}
       />
       {wide ? (
-        <section className="device-side" aria-label="About this phone">
+        <section className="device-side" aria-label="About this phone" data-clear>
           {head}
           {details}
         </section>

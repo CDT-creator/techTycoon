@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { catalog, pricedIn } from '../../../design/catalog';
+import { catalog, pick, pricedIn } from '../../../design/catalog';
 import type { Modem } from '../../../design/catalog/types';
 import type { PhoneDesign } from '../../../design/types';
 import { factsOf, figuresOf } from '../../design/figures';
@@ -12,6 +12,7 @@ import { Meter } from '../Meter';
 import { MastPicture } from '../pictures/coreMast';
 import { RemotePicture } from '../pictures/coreRemote';
 import type { StationProps } from '../station';
+import { PartTag } from './coreTag';
 import { useTrial } from './coreTrial';
 import { drawOf } from './featuresSums';
 import { Feature } from './featuresSwitch';
@@ -41,6 +42,7 @@ export function RadioPage({ design, edit, look, expert }: StationProps) {
   const rules = useVerdicts(design, options, fitted, (d) => d.inside.modem);
   return (
     <PeekContext value={trial.peek}>
+      <PartTag>{pick(catalog.modems, trial.shown.inside.modem).name}</PartTag>
       <div className="in-order">
         <Family
           label="Network"
@@ -49,7 +51,7 @@ export function RadioPage({ design, edit, look, expert }: StationProps) {
           year={year}
           onPick={(o) => {
             trial.edit(fitted(o.id), 'inside.modem', `Put ${inline(o.name)} in ${name}`);
-            look('inside');
+            look('radio');
           }}
           disabled={(o) => rules(o).blocked}
           facts={(o) => [

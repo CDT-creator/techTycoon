@@ -48,7 +48,7 @@ export const BuildPanel = memo(function BuildPanel(p: BoxPanelProps) {
           onChange={(room) => {
             sound('tick');
             edit({ room }, 'room', `Changed the size of the ${name} box`);
-            look('inside');
+            look('opened');
           }}
         />
         <div className="box-room">

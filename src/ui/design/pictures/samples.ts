@@ -1,28 +1,19 @@
-import {
-  Box3,
-  DirectionalLight,
-  Group,
-  type Object3D,
-  PerspectiveCamera,
-  Scene,
-  Vector3,
-  WebGLRenderer,
-} from 'three';
+import { Box3, DirectionalLight, Group, type Object3D, Vector3 } from 'three';
 import { catalog, pick } from '../../../design/catalog';
 import type { Company, Finish, Hex, PhoneDesign } from '../../../design/types';
+import { type Darkroom, inDarkroom } from '../../../three/darkroom';
 import { loadFont } from '../../../three/logo';
 import { buildBack } from '../../../three/phone/back';
 import { buildCameras } from '../../../three/phone/camera';
-import { dispose } from '../../../three/phone/model';
+import { dispose } from '../../../three/phone/sections';
 import { bodyShape } from '../../../three/phone/shape';
-import { aim, Lighting, placeCamera, type View } from '../../../three/studio';
+import { aim, placeCamera, type View } from '../../../three/view';
 import type { Part } from '../paint';
 import { rimShot, sheetShot } from './samplesPieces';
 
 /**
  * Photographs of materials for the menus: the same surfaces under the same
- * lights as the phone itself. They are taken one at a time on a small renderer
- * of their own, which is let go when it has been idle, and kept for good.
+ * lights as the phone itself. They are kept for good.
  */
 export interface Shot {
   width: number;
@@ -38,57 +29,28 @@ export interface Shot {
 const MM = 0.1;
 /** Drawn this much larger and then shrunk, so that weave and brushing stay calm. */
 const FINER = 2;
-const IDLE_MS = 4000;
+/** What is left of the light of the room beside the raking one. */
+const DIM = 0.66;
 const REMEMBERED = 400;
 const album = new Map<string, Promise<string>>();
-let queue: Promise<unknown> = Promise.resolve();
-let set: ReturnType<typeof open> | null = null;
-let closing = 0;
 
-function open() {
-  const renderer = new WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(FINER);
-  const scene = new Scene();
-  const rake = new DirectionalLight('#fff3e2', 2.2);
-  rake.position.set(-14, 11, 9);
-  scene.add(rake);
-  return {
-    renderer,
-    scene,
-    rake,
-    camera: new PerspectiveCamera(),
-    lighting: new Lighting(renderer, scene),
-  };
-}
-
-function close() {
-  set?.lighting.dispose();
-  set?.renderer.dispose();
-  set?.renderer.forceContextLoss();
-  set = null;
-}
-
-/** Lets the page draw and answer touches between pictures. */
-const pause = () => new Promise((done) => setTimeout(done, 0));
+const rake = new DirectionalLight('#fff3e2', 2.2);
+rake.position.set(-14, 11, 9);
 
 function shoot(key: string, make: () => Shot): Promise<string> {
   let url = album.get(key);
   if (url) return url;
-  url = queue.then(() => take(make()));
-  queue = url.then(pause, pause);
+  url = loadFont().then(() => inDarkroom((set) => take(set, make())));
   url.catch(() => album.delete(key));
   album.set(key, url);
   if (album.size > REMEMBERED) album.delete(album.keys().next().value!);
   return url;
 }
 
-async function take({ width, height, build, view, raking = false }: Shot): Promise<string> {
-  await loadFont();
-  clearTimeout(closing);
-  set ??= open();
-  const { renderer, scene, rake, camera, lighting } = set;
-  rake.visible = raking;
-  scene.environmentIntensity = raking ? 0.66 : 1;
+async function take(
+  { renderer, scene, camera, lighting }: Darkroom,
+  { width, height, build, view, raking = false }: Shot,
+): Promise<string> {
   const subject = new Group();
   subject.scale.setScalar(MM);
   subject.add(build());
@@ -96,9 +58,14 @@ async function take({ width, height, build, view, raking = false }: Shot): Promi
   const from = typeof view === 'function' ? view(subject) : view;
   try {
     scene.add(subject);
+    renderer.setPixelRatio(FINER);
     renderer.setSize(width, height, false);
     placeCamera(camera, from, { w: width, h: height });
     lighting.follow(from.yaw);
+    if (raking) {
+      scene.add(rake);
+      scene.environmentIntensity = DIM;
+    }
     await renderer.compileAsync(scene, camera);
     renderer.render(scene, camera);
     const canvas = document.createElement('canvas');
@@ -109,9 +76,9 @@ async function take({ width, height, build, view, raking = false }: Shot): Promi
     c.drawImage(renderer.domElement, 0, 0, width, height);
     return canvas.toDataURL('image/webp', 0.88);
   } finally {
-    scene.remove(subject);
+    // The next picture may be of a whole phone, which has no use for a hard light.
+    scene.remove(subject, rake);
     dispose(subject);
-    closing = window.setTimeout(close, IDLE_MS);
   }
 }
 

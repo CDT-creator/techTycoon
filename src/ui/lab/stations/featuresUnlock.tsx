@@ -1,5 +1,4 @@
 import type { FrontButton, PhoneDesign, Unlock } from '../../../design/types';
-import type { Focus } from '../../../three/phone/model';
 import { patch } from '../../design/panel';
 import { BackPicture, EdgePicture, FrontPicture } from '../../design/pictures/parts';
 import { inline } from '../../design/words';
@@ -13,21 +12,11 @@ import { Buyers } from './featuresBuyers';
 import { edgeOf, Only, useGroup } from './featuresParts';
 import { LOOKS_A_DAY, secondsToOpen, timeSpent } from './featuresSums';
 
-/** Where a way of unlocking can be seen. */
-const READERS: Record<Unlock, Focus> = {
-  pin: 'front',
-  home: 'front',
-  rear: 'back',
-  side: 'keys',
-  underScreen: 'front',
-  face: 'front',
-  faceAndUnder: 'front',
-};
 const opening = (id: string) => patch('inside', { unlock: id as Unlock });
 
 export function UnlockPage({ design, edit, look }: StationProps) {
   const { inside, name, year } = design;
-  const trial = useTrial(design, edit, () => look(READERS[inside.unlock]));
+  const trial = useTrial(design, edit);
   const group = useGroup('unlock', design, opening, (d) => d.inside.unlock);
   const { unlock } = trial.shown.inside;
   return (
@@ -58,7 +47,7 @@ export function UnlockPage({ design, edit, look }: StationProps) {
                   'inside.unlock',
                   `Chose how ${name} unlocks: ${inline(o.name)}`,
                 );
-                look(READERS[o.id as Unlock]);
+                look('reader');
               }}
               fill
               picture={(o) =>

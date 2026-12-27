@@ -7,7 +7,11 @@ import { measure, money, signed } from '../kit';
 import { standingOf } from './dialMaths';
 
 /** Dials on which nobody is ahead, only larger. */
-const LARGEST: Partial<Record<DialId, string>> = { width: 'widest', height: 'tallest' };
+const LARGEST: Partial<Record<DialId, string>> = {
+  width: 'widest',
+  height: 'tallest',
+  bump: 'tallest',
+};
 
 interface DialCardProps {
   design: PhoneDesign;
@@ -38,10 +42,13 @@ export function DialCard({ design, dial, band, last, less, format, onPick }: Dia
   const row = (key: string, value: number, words: ReactNode, level: string) => (
     <button key={key} type="button" onClick={() => onPick(value)}>
       <span>{words}</span>
-      <small>{costs(value) || level}</small>
+      <small>
+        {costs(value) || (value === valueOf(dial, design) ? level : 'Changes no other figure')}
+      </small>
     </button>
   );
-  const { leader } = band;
+  // Nobody leads with nothing at all.
+  const leader = band.leader?.value ? band.leader : null;
   return (
     <div className="dial-card">
       {leader &&

@@ -36,7 +36,7 @@ export function BoxBar({ design }: { design: PhoneDesign }) {
   }, [canUndo, canRedo]);
   return (
     <header className="design-bar">
-      <IconButton label="Back" icon={ArrowLeft} onClick={back} />
+      <IconButton label="Back" icon={ArrowLeft} word="Back" onClick={back} />
       <div className="design-name box-name">
         <h1>{design.name}</h1>
         <span>The box</span>

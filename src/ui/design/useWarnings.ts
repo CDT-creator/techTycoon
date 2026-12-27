@@ -14,16 +14,32 @@ const SETTLE = 500;
 const stopsOf = (design: PhoneDesign) =>
   figuresOf(design).problems.filter((p) => p.level === 'stop');
 
-/** A signed design that is changed after all is a draft again, and that should be said. */
-function useReopened({ stage, name }: PhoneDesign, open: string) {
+/** Takes back one change after the other, up to the one that broke the seal. */
+function seal(id: string) {
+  sound('undo');
+  const { past, undo } = useGame.getState();
+  const isOpen = () => useGame.getState().designs.some((d) => d.id === id && d.stage === 'draft');
+  for (let steps = past.length; steps > 0 && isOpen(); steps--) undo();
+}
+
+/**
+ * A signed design that is changed after all is a draft again, and that should be said, with
+ * the way back. Whoever reopens it by its own button knows, and there is nothing to undo.
+ */
+function useReopened({ id, stage, name }: PhoneDesign) {
   const was = useRef(stage);
+  const takeBack = useRef<() => void>(undefined);
   useEffect(() => {
     const before = was.current;
     was.current = stage;
-    if (before !== 'locked' || stage === 'locked' || open === 'sheet') return;
+    if (stage === 'locked') takeBack.current?.();
+    if (before !== 'locked' || stage === 'locked' || !useGame.getState().past.length) return;
     sound('open');
-    toast({ text: `${name} is open again. It will want a new signature.` });
-  }, [stage, name, open]);
+    takeBack.current = toast({
+      text: `${name} is open again. It will want a new signature.`,
+      action: { label: 'Undo', run: () => seal(id) },
+    });
+  }, [id, stage, name]);
 }
 
 /**
@@ -42,7 +58,7 @@ const saidThere = ({ group, title }: Problem, open: string) =>
  * words back as soon as the trouble is gone, or once the page itself says them.
  */
 export function useWarnings(design: PhoneDesign, edit: EditPhone, open: string) {
-  useReopened(design, open);
+  useReopened(design);
   const known = useRef(new Set(stopsOf(design).map((p) => p.title)));
   const said = useRef<{ problem: Problem; takeBack(): void } | null>(null);
   useEffect(() => {

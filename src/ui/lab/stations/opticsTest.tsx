@@ -1,17 +1,27 @@
-import { ChevronsLeftRight, Moon, Sun } from 'lucide-react';
+import { ChevronsLeftRight } from 'lucide-react';
 import { type CSSProperties, useMemo, useRef, useState } from 'react';
 import { sound } from '../../../audio';
 import { catalog, pick } from '../../../design/catalog';
 import type { Lens } from '../../../design/catalog/types';
 import type { Show } from '../../../three/phone/screen';
-import { levelOf, SamplePicture, type Seen } from '../../design/pictures/parts';
+import { SamplePicture, type Seen } from '../../design/pictures/parts';
 import { inline } from '../../design/words';
 import { ChipRow, Icon } from '../../kit';
 import { useSlide } from '../../kit/useSlide';
 import { Meter } from '../Meter';
 import type { StationProps } from '../station';
 import { useShow } from './displayShow';
-import { asSeenBy, type Rival, rivalLens, shortName, useOptics } from './opticsRules';
+import {
+  asSeenBy,
+  bestOfKind,
+  inTenths,
+  marksOf,
+  type Rival,
+  rivalLens,
+  shortName,
+  useOptics,
+} from './opticsRules';
+import { TimeOfDay } from './opticsTools';
 import { paintViewfinder } from './opticsViewfinder';
 
 const zoomOf = (l: Lens, i: number) => (l.type === 'wide' ? '1' : shortName(l, i).replace('x', ''));
@@ -29,6 +39,7 @@ export function TestPage({ design }: StationProps) {
   const zooms = lenses.map((_, i) => i).toSorted((a, b) => lenses[a]!.zoom - lenses[b]!.zoom);
   const lens = lenses[at]!;
   const main = lenses.find((l) => l.type === 'wide');
+  const marks = marksOf(lens.quality, bestOfKind(lens.type, year));
   const sides = useMemo(() => {
     const list: { id: Rival | 'crop'; label: string; lens: Seen | null; says: string }[] = [
       {
@@ -98,18 +109,7 @@ export function TestPage({ design }: StationProps) {
               </button>
             ))}
         </div>
-        <button
-          type="button"
-          className="optics-time"
-          aria-pressed={night}
-          aria-label={night ? 'Take it by day' : 'Take it by night'}
-          onClick={() => {
-            sound('tap');
-            useOptics.setState({ night: !night });
-          }}
-        >
-          <Icon of={night ? Moon : Sun} size={18} />
-        </button>
+        <TimeOfDay />
       </Compare>
       <div>
         <ChipRow
@@ -124,15 +124,16 @@ export function TestPage({ design }: StationProps) {
       </div>
       <Meter
         label={`The ${inline(lens.name)} by day`}
-        value={levelOf(lens.quality)}
+        value={marks.day}
         max={1}
-        text={`${(levelOf(lens.quality) * 10).toFixed(1)} of 10`}
+        text={`${inTenths(marks.day)} of 10`}
+        note={`10 is the best ${lens.type === 'wide' ? 'camera' : 'of its kind'} on sale in ${year}.`}
       />
       <Meter
         label="After dark"
-        value={levelOf(lens.quality) ** 2}
+        value={marks.night}
         max={1}
-        text={`${(levelOf(lens.quality) ** 2 * 10).toFixed(1)} of 10`}
+        text={`${inTenths(marks.night)} of 10`}
         note={lens.blurb}
       />
     </>

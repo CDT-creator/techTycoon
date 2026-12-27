@@ -1,26 +1,25 @@
-import { type CSSProperties, useMemo, useState } from 'react';
+import { type CSSProperties, useState } from 'react';
 import { sound } from '../../../audio';
-import type { FitLine } from '../../../design/buyers';
-import type { ScoreId } from '../../../design/engineering';
+import type { Fit, FitLine } from '../../../design/buyers';
+import type { ScoreId, Taste } from '../../../design/engineering';
+import type { PhoneDesign } from '../../../design/types';
 import { figuresOf } from '../../design/figures';
-import { useUnits } from '../../design/units';
 import { scoreNames } from '../../device/phones';
 import { cx, ReasonList } from '../../kit';
 import { Face } from './Face';
-import { HelpLine } from './HelpLine';
-import { raises } from './helps';
-import { called, fitFor, fitWords, MOST_FIT } from './people';
-import { MADE_AT, type SheetProps } from './sections';
-import { StationLink } from './StationLink';
+import { bestFor, called, fitFor, MOST_FIT, percent } from './people';
+import type { SheetProps } from './sections';
+import { points, Tastes } from './Tastes';
 import { useAim } from './useAim';
+import { WeakSpot } from './WeakSpot';
 
-/** Seven scores beside what the buyers want, and the one that lets them down most. */
+/** Seven scores beside what the buyers want, what they mind besides, and what lets them down most. */
 export function Buyers({ design, edit, goTo }: SheetProps) {
   const { ask, dialog } = useAim(design);
   const [open, setOpen] = useState<ScoreId | null>(null);
-  const { value, lines } = fitFor(design, design.aim);
+  const fit = fitFor(design, design.aim);
   const { scores } = figuresOf(design);
-  const ranked = [...lines].sort((a, b) => b.weight - a.weight);
+  const ranked = [...fit.lines].sort((a, b) => b.weight - a.weight);
   return (
     <>
       <div className="flight-buyers">
@@ -29,10 +28,12 @@ export function Buyers({ design, edit, goTo }: SheetProps) {
             <Face id={design.aim} />
           </span>
           <b className="figure">
-            {value.toFixed(1)}
+            {fit.value.toFixed(1)}
             <small> of {MOST_FIT}</small>
           </b>
-          <small>Fit for {called(design.aim)}. Tap to aim elsewhere.</small>
+          <small>
+            Fit for {called(design.aim)}. {elsewhere(design, fit)}
+          </small>
         </button>
         {dialog}
         <ul className="flight-scores">
@@ -63,7 +64,8 @@ export function Buyers({ design, edit, goTo }: SheetProps) {
         </span>
         <span>Thick bars count most</span>
       </p>
-      <WeakSpot lines={ranked} fit={value} {...{ design, edit, goTo }} />
+      <Beyond tastes={fit.tastes} />
+      <WeakSpot fit={fit} {...{ design, edit, goTo }} />
       <p className="flight-note">
         This is not a review score, and there cannot be one yet. Fit is only one part of it. The
         rest needs a tested phone and a price, and {design.name} has neither.
@@ -72,7 +74,30 @@ export function Buyers({ design, edit, goTo }: SheetProps) {
   );
 }
 
-const percent = (n: number) => `${Math.round(n * 100)}%`;
+/** Clearly better, and not by a rounding error. */
+const CLEARLY = 0.2;
+/** The way to another group, and which one it is when the phone was meant for the wrong people. */
+function elsewhere(design: PhoneDesign, fit: Fit): string {
+  const best = bestFor(design);
+  const theirs = fitFor(design, best);
+  return theirs.exact - fit.exact > CLEARLY
+    ? `It suits ${called(best)} better, at ${theirs.value.toFixed(1)}. Tap to aim there.`
+    : 'Tap to aim elsewhere.';
+}
+
+/** Likes and dislikes that no score looks at, the price among them. */
+function Beyond({ tastes }: { tastes: Taste[] }) {
+  if (!tastes.length) return null;
+  const total = tastes.reduce((sum, { effect }) => sum + effect, 0);
+  return (
+    <section className="flight-beyond">
+      <h3>
+        Beyond the scores <small className="figure">{points(total)} of fit</small>
+      </h3>
+      <Tastes tastes={tastes} />
+    </section>
+  );
+}
 
 function Score({ line, open, onToggle }: { line: FitLine; open: boolean; onToggle(): void }) {
   const { score, ours, wanted, weight, effect } = line;
@@ -99,53 +124,5 @@ function Score({ line, open, onToggle }: { line: FitLine; open: boolean; onToggl
         <span className="visually-hidden"> out of 100, and they want {wanted}</span>
       </b>
     </button>
-  );
-}
-
-interface WeakSpotProps extends SheetProps {
-  lines: FitLine[];
-  fit: number;
-}
-
-/** Above a wish by more than this, nobody notices. */
-const LOST_ON_THEM = 20;
-
-function WeakSpot({ lines, fit, design, edit, goTo }: WeakSpotProps) {
-  const units = useUnits();
-  const worst = lines.reduce((a, b) => (b.effect < a.effect ? b : a));
-  const [help] = useMemo(() => raises(worst.score, design, units), [worst.score, design, units]);
-  const wasted = lines
-    .filter((l) => l.ours - l.wanted > LOST_ON_THEM)
-    .sort((a, b) => b.ours - b.wanted - (a.ours - a.wanted))[0];
-  const spare = wasted && (
-    <p>
-      {scoreNames[wasted.score]} is {wasted.ours - wasted.wanted} points above their wish, and only
-      the first {LOST_ON_THEM} count. That is money they will not notice.
-    </p>
-  );
-  if (worst.effect > -0.005)
-    return (
-      <div className="flight-says">
-        <h3>There is no weak spot</h3>
-        <p>
-          Every wish of {called(design.aim)} is met. {fitWords(fit)}.
-        </p>
-        {spare}
-      </div>
-    );
-  const name = scoreNames[worst.score];
-  return (
-    <div className="flight-says">
-      <header>
-        <h3>{name} is the weak spot</h3>
-        <StationLink to={MADE_AT[worst.score]} goTo={goTo} />
-      </header>
-      <p>
-        They hope for {worst.wanted} and get {worst.ours}. It counts for {percent(worst.weight)} of
-        their choice, so it takes {Math.abs(worst.effect).toFixed(1)} off the fit.
-      </p>
-      {help && <HelpLine {...{ help, design, edit }} />}
-      {spare}
-    </div>
   );
 }

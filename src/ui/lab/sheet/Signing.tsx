@@ -11,7 +11,7 @@ import { Ink } from './Ink';
 import { Paper, useFounder } from './Paper';
 import { signatureOf } from './script';
 import type { SheetProps } from './sections';
-import { type Drawing, isName, signWith } from './signature';
+import { type Drawing, isName, packInk } from './signature';
 import { SignaturePad } from './SignaturePad';
 import { Signed } from './Signed';
 import { useSpin } from './useSpin';
@@ -34,11 +34,9 @@ function Unsigned({ design }: { design: PhoneDesign }) {
   const signed = written || (!!drawn && isName(drawn.strokes));
 
   const seal = () => {
-    const { edit, lock } = useGame.getState();
-    edit(design.id, (d) => signWith(d, written ? null : drawn), 'sign');
     sound('lock');
     spin();
-    lock(design.id);
+    useGame.getState().lock(design.id, drawn && !written ? packInk(drawn) : undefined);
   };
   return (
     <>

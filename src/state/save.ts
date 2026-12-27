@@ -16,7 +16,6 @@ export const defaultSettings: Settings = {
   sounds: true,
   quality: 'auto',
   units: 'metric',
-  showSpeed: false,
 };
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -80,11 +79,14 @@ const SLIDERS: Record<string, keyof typeof limits> = {
 };
 /** No back has room for more. */
 const LENSES = 5;
+/** Ink as `ui/lab/sheet/signature.ts` packs it. */
+const INK = /^[(-z ]{1,1200}$/;
 
 export function isObject(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
 }
 const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+const isInk = (v: unknown): v is string => typeof v === 'string' && INK.test(v);
 const time = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
 
 /** One saved value, or the usual one where it is of another type or a word nobody knows. */
@@ -120,10 +122,14 @@ export function repairDesign(raw: unknown): PhoneDesign | null {
   const design = merge(usual, raw) as PhoneDesign;
   const { support } = design.software;
   const lenses = design.camera.lenses.slice(0, LENSES);
+  const locked = design.stage === 'locked';
   return {
     ...design,
     aim: BUYERS.includes(design.aim) ? design.aim : usual.aim,
-    stage: design.stage === 'locked' ? 'locked' : 'draft',
+    stage: locked ? 'locked' : 'draft',
+    // Older saves kept no date of signing. The last change is the nearest to it.
+    ...(locked && { signedAt: time(raw.signedAt) || design.updatedAt }),
+    ...(locked && isInk(raw.signature) && { signature: raw.signature }),
     software: { support: Math.min(mostSupport(design.year), Math.max(1, Math.round(support))) },
     camera: { ...design.camera, lenses: lenses.length ? lenses : usual.camera.lenses },
   };

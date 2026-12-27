@@ -165,6 +165,7 @@
   gap: 2px;
 }
 .dial-band span {
+  container: dial-zone / inline-size;
   flex-basis: 0;
   min-width: 3px;
   overflow: hidden;
@@ -177,6 +178,22 @@
 }
 .dial-band b {
   font-weight: 550;
+}
+/* A word that does not fit its stretch would run into the next one. */
+@container dial-zone (width < 24px) {
+  .dial-band b {
+    visibility: hidden;
+  }
+}
+@container dial-zone (width < 33px) {
+  .dial-band :is([data-class='entry'], [data-class='middle']) b {
+    visibility: hidden;
+  }
+}
+@container dial-zone (width < 41px) {
+  .dial-band [data-class='middle'] b {
+    font-stretch: 75%;
+  }
 }
 .dial-band [data-wanted] {
   border-color: color-mix(in srgb, var(--glow), transparent 40%);

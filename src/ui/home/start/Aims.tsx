@@ -37,7 +37,7 @@ export function Aims({ value, year, onPick }: AimsProps) {
               {Math.round(share * 100)}%<i> of buyers</i>
             </span>
             <span className="figure">
-              ${price[0].toLocaleString('en-GB')} to {price[1].toLocaleString('en-GB')}
+              ${price[0].toLocaleString('en-GB')} to ${price[1].toLocaleString('en-GB')}
             </span>
             <span>{wish}</span>
           </button>

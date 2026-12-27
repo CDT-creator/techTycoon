@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import type { PhoneDesign } from '../../design/types';
 import { useGame } from '../../state/store';
-import { freeName } from './naming';
+import { freeName } from '../../state/naming';
 
 /** Where the player is at home. Kept while the game is open, so coming back finds it unchanged. */
 interface HomeState {

@@ -1,7 +1,7 @@
 import type { Facts, Figures, Reason, ScoreId } from '../../design/engineering';
 import { money } from '../kit/format';
 import { factsOf, figuresOf, type Phone, scoreIds, scoreNames } from './phones';
-import { mainFault, mainStrength } from './pointsOf';
+import { grumbles, mainFault, mainStrength } from './pointsOf';
 import { grams, hours, mm, thousands, toTenth, type Units } from './spec';
 
 /**
@@ -207,7 +207,7 @@ export const NUMBERS = [
   'nine',
 ];
 
-/** Who wins how many: "Spire wins four of seven, Barbican two. One is level." */
+/** Who wins how many: "Spire wins four of seven and Barbican wins two. One is level." */
 export function tally(phones: Phone[], rounds: Round[]): string {
   const outright = rounds.filter((r) => r.entries.filter((e) => e.wins).length === 1);
   const wins = phones
@@ -219,9 +219,9 @@ export function tally(phones: Phone[], rounds: Round[]): string {
   if (!first) return 'Nothing separates them on any count.';
   if (first.won === rounds.length) return `${first.name} wins all ${NUMBERS[first.won]}.`;
   const start = `${first.name} wins ${NUMBERS[first.won]} of ${NUMBERS[rounds.length]}`;
-  const rest = others.map((w) => `${w.name} ${NUMBERS[w.won]}`);
+  const rest = others.map((w) => `${w.name} wins ${NUMBERS[w.won]}`);
   const end = level ? ` ${capital(NUMBERS[level]!)} ${level === 1 ? 'is' : 'are'} level.` : '';
-  return `${[start, ...rest].join(', ')}.${end}`;
+  return `${list([start, ...rest])}.${end}`;
 }
 export const capital = (text: string) => text[0]!.toUpperCase() + text.slice(1);
 
@@ -291,13 +291,15 @@ export function differences(phones: Phone[], most = 2): Difference[] {
     .sort((a, b) => b.gap - a.gap)
     .slice(0, most)
     .map(({ id, ahead, behind, gap }) => {
-      const [good, bad] = decider(ahead.score.reasons, behind.score.reasons);
+      const [good, other] = decider(ahead.score.reasons, behind.score.reasons);
+      // What can be said for the weaker phone does not explain why it is behind.
+      const bad = other && grumbles(other) ? other : mainFault(id, behind.score.reasons);
       return {
         id,
         title: `${ahead.name} is ${gap} points ahead of ${behind.name} ${forIts[id].on}.`,
         reasons: [
           { name: ahead.name, reason: good ?? mainStrength(ahead.score.reasons) },
-          { name: behind.name, reason: bad ?? mainFault(id, behind.score.reasons) },
+          { name: behind.name, reason: bad },
         ].flatMap(({ name, reason }) => (reason ? [{ name, text: reason.text }] : [])),
       };
     });

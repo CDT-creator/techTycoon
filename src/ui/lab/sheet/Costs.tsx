@@ -72,6 +72,14 @@ export function Costs({ design, edit, goTo }: SheetProps) {
           );
         })}
       </ul>
+      {lines.map(
+        ({ label, note }) =>
+          note && (
+            <p key={label} className="flight-note">
+              {note}
+            </p>
+          ),
+      )}
       {later >= 0.5 && (
         <p className="flight-note">
           Parts get cheaper as they age. The same phone would cost {money(later)} less to make in{' '}

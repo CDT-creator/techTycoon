@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { catalog, pricedIn } from '../../../design/catalog';
+import { catalog, pick, pricedIn } from '../../../design/catalog';
 import type { Cooling } from '../../../design/catalog/types';
 import { limits } from '../../../design/engineering';
 import type { PhoneDesign } from '../../../design/types';
@@ -14,6 +14,7 @@ import { Meter } from '../Meter';
 import { HeatPicture } from '../pictures/coreHeat';
 import type { StationProps } from '../station';
 import { degrees } from './coreSums';
+import { PartTag } from './coreTag';
 import { useTrial } from './coreTrial';
 
 const percent = (n: number) => `${Math.round(n * 100)}%`;
@@ -34,10 +35,14 @@ export function CoolingPage({ design, edit, look, expert }: StationProps) {
   const rules = useVerdicts(design, options, fitted, (d) => d.inside.cooling);
   const choose = (o: Cooling) => {
     trial.edit(fitted(o.id), 'inside.cooling', `Changed the cooling of ${name}: ${inline(o.name)}`);
-    look('inside');
+    look('cooling');
   };
   return (
     <PeekContext value={trial.peek}>
+      <PartTag>
+        {pick(catalog.coolings, trial.shown.inside.cooling).name},{' '}
+        {degrees(factsOf(trial.shown).heat.skin)}
+      </PartTag>
       <Balance design={trial.shown} />
       <div className="in-order">
         <Family
@@ -99,26 +104,25 @@ function Balance({ design }: { design: PhoneDesign }) {
   );
 }
 
-/** Other ways to shed more, each worked out on this phone. */
-const HELP: [label: string, change: (d: PhoneDesign) => PhoneDesign][] = [
-  ['An aluminium back', patch('back', { material: 'aluminium' })],
-  ['An aluminium frame', patch('frame', { material: 'aluminium' })],
-  [
-    'A body 1 mm thicker',
-    (d) => patch('body', { thickness: Math.min(limits.thickness.max, d.body.thickness + 1) })(d),
-  ],
-  [
-    'A body 5 mm wider',
-    (d) => patch('body', { width: Math.min(limits.width.max, d.body.width + 5) })(d),
-  ],
-];
+const grown = (side: 'thickness' | 'width', by: number) => (d: PhoneDesign) =>
+  patch('body', { [side]: Math.min(limits[side].max, d.body[side] + by) })(d);
 
+/** Other ways to shed more, each worked out on this phone. */
 function Help({ design }: { design: PhoneDesign }) {
+  const { thick } = useUnits();
   const { carry } = factsOf(design);
-  const rows = HELP.map(([label, change]) => ({
-    label,
-    by: factsOf(change(design)).carry - carry,
-  })).filter((r) => r.by > 0.005);
+  const ways: [label: string, change: (d: PhoneDesign) => PhoneDesign][] = [
+    ['An aluminium back', patch('back', { material: 'aluminium' })],
+    ['An aluminium frame', patch('frame', { material: 'aluminium' })],
+    [`A body ${thick(1)} thicker`, grown('thickness', 1)],
+    [`A body ${thick(5)} wider`, grown('width', 5)],
+  ];
+  const rows = ways
+    .map(([label, change]) => ({
+      label,
+      by: factsOf(change(design)).carry - carry,
+    }))
+    .filter((r) => r.by > 0.005);
   return (
     <>
       <h3>What else would shed heat</h3>

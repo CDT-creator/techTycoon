@@ -3,19 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { catalog, pick } from '../../design/catalog';
 import { newPhone } from '../../design/defaults';
 import { figures } from '../../design/engineering';
+import { contrastIn, FULL_SUN } from '../../design/engineering/glare';
 import type { PhoneDesign } from '../../design/types';
 import { patch } from './panel';
 import { PLACES, rangeIn } from './pictures/daylight';
-import {
-  contrastIn,
-  detailOf,
-  framing,
-  levelOf,
-  newStop,
-  saidIn,
-  SHORT,
-  verdict,
-} from './pictures/parts';
+import { detailOf, framing, levelOf, newStop, saidIn, SHORT, verdict } from './pictures/parts';
 import { damageOf } from './pictures/wear';
 
 const phone = newPhone();
@@ -55,8 +47,27 @@ describe('a screen in the light', () => {
     panel: pick(catalog.panels, panel),
   });
   it('is harder to read in the sun, and easier through better glass', () => {
-    expect(contrastIn(1600, 400, 'tempered3')).toBeGreaterThan(contrastIn(1600, 1e5, 'tempered3'));
-    expect(contrastIn(1600, 1e5, 'clearCoat')).toBeGreaterThan(contrastIn(1600, 1e5, 'tempered3'));
+    const lit = (glass: string) => ({ nits: 1600, glass, panel: 'oled' });
+    const plain = contrastIn(FULL_SUN, lit('tempered3'));
+    expect(contrastIn(400, lit('tempered3'))).toBeGreaterThan(plain);
+    expect(contrastIn(FULL_SUN, lit('clearCoat'))).toBeGreaterThan(plain);
+  });
+  it('is said to be as good outdoors by its score as by the beach', () => {
+    for (const panel of catalog.panels) {
+      const full = { panel: panel.id, brightness: panel.maxBrightness };
+      const d = { ...patch('display', full)(phone), year: panel.year };
+      const says = saidIn(beach, seen(panel.id, panel.maxBrightness, d.display.glass));
+      const sum = figures(d)
+        .scores.screen.reasons.map((r) => r.text)
+        .join(' ');
+      const words = {
+        'Lost in glare': 'lost in full sun',
+        'Hard to read': 'just be made out in full sun',
+        Readable: 'can be read in full sun',
+        'Easy to read': 'easy to read in full sun',
+      }[says]!;
+      expect(sum, panel.name).toContain(words);
+    }
   });
   it('stands out more on a beach the brighter it is', () => {
     const span = (nits: number) => {

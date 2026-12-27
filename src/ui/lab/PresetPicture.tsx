@@ -4,15 +4,15 @@ import type { PhoneDesign } from '../../design/types';
 import { useGame } from '../../state/store';
 import type { Focus } from '../../three/phone/model';
 import { fit, type View } from '../../three/view';
-import { PanelPicture, SpeakerPicture, WaterPicture } from '../design/pictures/parts';
+import { ShelfSample } from '../design/pictures/Photo';
+import { PanelPicture } from '../design/pictures/parts';
 import { Photo } from '../home/Photo';
 import { measure } from '../kit';
 import { ChipLid } from './pictures/coreLid';
+import { PresetExtras } from './PresetExtras';
 
 interface PresetPictureProps {
   station: StationId;
-  /** Which of its ready-made answers. */
-  id: string;
   /** The phone as the answer would make it. */
   phone: PhoneDesign;
 }
@@ -20,23 +20,14 @@ interface PresetPictureProps {
 /** Centimetres that fit in the picture of a shape, so a small phone looks small. */
 const TALL = 18.5;
 const WHOLE: View = { yaw: -0.5, pitch: 0.1, distance: fit(0, TALL), x: 0, y: 0, aspect: 1 };
-/** The upper part of the back, near enough to tell glass from leather. */
-const NEAR: View = {
-  yaw: Math.PI - 0.5,
-  pitch: 0.14,
-  distance: fit(0, 9.5),
-  x: 0,
-  y: 3.6,
-  aspect: 1,
-};
 
 /** What a ready-made answer looks like: the phone it makes, or the part that matters. */
-export function PresetPicture({ station, id, phone }: PresetPictureProps) {
+export function PresetPicture({ station, phone }: PresetPictureProps) {
   switch (station) {
     case 'drawing':
       return <Shot phone={phone} view={WHOLE} />;
     case 'materials':
-      return <Shot phone={phone} view={NEAR} />;
+      return <Samples phone={phone} />;
     case 'brand':
       return <Shot phone={phone} view="back" />;
     case 'optics':
@@ -54,22 +45,18 @@ export function PresetPicture({ station, id, phone }: PresetPictureProps) {
       return <Cell mAh={phone.inside.battery} watts={phone.inside.charge} />;
     case 'software':
       return <Until year={phone.year + phone.software.support} />;
-    case 'features': {
-      const { body, details, inside, back } = phone;
-      if (id === 'concert')
-        return (
-          <SpeakerPicture
-            {...{ body, details, inside }}
-            back={back.colour}
-            speakers={inside.speakers}
-          />
-        );
-      if (inside.water !== 'none')
-        return <WaterPicture kind={inside.water} body={body} back={back.colour} />;
-      return <Shot phone={phone} view="bottom" />;
-    }
+    case 'features':
+      return <PresetExtras phone={phone} />;
   }
 }
+
+/** A piece of the back over a piece of the frame, as they lie in the drawers of the bench. */
+const Samples = ({ phone: { back, frame } }: { phone: PhoneDesign }) => (
+  <span className="lab-preset-samples">
+    <ShelfSample part="back" {...back} />
+    <ShelfSample part="frame" {...frame} />
+  </span>
+);
 
 function Shot({ phone, view }: { phone: PhoneDesign; view: Focus | View }) {
   const company = useGame((s) => s.company);

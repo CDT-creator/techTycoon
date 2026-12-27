@@ -3,17 +3,20 @@ import type { Figures } from '../../design/engineering';
 import { type StationId, stationOf, stations } from '../../design/stations';
 import { groupKeys } from '../kit/shared';
 import { objects } from './objects';
+import { Seal } from './sheet/Seal';
 
 export type PlaceId = StationId | 'sheet';
 
 interface StationRailProps {
   figures: Figures;
   open: PlaceId;
+  signed: boolean;
   onOpen(id: PlaceId): void;
 }
 
 /** The walk through the lab: nine benches, then the desk where the sheet is signed. */
-export const StationRail = memo(function StationRail({ figures, open, onOpen }: StationRailProps) {
+export const StationRail = memo(function StationRail(props: StationRailProps) {
+  const { figures, open, signed, onOpen } = props;
   const serious = figures.problems.filter((p) => p.level !== 'tip');
   const at = (id: StationId) => serious.filter((p) => stationOf(p.group, p.title) === id);
   const items = [
@@ -37,6 +40,12 @@ export const StationRail = memo(function StationRail({ figures, open, onOpen }: 
           >
             <img src={objects[id]} alt="" />
             <span>{label}</span>
+            {id === 'sheet' && signed && (
+              <>
+                <Seal />
+                <span className="visually-hidden">, signed</span>
+              </>
+            )}
             {troubles.length > 0 && (
               <i data-level={troubles.some((p) => p.level === 'stop') ? 'stop' : 'warn'}>
                 <span className="visually-hidden">

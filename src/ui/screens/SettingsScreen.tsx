@@ -67,6 +67,7 @@ function Main({ company, onEdit }: { company: Company | null; onEdit(): void }) 
             <IconButton
               label="Back"
               icon={ArrowLeft}
+              word="Back"
               onClick={() => {
                 sound('close');
                 back();

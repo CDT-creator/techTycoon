@@ -27,7 +27,10 @@ export function BatteryPage({ design, edit, expert }: StationProps) {
         {...limits.battery}
         most={{
           value: most,
-          why: `This body holds ${measure(most, 1, 'mAh')}. Make it larger or thicker for more.`,
+          why:
+            facts.batteryRoom < limits.battery.min
+              ? 'This body has no room for a battery. Make it larger or thicker.'
+              : `This body holds ${measure(most, 1, 'mAh')}. Make it larger or thicker for more.`,
         }}
         format={(n) => measure(n, 1, 'mAh')}
       />

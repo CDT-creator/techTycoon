@@ -6,8 +6,10 @@ import type { PhoneDesign } from '../../../design/types';
 import { patch } from '../../design/panel';
 import {
   asSeenBy,
+  bestOfKind,
   FIRST_PAIR,
   lensRoom,
+  marksOf,
   missingKind,
   moved,
   nextLens,
@@ -75,5 +77,24 @@ describe('a comparison', () => {
   it('looks at the same thing, cutting out the middle when it has to', () => {
     expect(asSeenBy(lens('wide50'), lens('tele10'))).toMatchObject({ zoom: 1, crop: 3 });
     expect(asSeenBy(lens('peri10'), lens('peri12'))).toMatchObject({ zoom: 5, crop: 1 });
+  });
+});
+
+describe('the marks', () => {
+  const marks = (id: string, year: number) => {
+    const { quality, type } = lens(id);
+    return marksOf(quality, bestOfKind(type, year));
+  };
+  it('give ten to the best of the year and nobody more', () => {
+    expect(marks('wide5', 2007)).toEqual({ day: 1, night: 1 });
+    expect(marksOf(12, 10)).toEqual({ day: 1, night: 1 });
+  });
+  it('fall as the years go by, and faster in the dark', () => {
+    const [then, now] = [marks('wide5', 2007), marks('wide5', 2010)];
+    expect(now.day).toBeLessThan(then.day);
+    expect(now.night).toBeLessThan(now.day);
+  });
+  it('judge both kinds of zoom together', () => {
+    expect(bestOfKind('tele', 2024)).toBe(bestOfKind('periscope', 2024));
   });
 });

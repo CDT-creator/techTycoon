@@ -1,4 +1,5 @@
 import type { PhoneDesign } from '../../types';
+import { FULL_SUN, type Sight, SIGHTS, sightIn } from '../glare';
 import { along, round, share } from '../maths';
 import type { Facts } from '../measure';
 import type { Score } from '../types';
@@ -35,6 +36,36 @@ function surfaceOf(f: Facts): Points | false {
   return false;
 }
 
+const IN_THE_SUN: Record<Sight, string> = {
+  lost: 'it is lost in full sun',
+  hard: 'it can just be made out in full sun',
+  fair: 'it can be read in full sun',
+  easy: 'it is easy to read in full sun',
+};
+/** Most phones stop a little short of what people are used to. */
+const ORDINARY = 0.95;
+/** What the sun leaves of the picture, beside the other phones of the year. */
+function sunOf({ d, panel, glass, usual, year }: Facts): string {
+  const { brightness: nits } = d.display;
+  const sight = sightIn(FULL_SUN, { nits, glass: glass.id, panel: panel.id });
+  const theirs = sightIn(FULL_SUN, { nits: usual.brightness * ORDINARY, glass: '', panel: '' });
+  const ahead = SIGHTS.indexOf(sight) - SIGHTS.indexOf(theirs);
+  const light = nits / usual.brightness;
+  const beside =
+    ahead > 0
+      ? theirs === 'lost'
+        ? `, where most phones of ${year} give up`
+        : `, which most phones of ${year} cannot claim`
+      : ahead < 0
+        ? `, which is worse than most phones of ${year}`
+        : light >= 1.25
+          ? `, ${sight === 'lost' ? 'though' : 'and'} it is brighter than most phones of ${year}`
+          : light >= 0.75
+            ? `, like most phones of ${year}`
+            : `, and it is dimmer than most phones of ${year}`;
+  return `At ${thousands(nits)} nits ${IN_THE_SUN[sight]}${beside}.`;
+}
+
 export function screenScore(f: Facts): Score {
   const { panel, screen, usual, year, d } = f;
   const { refresh, brightness, cutout } = d.display;
@@ -66,32 +97,26 @@ export function screenScore(f: Facts): Score {
       along(sharp, [0.3, 0], [0.6, 4], [0.85, 8], [1, 11], [1.25, 17]),
       say(
         sharp,
-        [1.2, `At ${dots}, it is sharper than nearly any phone of ${year}.`],
-        [0.85, `Text is crisp, at ${dots}.`],
+        [1.2, `At ${dots}, it is sharper than almost any phone of ${year}.`],
+        [0.85, `At ${dots}, text is as crisp as people expect in ${year}.`],
         [0.6, `Small text looks a little soft, at ${dots}.`],
         [0, `You can pick out the dots, at ${dots}.`],
       ),
     ],
-    [
-      along(light, [0.3, 0], [0.6, 3], [1, 7], [1.4, 11], [3, 14]),
-      say(
-        light,
-        [1.25, `At ${thousands(brightness)} nits it is easy to read in full sun.`],
-        [0.75, `At ${thousands(brightness)} nits it can be read outdoors.`],
-        [0.45, `At ${thousands(brightness)} nits it is hard to read in sunshine.`],
-        [0, `At ${thousands(brightness)} nits it is far dimmer than most phones of ${year}.`],
-      ),
-    ],
+    [along(light, [0.3, 0], [0.6, 3], [1, 7], [1.4, 11], [3, 14]), sunOf(f)],
     [
       along(smooth, [0.5, 0], [0.75, 2], [1, 5], [1.4, 10]),
       usual.refresh <= 61 && refresh <= 60
-        ? `It runs at 60${NBSP}Hz, like every phone of ${year}.`
+        ? `It runs at 60${NBSP}Hz, like ${year < 2017 ? 'every phone' : 'nearly every phone'} of ${year}.`
         : say(
             smooth,
             [1.15, `Scrolling at ${refresh}${NBSP}Hz is smoother than most phones of ${year}.`],
             [0.88, `Scrolling is smooth at ${refresh}${NBSP}Hz.`],
-            [0.7, `At ${refresh}${NBSP}Hz, scrolling is not quite as smooth as its rivals.`],
-            [0, `Scrolling at ${refresh}${NBSP}Hz looks jerky next to its rivals.`],
+            [
+              0.7,
+              `Scrolling at ${refresh}${NBSP}Hz is smooth, though the best phones of ${year} are smoother.`,
+            ],
+            [0, `Scrolling at ${refresh}${NBSP}Hz looks jerky beside most phones of ${year}.`],
           ),
     ],
     [

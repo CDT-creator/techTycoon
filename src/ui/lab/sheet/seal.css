@@ -1,0 +1,49 @@
+/* A drop of wax the size of a dot, in the colour of the company. */
+.seal {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 47% 53% 51% 49% / 52% 48% 53% 47%;
+  background: var(--accent-fill);
+  color: var(--on-accent-fill);
+  box-shadow:
+    0 1px 3px rgb(0 0 0 / 0.55),
+    inset 0 0 0 1.5px color-mix(in srgb, var(--accent-fill), #000 22%);
+}
+.seal svg {
+  fill: currentColor;
+}
+/* On the rail, where a bench has the dot for its problems */
+.lab-rail .seal {
+  position: absolute;
+  top: calc(50% - 17px);
+  left: 27px;
+}
+/* Beside the year, under the name */
+.lab-bar > div:has(.lab-signed) {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 9px;
+}
+.lab-bar > div:has(.lab-signed) h1 {
+  grid-column: 1 / -1;
+}
+.lab-signed {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-s);
+  font-weight: 550;
+}
+/* On a small phone the word would lie over the phone on the stage. The rail and the sheet say it. */
+@container app (width < 800px) {
+  .lab-signed span:last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

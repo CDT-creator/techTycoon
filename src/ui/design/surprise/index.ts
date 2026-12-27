@@ -1,14 +1,14 @@
-import { marketOf } from '../../../design/buyers';
 import { catalog, pick } from '../../../design/catalog';
 import { figures, limits, typical } from '../../../design/engineering';
 import { starters } from '../../../design/presets';
+import { template } from '../../../design/templates';
 import type { BoxDesign, BuyerId, PhoneDesign } from '../../../design/types';
 import { fitFor } from '../../lab/sheet/people';
-import { MARKUP } from '../../lab/sheet/price';
 import { olderBox } from '../backdate';
 import { logoTrouble } from '../logoCheck';
 import { mend } from '../mend';
 import { inline, withArticle } from '../words';
+import { affordable, withinReach } from './afford';
 import { type Dice, diceFrom } from './dice';
 import { freshBody, freshLook, seenInTheDark } from './look';
 import { freshCamera, freshInside, freshScreen } from './parts';
@@ -51,12 +51,8 @@ function slim(d: PhoneDesign): PhoneDesign {
   return { ...d, body: { ...d.body, thickness } };
 }
 
-/** How well it would sell: what the buyers think of it, less what is too dear for them. */
-function promise(d: PhoneDesign): number {
-  const [, most] = marketOf(d.aim, d.year).price;
-  const tooDear = Math.max(0, (figures(d).cost.total * MARKUP[0]) / most - 1);
-  return fitFor(d, d.aim).value - tooDear * 4;
-}
+/** What the buyers think of it, the price included. */
+const promise = (d: PhoneDesign) => fitFor(d, d.aim).exact;
 
 /**
  * A phone nobody asked for that works, for the buyers the old one was aimed at. A few
@@ -71,16 +67,15 @@ export function surprise(from: PhoneDesign, next: () => number = Math.random): P
   const order: Order = { year, aim, taste: tastes[aim], box: olderBox(from.box, year) };
   const good: PhoneDesign[] = [];
   for (let i = 0; i < TRIES && good.length < PICK_OF; i++) {
-    const drawn = mend(sketch(dice.one(bases), order, dice), 'warn');
+    const drawn = mend(withinReach(sketch(dice.one(bases), order, dice)), 'warn');
     const made = drawn && mend(slim(drawn), 'warn');
     if (!made || made.body.thickness > typical(year).thickness + PLUMP) continue;
     const seen = logoTrouble(made)?.fix.apply(made) ?? made;
-    if (figures(seen).overall.value >= 45 && seenInTheDark(seen)) good.push(seen);
+    if (affordable(seen) && seenInTheDark(seen)) good.push(seen);
   }
   if (good.length)
     return { ...good.reduce((a, b) => (promise(b) > promise(a) ? b : a)), ...identity };
-  const safe = bases[bases.length - 1]!;
-  return { ...structuredClone(safe), ...identity, box: order.box, year: safe.year, aim };
+  return { ...structuredClone(template(year, 'entry')), ...identity, box: order.box, aim };
 }
 
 /** "Walnut back, brass frame, two cameras." for the message that follows. */

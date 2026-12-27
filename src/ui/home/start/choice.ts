@@ -4,7 +4,7 @@ import { starters } from '../../../design/presets';
 import { type Klass, template } from '../../../design/templates';
 import type { BuyerId, Company, PhoneDesign } from '../../../design/types';
 import { backdate } from '../../design/backdate';
-import { modelName, sequelName } from '../naming';
+import { modelName, sequelName } from '../../../state/naming';
 import { plainPhone } from './plain';
 
 /** How a new phone begins: from a class of phone, from one of your own, or from a finished design. */

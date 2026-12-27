@@ -20,6 +20,7 @@ This is the plan for the game: what you do in it, how it answers you, and the or
 12. [Events, awards, look and sound](#12-events-awards-look-and-sound)
 13. [What comes later](#13-what-comes-later)
 14. [The first version](#14-the-first-version)
+15. [Changes since it was approved](#15-changes-since-it-was-approved)
 
 ## 1. At a glance
 
@@ -992,3 +993,40 @@ Eight steps (mine), each ending with something you can play and judge. The proto
 | 4 Real events on their real dates (the 2008 crisis)? | Yes for technology and world-wide shifts; invented places for disasters |
 | 5 How hard should the normal game be? | As in the worked launch: the first order takes 73% of your cash, and one flop is survivable |
 | 6 Is the clock right at 2 seconds a day? | Keep it, and test it in step 3: about half an hour of play for an early year |
+
+## 15. Changes since it was approved
+
+27 December 2026, at the end of step 1. The text above stands as you approved it, and the working papers in `docs/design/` too. Building the phone lab moved some rules and figures; where they differ, this list is what the game does. Say so if you want one of them back.
+
+### Rules
+
+| Section | Approved | In the game now | Why |
+|---|---|---|---|
+| 4, 9 Support promise | one to four years | up to four years until 2020, five from 2021, seven from 2023. Each year after the first adds $1 to a phone | Real promises grew that far. Four years in 2026 would win nobody |
+| 2, 11 Northline's brief | 8 hours of use, unit cost at most $75 | 5 hours, at most $105. Days and pay are unchanged | No 3G phone of 2007 lasts 8 hours for $75. Now each of the three answers (bigger battery, Daylight LCD, Minnow 1) is enough alone |
+| 8 How Fit is made | seven scores against seven wishes | the same sum, then what a group likes or minds beyond the scores: a price above their purse, real keys, a pen, a fan that can be heard, how long the support lasts | Without it one good phone suited everybody best. The sheet shows each one as a sentence with its points |
+| 8 Wishes | only those of Everyday buyers were written down | the other four groups have wishes as well, and all of them rise slowly until 2026 | The document left them open |
+| 4 What can be built | anything that fits | three more things stop a design: too little memory or storage for that year's Selwick, a radio whose masts have gone (2G after 2019, 3G after 2023), a plug that cannot carry the watts | They would not work in a shop |
+| 4 Prices of parts | a part gets cheaper as it ages | the same, but memory is dear in 2025 and 2.2 times as dear in 2026, and storage follows | It happened. The cost page says why |
+| 4 Features | each adds days and a little fault risk | every feature now has its own figures, and the sheet adds them up | They were promised without numbers |
+| 4 A new phone | last model, class template or blank | the same, and nineteen finished designs to start from | A quick way in, and good to look at |
+| 4 Three depths | Simple, Detailed, Expert | the middle one is called Full on its button | It has to fit on a small phone |
+| 10 A second rear camera | 2016 | two lenses side by side can be made from 2011 and a depth helper from 2014; wide and zoom lenses come in 2016 | The first ones came that early, and did little |
+| 14 Rival phones | 13 | 24, from the same six makers | At least two makers are on sale in every year |
+
+### Figures
+
+The worked launch of section 8 still holds: the middle phone of 2007 costs $120.13 and has Fit 2.4 for Everyday buyers. Its scores moved by up to three points: speed 61, screen 66, camera 39, battery 64, build 56, comfort 64, extras 55.
+
+| Example, all on the 2020 middle template | Approved | Now |
+|---|---|---|
+| The consequence strip | 13.1 hours, 175 g, 8.4 mm, 37 °C, speed held 100%, space 43 of 52 cm³, $235 | 13.6 hours, 176 g, 8.5 mm, 36 °C, speed held 100%, space 46 of 49 cm³, $242 |
+| Matching the Bunker's 8,000 mAh | +$5, +66 g, a body of at least 10.3 mm, 26 hours | +$5, +61 g, at least 11.1 mm, 26 hours |
+| Battery 4,000 to 5,000 mAh | 3.3 hours, +16 g, not below 8.2 mm | 3.3 hours, +16 g, not below 8.8 mm |
+| Refresh 60 to 120 Hz | 1.4 hours, +$3 | 1.3 hours, +$3 |
+| Anvil 8 for Tern 70 | +$50, 44 °C, 90% of speed held | +$58, 43 °C, 95% |
+| Vapour chamber for that chip | +$3, +6 g, 250 mAh less room | +$2, +4 g, 150 mAh less room |
+| 108 MP main lens | +$23 | +$21 |
+| Early 5G in 2019, then 5G in 2020 | +$25 and 1.2 hours, then +$5 | +$28 and 1.1 hours, then +$8 |
+
+The ordinary phone of 2020 now carries 4,150 mAh and better cooling than the template you saw, which moves most of these a little. Chips on sale in 2020 number 15 that are new or nearly new, not 8, and older ones can still be bought for less.

@@ -28,7 +28,9 @@ const SHAPES: Shape[] = [
   {
     id: 'usual',
     name: 'The usual',
-    blurb: (year) => `What most people carry in ${year}. Nobody will notice it.`,
+    // Until 2011 most people still carried keys.
+    blurb: (year) =>
+      `${year < 2011 ? 'The ordinary touch phone of' : 'What most people carry in'} ${year}. Nobody will notice it.`,
     beside: 'middle',
     by: [1, 1],
   },

@@ -1,0 +1,21 @@
+/* The line under the title of a bench. What puts the buyers off takes a row of its own. */
+.lab .lab-aim {
+  display: grid;
+  grid-template-columns: auto minmax(0, auto) minmax(0, 1fr);
+}
+.lab-aim > svg:last-of-type {
+  justify-self: start;
+}
+.lab-aim .aim-off {
+  color: var(--bad);
+}
+.lab-aim > .aim-off {
+  grid-column: 1 / -1;
+  padding-bottom: 2px;
+  line-height: 1.25;
+  white-space: normal;
+}
+.lab-aim > .aim-off[data-cured] {
+  color: var(--good);
+  text-decoration: line-through;
+}

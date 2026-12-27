@@ -3,7 +3,7 @@ import type { PhoneDesign } from '../../../design/types';
 import { type BodyShape, bodyShape } from '../../../three/phone/shape';
 import { factsOf, figuresOf } from '../../design/figures';
 import { layer, path, type Point, steps } from '../../design/pictures/EdgeSectionPaths';
-import { measure } from '../../kit';
+import { useUnits } from '../../design/units';
 import './body.css';
 import {
   BatteryArt,
@@ -44,6 +44,7 @@ const REACH = 12;
  */
 export function StackDrawing({ design }: { design: PhoneDesign }) {
   const facts = factsOf(design);
+  const { thick } = useUnits();
   const { needs, usual, lensReach, lenses } = facts;
   const { thickness } = design.body;
   const { bump, colour: plate } = design.camera;
@@ -68,7 +69,7 @@ export function StackDrawing({ design }: { design: PhoneDesign }) {
       <svg
         viewBox={`0 0 ${WIDE} ${TOP + DEEP + 33}`}
         role="img"
-        aria-label={`Cut from front to back. ${shown.map((c) => `${c.label} needs ${measure(needs[c.id], 0.1, 'mm')}`).join(', ')}.`}
+        aria-label={`Cut from front to back. ${shown.map((c) => `${c.label} needs ${thick(needs[c.id])}`).join(', ')}.`}
       >
         <Metals />
         {bump > 0 && (
@@ -112,7 +113,8 @@ export function StackDrawing({ design }: { design: PhoneDesign }) {
           >
             <text>{c.label}</text>
             <text y="14" className="figure">
-              {measure(needs[c.id], 0.1)}
+              {/* The columns are narrow, so only the one that decides says in what it is counted. */}
+              {c.id === limit ? thick(needs[c.id]) : thick(needs[c.id]).split('\u00a0')[0]}
             </text>
           </g>
         ))}

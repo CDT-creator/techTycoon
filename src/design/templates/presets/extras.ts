@@ -125,12 +125,15 @@ const PROMISES: Record<number, [name: string, blurb: string]> = {
   ],
 };
 
-/** The promise on the box, up to the longest that anyone would believe in the year. */
+/**
+ * The promise on the box, up to the longest that anyone would believe in the year. Five cards
+ * at most, so once seven years are possible nobody is offered a single one.
+ */
 export function software({ year }: PhoneDesign): Idea[] {
   const most = mostSupport(year);
   return Object.entries(PROMISES)
     .map(([years, [name, blurb]]) => ({ support: Number(years), name, blurb }))
-    .filter(({ support }) => support <= most && !(most === 7 && support === 4))
+    .filter(({ support }) => support <= most && !(most === 7 && support === 1))
     .map(({ support, name, blurb }) => ({
       id: `support${support}`,
       name,

@@ -1,6 +1,7 @@
 import { catalog, pick } from '../../design/catalog';
 import type { PhoneDesign } from '../../design/types';
 import type { Focus } from '../../three/phone/model';
+import { inline, withArticle } from '../design/words';
 import { colourName, factsOf, figuresOf } from './phones';
 import { grams, mm, type Units } from './spec';
 
@@ -31,7 +32,7 @@ export function captionFor(view: ProductView, d: PhoneDesign, units: Units): str
       const [main, ...others] = d.camera.lenses.map((id) => pick(catalog.lenses, id).name);
       if (!main) return 'One simple lens';
       const rest = others.length > 1 ? `${others.length} more lenses` : others[0];
-      return rest ? `${main}, with ${/^\d+ more/.test(rest) ? rest : `a ${rest}`}` : main;
+      return rest ? `${main}, with ${/^\d+ more/.test(rest) ? rest : withArticle(rest)}` : main;
     }
     case 'inside': {
       const battery = space.lines.find((l) => l.id === 'battery')?.volume ?? 0;
@@ -41,5 +42,3 @@ export function captionFor(view: ProductView, d: PhoneDesign, units: Units): str
     }
   }
 }
-const inline = (name: string) =>
-  /^[A-Z][A-Z0-9]/.test(name) ? name : name[0]!.toLowerCase() + name.slice(1);

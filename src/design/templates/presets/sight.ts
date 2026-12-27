@@ -1,10 +1,22 @@
 import { catalog, pick } from '../../catalog';
 import type { Lens } from '../../catalog/types';
 import { limits, measure, typical } from '../../engineering';
+import { FULL_SUN, type Sight, sightIn } from '../../engineering/glare';
 import type { PhoneDesign } from '../../types';
 import { template } from '../build';
 import { type Klass, klasses, shares } from '../usual';
-import { capital, type Change, highest, type Idea, inYear, most, NAMES, on, small } from './ideas';
+import {
+  capital,
+  type Change,
+  counted,
+  highest,
+  type Idea,
+  inYear,
+  most,
+  NAMES,
+  on,
+  small,
+} from './ideas';
 
 /** Lines across that look as sharp on this screen as they do on a class of phone. */
 function linesFor(d: PhoneDesign, sharpness: number): string {
@@ -12,6 +24,13 @@ function linesFor(d: PhoneDesign, sharpness: number): string {
   const sizes = inYear(catalog.resolutions, d.year).toSorted((a, b) => a.across - b.across);
   return (sizes.find((r) => r.across >= wanted) ?? sizes.at(-1)!).id;
 }
+
+const ON_A_BEACH: Record<Sight, string> = {
+  lost: 'and the sun still wins',
+  hard: 'so you can just make it out on a beach',
+  fair: 'so it can be read on a beach',
+  easy: 'so it can be read on a beach',
+};
 
 /** The screen itself. Borders and cutout belong to the front, which stays as it is. */
 export function display(d: PhoneDesign): Idea[] {
@@ -35,7 +54,7 @@ export function display(d: PhoneDesign): Idea[] {
   const usual = typical(year);
   const blurbs: Record<Klass, string> = {
     entry: 'Cheap and easy on the battery, but plain to look at.',
-    middle: 'Clear indoors and out, for a fair share of the money.',
+    middle: 'Clear indoors and in the shade, for a fair share of the money.',
     top: 'The picture that people turn round for. It costs money and hours.',
   };
   const classes = klasses.map((klass) => {
@@ -45,7 +64,7 @@ export function display(d: PhoneDesign): Idea[] {
     return {
       id: klass,
       name: NAMES[klass],
-      blurb: `${name} with ${lines} lines and ${brightness} nits. ${blurbs[klass]}`,
+      blurb: `${name} with ${counted(lines)} lines and ${counted(brightness)} nits. ${blurbs[klass]}`,
       change: lit(panel, shares.ppi[klass], refresh, brightness, glass),
     };
   });
@@ -57,6 +76,7 @@ export function display(d: PhoneDesign): Idea[] {
     (p) => -p.power - p.cost / 200,
   );
   const bright = most(panels, (p) => p.maxBrightness - p.cost);
+  const sunny = sightIn(FULL_SUN, { nits: bright.maxBrightness, glass, panel: bright.id });
   return [
     ...classes,
     {
@@ -70,8 +90,7 @@ export function display(d: PhoneDesign): Idea[] {
           {
             id: 'bright',
             name: 'Made for sunshine',
-            blurb:
-              'As bright as a screen gets this year, so it can be read on a beach. It costs hours.',
+            blurb: `As bright as a screen gets this year, ${ON_A_BEACH[sunny]}. It costs hours.`,
             change: lit(bright.id, 0.9, usual.refresh, Infinity, glass),
           },
         ]
@@ -129,7 +148,7 @@ export function optics(d: PhoneDesign): Idea[] {
           {
             id: 'night',
             name: 'Night owl',
-            blurb: `One lens, and the one that drinks in most light: ${small(night.name)}. No zoom, and it stands proud of the back.`,
+            blurb: `One lens, and the one that drinks in the most light: ${small(night.name)}. No zoom, and it stands proud of the back.`,
             change: fitted(
               {
                 ...single,

@@ -1,4 +1,4 @@
-import { type ReactNode, useMemo } from 'react';
+import { type ReactNode, type Ref, useMemo } from 'react';
 import type { ChoiceGroup } from '../../../design/catalog';
 import type { Option } from '../../../design/catalog/types';
 import { edgeLayout } from '../../../design/layout';
@@ -6,6 +6,7 @@ import type { Grille, PhoneDesign } from '../../../design/types';
 import type { Focus } from '../../../three/phone/model';
 import { patch } from '../../design/panel';
 import { EdgePicture, HapticPicture, SpeakerPicture, verdict } from '../../design/pictures/parts';
+import { useUnits } from '../../design/units';
 import { inline } from '../../design/words';
 import { PeekContext } from '../../kit';
 import { Family } from '../Family';
@@ -97,6 +98,8 @@ export function SoundPage({ design, edit, look }: StationProps) {
 }
 
 interface GroupProps {
+  /** On its heading. */
+  ref?: Ref<HTMLHeadingElement>;
   label: string;
   group: ChoiceGroup;
   design: PhoneDesign;
@@ -108,18 +111,18 @@ interface GroupProps {
 }
 
 /** One question of the page, with its answers side by side. */
-export function Group({ label, group, design, fitting, kept, onPick, picture }: GroupProps) {
+export function Group({ ref, label, group, design, fitting, kept, onPick, picture }: GroupProps) {
   const { options, settled, only, blocked, trouble, bill } = useGroup(group, design, fitting, kept);
   if (only)
     return (
       <section className="features-group">
-        <h3>{label}</h3>
+        <h3 ref={ref}>{label}</h3>
         <Only option={only} group={group} year={design.year} />
       </section>
     );
   return (
     <section className="features-group">
-      <h3>{label}</h3>
+      <h3 ref={ref}>{label}</h3>
       <Family
         label={label}
         options={options}
@@ -143,6 +146,7 @@ interface SocketProps {
 
 function Socket({ design, onPick }: SocketProps) {
   const { headphone } = design.details;
+  const { thick } = useUnits();
   const { without, having, side, rule } = useMemo(() => {
     const plugged = socket(true)(design);
     const place = edgeLayout(plugged).parts.find((p) => p.kind === 'headphone');
@@ -161,7 +165,7 @@ function Socket({ design, onPick }: SocketProps) {
     <Feature
       id="headphone"
       name="Headphone socket"
-      blurb="Any headphones, and they never run flat. It needs a body 5.9 mm thick."
+      blurb={`Any headphones, and they never run flat. It needs a body ${thick(5.9)} thick.`}
       who={design.year < 2016 ? 'Everybody expects one.' : 'Mina still has good wired ones.'}
       on={headphone}
       draw={drawOf(without, having)}

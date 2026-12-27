@@ -1,14 +1,16 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeDrawer } from './fakes';
 import { openGame } from './store';
 
 let game: ReturnType<typeof openGame>['useGame'];
+const touch = { began: 0, ended: 0 };
 const get = () => game.getState();
 const first = () => get().designs[0]!;
 const texts = () => get().diary.map((e) => e.text);
 
 beforeEach(() => {
-  game = openGame(new FakeDrawer()).useGame;
+  Object.assign(touch, { began: 0, ended: 0 });
+  game = openGame(new FakeDrawer(), touch).useGame;
   get().found({ founder: 'Zoë', name: 'Moth & Lamp', logo: 'orbit', colour: '#f2663c' });
   get().start({ name: 'Nightjar' });
 });
@@ -22,6 +24,23 @@ describe('signing a design off', () => {
     const { diary } = get();
     get().lock(first().id);
     expect(get().diary).toBe(diary);
+  });
+
+  it('keeps the line that was drawn and the day, until something is changed', () => {
+    const { id } = first();
+    get().lock(id, 'ink');
+    const { signedAt } = first();
+    expect(first()).toMatchObject({ signature: 'ink', signedAt: first().updatedAt });
+    vi.spyOn(Date, 'now').mockReturnValue(signedAt! + 86_400_000);
+    get().edit(id, (d) => ({ ...d, box: { ...d.box, style: 'drawer' } }));
+    expect(first()).toMatchObject({ signature: 'ink', signedAt });
+    get().edit(id, (d) => ({ ...d, tagline: 'Hello' }));
+    expect(first()).not.toHaveProperty('signature');
+    expect(first()).not.toHaveProperty('signedAt');
+    get().undo();
+    expect(first()).toMatchObject({ stage: 'locked', signature: 'ink', signedAt });
+    get().unlock(id);
+    expect(first()).not.toHaveProperty('signature');
   });
 
   it('becomes a draft again when it is changed, and says so once', () => {
@@ -76,15 +95,74 @@ describe('signing a design off', () => {
   });
 
   it('does not carry over to copies', () => {
-    get().lock(first().id);
-    get().duplicate(first().id);
-    expect(first()).toMatchObject({ name: 'Nightjar copy', stage: 'draft' });
-    get().start({ ...first(), id: 'new', stage: 'locked' });
+    get().lock(first().id, 'ink');
+    const signed = first();
+    get().duplicate(signed.id);
+    expect(first()).toMatchObject({ name: 'Nightjar 2', stage: 'draft' });
+    expect(first()).not.toHaveProperty('signature');
+    get().start({ ...signed, id: 'new' });
     expect(first().stage).toBe('draft');
+    expect(first()).not.toHaveProperty('signature');
+  });
+});
+
+afterEach(() => vi.restoreAllMocks());
+
+describe('one touch', () => {
+  const START = 1_700_000_000_000;
+  /** Changes the width, so many milliseconds after the start. */
+  const widen = (after: number, width: number, group = 'dial.width') => {
+    vi.spyOn(Date, 'now').mockReturnValue(START + after);
+    get().edit(first().id, (d) => ({ ...d, body: { ...d.body, width } }), group);
+  };
+  const press = (after: number) => Object.assign(touch, { began: START + after, ended: Infinity });
+  const lift = (after: number) => (touch.ended = START + after);
+  const steps = () => get().past.length;
+
+  it('is one step, however long the finger rests on the way', () => {
+    press(0);
+    widen(10, 71);
+    widen(9000, 72);
+    lift(20_000);
+    // The last change may arrive just after the finger has gone.
+    widen(20_010, 73);
+    expect(steps()).toBe(1);
+    get().undo();
+    expect(first().body.width).toBe(72);
+  });
+
+  it('is a step of its own when it comes later, or touches something else', () => {
+    press(0);
+    widen(10, 71);
+    lift(20);
+    press(3000);
+    widen(3010, 73);
+    expect(steps()).toBe(2);
+    widen(3020, 74, 'dial.height');
+    expect(steps()).toBe(3);
+  });
+
+  it('joins quick taps on the same thing', () => {
+    widen(0, 71);
+    widen(400, 73);
+    widen(800, 74);
+    expect(steps()).toBe(1);
+    widen(1900, 75);
+    expect(steps()).toBe(2);
   });
 });
 
 describe('the diary and undo', () => {
+  it('waits while the player is at home, and starts afresh with another phone', () => {
+    const { id } = first();
+    get().edit(id, (d) => ({ ...d, tagline: 'Hello' }));
+    get().back();
+    get().go({ name: 'design', id });
+    expect(get().past).toHaveLength(1);
+    get().go({ name: 'device', id: 'another' });
+    expect(get().past).toEqual([]);
+  });
+
   const paint = (colour: `#${string}`, note: string) =>
     get().edit(first().id, (d) => ({ ...d, back: { ...d.back, colour } }), 'back', note);
 

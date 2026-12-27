@@ -26,7 +26,7 @@ export function HeroTitle({ ref, design, units, view }: HeroTitleProps) {
   const length = Math.max(6, ...name.split(/\s+/).map((word) => word.length));
   return (
     <header ref={ref} className="device-top">
-      <IconButton label="Go back" icon={ArrowLeft} onClick={goBack} />
+      <IconButton label="Go back" icon={ArrowLeft} word="Back" onClick={goBack} />
       <div className="device-title">
         {company && (
           <p className="device-maker">
@@ -70,7 +70,7 @@ export function HeroTools({ ref, view, onView, onCopy, onScrap }: HeroToolsProps
     onView(again ? 'whole' : id);
   };
   return (
-    <div ref={ref} className="device-tools">
+    <div ref={ref} className="device-tools" data-clear>
       <div>
         <Tool icon={Copy} label="Copy" onClick={onCopy} />
         <Tool icon={Trash2} label="Scrap" onClick={onScrap} />

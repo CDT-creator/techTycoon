@@ -110,7 +110,7 @@ const entries: { [G in ChoiceGroup]: Record<Values[G], Entry> } = {
     column: ['Stacked', 2016, 0.2, 'One above another down the side. Leaves the battery its width.'],
     square: ['Square', 2018, 0.3, 'Up to four lenses in a tidy block. Sits in a corner, so the phone rocks on a table.'],
     triangle: ['Triangle', 2019, 0.3, 'Three lenses close together, so zoom feels smooth. Best with exactly three.'],
-    diagonal: ['Diagonal', 2021, 0.3, 'Two lenses on a slant. Fresh, and wastes a little space.'],
+    diagonal: ['Diagonal', 2021, 0.3, 'Lenses on a slant, from one corner to the other. Fresh, and wastes a little space.'],
     ring: ['Ring', 2019, 0.5, 'Lenses around a centre, like a watch face. Needs a large round housing.'],
     bar: ['Across the back', 2015, 0.4, 'Runs from edge to edge, so the phone never rocks. Takes height from the battery.'],
     scattered: ['Free placing', 2020, 0.4, 'Each lens has its own spot. Harder to assemble and to clean.'],
@@ -125,8 +125,8 @@ const entries: { [G in ChoiceGroup]: Record<Values[G], Entry> } = {
     islands: ['Separate rings', 2020, 1.1, 'Each lens stands alone. Light and neat, but dust gathers between them.'],
   },
   cameraPlace: {
-    left: ['Left', 2007, 0, 'Clear of your fingers when held upright. Rocks on a table.'],
-    centre: ['Centre', 2007, 0, 'Balanced to look at and to hold. Splits the space for the battery.'],
+    left: ['Left', 2007, 0, 'Clear of your fingers when held upright. Rocks on a table once the bump is tall.'],
+    centre: ['Centre', 2007, 0, 'Balanced to look at, and the phone lies still on a table. Crowds a logo in the middle.'],
     right: ['Right', 2007, 0, 'Suits left-handed users. Others may cover it with a finger.'],
   },
   flash: {

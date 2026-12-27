@@ -89,7 +89,7 @@ function Comparison({ phones, hidden, onSwap, onRemove }: ComparisonProps) {
     <div className="compare" data-wide={wide || undefined} inert={hidden}>
       <div className="photo-set" aria-hidden />
       <header className="compare-bar">
-        <IconButton label="Go back" icon={ArrowLeft} onClick={goBack} />
+        <IconButton label="Go back" icon={ArrowLeft} word="Back" onClick={goBack} />
         <h1>
           Compare<span className="visually-hidden"> {list(phones.map((p) => p.name))}</span>
         </h1>
@@ -117,7 +117,7 @@ function Comparison({ phones, hidden, onSwap, onRemove }: ComparisonProps) {
         onSwap={onSwap}
         onRemove={onRemove}
       />
-      <div className="compare-panel">
+      <div className="compare-panel" data-clear>
         <section className="compare-section">
           <SectionHeading title="The verdict" />
           <p className="compare-verdict">

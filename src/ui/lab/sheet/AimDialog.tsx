@@ -6,7 +6,8 @@ import { Dialog, Icon } from '../../kit';
 import { groupKeys } from '../../kit/shared';
 import './aim.css';
 import { Face } from './Face';
-import { crowd, dollars, fitFor, fitWords, MOST_FIT, weighsMost } from './people';
+import { bestFor, crowd, dollars, fitFor, fitWords, MOST_FIT, weighsMost } from './people';
+import { Said } from './Tastes';
 
 interface AimDialogProps {
   design: PhoneDesign;
@@ -16,6 +17,7 @@ interface AimDialogProps {
 
 /** The five groups of buyers side by side, and how this phone suits each of them today. */
 export function AimDialog({ design, onPick, onClose }: AimDialogProps) {
+  const best = bestFor(design);
   return (
     <Dialog open title={`Who is ${design.name} for?`} onClose={onClose}>
       <div
@@ -30,6 +32,7 @@ export function AimDialog({ design, onPick, onClose }: AimDialogProps) {
             buyer={b}
             design={design}
             on={b.id === design.aim}
+            best={b.id === best}
             onPick={() => {
               sound('pick');
               onPick(b.id);
@@ -49,13 +52,16 @@ interface CardProps {
   buyer: Buyer;
   design: PhoneDesign;
   on: boolean;
+  /** Nobody likes this phone more. */
+  best: boolean;
   onPick(): void;
 }
 
-function Card({ buyer, design, on, onPick }: CardProps) {
+function Card({ buyer, design, on, best, onPick }: CardProps) {
   const { id, name, face, wish } = buyer;
   const { people, share, price } = marketOf(id, design.year);
-  const fit = fitFor(design, id).value;
+  const { value: fit, tastes } = fitFor(design, id);
+  const [first] = tastes;
   return (
     <button
       type="button"
@@ -70,7 +76,9 @@ function Card({ buyer, design, on, onPick }: CardProps) {
         <Face id={id} />
         <span className="aim-fit">
           <b className="figure">{fit.toFixed(1)}</b>
-          <small>fit out of {MOST_FIT}</small>
+          <small data-best={best || undefined}>
+            {best ? 'best of five' : `fit out of ${MOST_FIT}`}
+          </small>
         </span>
         {on && (
           <i>
@@ -89,9 +97,12 @@ function Card({ buyer, design, on, onPick }: CardProps) {
         </span>
         <span className="aim-words">{fitWords(fit)}</span>
       </span>
-      <span className="aim-fact">
+      <span className="aim-fact aim-weighs">
         <small>Weigh most</small>
         {weighsMost(buyer)}
+      </span>
+      <span className="aim-taste">
+        {first ? <Said taste={first} /> : 'Nothing about it beyond the scores moves them.'}
       </span>
       <span className="aim-line">
         <small>Pay</small>

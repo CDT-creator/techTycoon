@@ -165,8 +165,8 @@ function Edges({ design, edit, look }: PartProps) {
       <EdgeSection design={design} />
       <p className="display-note">
         {panel.flexible
-          ? 'The picture bends with the glass. It looks thinner, cracks more easily and is easy to touch by mistake.'
-          : `The ${inline(panel.name)} is stiff: only the glass over it can be ground soft. A picture that bends needs a flexible OLED${year < first ? `, from ${first}` : ''}.`}
+          ? 'The picture bends with the glass. The phone looks thinner, cracks sooner and is easily touched by mistake.'
+          : `The ${inline(panel.name)} is stiff, so only the edge of the glass can be rounded. A picture that bends needs an OLED that bends${year < first ? `, and there is none before ${first}` : ''}.`}
       </p>
       <Slider
         label={panel.flexible ? 'Curve' : 'Softened edge'}

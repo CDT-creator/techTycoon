@@ -5,7 +5,7 @@ import { figuresOf } from '../../design/figures';
 import { materialsOf, type Part } from '../../design/paint';
 import { patch } from '../../design/panel';
 import { Sample } from '../../design/pictures/Photo';
-import { inline } from '../../design/words';
+import { inline, listed } from '../../design/words';
 import { signed } from '../../kit';
 import { Family } from '../Family';
 import type { StationProps } from '../station';
@@ -59,12 +59,9 @@ function Surface({ part, design, edit, look }: StationProps & { part: Part }) {
       />
       {others.length > 0 && (
         <p className="material-hint">
-          {material.name} does not take {listed(others)}.
+          {material.name} does not take a {listed(others, 'or')} finish.
         </p>
       )}
     </section>
   );
 }
-
-const listed = (words: string[]) =>
-  words.length > 1 ? `${words.slice(0, -1).join(', ')} or ${words.at(-1)}` : words[0];

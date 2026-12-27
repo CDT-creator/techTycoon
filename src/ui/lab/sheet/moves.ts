@@ -1,6 +1,6 @@
 import { catalog, choices, pick } from '../../../design/catalog';
 import type { Amount, Cooling } from '../../../design/catalog/types';
-import { type Facts, limits } from '../../../design/engineering';
+import { type Facts, gigabytes, limits } from '../../../design/engineering';
 import type { StationId } from '../../../design/stations';
 import type { PhoneDesign } from '../../../design/types';
 import { factsOf } from '../../design/figures';
@@ -8,7 +8,6 @@ import { remake } from '../../design/paint';
 import { patch } from '../../design/panel';
 import type { unitsFor } from '../../design/units';
 import { inline, withArticle } from '../../design/words';
-import { gigabytes } from '../../device/spec';
 import { measure } from '../../kit';
 
 /** Changes worth trying on a phone: the neighbours of every choice it has made. */
@@ -266,7 +265,8 @@ const makers: Record<MoveKind, [StationId, Maker]> = {
     'optics',
     ({ camera, body }, { lensReach }, u) => {
       const bump = to(Math.max(camera.bump + 0.5, lensReach - body.thickness + 0.8), limits.bump);
-      return bump > camera.bump && bump < 4
+      // Taller than this rocks on a table, so only a lens that does not fit is worth it.
+      return bump > camera.bump && (bump < 4 || lensReach > body.thickness + camera.bump)
         ? [{ what: `A camera bump of ${u.thick(bump)}`, apply: patch('camera', { bump }) }]
         : [];
     },
@@ -280,7 +280,7 @@ const makers: Record<MoveKind, [StationId, Maker]> = {
         .filter((t) => t !== body.thickness)
         .map((thickness) => ({
           what:
-            thickness === least
+            thickness === least && least < body.thickness
               ? 'A body as thin as its parts allow'
               : `A body ${u.thick(thickness)} thick`,
           apply: patch('body', { thickness }),
@@ -353,6 +353,7 @@ const makers: Record<MoveKind, [StationId, Maker]> = {
 };
 
 const capital = (text: string) => text[0]!.toUpperCase() + text.slice(1);
+export const moveKinds = Object.keys(makers) as MoveKind[];
 
 /** Every move of some kinds that this phone could make in its year. */
 export function movesOf(d: PhoneDesign, kinds: readonly MoveKind[], units: Units): Move[] {

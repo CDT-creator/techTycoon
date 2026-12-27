@@ -19,17 +19,6 @@ export function upperPart(d: PhoneDesign, yaw: number, pitch: number, from = -0.
 /** Where the small print is: round the back of a tube, on the left of everything else. */
 export const wordsYaw = (style: BoxStyle) => (style === 'tube' ? Math.PI - 0.24 : -1.14);
 
-/** The phone in its tray with the lid off, from nearly straight above. */
-export function overTray(d: PhoneDesign): View {
-  const { w, h, d: deep } = boxSize(d);
-  // A little further back than the base, to see where the message begins.
-  const base = new Box3(
-    new Vector3(-w / 2, -h / 2, -h * 0.62),
-    new Vector3(w / 2, deep - h / 2, h / 2),
-  );
-  return frame(base, 0.16, 1.18, 1.1);
-}
-
 type Angle = [yaw: number, pitch: number];
 /** Where the sticker sits depends on where the box opens. */
 function sticker(d: PhoneDesign): { at: Vector3; from: Angle } {
@@ -46,13 +35,14 @@ function sticker(d: PhoneDesign): { at: Vector3; from: Angle } {
   return { at: new Vector3(...at), from };
 }
 
-const around = (at: Vector3, width: number, height: number) =>
-  new Box3().setFromCenterAndSize(at, new Vector3(width, height, 0.1));
+const around = (at: Vector3, width: number, height: number, depth = 0.1) =>
+  new Box3().setFromCenterAndSize(at, new Vector3(width, height, depth));
 
 /** The whole box, turned so that its seal faces the camera. */
-export function sealAngle(d: PhoneDesign): Pick<View, 'yaw' | 'pitch'> {
+export function onSealedSide(d: PhoneDesign): View {
+  const { w, h, d: deep } = boxSize(d);
   const [yaw, pitch] = d.box.seal === 'sticker' ? sticker(d).from : [0.4, 0.18];
-  return { yaw, pitch };
+  return frame(around(new Vector3(), w, h, deep), yaw, pitch);
 }
 
 /** The seal itself, close up. */

@@ -77,7 +77,8 @@ export function SharpnessPage({ design, edit }: StationProps) {
             <MotionLane hertz={display.refresh} colour={display.wallpaperColour} />
           </div>
           <p className="display-note">
-            {speed?.blurb} {calm > 0.05 && `It costs ${calm.toFixed(1)} hours of use. `}
+            {display.refresh} Hz is {display.refresh} pictures a second. {speed?.blurb}{' '}
+            {calm > 0.05 && `It costs ${calm.toFixed(1)} hours of use. `}
             Shown {SLOWER} times slower.
           </p>
         </>

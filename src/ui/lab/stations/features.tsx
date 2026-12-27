@@ -11,7 +11,7 @@ import { WaterPage } from './featuresWater';
 export const features: Station = {
   id: 'features',
   pages: [
-    { id: 'unlock', label: 'Unlock', focus: 'front', Page: UnlockPage },
+    { id: 'unlock', label: 'Unlock', focus: 'reader', Page: UnlockPage },
     { id: 'water', label: 'Water', focus: 'bottom', Page: WaterPage },
     { id: 'sound', label: 'Sound', focus: 'bottom', Page: SoundPage },
     { id: 'keys', label: 'Keys', focus: 'keys', Page: KeysPage },

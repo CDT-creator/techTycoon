@@ -130,6 +130,13 @@ const GRIP: Record<Look, Points> = {
   ceramic: [4, 'is smooth and slippery'],
   glass: [4, 'is smooth and slippery'],
 };
+/** Some are worked so that they do not sit like the rest of their kind. */
+const WORKED: Record<string, Points> = {
+  plasticRibbed: [7, 'has ridges that a finger can hold on to'],
+  glassTextured: [6, 'has a pattern that a finger can hold on to'],
+  slate: [5, 'is a little rough, so it stays put'],
+  linenResin: [7, 'is warm and easy to grip'],
+};
 const EDGES: Record<PhoneDesign['body']['profile'], Points> = {
   round: [9, 'The rounded sides sit softly in the hand.'],
   bevel: [9, 'The tapered back settles into the palm.'],
@@ -155,7 +162,7 @@ export function comfortScore(f: Facts): Score {
   const slim = 1 + (body.thickness / usual.thickness - 1) * forgiven;
   const heft = 1 + (f.weight / usual.weight - 1) * forgiven;
   const [edge, edgeText] = EDGES[d.body.profile];
-  const [grip, gripText] = GRIP[back.look];
+  const [grip, gripText] = WORKED[back.id] ?? GRIP[back.look];
   const slippery = ['gloss', 'polished'].includes(d.back.finish) ? 1 : 0;
   const wide = mm(body.width);
   const square = body.radius < SQUARE;

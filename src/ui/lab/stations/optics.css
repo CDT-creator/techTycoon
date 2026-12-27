@@ -110,16 +110,29 @@
 .lab-side-body .optics-tools h3 {
   margin: 0;
 }
-.optics-tools .k-icon {
-  width: 40px;
-  height: 40px;
+/* An icon with its word, as on the keys beside the phone */
+.lab .optics-tool {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  min-width: 46px;
+  height: 42px;
+  padding: 0 4px;
+  border-radius: 10px;
+  color: var(--ink);
+  font-size: var(--text-xs);
+  line-height: 1;
+}
+.lab .optics-tool:disabled {
+  opacity: 0.4;
 }
 .optics-tools .k-chip {
   min-height: 34px;
   padding: 5px 11px;
   font-size: 13.5px;
 }
-.optics-tools .k-icon[aria-pressed='true'] {
+.lab .optics-tool[aria-pressed='true'] {
   background: var(--panel-3);
   color: var(--glow);
 }
@@ -221,16 +234,11 @@
   color: #ffd54a;
   font-size: 15px;
 }
-.lab .optics-time {
+.lab .optics-compare .optics-tool {
   position: absolute;
   top: 8px;
   right: 8px;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: rgb(0 0 0 / 0.5);
+  background: rgb(0 0 0 / 0.55);
   color: #fff;
 }
 .optics-compare figcaption {

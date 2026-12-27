@@ -29,7 +29,6 @@ export interface Settings {
   sounds: boolean;
   quality: Quality;
   units: 'metric' | 'imperial';
-  showSpeed: boolean;
 }
 
 /** Everything that belongs to one company. This is what a slot holds. */
@@ -82,6 +81,8 @@ export interface Side {
   company: string;
   phones: number;
   at: number;
+  /** The last thing that was done in it, from its diary. */
+  did?: string;
 }
 
 /** The same company was changed in two places, so the player has to say what to keep. */
@@ -132,16 +133,16 @@ export interface GameState extends SaveData {
   /** Make a new design, open it and return its id. */
   start(design?: Partial<PhoneDesign>): string;
   /**
-   * Change a design. Calls with the same `group` within a second share one undo
-   * step, so dragging a slider is undone in one go. `note` goes in the diary, and
-   * undo takes it out again. A locked design becomes a draft, unless only its box,
-   * its buyers or the wall behind it changed.
+   * Change a design. Calls with the same `group` share one undo step for as long as a
+   * finger stays down, or within a second, so dragging a slider is undone in one go.
+   * `note` goes in the diary, and undo takes it out again. A locked design becomes a
+   * draft, unless only its box, its buyers or the wall behind it changed.
    */
   edit(id: string, change: (d: PhoneDesign) => PhoneDesign, group?: string, note?: string): void;
   undo(): void;
   redo(): void;
-  /** Sign the design off. */
-  lock(id: string): void;
+  /** Sign the design off, with the line that was drawn or with the name written out. */
+  lock(id: string, signature?: string): void;
   /** Make it a draft again without changing anything else. */
   unlock(id: string): void;
   duplicate(id: string): string | null;

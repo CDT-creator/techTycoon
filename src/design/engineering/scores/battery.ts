@@ -1,19 +1,14 @@
 import { catalog } from '../../catalog';
 import { flatAt, minutesToFill } from '../day';
-import { along, round } from '../maths';
+import { along } from '../maths';
 import { CHARGES_THROUGH, type Facts } from '../measure';
 import type { Score } from '../types';
 import { energy } from '../typical';
-import { hoursOf, inline, mAh, NBSP, say, thousands, watts } from '../words';
+import { duration, hoursOf, inline, mAh, NBSP, say, thousands, watts } from '../words';
 import { type Points, tally } from './tally';
 
 /** A battery that fills this fast changes the habit: nobody charges at night any more. */
 const COFFEE = 25;
-function duration(minutes: number): string {
-  return minutes < 100
-    ? `${Math.max(5, Math.round(minutes / 5) * 5)} minutes`
-    : `${round(Math.round(minutes / 30) / 2, 1)} hours`;
-}
 
 /** The main reason a screen uses more power than usual. */
 function screenAppetite(f: Facts): string {

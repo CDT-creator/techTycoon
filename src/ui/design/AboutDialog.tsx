@@ -4,7 +4,7 @@ import { sound } from '../../audio';
 import type { PhoneDesign } from '../../design/types';
 import { LAST_YEAR } from '../../design/years';
 import { useGame } from '../../state/store';
-import { NAME_ROOM } from '../home/naming';
+import { NAME_ROOM } from '../../state/naming';
 import { Photo } from '../home/Photo';
 import { YearDial } from '../home/start/YearDial';
 import { eras } from '../home/years';

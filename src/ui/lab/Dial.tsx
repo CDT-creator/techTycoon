@@ -240,7 +240,7 @@ function Zones({ marks, at, less, wanted, label, open, onToggle }: ZonesProps) {
             data-wanted={name === wanted || undefined}
             data-here={here || undefined}
           >
-            {to - from > 0.13 && <b>{name}</b>}
+            <b>{name}</b>
           </span>
         );
       })}

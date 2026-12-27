@@ -1,22 +1,25 @@
-import { Moon, Sun, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { useMemo, useRef } from 'react';
 import { boxOf } from '../../../app/turn';
 import { sound } from '../../../audio';
 import { catalog, pick, pricedIn } from '../../../design/catalog';
 import type { Lens } from '../../../design/catalog/types';
 import { factsOf } from '../../design/figures';
-import { levelOf, SamplePicture } from '../../design/pictures/parts';
+import { SamplePicture } from '../../design/pictures/parts';
 import { useUnits } from '../../design/units';
-import { ChipRow, IconButton } from '../../kit';
+import { ChipRow } from '../../kit';
 import { calmMotion } from '../../kit/shared';
 import { Family } from '../Family';
 import type { StationProps } from '../station';
 import {
+  bestOfKind,
   FIRST_PAIR,
+  inTenths,
   type Kind,
   KINDS,
   kindsInOrder,
   lensRoom,
+  marksOf,
   moved,
   oneMore,
   tooDeep,
@@ -24,8 +27,7 @@ import {
   withLenses,
 } from './opticsRules';
 import { LensSlots } from './opticsSlots';
-
-const tenths = (share: number) => `${(share * 10).toFixed(1)}`;
+import { TimeOfDay, Tool } from './opticsTools';
 
 /** The lenses of the phone, and every lens there is with a picture taken through it. */
 export function LensesPage({ design, edit, look }: StationProps) {
@@ -148,21 +150,8 @@ function Catalogue({ lens, room, night, year, onRemove, onUse }: CatalogueProps)
         ) : (
           <h3>What each one sees</h3>
         )}
-        <IconButton
-          label={night ? 'Show pictures by day' : 'Show pictures by night'}
-          icon={night ? Moon : Sun}
-          pressed={night}
-          onClick={() => {
-            sound('tap');
-            useOptics.setState({ night: !night });
-          }}
-        />
-        <IconButton
-          label="Take this lens off"
-          icon={Trash2}
-          disabled={!onRemove}
-          onClick={onRemove}
-        />
+        <TimeOfDay />
+        <Tool label="Remove this lens" word="Remove" icon={Trash2} onClick={onRemove} />
       </div>
       <Family
         label="Lens"
@@ -170,11 +159,15 @@ function Catalogue({ lens, room, night, year, onRemove, onUse }: CatalogueProps)
         value={lens.id}
         year={year}
         section={(l) => KINDS[l.type].plural}
-        facts={(l) => [
-          `By day ${tenths(levelOf(l.quality))}`,
-          `At night ${tenths(levelOf(l.quality) ** 2)}`,
-          `${thick(l.depth)} deep`,
-        ]}
+        facts={(l) => {
+          const { day, night } = marksOf(l.quality, bestOfKind(l.type, Math.max(year, l.year)));
+          return [
+            `By day ${inTenths(day)}`,
+            `At night ${inTenths(night)}`,
+            `10 is the best of ${year}`,
+            `${thick(l.depth)} deep`,
+          ];
+        }}
         trouble={(l) => {
           const over = tooDeep(l, room);
           return over

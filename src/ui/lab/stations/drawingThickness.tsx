@@ -69,7 +69,7 @@ export function ThicknessPage({ design, edit, look, expert }: StationProps) {
         text={`${measure(space.used, 0.1)} of ${measure(space.total, 0.1, 'cm³')}`}
         note={
           space.total >= space.used
-            ? `One more millimetre would make room for ${measure(won, 1, 'mAh')} more battery.`
+            ? `Another ${thick(1)} would make room for ${measure(won, 1, 'mAh')} more battery.`
             : 'The parts need more than there is.'
         }
       />

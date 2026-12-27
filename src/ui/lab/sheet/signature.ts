@@ -1,4 +1,3 @@
-import type { PhoneDesign } from '../../../design/types';
 import { type Dot, lengthOf, type Stroke, widthOf } from './strokes';
 
 /** What a finger drew, and the size of the paper it was drawn on. */
@@ -71,12 +70,3 @@ export function unpackInk(text: string | undefined): Drawing | null {
   });
   return { width: size.x, height: size.y, strokes };
 }
-
-/** A phone with the signature that was drawn on its sheet, if there is one. */
-type Signed = PhoneDesign & { signature?: string };
-export const drawingOn = (design: PhoneDesign) => unpackInk((design as Signed).signature);
-/** Puts a drawing under a design. Null for a name that the game writes out. */
-export const signWith = (design: PhoneDesign, drawing: Drawing | null): Signed => ({
-  ...design,
-  signature: drawing ? packInk(drawing) : undefined,
-});

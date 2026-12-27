@@ -109,7 +109,8 @@ export const panels: Panel[] = [
   {
     id: 'lcdLowPower',
     name: 'Low-power LCD',
-    blurb: 'Almost no drain while the picture is still. Contrast is only average.',
+    blurb:
+      'Rests while the picture is still, which saves a fifth of the power. Contrast is only average.',
     year: 2013,
     cost: 29,
     kind: 'lcd',
@@ -139,7 +140,8 @@ export const panels: Panel[] = [
   {
     id: 'lcdQuantum',
     name: 'Quantum dot LCD',
-    blurb: 'OLED-like colour without the burn-in. Thicker, and black still glows a little.',
+    blurb:
+      'Colour close to an OLED, and no picture ever burns in. Thicker, and black still glows a little.',
     year: 2015,
     cost: 33,
     kind: 'lcd',
@@ -154,7 +156,7 @@ export const panels: Panel[] = [
   {
     id: 'oledRigid',
     name: 'Flat OLED',
-    blurb: 'Good blacks at a mid-range price. Cannot curve, and needs a wider chin.',
+    blurb: 'True blacks at a middling price. Cannot curve, and needs a wider border below.',
     year: 2016,
     cost: 34,
     kind: 'oled',
@@ -229,7 +231,7 @@ export const panels: Panel[] = [
   {
     id: 'oledRigidFast',
     name: 'Bright flat OLED',
-    blurb: 'Smooth and bright for mid-range money. Does not bend, and the chin stays wider.',
+    blurb: 'Smooth and bright for a middling price. Does not bend, and needs a wider border below.',
     year: 2022,
     cost: 26,
     kind: 'oled',
@@ -290,7 +292,7 @@ export const panels: Panel[] = [
     id: 'oledClear',
     name: 'Filter-free OLED',
     blurb:
-      'Brighter and thinner than any panel before it. Costs nearly as much as a whole cheap phone.',
+      'Brighter and thinner than any panel before it. Costs most of what a whole cheap phone does.',
     year: 2026,
     cost: 96,
     kind: 'oled',

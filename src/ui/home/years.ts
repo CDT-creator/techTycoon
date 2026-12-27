@@ -8,7 +8,7 @@ import { blankPhone } from './blank';
 // prettier-ignore
 export const eras: Record<number, { title: string; text: string }> = {
   2007: { title: 'Touch arrives', text: 'Small screens, thick bodies and one app at a time. Most people still type on keys.' },
-  2008: { title: 'Apps for sale', text: 'A phone can now learn new tricks after you buy it. Leather backs make it look like a diary.' },
+  2008: { title: 'Dressed in leather', text: 'Leather backs make a phone look like a diary, and the first OLED screens show what black is.' },
   2009: { title: 'Fewer buttons', text: 'The screen takes over the front. You can charge without a cable, if you have all night.' },
   2010: { title: 'Glass on both sides', text: 'Screens get so sharp that the dots vanish. So does the back, if you drop it.' },
   2011: { title: 'Two brains', text: 'Chips gain a second core, and the phone replaces the camera in your drawer.' },
@@ -19,9 +19,9 @@ export const eras: Record<number, { title: string; text: string }> = {
   2016: { title: 'A second camera', text: 'One lens for the view, one for the zoom. Headphone sockets start to go.' },
   2017: { title: 'The border disappears', text: 'Screens stretch to the edges, the home button retires and your face is the key.' },
   2018: { title: 'Night turns to day', text: 'Cameras learn to see in the dark, and fingerprint readers hide under the glass.' },
-  2019: { title: 'More lenses, one hole', text: 'Three cameras on the back is ordinary. The one on the front moves into the screen.' },
-  2020: { title: 'A 5G badge on every box', text: 'The networks get faster. The boxes get thinner, because the charger has gone.' },
-  2021: { title: 'Smooth everywhere', text: 'Screens refresh twice as often and nobody can go back. Some backs change colour in the sun.' },
+  2019: { title: 'More lenses, one hole', text: 'Dear phones carry three cameras on the back. The one on the front moves into the screen.' },
+  2020: { title: 'A 5G badge on every box', text: 'The networks get faster. Some boxes get thinner, because the charger has gone.' },
+  2021: { title: 'Smooth everywhere', text: 'Screens refresh twice as often and nobody can go back. Some backs change colour at the press of a button.' },
   2022: { title: 'Cameras get serious', text: 'Sensors reach an inch across, and the bump grows to match.' },
   2023: { title: 'Lighter and quicker', text: 'Titanium trims the weight, and the fastest chargers need ten minutes.' },
   2024: { title: 'A button comes back', text: 'Camera keys return, and screens stay readable in full sun.' },
@@ -192,7 +192,7 @@ export function insideNews(year: number): { label: string; text: string }[] {
     { label: 'Cooling', text: names(catalog.coolings) },
     {
       label: 'Memory',
-      text: both(ram > 0 && `${size(ram)} of RAM`, storage > 0 && `${size(storage)} of storage`),
+      text: both(ram > 0 && `${size(ram)} of memory`, storage > 0 && `${size(storage)} of storage`),
     },
     {
       label: 'Charging',

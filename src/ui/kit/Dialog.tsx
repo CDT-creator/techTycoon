@@ -50,7 +50,9 @@ function Panel({ title, onClose, children, actions }: DialogProps) {
     const at = document.activeElement;
     if (e.shiftKey ? at === first || at === panel.current : at === last) {
       e.preventDefault();
-      (e.shiftKey ? last : first)?.focus();
+      // A message that stands over the dialog comes after its last button.
+      const message = document.querySelector<HTMLElement>('.k-toast button');
+      (e.shiftKey ? last : (message ?? first))?.focus();
     }
   };
   return (

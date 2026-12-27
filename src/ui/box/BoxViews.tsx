@@ -24,7 +24,7 @@ export function BoxViews({ ref, spot, turnTo }: BoxViewsProps) {
     turnTo(to);
   };
   return (
-    <div ref={ref} className="design-views box-views" role="group" aria-label="View">
+    <div ref={ref} className="design-views box-views" role="group" aria-label="View" data-clear>
       {VIEWS.map((v) => (
         <Tool key={v.spot} icon={v.icon} label={v.label} onClick={() => turn(v.spot)} />
       ))}

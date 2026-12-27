@@ -1,4 +1,4 @@
-import { type Buyer, type Fit, fitOf } from '../../../design/buyers';
+import { type Buyer, buyers, type Fit, fitOf } from '../../../design/buyers';
 import type { ScoreId } from '../../../design/engineering';
 import type { BuyerId, PhoneDesign } from '../../../design/types';
 import { figuresOf } from '../../design/figures';
@@ -7,6 +7,8 @@ import { measure } from '../../kit';
 
 /** Whole dollars, for prices in a shop: "$250". */
 export const dollars = (n: number) => `$${measure(Math.round(n))}`;
+
+export const percent = (n: number) => `${Math.round(n * 100)}%`;
 
 /** How many people, short: "4.8 million" or "400,000". */
 export const crowd = (n: number) =>
@@ -38,14 +40,22 @@ const CALLED: Record<BuyerId, string> = {
 export const called = (id: BuyerId) => CALLED[id];
 export const capital = (text: string) => text[0]!.toUpperCase() + text.slice(1);
 
-/** How a phone suits a group of buyers, score by score. */
+/**
+ * How a phone suits a group of buyers: score by score, and what they like or mind beyond
+ * the scores. The one place that asks. Show `value`, and compare with `exact`.
+ */
 export function fitFor(design: PhoneDesign, id: BuyerId): Fit {
-  const { scores } = figuresOf(design);
+  const { scores, tastes } = figuresOf(design);
   const plain = Object.fromEntries(
     Object.entries(scores).map(([score, { value }]) => [score, value]),
   ) as Record<ScoreId, number>;
-  return fitOf(plain, id, design.year);
+  return fitOf(plain, id, design.year, tastes[id]);
 }
+
+/** The group a phone suits best, whoever it is meant for. */
+export const bestFor = (design: PhoneDesign): BuyerId =>
+  buyers.map(({ id }) => id).reduce((a, b) => (exactly(design, b) > exactly(design, a) ? b : a));
+const exactly = (design: PhoneDesign, id: BuyerId) => fitFor(design, id).exact;
 
 /** The most Fit there is, and what a phone gets that grants every wish exactly. */
 export const MOST_FIT = 4;

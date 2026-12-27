@@ -1,5 +1,6 @@
 import { Check, Plus } from 'lucide-react';
 import type { PhoneDesign } from '../../../design/types';
+import { inline } from '../../design/words';
 import { Icon, SectionHeading } from '../../kit';
 import { expectations, habitOf, has } from '../expected';
 import { ThingPhoto } from '../pictures/pictures';
@@ -42,7 +43,7 @@ export function Expected({ design, onAdd }: ExpectedProps) {
                 <button type="button" onClick={() => onAdd(e.any[0]!)}>
                   <Icon of={Plus} size={18} />
                   Add
-                  <span className="visually-hidden"> {e.name.toLowerCase()}</span>
+                  <span className="visually-hidden"> {inline(e.name)}</span>
                 </button>
               )}
             </li>

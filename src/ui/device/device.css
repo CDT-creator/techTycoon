@@ -198,11 +198,11 @@
 }
 /* The hairline keeps the shape when the company colour matches the panel. */
 .device-actions [data-main] {
-  background: var(--accent);
+  background: var(--accent-fill);
   box-shadow:
     var(--shadow-key),
     inset 0 0 0 1px color-mix(in srgb, currentColor 13%, transparent);
-  color: var(--on-accent);
+  color: var(--on-accent-fill);
 }
 
 /* The page itself */

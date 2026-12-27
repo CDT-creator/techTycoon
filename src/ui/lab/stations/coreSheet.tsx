@@ -1,6 +1,6 @@
 import { catalog, pick, priceIn } from '../../../design/catalog';
 import type { Chip } from '../../../design/catalog/types';
-import { gigabytes } from '../../../design/engineering';
+import { drinkersOf, gigabytes } from '../../../design/engineering';
 import type { PhoneDesign } from '../../../design/types';
 import { MakerMark } from '../../design/pictures/parts';
 import { factsOf } from '../../design/figures';
@@ -128,10 +128,12 @@ function Bars({ chip, now, design }: { chip: Chip; now: Chip; design: PhoneDesig
 
 /** For players who read the small print. */
 function Fine({ chip, design }: { chip: Chip; design: PhoneDesign }) {
-  const { load, carry, drains, usual } = factsOf(design);
+  const facts = factsOf(design);
+  const { load, carry, usual } = facts;
+  // The same share as on the power bench, where the rest of the phone is on the bill as well.
+  const drinks = drinkersOf(facts).find((d) => d.id === 'chip')!;
   const { year } = design;
   const most = Math.max(load, carry);
-  const all = drains.screen + drains.chip + drains.radio;
   return (
     <div className="core-fine">
       <Meter
@@ -147,10 +149,10 @@ function Fine({ chip, design }: { chip: Chip; design: PhoneDesign }) {
       />
       <Meter
         label="Share of the battery in daily use"
-        value={drains.chip}
-        max={all}
-        text={percent(drains.chip / all)}
-        note={`${measure(drains.chip, 0.01, 'W')}. The usual chip of ${year} takes ${measure(usual.chipDrain, 0.01, 'W')}.`}
+        value={drinks.share}
+        max={1}
+        text={percent(drinks.share)}
+        note={`${measure(drinks.watts, 0.01, 'W')}. The usual chip of ${year} takes ${measure(usual.chipDrain, 0.01, 'W')}.`}
       />
       <Meter
         label="Speed for each watt"

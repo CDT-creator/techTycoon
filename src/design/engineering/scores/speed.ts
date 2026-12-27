@@ -61,7 +61,8 @@ export function speedScore(f: Facts): Score {
         memory,
         [0.43, `${gigabytes(ram)} of memory keeps more apps open than most phones of ${year}.`],
         [-0.25, `${gigabytes(ram)} of memory is what buyers expect in ${year}.`],
-        [-1, `${gigabytes(ram)} of memory is a little short for ${year}.`],
+        [-0.85, `${gigabytes(ram)} of memory is just enough for ${year}, with none to spare.`],
+        [-1.32, `${gigabytes(ram)} of memory is a little short for ${year}.`],
         [-9, `${gigabytes(ram)} of memory is too little for ${year}, so apps keep reloading.`],
       ),
     ],
@@ -70,7 +71,7 @@ export function speedScore(f: Facts): Score {
       say(
         room,
         [0.93, `${gigabytes(storage)} of storage is hard to fill.`],
-        [-0.5, `${gigabytes(storage)} of storage is enough for most people.`],
+        [-0.6, `${gigabytes(storage)} of storage is enough for most people.`],
         [-1.7, `${gigabytes(storage)} of storage fills up within a year or two.`],
         [-9, `${gigabytes(storage)} of storage fills up in weeks.`],
       ),

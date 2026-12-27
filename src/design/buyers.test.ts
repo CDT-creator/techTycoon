@@ -114,9 +114,10 @@ describe('Fit', () => {
 
   it('gains half as much above a wish as it loses below it, for 20 points at most', () => {
     const line = (camera: number) => moved({ camera }).lines.find((l) => l.score === 'camera')!;
-    expect(line(72).effect).toBeCloseTo(10 * 0.05 * 0.25, 9);
-    expect(line(52).effect).toBeCloseTo(-10 * 0.1 * 0.25, 9);
-    expect(line(82).effect).toBeCloseTo(20 * 0.05 * 0.25, 9);
+    // 0.125, counted in hundredths like every effect.
+    expect(line(72).effect).toBe(0.13);
+    expect(line(52).effect).toBe(-10 * 0.1 * 0.25);
+    expect(line(82).effect).toBe(20 * 0.05 * 0.25);
     expect(line(100).effect).toBeCloseTo(20 * 0.05 * 0.25, 9);
     expect(line(72)).toMatchObject({ ours: 72, wanted: 62, weight: 0.25 });
   });

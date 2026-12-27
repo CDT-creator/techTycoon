@@ -1,13 +1,13 @@
 import { catalog, choices, pick } from '../../../design/catalog';
 import type { Amount } from '../../../design/catalog/types';
-import { PORT_WATTS } from '../../../design/engineering';
+import { duration, minutesToFill, PORT_WATTS } from '../../../design/engineering';
 import type { DialId } from '../../../design/market';
 import { NotYet } from '../../kit';
 import { Dial } from '../Dial';
 import { Meter } from '../Meter';
 import type { StationProps } from '../station';
 import './power.css';
-import { duration, halfAnHour, minutesToFill } from './powerSums';
+import { halfAnHour } from './powerSums';
 
 const laterOf = (list: Amount[], year: number, what: string) =>
   list
@@ -37,7 +37,7 @@ export function ChargingPage(props: StationProps) {
             ? undefined
             : {
                 value: PORT_WATTS[details.port],
-                why: `“${pick(choices.port, details.port).name}” takes ${PORT_WATTS[details.port]} W at most.`,
+                why: `“${pick(choices.port, details.port).name}”: ${PORT_WATTS[details.port]} W at most.`,
               }
         }
       />
@@ -90,9 +90,7 @@ function Way({ design, edit, dial, label, note, list, none, half, plugged, most 
     return (
       <section>
         <h3>{label}</h3>
-        <p className="power-note">
-          Nobody offers it in {year}, and nobody asks. {blurb}
-        </p>
+        <p className="power-note">Nobody offers it in {year}, and nobody asks.</p>
       </section>
     );
   const share = plugged ? halfAnHour(inside.battery, watts) : 0;

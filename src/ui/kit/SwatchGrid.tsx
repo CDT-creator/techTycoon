@@ -4,6 +4,7 @@ import type { NamedColour } from '../../design/catalog/types';
 import type { Hex } from '../../design/types';
 import { ColourPicker } from './ColourPicker';
 import { onColour } from './colour';
+import { usePeek } from './peek';
 import { recent } from './recent';
 import { cx, groupKeys, Icon, useStable } from './shared';
 
@@ -21,6 +22,8 @@ export function SwatchGrid({ label, colours, value, onChange, fixed }: SwatchGri
   const used = useSyncExternalStore(recent.watch, recent.list);
   const named = colours.find((c) => c.hex.toLowerCase() === value.toLowerCase());
   const [picking, setPicking] = useState(false);
+  /** Only a colour that was chosen counts as used, not one a finger rested on. */
+  const tryOut = useStable(onChange);
   const pick = useStable((hex: Hex) => {
     onChange(hex);
     recent.add(hex);
@@ -44,6 +47,7 @@ export function SwatchGrid({ label, colours, value, onChange, fixed }: SwatchGri
             name={c.name}
             on={c === named}
             tabIndex={c === named || (!named && i === 0) ? 0 : -1}
+            onTry={tryOut}
             onPick={pick}
           />
         ))}
@@ -70,17 +74,7 @@ export function SwatchGrid({ label, colours, value, onChange, fixed }: SwatchGri
           <span className="k-hint">Used lately</span>
           <div className="k-swatch-row" role="group" aria-label="Colours used lately">
             {lately.map((hex) => (
-              <button
-                key={hex}
-                type="button"
-                className="k-swatch"
-                style={swatchStyle(hex)}
-                aria-label={nameOf(hex)}
-                title={nameOf(hex)}
-                onClick={() => pick(hex)}
-              >
-                <i />
-              </button>
+              <Swatch key={hex} hex={hex} name={nameOf(hex)} onTry={tryOut} onPick={pick} />
             ))}
           </div>
         </div>
@@ -92,28 +86,34 @@ export function SwatchGrid({ label, colours, value, onChange, fixed }: SwatchGri
 const swatchStyle = (hex: Hex) =>
   ({ '--swatch': hex, '--on-swatch': onColour(hex) }) as CSSProperties;
 
-const Swatch = memo(function Swatch(p: {
+interface SwatchProps {
   hex: Hex;
   name: string;
-  on: boolean;
-  tabIndex: number;
+  /** For the named colours, which are one choice. The ones used lately stand alone. */
+  on?: boolean;
+  tabIndex?: number;
+  /** A finger rests on it. */
+  onTry(hex: Hex): void;
   onPick(hex: Hex): void;
-}) {
+}
+
+const Swatch = memo(function Swatch({ hex, name, on, tabIndex, onTry, onPick }: SwatchProps) {
+  const { skipClick, ...peek } = usePeek(() => onTry(hex));
+  const one = on !== undefined && { 'data-item': true, role: 'radio', 'aria-checked': on };
   return (
     <button
       type="button"
-      data-item
-      role="radio"
-      aria-checked={p.on}
-      aria-label={p.name}
-      title={p.name}
-      tabIndex={p.tabIndex}
+      aria-label={name}
+      title={name}
       className="k-swatch"
-      data-on={p.on || undefined}
-      style={swatchStyle(p.hex)}
-      onClick={() => p.onPick(p.hex)}
+      data-on={on || undefined}
+      tabIndex={tabIndex}
+      style={swatchStyle(hex)}
+      {...one}
+      {...peek}
+      onClick={() => !skipClick?.() && onPick(hex)}
     >
-      <i>{p.on && <Icon of={Check} size={18} />}</i>
+      <i>{on && <Icon of={Check} size={18} />}</i>
     </button>
   );
 });

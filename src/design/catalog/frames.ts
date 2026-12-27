@@ -220,7 +220,8 @@ export const frames: Material[] = [
   {
     id: 'glassyMetal',
     name: 'Amorphous alloy',
-    blurb: 'Harder than steel and springs back from knocks. Very few factories can mould it.',
+    blurb:
+      'Metal cooled so fast that it sets like glass. Harder than steel, and few factories can mould it.',
     year: 2014,
     cost: 24,
     look: 'metal',

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { newPhone } from '../../../design/defaults';
+import { repairDesign } from '../../../state/save';
 import type { Stroke } from './strokes';
-import { type Drawing, drawingOn, isName, packInk, signWith, unpackInk } from './signature';
+import { type Drawing, isName, packInk, unpackInk } from './signature';
 
 const wave = (from: number, to: number, high = 20): Stroke =>
   Array.from({ length: 60 }, (_, i) => ({
@@ -46,11 +47,9 @@ describe('a signature in a save', () => {
     for (const word of [undefined, '', 'x', '((((', '~~~~ ~~~~', packInk(drawing).repeat(30)])
       expect(unpackInk(word)).toBeNull();
   });
-  it('goes with the design, and goes away for a written name', () => {
-    const d = newPhone();
-    expect(drawingOn(d)).toBeNull();
-    const signed = signWith(d, drawing);
-    expect(drawingOn(signed)?.strokes).toHaveLength(2);
-    expect(drawingOn(signWith(signed, null))).toBeNull();
+  it('is still there when the game is opened again', () => {
+    const d = newPhone({ stage: 'locked', signature: packInk(drawing) });
+    const back = repairDesign(JSON.parse(JSON.stringify(d)))!;
+    expect(unpackInk(back.signature)).toEqual(unpackInk(d.signature));
   });
 });

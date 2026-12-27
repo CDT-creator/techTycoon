@@ -135,7 +135,8 @@ function KeepDialog({
   onClose,
   onDone,
 }: Pick<QuestionProps, 'onClose' | 'onDone'> & { slot: SlotInfo }) {
-  const [name, setName] = useState(() => stamp(Date.now()));
+  const [idea] = useState(() => stamp(Date.now()));
+  const [name, setName] = useState(idea);
   const named = slot.copies.filter((c) => c.kind === 'named');
   const full = named.length >= NAMED_COPIES;
   const [replaces, setReplaces] = useState<string>();
@@ -155,7 +156,13 @@ function KeepDialog({
       }
     >
       <div className="saves-ask">
-        <TextField label="Name of the copy" value={name} max={40} onChange={setName} />
+        <TextField
+          label="Name of the copy"
+          value={name}
+          suggested={name === idea}
+          max={40}
+          onChange={setName}
+        />
         {full && (
           <fieldset className="saves-replace">
             <legend>There are three already. Which one may go?</legend>

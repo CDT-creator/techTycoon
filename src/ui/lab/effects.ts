@@ -48,7 +48,7 @@ export function effectsOf(from: PhoneDesign, to: PhoneDesign): Effect[] {
       signed(heat, (n) => measure(n, 1, '°C')),
     ),
     weigh(speed, NOTICED.speed, 1, `${signed(speed, (n) => measure(n, 1, '%'))} held`),
-    weigh(needs, NOTICED.thinnest, -1, 'Too thick'),
+    weigh(needs, NOTICED.thinnest, -1, 'Does not fit'),
     ...(Object.keys(scoreNames) as ScoreId[]).map((id) => {
       const by = b.scores[id].value - a.scores[id].value;
       return weigh(by, NOTICED.score, 1, `${scoreNames[id]} ${signed(by)}`);

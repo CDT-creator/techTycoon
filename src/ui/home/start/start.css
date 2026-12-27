@@ -1,8 +1,10 @@
 /* A new phone: the lab's own frame, with the year where the benches would be. */
+.app:has(.start) {
+  --dial: clamp(74px, calc(20 * var(--vh)), 104px);
+}
 .screen > .start {
   --rail: 0px;
   --era: clamp(176px, calc(23.5 * var(--vw)), 320px);
-  --dial: clamp(74px, calc(20 * var(--vh)), 104px);
 }
 /* The words stand on the dark side of the door, the dial on its sill. */
 .start::before {
@@ -179,6 +181,14 @@
   pointer-events: none;
 }
 
+/* Messages stand on the dial, beside the panel. */
+.app:has(.lab.start) > .k-toasts {
+  right: calc(var(--side) + var(--safe-right));
+  bottom: calc(var(--dial) + var(--safe-bottom) + 6px);
+  left: 0;
+  padding: 0 14px;
+}
+
 /* The panel */
 .start-side .lab-side-body {
   /* Not hidden across: a scroller that only goes one way ignores fingers when the game is drawn turned. */
@@ -203,7 +213,6 @@
 }
 .lab .start-go .k-btn {
   min-height: 50px;
-  background: var(--go, var(--accent));
 }
 .start-go .k-btn span {
   overflow: hidden;

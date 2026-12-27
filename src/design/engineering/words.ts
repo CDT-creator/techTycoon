@@ -15,10 +15,20 @@ export function gigabytes(n: number): string {
 }
 export const hoursOf = (n: number) =>
   `${Math.max(1, Math.round(n))} hour${Math.round(n) > 1 ? 's' : ''}`;
+/** "25 minutes" or "1.5 hours", as people read a clock. */
+export const duration = (minutes: number) =>
+  minutes < 100
+    ? `${Math.max(5, Math.round(minutes / 5) * 5)} minutes`
+    : `${Math.round(minutes / 30) / 2} hours`;
 /** A catalogue name in the middle of a sentence: "Flexible OLED" but "IPS LCD". */
 export const inline = (name: string) =>
   /^[A-Z][A-Z0-9]/.test(name) ? name : name[0]!.toLowerCase() + name.slice(1);
-export const article = (noun: string) => `${/^[aeiou]/i.test(noun) ? 'an' : 'a'} ${noun}`;
+/** With "a" or "an" before it, as it is said: "an 8 MP lens", "an 18 W plug", "a 180 W one". */
+export const article = (noun: string) =>
+  `${/^([aeiou]|8|1[18](?!\d))/i.test(noun) ? 'an' : 'a'} ${noun}`;
+/** "a cable, a charger or a pad" */
+export const listed = (words: string[], last: 'and' | 'or') =>
+  words.length > 1 ? `${words.slice(0, -1).join(', ')} ${last} ${words.at(-1)}` : (words[0] ?? '');
 export const capital = (text: string) => text[0]!.toUpperCase() + text.slice(1);
 
 /** "50 MP ultrawide" can stand alone, "12 MP 2x zoom" needs the word lens after it. */
@@ -44,6 +54,6 @@ const OUNCE = 28.35;
 export const imperial = (text: string) =>
   text.replace(/(\d+(?:\.\d+)?)\u00a0(mm|g)\b/g, (_, n: string, unit: string) =>
     unit === 'g'
-      ? `${round(Number(n) / OUNCE, 1)}${NBSP}oz`
-      : `${round(Number(n) / INCH, 2)}${NBSP}in`,
+      ? `${(Number(n) / OUNCE).toFixed(1)}${NBSP}oz`
+      : `${(Number(n) / INCH).toFixed(2)}${NBSP}in`,
   );

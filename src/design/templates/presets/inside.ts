@@ -29,7 +29,7 @@ export function core(d: PhoneDesign): Idea[] {
     chips.filter((c) => c.maker === 'Eastmere'),
     year,
   );
-  // Lucerna sells good graphics for a fair price from 2014. Before that it takes a flagship chip.
+  // Lucerna sells good graphics for a fair price from 2014. Before that it takes a dear chip.
   const fair = newest(
     chips.filter((c) => c.maker === 'Lucerna' && c.tier === 'mid'),
     year,
@@ -61,7 +61,10 @@ export function core(d: PhoneDesign): Idea[] {
           {
             id: 'games',
             name: 'Made for games',
-            blurb: `${games.name}: graphics first and everything else second. Warm, hungry and not cheap.`,
+            blurb:
+              games.maker === 'Lucerna'
+                ? `${games.name}: graphics first and everything else second. Warm, hungry and not cheap.`
+                : `${games.name}: the best graphics below the top class. It wants a large battery beside it.`,
             change: build({
               chip: games.id,
               ram: memory(games.maxRam),

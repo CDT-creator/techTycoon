@@ -20,9 +20,11 @@
   --company-line: var(--accent);
   /* The colour of what is on, of bars and of fills. A place with a light of its own takes that. */
   --accent-line: var(--company-line);
-  /* The accent under words or a mark in --on-accent. A company in black still needs a
-     button that can be found in a dark room, so there it is lifted. */
+  --on-accent-line: var(--knob);
+  /* The accent on buttons and marks, and the words on it. A dark one is lifted, or nobody
+     would find the button in a dark room. */
   --accent-fill: var(--accent);
+  --on-accent-fill: var(--on-accent);
   --focus: var(--ink);
   --good: #7fdca4;
   --warn: #ffc55c;
@@ -89,6 +91,14 @@
     --company-line: oklch(from var(--accent) min(l, 0.72) c h);
     --accent-fill: var(--accent);
   }
+}
+/* Black and grey have nothing to lift: they would only turn into the grey of what is
+   switched off. There the light parts of the room are what shines. See kit/accent.ts. */
+:root[data-accent='dull']:not([data-look='bright']) {
+  --company-line: var(--ink);
+  --on-accent-line: var(--on-accent-fill);
+  --accent-fill: var(--ink);
+  --on-accent-fill: #17181a;
 }
 * {
   box-sizing: border-box;

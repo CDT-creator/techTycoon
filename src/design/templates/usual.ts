@@ -51,7 +51,7 @@ export const usual = {
   },
   wide: {
     entry: [[2007, 'wide03'], [2010, 'wide2'], [2013, 'wide5cheap'], [2018, 'wide13cheap'], [2022, 'wide50cheap'], [2025, 'wide50cheap2']],
-    middle: [[2007, 'wide2'], [2009, 'wide3'], [2011, 'wide5bright'], [2013, 'wide8'], [2015, 'wide13'], [2018, 'wide12'], [2020, 'wide48'], [2023, 'wide50mid']],
+    middle: [[2007, 'wide2'], [2009, 'wide3'], [2011, 'wide5bright'], [2013, 'wide8'], [2015, 'wide13'], [2016, 'wide13cheap'], [2018, 'wide12'], [2020, 'wide48'], [2023, 'wide50mid']],
     top: [[2007, 'wide5'], [2009, 'wide8early'], [2010, 'wide5bright'], [2011, 'wide8'], [2013, 'wide13'], [2014, 'wide16'], [2016, 'wide12'], [2018, 'wide12iris'], [2020, 'wide12large'], [2021, 'wide50'], [2023, 'wide200'], [2025, 'wide50range']],
   },
   ultra: {

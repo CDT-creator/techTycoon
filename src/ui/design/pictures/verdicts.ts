@@ -22,7 +22,7 @@ export const SHORT: Record<string, string> = {
   'The front camera has no space': 'Needs a border for the camera',
   'The face scanner has no space': 'Needs a notch or a pill',
   'The camera cannot hide under this screen': 'Needs a flexible OLED',
-  'The reader cannot see through this screen': 'Needs a flexible OLED',
+  'The reader cannot see through this screen': 'Needs an OLED',
   'The reader has no home button': 'Needs a round or pill button',
   'The front button does not fit': 'Needs a taller lower border',
   'The charging port is too tall': 'Needs a thicker body',

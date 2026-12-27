@@ -302,3 +302,28 @@
 .core-balance[data-over] > div > :first-child b {
   color: var(--bad);
 }
+
+/* The name of the part the camera is on, under it on the stage. Other views need no label. */
+.lab:is([data-focus='chip'], [data-focus='memory'], [data-focus='cooling'], [data-focus='radio'])
+  > .core-tag {
+  display: block;
+}
+.core-tag {
+  display: none;
+  position: absolute;
+  bottom: calc(12px + var(--safe-bottom));
+  /* Clear of what a change does to the figures, which is written beside them. */
+  left: calc(var(--rail) + var(--safe-left) + var(--column) + 58px);
+  right: calc(var(--side) + var(--safe-right) + 54px);
+  width: fit-content;
+  margin-inline: auto;
+  padding: 4px 11px 5px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--room), transparent 25%);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+}

@@ -42,6 +42,9 @@ const GIFTS: Record<string, number> = {
   memoryCard: 2,
 };
 
+/** What it takes to use the phone. Everything else is a present. */
+const NEEDED = /^(cable|charger|guide|simPin)/;
+
 /** Share of the signal that gets out, 0 to 1. */
 const signalOf = (f: Facts) =>
   1 -
@@ -81,7 +84,12 @@ function boxOf(f: Facts): Points {
     worth,
     say(
       worth,
-      [7, 'The box is generous, with presents worth keeping.'],
+      [
+        7,
+        contents.every((id) => NEEDED.test(id))
+          ? 'Everything you need is in the box, a quick charger included.'
+          : 'The box is generous, with presents worth keeping.',
+      ],
       [4, 'Everything you need is in the box.'],
       [1.5, 'The box holds the basics and no more.'],
       [0, 'There is almost nothing in the box but the phone.'],

@@ -20,7 +20,7 @@ export { type Facts, measure, PORT_WATTS } from './measure';
 export { LEAST_MARKUP } from './tastes';
 export type { Figures, Problem, ProblemGroup, Reason, Score, ScoreId, Taste, Work } from './types';
 export { type Typical, typical } from './typical';
-export { gigabytes, imperial } from './words';
+export { article, duration, gigabytes, imperial, inline, listed } from './words';
 
 /**
  * What a design would really be like: size, weight, cost, battery life, heat, and

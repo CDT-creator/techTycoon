@@ -1,10 +1,11 @@
 import { catalog, pick } from '../../catalog';
 import type { Material } from '../../catalog/types';
+import { colourIn } from '../../colouring';
 import { limits } from '../../engineering';
-import type { Hex, PhoneDesign } from '../../types';
+import type { PhoneDesign } from '../../types';
 import { template } from '../build';
 import { type Klass, klasses } from '../usual';
-import { type Change, type Idea, most, NAMES, newest, on, small } from './ideas';
+import { type Change, type Idea, NAMES, newest, on, small } from './ideas';
 
 /** Shape. The insides stay as they are, so a smaller body has to be thicker. */
 export function drawing(d: PhoneDesign): Idea[] {
@@ -46,17 +47,6 @@ export function drawing(d: PhoneDesign): Idea[] {
   ];
 }
 
-/** Materials that have a colour of their own. The others are painted, dyed or anodised. */
-const RAW = /wood|leather|carbon/;
-const RAW_METALS = ['steel', 'titanium', 'titaniumClad', 'brass', 'copper', 'goldPlated', 'slate'];
-const channels = (hex: Hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-const distance = (a: Hex, b: Hex) => Math.hypot(...channels(a).map((n, i) => n - channels(b)[i]!));
-/** The colour a material can really have that comes closest to the one it had. */
-const suited = (m: Material, colour: Hex): Hex =>
-  RAW.test(m.look) || RAW_METALS.includes(m.id)
-    ? most(m.colours, (c) => -distance(c, colour))
-    : colour;
-
 function dressed(frameId: string, backId: string): Change {
   return (d) => {
     const frame = pick(catalog.frames, frameId);
@@ -66,8 +56,8 @@ function dressed(frameId: string, backId: string): Change {
     const back = blocks ? pick(catalog.backs, 'glass') : wanted;
     const finish = (m: Material, now: PhoneDesign['frame']['finish']) =>
       m.finishes.includes(now) ? now : m.finishes[0]!;
-    const rim = suited(frame, d.frame.colour);
-    const shell = suited(back, d.back.colour);
+    const rim = colourIn(frame, d.frame.colour);
+    const shell = colourIn(back, d.back.colour);
     return {
       ...d,
       frame: { material: frame.id, finish: finish(frame, d.frame.finish), colour: rim },
@@ -130,7 +120,7 @@ export function brand(d: PhoneDesign): Idea[] {
       logo: Partial<PhoneDesign['brand']>,
     ): Change =>
     (p) => {
-      const frame = suited(pick(catalog.frames, p.frame.material), from.frame.colour);
+      const frame = colourIn(pick(catalog.frames, p.frame.material), from.frame.colour);
       const shell = pick(catalog.backs, p.back.material);
       const { place, finish, colour, size } = from.brand;
       return {
@@ -141,7 +131,7 @@ export function brand(d: PhoneDesign): Idea[] {
           ...p.back,
           pattern: 'solid',
           ...back,
-          colour: suited(shell, back.colour ?? from.back.colour),
+          colour: colourIn(shell, back.colour ?? from.back.colour),
           colour2: back.colour2 ?? from.back.colour2,
         },
         display: {
@@ -151,7 +141,7 @@ export function brand(d: PhoneDesign): Idea[] {
         },
         camera: {
           ...p.camera,
-          colour: suited(shell, back.colour ?? from.back.colour),
+          colour: colourIn(shell, back.colour ?? from.back.colour),
           ring: frame,
         },
         details: { ...p.details, keyColour: frame },

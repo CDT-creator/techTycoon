@@ -44,4 +44,6 @@ export const NAMES: Record<Klass, string> = {
   top: 'Top class',
 };
 
+/** 1440 as people read it: "1,440". */
+export const counted = (n: number) => n.toLocaleString('en-GB');
 export const capital = (text: string) => text[0]!.toUpperCase() + text.slice(1);

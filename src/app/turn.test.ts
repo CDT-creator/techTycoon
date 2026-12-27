@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fits, isUpright, roomIn, transformOf } from './turn';
+import { fits, isUpright, point, roomIn, setRoom, transformOf } from './turn';
 import { keyboardUp } from './window';
 
 const sideways = { width: 844, height: 390 };
@@ -23,6 +23,14 @@ describe('the room for the game', () => {
     const room = roomIn(upright, true);
     expect(room).toEqual({ ...sideways, turned: true, scale: 1 });
     expect(transformOf(room)).toBe('translateX(390px) rotate(90deg) scale(1)');
+  });
+  it('finds a finger in the game, however the game is drawn', () => {
+    setRoom(roomIn(upright, true));
+    // The top right corner of the glass is the top left one of the game.
+    expect(point({ clientX: 390, clientY: 0 })).toEqual({ x: 0, y: 0 });
+    expect(point({ clientX: 300, clientY: 500 })).toEqual({ x: 500, y: 90 });
+    setRoom(roomIn(sideways, false));
+    expect(point({ clientX: 300, clientY: 90 })).toEqual({ x: 300, y: 90 });
   });
   it('is drawn larger on a computer, up to a point', () => {
     const laptop = roomIn({ width: 1280, height: 720 }, false);

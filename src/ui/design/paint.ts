@@ -1,7 +1,10 @@
 import { catalog, pick } from '../../design/catalog';
 import type { Material, NamedColour } from '../../design/catalog/types';
+import { colourIn, distance } from '../../design/colouring';
 import type { Hex, PhoneDesign } from '../../design/types';
 import { hexToHsv, hsvToHex } from '../kit/colour';
+
+export { distance };
 
 /** Changes to what the phone is made of and painted with, as pure functions. */
 export type Part = 'frame' | 'back';
@@ -10,22 +13,8 @@ type Change = (d: PhoneDesign) => PhoneDesign;
 export const materialsOf = (part: Part): Material[] =>
   part === 'back' ? catalog.backs : catalog.frames;
 
-const channels = (hex: Hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-
-/** How far apart two colours are: 0 for the same, about 440 for black and white. */
-export function distance(a: Hex, b: Hex): number {
-  const [p, q] = [channels(a), channels(b)];
-  return Math.hypot(...p.map((v, i) => v - q[i]!));
-}
-
 /** So close that the player will think of them as one colour. */
 const alike = (a: Hex, b: Hex) => distance(a, b) < 36;
-
-/** Materials that come in the colour nature gave them. Dyeing them is a choice, not the default. */
-const NATURAL = /^(walnut|birch|bamboo|cork|slate|brass|copper|goldPlated|titanium|titaniumClad)$/;
-/** These come in a few colours too. Everything else is painted, dyed or anodised in any. */
-const hasItsOwn = ({ id, look }: Material) =>
-  NATURAL.test(id) || /^(steel|glassyMetal)$/.test(id) || look === 'leather' || look === 'carbon';
 
 /**
  * Paints a part. The camera plate goes with the back, and the keys and lens
@@ -57,7 +46,6 @@ export const remake =
     const { finish, colour } = d[part];
     const kept = material.finishes.includes(finish);
     if (kept && material.id === d[part].material) return d;
-    const suits = material.colours;
     const next = {
       ...d,
       [part]: {
@@ -66,9 +54,8 @@ export const remake =
         finish: kept ? finish : material.finishes[0]!,
       },
     };
-    if (suits.includes(colour) || !hasItsOwn(material)) return next;
-    const nearest = [...suits].sort((a, b) => distance(a, colour) - distance(b, colour))[0]!;
-    return paint(part, NATURAL.test(material.id) ? suits[0]! : nearest)(next);
+    const wears = colourIn(material, colour);
+    return wears === colour ? next : paint(part, wears)(next);
   };
 
 /** Colours as named swatches: the ones that suit first, then the one in use if it is another. */

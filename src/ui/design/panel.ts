@@ -20,7 +20,7 @@ export type EditPhone = (
 ) => void;
 
 type Section = {
-  [K in keyof PhoneDesign]: PhoneDesign[K] extends object ? K : never;
+  [K in keyof PhoneDesign]-?: PhoneDesign[K] extends object ? K : never;
 }[keyof PhoneDesign];
 
 /** Change some fields of one section: `patch('body', { width: 74 })`. */

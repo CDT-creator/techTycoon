@@ -88,7 +88,7 @@ export function Garage() {
         Settings
       </button>
       <NowPlaying />
-      <div className="garage-go">
+      <div className="garage-go" data-clear>
         <WaysOn phone={onBench} onNew={offer} />
       </div>
     </div>

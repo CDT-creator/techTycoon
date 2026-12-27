@@ -23,6 +23,7 @@ import { type PlaceId, StationRail } from '../lab/StationRail';
 import { stationViews } from '../lab/stations';
 import { useLab } from '../lab/useLab';
 import { ViewKeys } from '../lab/ViewKeys';
+import { NotSaved } from '../saves';
 import { usePhoneModel } from '../usePhone';
 
 export function LabScreen({ id }: { id: string }) {
@@ -40,7 +41,11 @@ const pageOf = (place: StationId, page?: string) => {
 
 function Lab({ design }: { design: PhoneDesign }) {
   const { id } = design;
-  const [open, setOpen] = useState<PlaceId>(() => leftIn.get(id) ?? 'drawing');
+  const signed = design.stage === 'locked';
+  // What was signed is read. On a bench, one tap would break the seal.
+  const [open, setOpen] = useState<PlaceId>(() =>
+    signed ? 'sheet' : (leftIn.get(id) ?? 'drawing'),
+  );
   const [dialog, setDialog] = useState<DialogName | null>(null);
   const [breakdown, setBreakdown] = useState<ReadoutId | null>(null);
   const page = useLeft((s) => (open === 'sheet' ? undefined : s.page[open]));
@@ -71,13 +76,14 @@ function Lab({ design }: { design: PhoneDesign }) {
   const openMenu = useCallback(() => setDialog('menu'), []);
 
   // Browsing the lab with a keyboard or a pad: the dots on the rail come from the design itself.
-  const rail = <StationRail figures={figures} open={open} onOpen={goTo} />;
+  const rail = <StationRail {...{ figures, open, signed }} onOpen={goTo} />;
   return (
     <PeekContext value={peek}>
       <div className="lab" data-place={open} data-focus={focus}>
         {rail}
         <LabBar design={design} onAbout={openAbout} />
         <Readouts key={id} design={design} peeked={peeked} onOpen={setBreakdown} />
+        <NotSaved className="lab-lost" />
         <ViewKeys focus={focus} turnTo={turnTo} onMenu={openMenu} />
         {open === 'sheet' ? (
           <SheetPanel design={design} edit={edit} goTo={goTo} />
@@ -88,6 +94,7 @@ function Lab({ design }: { design: PhoneDesign }) {
           <Breakdown
             id={breakdown}
             design={design}
+            edit={edit}
             goTo={goTo}
             onClose={() => setBreakdown(null)}
           />

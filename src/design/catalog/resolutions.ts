@@ -14,7 +14,7 @@ export const resolutions: Resolution[] = [
   {
     id: 'hvga',
     name: '320 lines',
-    blurb: 'Clear enough for maps and messages. Small text looks jagged.',
+    blurb: 'Clear enough for maps and messages on a small screen. On a large one you see the dots.',
     year: 2007,
     cost: 2,
     across: 320,

@@ -32,6 +32,9 @@ describe('remake', () => {
   it('shows wood and brass in their own colour', () => {
     expect(remake('back', 'walnut')(phone).back.colour).toBe('#614230');
     expect(remake('frame', 'brass')(phone).frame.colour).toBe('#bf9640');
+    // An orange phone is not a reason for golden steel.
+    const orange = paint('frame', '#f2663c')(phone);
+    expect(remake('frame', 'steel')(orange).frame.colour).toBe('#d6d8db');
   });
   it('keeps the colour on what can be painted, or finds the nearest', () => {
     const own = paint('back', '#8c1329')(phone);

@@ -9,6 +9,7 @@ import { measure, money, NotYet } from '../../kit';
 import { Dial } from '../Dial';
 import { Meter } from '../Meter';
 import type { StationProps } from '../station';
+import { PartTag } from './coreTag';
 import { standingOf, whatFits } from './coreSums';
 
 const stopsOf = (list: Amount[], year: number) =>
@@ -43,6 +44,9 @@ export function MemoryPage(props: StationProps) {
   const limit = `The ${chip.name} can use ${gigabytes(chip.maxRam)} and no more. Another chip may take more.`;
   return (
     <>
+      <PartTag>
+        {gigabytes(inside.ram)} and {gigabytes(inside.storage)}
+      </PartTag>
       <Amounts
         {...props}
         dial="ram"

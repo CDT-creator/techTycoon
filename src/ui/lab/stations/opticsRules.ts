@@ -107,6 +107,29 @@ const arrivalOf = (id: CameraArrangement) => choices.arrangement.find((a) => a.i
 /** The first year in which a phone can have a second lens. */
 export const FIRST_PAIR = Math.min(...LAYOUTS.map(arrivalOf));
 
+const ZOOMS: Kind[] = ['tele', 'periscope'];
+/** The quality of the best lens on sale that does the same job. */
+export const bestOfKind = (type: Kind, year: number) =>
+  Math.max(
+    ...catalog.lenses
+      .filter((l) => l.year <= year)
+      .filter((l) => l.type === type || (ZOOMS.includes(type) && ZOOMS.includes(l.type)))
+      .map((l) => l.quality),
+  );
+export const bestSelfie = (year: number) =>
+  Math.max(...catalog.selfies.filter((s) => s.year <= year).map((s) => s.quality));
+
+/**
+ * How good the pictures of a camera are next to the best of its year, 0 to 1. The camera
+ * score looks at the year as well, so the two tell one story. Quality is light: half of it
+ * is half as good at night, and by day there is enough to hide some of the difference.
+ */
+export function marksOf(quality: number, best: number): { day: number; night: number } {
+  const share = Math.min(1, quality / best);
+  return { day: Math.sqrt(share), night: share };
+}
+export const inTenths = (share: number) => (share * 10).toFixed(1);
+
 /** What to hold a picture up against. */
 export type Rival = 'usual' | 'best' | 'past';
 

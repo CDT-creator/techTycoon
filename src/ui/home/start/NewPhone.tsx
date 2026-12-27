@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useBack } from '../../../app/back';
 import { sound } from '../../../audio';
 import { starters } from '../../../design/presets';
 import type { PhoneDesign } from '../../../design/types';
@@ -88,11 +89,24 @@ export function NewPhone() {
     if (aiming) setAiming(false);
     else closeNewPhone();
   };
+  useBack(leave);
+  // Who it is for takes the place of what stood here, so say where the player is now.
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (aiming) heading.current!.focus({ preventScroll: true });
+  }, [aiming]);
   return (
     <div className="lab start" data-aiming={aiming || undefined}>
       <header className="start-bar">
-        <IconButton label={aiming ? 'Back' : 'Back home'} icon={ArrowLeft} onClick={leave} />
-        <h1>{aiming ? 'Who is it for?' : 'A new phone'}</h1>
+        <IconButton
+          label={aiming ? 'Back' : 'Back home'}
+          icon={ArrowLeft}
+          word="Back"
+          onClick={leave}
+        />
+        <h1 ref={heading} tabIndex={-1}>
+          {aiming ? 'Who is it for?' : 'A new phone'}
+        </h1>
       </header>
       {aiming ? (
         <Chosen design={design} name={name} from={originOf(choice)} />

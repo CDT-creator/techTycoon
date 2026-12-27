@@ -10,6 +10,7 @@ import { Icon, money, signed } from '../kit';
 import { usePeek } from '../kit/peek';
 import { effectsOf } from './effects';
 import { PresetPicture } from './PresetPicture';
+import './presets.css';
 import { RestHint } from './RestHint';
 
 interface PresetsProps {
@@ -62,7 +63,12 @@ function PresetCard({ preset, id, design, edit }: PresetsProps & { preset: Prese
       onClick={() => !skipClick?.() && pick()}
     >
       <span className="lab-preset-pic" aria-hidden>
-        <PresetPicture station={id} id={preset.id} phone={next} />
+        <PresetPicture station={id} phone={next} />
+        {inUse && (
+          <i className="k-card-badge">
+            <Icon of={Check} size={14} />
+          </i>
+        )}
       </span>
       <span className="lab-preset-text">
         <b>{preset.name}</b>
@@ -70,17 +76,16 @@ function PresetCard({ preset, id, design, edit }: PresetsProps & { preset: Prese
           {inUse ? 'In use' : Math.abs(by) < 0.005 ? 'Same cost' : signed(by, money)}
         </span>
         <small>{gist(preset.blurb)}</small>
-        {effects.map(({ text, good }) => (
-          <em key={text} className="figure" data-tone={good ? 'good' : 'bad'}>
-            {text}
-          </em>
-        ))}
+        {effects.length > 0 && (
+          <span className="lab-preset-effects">
+            {effects.map(({ text, good }) => (
+              <em key={text} className="figure" data-tone={good ? 'good' : 'bad'}>
+                {text}
+              </em>
+            ))}
+          </span>
+        )}
       </span>
-      {inUse && (
-        <i className="k-card-badge" aria-hidden>
-          <Icon of={Check} size={14} />
-        </i>
-      )}
     </button>
   );
 }

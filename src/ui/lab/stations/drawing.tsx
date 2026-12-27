@@ -8,7 +8,7 @@ import { ThicknessPage } from './drawingThickness';
 export const drawing: Station = {
   id: 'drawing',
   pages: [
-    { id: 'size', label: 'Size', focus: 'whole', Page: SizePage },
+    { id: 'size', label: 'Size', focus: 'size', Page: SizePage },
     { id: 'thickness', label: 'Thickness', focus: 'profile', Page: ThicknessPage },
     { id: 'edges', label: 'Edges', focus: 'profile', Page: EdgesPage },
   ],

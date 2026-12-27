@@ -62,13 +62,15 @@ export const lifeAdvice: Check[] = [
     ),
   (f) => {
     const size = largerBattery(f);
+    // A phone that runs flat has been offered a battery already.
     return (
       size > 0 &&
+      !runsFlat(f) &&
       problem(
         'tip',
         'inside',
         'There is room for a larger battery',
-        `The insides leave ${round(f.space.total - f.space.used, 1)}${NBSP}cm³ empty.`,
+        `The insides leave ${round(round(f.space.total, 1) - round(f.space.used, 1), 1)}${NBSP}cm³ empty.`,
         fix(`Fit ${mAh(size)}`, set('inside', { battery: size })),
       )
     );

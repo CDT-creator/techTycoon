@@ -42,7 +42,12 @@ export function CompanyEditor({ company, onClose }: { company: Company; onClose(
       label="Company details"
       top={
         <div className="home-bar">
-          <IconButton label="Back without saving" icon={ArrowLeft} onClick={onClose} />
+          <IconButton
+            label="Cancel without saving"
+            icon={ArrowLeft}
+            word="Cancel"
+            onClick={onClose}
+          />
           <h1>Your company</h1>
         </div>
       }

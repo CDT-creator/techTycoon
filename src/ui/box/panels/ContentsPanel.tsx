@@ -63,7 +63,7 @@ export const ContentsPanel = memo(function ContentsPanel(p: BoxPanelProps) {
     const item = pick(catalog.boxItems, id).name.toLowerCase().replace('sim', 'SIM');
     sound(added ? 'pick' : 'tap');
     const note = added
-      ? `Put a ${item} in the box with ${name}`
+      ? `Put the ${item} in the box with ${name}`
       : `Took the ${item} out of the ${name} box`;
     edit({ contents: next }, 'contents', note);
     look('contents');

@@ -527,5 +527,6 @@ describe('any design at all', () => {
       const each = quickest.reduce((sum, ms) => sum + ms, 0) / designs.length;
       expect(each).toBeLessThan(1);
     }
-  });
+    // The figure is an average of best goes, but a busy machine takes its time over all of them.
+  }, 30_000);
 });

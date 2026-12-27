@@ -42,7 +42,7 @@ function Unboxing({ design }: { design: PhoneDesign }) {
     <div className="unbox" data-stage={stage ?? 'shut'}>
       {stage === 'done' && <PosterName type={type} />}
       <header className="unbox-top">
-        {stage === null && <IconButton label="Back" icon={ArrowLeft} onClick={back} />}
+        {stage === null && <IconButton label="Back" icon={ArrowLeft} word="Back" onClick={back} />}
         {stage !== null && stage !== 'done' && (
           <Button autoFocus className="unbox-skip" onClick={skip}>
             Skip

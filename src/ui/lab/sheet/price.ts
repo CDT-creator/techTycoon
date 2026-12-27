@@ -1,11 +1,12 @@
 import { type Market, marketOf } from '../../../design/buyers';
+import { LEAST_MARKUP } from '../../../design/engineering';
 import type { PhoneDesign } from '../../../design/types';
 import { figuresOf } from '../../design/figures';
 import { money } from '../../kit';
 import { called, capital, dollars } from './people';
 
 /** A sensible phone sells at this many times what it costs to make. */
-export const MARKUP: [low: number, high: number] = [1.7, 2.3];
+export const MARKUP: [low: number, high: number] = [LEAST_MARKUP, 2.3];
 
 export interface Pricing {
   cost: number;

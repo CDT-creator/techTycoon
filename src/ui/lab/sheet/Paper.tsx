@@ -5,7 +5,7 @@ import { CompanyMark } from '../../device/CompanyMark';
 import { Ink, InkPaths } from './Ink';
 import { signatureOf } from './script';
 import './sign.css';
-import { drawingOn } from './signature';
+import { unpackInk } from './signature';
 import { PEN, smoothed } from './SignaturePad';
 
 export const useFounder = () => useGame((s) => s.company?.founder || 'The founder');
@@ -44,7 +44,7 @@ export function Paper({ design, sealed, children }: PaperProps) {
 /** The slip as it was left: signed by hand or written out, with the company's seal on it. */
 export function SignedPaper({ design }: { design: PhoneDesign }) {
   const founder = useFounder();
-  const drawing = useMemo(() => drawingOn(design), [design]);
+  const drawing = useMemo(() => unpackInk(design.signature), [design.signature]);
   return (
     <Paper design={design} sealed>
       {drawing ? (

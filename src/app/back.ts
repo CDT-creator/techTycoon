@@ -88,15 +88,20 @@ export function useBackButton(leave: (() => void) | null) {
   }, []);
 }
 
-/** For anything that lies on top of a screen: Back closes it first. */
-export function useBack(close: () => void) {
-  const latest = useStable(close);
+/**
+ * For anything that lies on top of a screen, and for a second step within one: Back
+ * closes it first. Give null where there is nothing to go back from.
+ */
+export function useBack(close: (() => void) | null) {
+  const latest = useStable(() => close?.());
+  const some = close !== null;
   useEffect(() => {
+    if (!some) return undefined;
     const closed = back.opened(latest);
     settleSoon();
     return () => {
       closed();
       settleSoon();
     };
-  }, [latest]);
+  }, [latest, some]);
 }

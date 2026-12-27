@@ -74,7 +74,7 @@ const ultrawide = group('ultrawide', [
   ['ultra8cheap', '8 MP simple ultrawide', 2021, 4.5, 8, 22, 4.6, 0.75, 0.6, 'Fine for holidays in the sun. A clear drop from the main camera.'],
   ['ultra50', '50 MP ultrawide', 2022, 17, 50, 60, 6, 1, 0.6, 'As sharp as the main camera. Focuses close, so it can replace a macro lens.'],
   ['ultra50large', '50 MP large ultrawide', 2024, 25, 50, 76, 7.2, 1.1, 0.5, 'Clean wide shots at night. Needs as much space as a main camera.'],
-  ['ultra48', '48 MP fast ultrawide', 2025, 30, 48, 86, 7, 1.1, 0.5, 'Quick focus and steady video. Paying this much only suits a flagship.'],
+  ['ultra48', '48 MP fast ultrawide', 2025, 30, 48, 86, 7, 1.1, 0.5, 'Quick focus and steady video. Only a dear phone can carry the price.'],
 ]);
 
 /** Brings things closer. */

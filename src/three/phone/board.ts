@@ -54,6 +54,9 @@ export function around(rects: Rect[]): Rect {
   return { x: (l + r) / 2, y: (b + t) / 2, w: r - l, h: t - b };
 }
 
+export const bottomOf = (r: Rect) => r.y - r.h / 2;
+export const topOf = (r: Rect) => r.y + r.h / 2;
+
 /** Repeatable random numbers, so a small change never reshuffles the board. */
 export function dice(seed: number): () => number {
   let s = seed;
@@ -371,7 +374,7 @@ export class Atlas {
   }
 }
 
-const FACE = '"Instrument Sans Variable", "Helvetica Neue", Arial, sans-serif';
+export const FACE = '"Instrument Sans Variable", "Helvetica Neue", Arial, sans-serif';
 /** For asking the browser whether the letters are ready. */
 export const FONT = '500 20px "Instrument Sans Variable"';
 
@@ -396,6 +399,8 @@ export interface Skin {
   tint?: string;
   /** Turn the picture a quarter, for parts that stand upright. */
   quarter?: boolean;
+  /** Swap left and right, for a picture that is read from the side facing the screen. */
+  mirror?: boolean;
 }
 export interface BlockStyle {
   radius?: number;
@@ -624,7 +629,8 @@ export class Batch {
   }
 
   private planar(p: Point, z: number, n: Triple, skin: Skin, bounds: Rect, shade: number) {
-    const u = (p.x - bounds.x) / bounds.w + 0.5;
+    const across = (p.x - bounds.x) / bounds.w;
+    const u = (skin.mirror ? -across : across) + 0.5;
     const v = (p.y - bounds.y) / bounds.h + 0.5;
     const [s, t] = skin.quarter ? [v, 1 - u] : [u, v];
     return this.vertex([p.x, p.y, z], n, skin, s, t, shade);
@@ -768,8 +774,8 @@ export interface Board extends BoardRequest {
   pieces: Point[][][];
   bounds: Rect;
   cans: Can[];
-  /** Shields and small parts on the side facing the screen. */
-  under: { cans: Rect[]; small: Small[] };
+  /** Chips and small parts on the side facing the screen. */
+  under: { cans: Can[]; small: Small[] };
   /** One connector for each entry of `wants`, in the same order. Null when there is no room. */
   given: (Rect | null)[];
   reader: Rect | null;
@@ -850,16 +856,38 @@ function planUnder(
   design: PhoneDesign,
   bounds: Rect,
   onBoard: (r: Rect, margin: number) => boolean,
-  left: Rect[],
+  left: Package[][],
 ): Board['under'] {
-  const cans: Rect[] = [];
-  for (const { w, h } of left.length ? left : [{ w: 21, h: 14 }]) {
-    const fits = (r: Rect) => onBoard(r, 0.8) && !cans.some((c) => overlaps(c, r, 0.8));
-    const spot = settle(w, h, bounds, fits, (r) => Math.hypot(r.x - bounds.x, r.y - bounds.y));
-    if (spot) cans.push(spot);
+  let cans: Can[] = [];
+  // On a small board the chips are packed closer before one is left out.
+  for (const shrink of [1, 0.85, 0.7, 0.58, 0.5]) {
+    const packed = packUnder(left, shrink, bounds, onBoard);
+    if (packed.length > cans.length) cans = packed;
+    if (cans.length === left.length) break;
   }
   const clear = (r: Rect) => !cans.some((c) => overlaps(c, r, 0.6)) && onBoard(r, 0.6);
   return { cans, small: scatter(design, bounds, clear, []) };
+}
+
+function packUnder(
+  left: Package[][],
+  shrink: number,
+  bounds: Rect,
+  onBoard: (r: Rect, margin: number) => boolean,
+): Can[] {
+  const cans: Can[] = [];
+  const middle = (r: Rect) => Math.hypot(r.x - bounds.x, r.y - bounds.y);
+  for (const chips of left) {
+    const fits = (r: Rect) => onBoard(r, 0.8) && !cans.some((c) => overlaps(c, r, 0.8));
+    for (const upright of [false, true]) {
+      const can = shielded(chips, upright, shrink);
+      const spot = settle(can.w, can.h, bounds, fits, middle);
+      if (!spot) continue;
+      cans.push(moved(can, spot));
+      break;
+    }
+  }
+  return cans;
 }
 
 /** Puts each hole with the edge around it. */
@@ -897,7 +925,7 @@ function placeCans(
   design: PhoneDesign,
   bounds: Rect,
   free: (r: Rect, gap: number) => boolean,
-): { cans: Can[]; left: Can[] } {
+): { cans: Can[]; left: Package[][] } {
   const [core, ...others] = packages(design);
   const together = [core!, ...others];
   const alone = [core!.slice(0, 1), core!.slice(1), ...others];
@@ -936,9 +964,9 @@ function placeCans(
     const safe = stretched.map((c, i) =>
       stretched.some((o, j) => j < i && overlaps(o, c, 0.6)) ? cans[i]! : c,
     );
-    return { cans: safe, left: groups.slice(keep).map((g) => shielded(g, false, 1)) };
+    return { cans: safe, left: groups.slice(keep) };
   }
-  return { cans: [], left: together.map((g) => shielded(g, false, 0.8)) };
+  return { cans: [], left: together };
 }
 
 /** Shields fill the space around them a little, as real ones do. */
@@ -1412,8 +1440,15 @@ export function buildBoard(
     });
   });
   const back = z - thick;
-  for (const u of b.under.cans)
-    out.block(u, back - 0.7 * tall, back, can(1), { floor: can(1), radius: 0.8, foot: 1 });
+  // Without lids: this side is only looked at when the board is turned over to show its chips.
+  for (const c of b.under.cans) {
+    fence(out, c, back - 0.55 * tall, 0.55 * tall, true);
+    for (const p of c.chips)
+      out.block(p, back - p.high * tall, back, skin('satin', '#17181b'), {
+        floor: { ...skin(p.tile), mirror: true },
+        foot: 1,
+      });
+  }
   for (const s of b.under.small) {
     const part = facing(s.tile, s);
     out.block(s, back - 0.4 * tall, back, part, { floor: part, foot: 1 });
@@ -1435,13 +1470,14 @@ export function buildBoard(
 }
 
 /** The low wall a shield clips on to. It stays on the board when the lid lifts. */
-function fence(out: Batch, c: Rect, z: number, high: number) {
+function fence(out: Batch, c: Rect, z: number, high: number, far = false) {
   const steel = skin('metal', '#c4c2bb');
+  const style = far ? { floor: steel } : {};
   const thin = 0.3;
   for (const s of [1, -1]) {
     const x = c.x + s * (c.w / 2 - thin / 2 - 0.12);
     const y = c.y + s * (c.h / 2 - thin / 2 - 0.12);
-    out.block({ x, y: c.y, w: thin, h: c.h - 0.9 }, z, z + high, steel);
-    out.block({ x: c.x, y, w: c.w - 0.9, h: thin }, z, z + high, steel);
+    out.block({ x, y: c.y, w: thin, h: c.h - 0.9 }, z, z + high, steel, style);
+    out.block({ x: c.x, y, w: c.w - 0.9, h: thin }, z, z + high, steel, style);
   }
 }

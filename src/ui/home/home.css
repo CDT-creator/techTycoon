@@ -219,31 +219,31 @@
 .home-photo:has(img) .home-outline {
   opacity: 0;
 }
-/* Music */
+/* Music, down on the left of the garage */
 .home-playing {
+  position: absolute;
+  bottom: calc(var(--safe-bottom) + 12px);
+  left: calc(var(--safe-left) + 10px);
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-top: 6px;
-  padding: 4px 8px calc(6px + var(--safe-bottom));
-  border-top: 1px solid var(--line);
+  width: min(calc(33 * var(--vw)), 380px);
 }
 .home-playing p {
   flex: 1;
-  overflow: hidden;
-  font-size: var(--text-s);
-  line-height: 1.35;
-  white-space: nowrap;
-}
-.home-playing :is(b, span) {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  margin-left: 6px;
+  font-size: var(--text-xs);
+  line-height: 1.2;
 }
 .home-playing b {
+  display: block;
+  font-size: var(--text-s);
   font-weight: 600;
 }
 .home-playing span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
   color: var(--muted);
 }
 

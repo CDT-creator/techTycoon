@@ -23,6 +23,7 @@ export function LightPage({ design, edit, expert }: StationProps) {
   const panel = pick(catalog.panels, display.panel);
   const { hours, usual, drains, glass } = factsOf(design);
   const dim = factsOf(patch('display', { brightness: INDOORS })(design)).hours;
+  const ordinary = `The usual phone of ${year} lasts ${measure(usual.hours, 0.1, 'hours')}.`;
   useSpill(display.brightness, display.wallpaperColour);
   // While the dial moves, the pictures catch up when there is time.
   const { wallpaper, wallpaperColour, brightness } = useDeferredValue(display);
@@ -52,6 +53,10 @@ export function LightPage({ design, edit, expert }: StationProps) {
         }}
         format={nits}
       />
+      <p className="display-note">
+        Nits count how strongly a screen shines. The usual phone of {year} has{' '}
+        {measure(usual.brightness, 10)}.
+      </p>
       <Meter
         label="Hours of use"
         value={hours}
@@ -59,8 +64,8 @@ export function LightPage({ design, edit, expert }: StationProps) {
         text={`${hours.toFixed(1)} h`}
         note={
           display.brightness > INDOORS && dim - hours >= 0.05
-            ? `Kept at ${nits(INDOORS)}, enough for a room, it would last ${(dim - hours).toFixed(1)} hours longer. The usual phone of ${year} lasts ${usual.hours.toFixed(1)}.`
-            : `The usual phone of ${year} lasts ${usual.hours.toFixed(1)}.`
+            ? `Kept at ${nits(INDOORS)}, enough for a room, it would last ${(dim - hours).toFixed(1)} hours longer. ${ordinary}`
+            : ordinary
         }
       />
       {expert && (
@@ -69,7 +74,7 @@ export function LightPage({ design, edit, expert }: StationProps) {
           value={drains.screen}
           max={1.4}
           text={measure(drains.screen, 0.01, 'W')}
-          note={`The usual screen of ${year} draws ${measure(usual.screenDrain, 0.01, 'W')}. Size, panel, dots and speed all count.`}
+          note={`The usual screen of ${year} draws ${measure(usual.screenDrain, 0.01, 'W')}. Size, panel, lines, speed and brightness all count.`}
         />
       )}
     </>

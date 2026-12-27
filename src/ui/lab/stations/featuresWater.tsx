@@ -2,7 +2,7 @@ import { edgeLayout } from '../../../design/layout';
 import type { PhoneDesign } from '../../../design/types';
 import { patch } from '../../design/panel';
 import { WaterPicture } from '../../design/pictures/parts';
-import { inline } from '../../design/words';
+import { inline, listed } from '../../design/words';
 import { PeekContext } from '../../kit';
 import { Family } from '../Family';
 import type { StationProps } from '../station';
@@ -68,7 +68,7 @@ function Ways({ design }: { design: PhoneDesign }) {
   return (
     <p className="features-note">
       {design.name} has {count} openings and keys to seal
-      {named.length > 0 && `, ${named.join(' and ')} among them`}. Fewer would be easier.
+      {named.length > 0 && `, among them ${listed(named, 'and')}`}. Fewer would be easier.
     </p>
   );
 }

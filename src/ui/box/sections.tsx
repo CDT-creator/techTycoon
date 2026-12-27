@@ -37,7 +37,7 @@ export const sections: BoxSection[] = [
   { id: 'build', label: 'Box', spot: 'whole', panel: BuildPanel },
   { id: 'paper', label: 'Paper', spot: 'paper', panel: PaperPanel },
   { id: 'print', label: 'Print', spot: 'front', panel: PrintPanel },
-  { id: 'inside', label: 'Inside', spot: 'inside', panel: InsidePanel },
+  { id: 'inside', label: 'Inside', spot: 'opened', panel: InsidePanel },
   { id: 'contents', label: 'Contents', spot: 'contents', panel: ContentsPanel },
   { id: 'seal', label: 'Seal', spot: 'seal', panel: SealPanel },
 ];

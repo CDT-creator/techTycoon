@@ -61,8 +61,9 @@ Designs are never changed in place. A change is a function from one design to th
    step. A signed design becomes a draft again, unless only its box, its buyers or the wall behind it
    changed.
 3. **The figures.** `figuresOf(design)` in `ui/design/figures.ts` remembers the answer for each design,
-   so the readouts, the dots on the rail, the warnings and the sheet can all ask. `Readouts` flashes
-   the difference.
+   so the readouts, the dots on the rail, the warnings and the sheet can all ask. It also turns every
+   sentence of the rules into inches and ounces for a player who reads those. `Readouts` flashes the
+   difference.
 4. **The phone.** `usePhoneModel` hands the design to `PhoneModel.update`, which rebuilds only the parts
    whose data changed. `useCamera` keeps the part in view. The studio draws only when something moved.
 5. **The save.** `state/keeper.ts` saves a moment later.
@@ -100,12 +101,29 @@ and reopening clear them.
   ```
 
 - **Samples** of frames and backs are photographs from the game's own 3D, taken beforehand so that the
-  materials bench opens at once. They are grey, and the menus lay them over any colour. After adding or
-  changing a material, with `npm run dev` running:
-  `node src/ui/design/pictures/samples/bake.mjs http://localhost:5173`. A material without one is
-  photographed on the spot, only slower.
+  materials bench opens at once. They are grey, and the menus lay them over the colour the phone would wear.
+  After adding or changing a material, with `npm run dev` running:
+  `node src/ui/design/pictures/samples/bake.mjs http://localhost:5173`. A material without one is only a patch
+  of colour in the menu, and a test says so.
 - **Drawings** are SVG or canvas components in `ui/design/pictures` and `ui/lab/pictures`. They draw from
   the figures of a part, so most new parts need none.
+
+- **Lock screens** are painted in `three/phone/fronts/`, a file for each look the system has had. The years and
+  the words for them are in `design/selwick.ts`.
+
+## Words
+
+A sentence is written where its number is worked out, so that the two cannot part: a plus and a minus for each
+part in `design/catalog/`, reasons in `design/engineering/scores/`, troubles and their remedies in
+`design/engineering/problems/`, and what buyers like or mind in `design/engineering/tastes.ts`.
+
+- Words about a part have to hold in every year it is on sale. A test looks for "latest", "today" and the like.
+- `mm` and `grams` in `design/engineering/words.ts` write lengths and weights, and `useUnits` does in the menus.
+  A length written by hand stays in millimetres for a player who chose inches.
+- `article`, `listed`, `inline`, `gigabytes` and `duration` write "an 8 MP lens", "a port, a socket and a tray",
+  "flexible OLED", "512 MB" and "1.5 hours". Use them, or the slips come back.
+- When two places judge one thing, both ask one function: how a screen fares in the sun (`glare.ts`), when the
+  battery is empty (`day.ts`), what the phone weighs in its year (`typical.ts`).
 
 ## The frame and the fingers
 

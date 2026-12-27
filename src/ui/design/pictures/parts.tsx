@@ -7,7 +7,7 @@ export { Advice, PartTabs, problemsIn, serious } from './advice';
 export { ShareBar } from './bars';
 export { MakerMark, MemoryPicture } from './chips';
 export { coloursFor } from './colours';
-export { contrastIn, PlacePicture, PLACES, saidIn } from './daylight';
+export { PlacePicture, PLACES, saidIn } from './daylight';
 export { DepthPicture } from './depth';
 export { TablePicture } from './table';
 export { EdgePicture } from './edges';

@@ -76,6 +76,9 @@ export interface PhoneDesign {
   aim: BuyerId;
   /** 'locked' once the pre-flight sheet is signed. Changing anything opens it again. */
   stage: 'draft' | 'locked';
+  /** When it was signed, and the line that was drawn. Without a line the name is written out. */
+  signedAt?: number;
+  signature?: string;
   /** Years of system versions and bug fixes promised on the box, 1 to 7. `mostSupport` has the limit of a year. */
   software: { support: number };
 

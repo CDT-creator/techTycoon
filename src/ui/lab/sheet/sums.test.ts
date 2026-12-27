@@ -1,16 +1,18 @@
 import { describe, expect, it } from 'vitest';
+import { buyerBy, buyers } from '../../../design/buyers';
 import { starters } from '../../../design/presets';
+import { template } from '../../../design/templates';
 import type { PhoneDesign } from '../../../design/types';
 import { backdate } from '../../design/backdate';
 import { figuresOf } from '../../design/figures';
 import { unitsFor } from '../../design/units';
 import { budgetsOf } from './budgets';
+import { featureWork } from './featureWork';
 import { newParts } from './newParts';
-import { crowd, fitFor, weighsMost } from './people';
+import { bestFor, crowd, fitFor, weighsMost, WISHES_MET } from './people';
 import { adviceOn, pricingOf } from './price';
 import { storyOf } from './stories';
 import { arrivedBetween, swapsOf } from './swaps';
-import { buyerBy } from '../../../design/buyers';
 
 const units = unitsFor('metric');
 const by = (name: string) => starters.find((d) => d.name === name)!;
@@ -31,6 +33,32 @@ describe('budgets', () => {
     expect(first!.id).toBe('space');
     expect(first!.used).toBeGreaterThan(1);
     expect(first!.says).toMatch(/^The parts need .* more than there is\.$/);
+  });
+  const budget = (d: PhoneDesign, id: string) => budgetsOf(d, units).find((b) => b.id === id)!;
+  /** "46.8 / 47.1 cm³" as two numbers. */
+  const sides = (text: string) => text.match(/[\d.]+/g)!.map(Number) as [number, number];
+  it('says what its two figures say', () => {
+    for (const d of [...starters, template(2007, 'middle'), template(2014, 'middle')])
+      for (const { id, text, says, used } of budgetsOf(d, units)) {
+        const [need, have] = sides(text);
+        expect(need > have, `${d.name}, ${id}`).toBe(used > 1.0001);
+        const by = /(\d+\.\d)\u00a0(?:cm³|W|hours)/.exec(says);
+        if (by) expect(Math.abs(have - need), says).toBeCloseTo(Number(by[1]), 5);
+      }
+  });
+  it('leaves the thickness that the drawing board leaves', () => {
+    for (const d of starters)
+      expect(sides(budget(d, 'thickness').text)[0]).toBe(figuresOf(d).thinnest);
+  });
+  it('is short by something when the battery is a little too small', () => {
+    const usual = template(2024, 'middle');
+    const flat = (battery: number) => ({ ...usual, inside: { ...usual.inside, battery } });
+    const runsFlat = (d: PhoneDesign) =>
+      figuresOf(d).problems.some((p) => p.title === 'It runs flat early');
+    let short = 4500;
+    while (!runsFlat(flat(short))) short -= 10;
+    expect(budget(flat(short), 'hours').says).toMatch(/^It stops 0\.[1-9]\u00a0hours before/);
+    expect(budget(flat(short + 10), 'hours').says).toMatch(/longer than buyers/);
   });
 });
 
@@ -66,6 +94,41 @@ describe('people', () => {
     expect(lines).toHaveLength(7);
     expect(value).toBeGreaterThanOrEqual(0);
     expect(value).toBeLessThanOrEqual(4);
+  });
+});
+
+describe('likes and dislikes', () => {
+  const darkroom = by('Darkroom');
+  it('are part of every fit, and can be added up as they are written', () => {
+    for (const d of starters)
+      for (const { id } of buyers) {
+        const { exact, lines, tastes } = fitFor(d, id);
+        const sum = [...lines, ...tastes].reduce((all, { effect }) => all + effect, WISHES_MET);
+        expect(sum).toBeCloseTo(exact, 9);
+        for (const { effect } of [...lines, ...tastes])
+          expect(effect).toBeCloseTo(Math.round(effect * 100) / 100, 9);
+      }
+  });
+  it('send a camera phone to creators, and tell students that they cannot pay for it', () => {
+    expect(bestFor(darkroom)).toBe('creators');
+    const [first] = fitFor(darkroom, 'students').tastes;
+    expect(first!.effect).toBeLessThan(-0.5);
+    expect(first!.text).toMatch(/^It has to sell for \$\d+, and they stop at \$310\.$/);
+  });
+});
+
+describe('the work in the features', () => {
+  it('names what takes most of the days, and never more than there are', () => {
+    for (const d of starters) {
+      const { days, most, usual } = featureWork(d);
+      expect(days).toBe(figuresOf(d).work.days);
+      expect(most.reduce((sum, f) => sum + f.days, 0)).toBeLessThanOrEqual(days);
+      expect(most.map((f) => f.days)).toEqual(most.map((f) => f.days).toSorted((a, b) => b - a));
+      expect(usual.days).toBeGreaterThan(0);
+    }
+    const plain = { ...template(2024, 'entry') };
+    const pen = { ...plain, details: { ...plain.details, stylus: true } };
+    expect(featureWork(pen).most[0]).toEqual({ name: 'the stylus', days: 8 });
   });
 });
 
@@ -110,5 +173,18 @@ describe('stories', () => {
       expect(Math.abs(total('weight') - f.weight)).toBeLessThan(1);
       expect(total('space')).toBeCloseTo(f.space.used, 1);
     }
+  });
+  it('adds up as it is written, in either units', () => {
+    const number = (text: string) => Number(text.replace(/[^\d.]/g, ''));
+    for (const u of [units, unitsFor('imperial')])
+      for (const d of [...starters, template(2007, 'middle')])
+        for (const id of ['cost', 'weight', 'space', 'hours'] as const) {
+          const { figure, lines, says } = storyOf(id, d, u);
+          const sum = lines.reduce((all, l) => all + number(l.text), 0);
+          const [first, second] = figure.match(/[\d.]+/g)!.map(Number);
+          expect(sum, `${id} of ${d.name}`).toBeCloseTo(id === 'hours' ? 100 : first!, 5);
+          if (id === 'space' && second! > first!)
+            expect(second! - first!).toBeCloseTo(number(says.split('cm³')[0]!), 5);
+        }
   });
 });

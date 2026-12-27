@@ -5,8 +5,8 @@ import type { unitsFor } from '../../design/units';
 import { scoreNames } from '../../device/phones';
 import { measure, money } from '../../kit';
 import type { ReadoutId } from '../Readouts';
-import { type Move, type MoveKind, movesOf } from './moves';
-import { fitFor } from './people';
+import { type Move, type MoveKind, moveKinds, movesOf } from './moves';
+import { called, fitFor, MOST_FIT } from './people';
 
 type Units = ReturnType<typeof unitsFor>;
 
@@ -51,7 +51,8 @@ const goals: Record<ReadoutId, Goal> = {
     says: (by, _, u) => `would take off ${u.weight(by)}`,
   },
   thickness: {
-    value: (d) => -d.body.thickness,
+    // A phone that is too thin for its parts counts as thick as it would have to be.
+    value: (d) => -Math.max(d.body.thickness, figuresOf(d).thinnest),
     step: () => 0.3,
     finish: slim,
     kinds: [
@@ -122,15 +123,21 @@ const scoreGoal = (score: ScoreId): Goal => ({
   value: (d) => figuresOf(d).scores[score].value,
   step: () => 4,
   kinds: RAISES[score],
-  says: (_, after) => `would bring ${score} to ${after}`,
+  says: (_, after) => `would raise the ${score} score to ${after}`,
 });
+
+/** How well it suits the people it is for, everything they mind included. */
+const fitGoal: Goal = {
+  value: (d) => fitFor(d, d.aim).exact,
+  step: () => 0.1,
+  kinds: moveKinds,
+  says: (_, after) => `would raise the fit to ${Math.min(MOST_FIT, Math.max(0, after)).toFixed(1)}`,
+};
 
 const stopsOf = (d: PhoneDesign, level: 'stop' | 'warn') =>
   figuresOf(d)
     .problems.filter((p) => p.level === level)
     .map((p) => p.title);
-const fitOf = (d: PhoneDesign) =>
-  fitFor(d, d.aim).lines.reduce((sum, line) => sum + line.effect, 0);
 
 /** How good a trade is: what it gains, less what the buyers and the purse lose by it. */
 function worth(d: PhoneDesign, next: PhoneDesign, goal: Goal): number {
@@ -143,16 +150,20 @@ function worth(d: PhoneDesign, next: PhoneDesign, goal: Goal): number {
   const [before, after] = [figuresOf(d).cost.total, figuresOf(next).cost.total];
   const dearer = Math.max(0, after - before) / (before * 0.05);
   // Twice as much is not twice as good, or the answer would always be the largest battery.
-  return Math.sqrt(gain) - Math.max(0, fitOf(d) - fitOf(next)) * 7 - dearer - grumbles * 1.5;
+  const lost = Math.max(0, fitGoal.value(d) - fitGoal.value(next));
+  return Math.sqrt(gain) - lost * 7 - dearer - grumbles * 1.5;
 }
 
 /** The figure or the score the question was about. It is not mentioned again. */
-type Apart = { figure: ReadoutId } | { score: ScoreId };
+interface Apart {
+  figure?: ReadoutId;
+  score?: ScoreId;
+}
 
 /** What else changes for the worse, the two things that matter most. */
 function takesOf(d: PhoneDesign, next: PhoneDesign, u: Units, apart: Apart): string {
   const [a, b] = [figuresOf(d), figuresOf(next)];
-  const [figure, score] = 'score' in apart ? [null, apart.score] : [apart.figure, null];
+  const { figure, score } = apart;
   const more = (n: number, least: number, text: string) => n >= least && text;
   const falls = fitFor(next, d.aim)
     .lines.map((line) => ({ ...line, by: a.scores[line.score].value - line.ours }))
@@ -164,9 +175,12 @@ function takesOf(d: PhoneDesign, next: PhoneDesign, u: Units, apart: Apart): str
         `the ${scoreNames[l.score].toLowerCase()} score falls from ${l.ours + l.by} to ${l.ours}`,
     );
   const cost = b.cost.total - a.cost.total;
+  const likes = (phone: PhoneDesign) =>
+    fitFor(phone, d.aim).tastes.reduce((sum, { effect }) => sum + effect, 0);
   const list = [
     figure !== 'cost' && more(cost, 0.5, `it costs ${money(cost)} more`),
     ...falls,
+    more(likes(d) - likes(next), 0.05, `${called(d.aim)} like it less`),
     figure !== 'hours' &&
       more(
         a.battery.hours - b.battery.hours,
@@ -177,7 +191,7 @@ function takesOf(d: PhoneDesign, next: PhoneDesign, u: Units, apart: Apart): str
       more(b.weight - a.weight, 3, `it weighs ${u.weight(b.weight - a.weight)} more`),
   ].filter((text) => text !== false);
   const [first, second] = list;
-  if (!first) return 'Nothing else gets worse.';
+  if (!first) return 'Nothing else suffers by enough to notice.';
   return `${first[0]!.toUpperCase()}${first.slice(1)}${second ? `, and ${second}` : ''}.`;
 }
 
@@ -206,6 +220,8 @@ function bestOf(d: PhoneDesign, goal: Goal, apart: Apart, u: Units, most: number
 /** The one or two changes that would do most for a figure of this phone, fairest trade first. */
 export const helpsFor = (id: ReadoutId, d: PhoneDesign, u: Units, most = 2) =>
   bestOf(d, goals[id], { figure: id }, u, most);
+/** The change that would do most for the fit as a whole. */
+export const raisesFit = (d: PhoneDesign, u: Units) => bestOf(d, fitGoal, {}, u, 1)[0];
 /** The same for one of the seven scores. */
 export const raises = (score: ScoreId, d: PhoneDesign, u: Units, most = 1) =>
   bestOf(d, scoreGoal(score), { score }, u, most);

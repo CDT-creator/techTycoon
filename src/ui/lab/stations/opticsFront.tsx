@@ -1,22 +1,23 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { sound } from '../../../audio';
 import { catalog, choices, pick, pricedIn } from '../../../design/catalog';
 import type { Selfie } from '../../../design/catalog/types';
 import type { PhoneDesign } from '../../../design/types';
 import type { Show } from '../../../three/phone/screen';
 import { patch } from '../../design/panel';
-import { BackPicture, levelOf, SelfiePicture, useVerdicts } from '../../design/pictures/parts';
-import { inline } from '../../design/words';
+import { BackPicture, SelfiePicture, useVerdicts } from '../../design/pictures/parts';
+import { inline, withArticle } from '../../design/words';
 import { Family } from '../Family';
 import type { StationProps } from '../station';
 import { useShow } from './displayShow';
+import { useFollow } from './opticsFollow';
+import { bestSelfie, inTenths, marksOf } from './opticsRules';
 import { paintViewfinder } from './opticsViewfinder';
 
 /** Nothing first, then the newest. */
 const inOrder = (a: Selfie, b: Selfie) =>
   Number(!a.quality) - Number(!b.quality) || b.year - a.year;
 const swap = (id: string) => patch('front', { selfie: id });
-const tenths = (share: number) => (share * 10).toFixed(1);
 /** You, on the screen of the phone, as its front camera sees you. */
 const mirror: Show = {
   name: 'mirror',
@@ -30,6 +31,8 @@ export function FrontPage({ design, edit, look }: StationProps) {
   const { body, back, camera, front, name, year } = design;
   const selfies = useMemo(() => pricedIn(catalog.selfies, year).toSorted(inOrder), [year]);
   useShow(mirror);
+  const flash = useRef<HTMLHeadingElement>(null);
+  useFollow(flash, look, 'screen', 'camera');
   const rules = useVerdicts(design, selfies, swap, (d) => d.front.selfie);
   return (
     <div className="optics-plain">
@@ -40,21 +43,22 @@ export function FrontPage({ design, edit, look }: StationProps) {
         year={year}
         disabled={(s) => rules(s).blocked}
         trouble={(s) => rules(s).tag}
-        facts={(s) =>
-          s.quality
-            ? [
-                `By day ${tenths(levelOf(s.quality))}`,
-                `At night ${tenths(levelOf(s.quality) ** 2)}`,
-              ]
-            : []
-        }
+        facts={(s) => {
+          if (!s.quality) return [];
+          const { day, night } = marksOf(s.quality, bestSelfie(year));
+          return [
+            `By day ${inTenths(day)}`,
+            `At night ${inTenths(night)}`,
+            `10 is the best front camera of ${year}`,
+          ];
+        }}
         onPick={(s) => {
           sound('pick');
           edit(
             swap(s.id),
             'front.selfie',
             s.quality
-              ? `Gave ${name} a ${s.name} selfie camera`
+              ? `Gave ${name} ${withArticle(s.name)} front camera`
               : `Left the front camera out of ${name}`,
           );
           look('screen');
@@ -62,7 +66,7 @@ export function FrontPage({ design, edit, look }: StationProps) {
         fill
         picture={(s) => <SelfiePicture camera={s} />}
       />
-      <h3>Light on the back</h3>
+      <h3 ref={flash}>Light on the back</h3>
       <Family
         label="Flash"
         options={pricedIn(choices.flash, year)}
