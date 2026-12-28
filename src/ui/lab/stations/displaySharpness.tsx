@@ -1,4 +1,5 @@
 import { catalog, pick } from '../../../design/catalog';
+import { type Arriving, isOut } from '../../../design/days';
 import { factsOf } from '../../design/figures';
 import { patch } from '../../design/panel';
 import { LoupePicture, MotionLane, SLOWER } from '../../design/pictures/parts';
@@ -16,12 +17,14 @@ const lines = (n: number) => `${measure(n)} lines`;
 /** How many dots there are, and how often they change. */
 export function SharpnessPage({ design, edit }: StationProps) {
   const { display, name, year } = design;
+  const there = (part: Arriving, inUse: Arriving | undefined) =>
+    isOut(part, design) || part === inUse;
   const { screen, usual, hours } = factsOf(design);
   const panel = pick(catalog.panels, display.panel);
   const chosen = pick(catalog.resolutions, display.resolution);
   const speed = catalog.refresh.find((r) => r.value === display.refresh);
   const ppi = Math.round(screen.ppi);
-  const rates = speeds.filter((r) => r.year <= year || r === speed);
+  const rates = speeds.filter((r) => there(r, speed));
   const calm = factsOf(patch('display', { refresh: 60 })(design)).hours - hours;
   useShow(testCard);
   return (
@@ -41,7 +44,7 @@ export function SharpnessPage({ design, edit }: StationProps) {
         note={`Changed how sharp the screen of ${name} is`}
         value={chosen.across}
         stops={resolutions
-          .filter((r) => r.year <= year || r === chosen)
+          .filter((r) => there(r, chosen))
           .map((r) => ({ value: r.across, label: r.name }))}
         format={lines}
       />
@@ -61,7 +64,7 @@ export function SharpnessPage({ design, edit }: StationProps) {
             value={display.refresh}
             stops={rates.map((r) => ({ value: r.value, label: `${r.value} Hz` }))}
             most={{
-              value: fastest(panel, year),
+              value: fastest(panel, design),
               why: `The ${inline(panel.name)} stops at ${panel.maxRefresh} Hz.`,
             }}
             format={(n) => `${n} Hz`}

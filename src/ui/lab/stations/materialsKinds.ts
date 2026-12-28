@@ -1,4 +1,6 @@
 import type { Material } from '../../../design/catalog/types';
+import type { Shelves } from '../../../design/days';
+import { offered } from './offers';
 
 /** The drawers of the sample cupboard, in the order they stand. */
 export const KINDS = [
@@ -25,9 +27,9 @@ export function touchOf({ look, heat }: Material): { word: string; warmth: numbe
   return { word: 'Warm', warmth: 0.9 };
 }
 
-/** What a year has in each drawer. One in use always counts, or it could not be put back. */
-export function drawersOf(materials: readonly Material[], year: number, inUse: string) {
-  const open = materials.filter((m) => m.year <= year || m.id === inUse);
+/** What there is in each drawer. One in use always counts, or it could not be put back. */
+export function drawersOf(materials: readonly Material[], shelves: Shelves, inUse: string) {
+  const open = offered(materials, shelves, inUse);
   return KINDS.map((k) => ({ ...k, materials: open.filter((m) => kindOf(m) === k.id) })).filter(
     (k) => k.materials.length > 0,
   );

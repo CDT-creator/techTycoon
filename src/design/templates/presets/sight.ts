@@ -1,19 +1,20 @@
-import { catalog, pick } from '../../catalog';
+import { catalog, choices, pick } from '../../catalog';
 import type { Lens } from '../../catalog/types';
+import { firstOut } from '../../days';
 import { limits, measure, typical } from '../../engineering';
 import { FULL_SUN, type Sight, sightIn } from '../../engineering/glare';
 import type { PhoneDesign } from '../../types';
-import { template } from '../build';
 import { type Klass, klasses, shares } from '../usual';
 import {
   capital,
   type Change,
+  classOf,
   counted,
   highest,
   type Idea,
-  inYear,
   most,
   NAMES,
+  offered,
   on,
   small,
 } from './ideas';
@@ -21,7 +22,7 @@ import {
 /** Lines across that look as sharp on this screen as they do on a class of phone. */
 function linesFor(d: PhoneDesign, sharpness: number): string {
   const wanted = (typical(d.year).ppi * sharpness * measure(d).screen.width) / 25.4;
-  const sizes = inYear(catalog.resolutions, d.year).toSorted((a, b) => a.across - b.across);
+  const sizes = offered(catalog.resolutions, d).toSorted((a, b) => a.across - b.across);
   return (sizes.find((r) => r.across >= wanted) ?? sizes.at(-1)!).id;
 }
 
@@ -45,7 +46,7 @@ export function display(d: PhoneDesign): Idea[] {
           ...p.display,
           panel: panel.id,
           resolution: linesFor(p, sharpness),
-          refresh: highest(catalog.refresh, year, Math.min(refresh, panel.maxRefresh)),
+          refresh: highest(catalog.refresh, d, Math.min(refresh, panel.maxRefresh)),
           brightness: on(Math.min(nits, panel.maxBrightness), limits.brightness),
           glass,
         },
@@ -58,7 +59,7 @@ export function display(d: PhoneDesign): Idea[] {
     top: 'The picture that people turn round for. It costs money and hours.',
   };
   const classes = klasses.map((klass) => {
-    const { panel, refresh, brightness, glass } = template(year, klass).display;
+    const { panel, refresh, brightness, glass } = classOf(d, klass).display;
     const { name } = pick(catalog.panels, panel);
     const lines = pick(catalog.resolutions, linesFor(d, shares.ppi[klass])).across;
     return {
@@ -68,8 +69,8 @@ export function display(d: PhoneDesign): Idea[] {
       change: lit(panel, shares.ppi[klass], refresh, brightness, glass),
     };
   });
-  const { glass } = template(year, 'middle').display;
-  const panels = inYear(catalog.panels, year);
+  const { glass } = classOf(d, 'middle').display;
+  const panels = offered(catalog.panels, d);
   // The dearest panels are frugal too, but this answer is for people who want to save.
   const frugal = most(
     panels.filter((p) => p.maxBrightness >= usual.brightness * 0.45),
@@ -85,7 +86,7 @@ export function display(d: PhoneDesign): Idea[] {
       blurb: 'Dimmer, calmer and less sharp, so the battery lasts longer. Nobody will gasp at it.',
       change: lit(frugal.id, 0.7, 60, usual.brightness * 0.75, glass),
     },
-    ...(bright.maxBrightness > template(year, 'top').display.brightness * 1.25
+    ...(bright.maxBrightness > classOf(d, 'top').display.brightness * 1.25
       ? [
           {
             id: 'bright',
@@ -100,7 +101,6 @@ export function display(d: PhoneDesign): Idea[] {
 
 /** Rear lenses, how they stand, and the front camera. */
 export function optics(d: PhoneDesign): Idea[] {
-  const { year } = d;
   const fitted =
     (camera: Partial<PhoneDesign['camera']>, selfie: string): Change =>
     (p) => {
@@ -112,7 +112,7 @@ export function optics(d: PhoneDesign): Idea[] {
   const lens = (id: string) => pick(catalog.lenses, id);
   const listed = (ids: string[]) => ids.map((id) => small(lens(id).name)).join(', ');
   const classes = klasses.map((klass) => {
-    const { camera, front } = template(year, klass);
+    const { camera, front } = classOf(d, klass);
     const { lenses, arrangement, housing, place, bump, flash } = camera;
     const main = lens(lenses[0]!);
     return {
@@ -126,20 +126,20 @@ export function optics(d: PhoneDesign): Idea[] {
     };
   });
   const single = { arrangement: 'single', place: 'centre', bump: 0.4 } as const;
-  const wides = inYear(catalog.lenses, year).filter((l) => l.type === 'wide');
+  const wides = offered(catalog.lenses, d).filter((l) => l.type === 'wide');
   const best = (list: Lens[], deepest: number) =>
     most(
       list.filter((l) => l.depth <= deepest),
       (l) => l.quality,
     );
   const night = best(wides, 11);
-  const long = inYear(catalog.lenses, year).filter((l) => l.type === 'periscope');
-  const top = template(year, 'top').camera;
+  const long = offered(catalog.lenses, d).filter((l) => l.type === 'periscope');
+  const top = classOf(d, 'top').camera;
   const { arrangement, housing, place, bump, flash } = top;
   const stand = { arrangement, housing, place, bump, flash };
-  const { front } = template(year, 'middle');
-  const plain = template(year, 'entry').camera.lenses[0]!;
-  const face = most(inYear(catalog.selfies, year), (s) => s.quality);
+  const { front } = classOf(d, 'middle');
+  const plain = classOf(d, 'entry').camera.lenses[0]!;
+  const face = most(offered(catalog.selfies, d), (s) => s.quality);
   return [
     ...classes,
     ...(night.id === top.lenses[0] && top.lenses.length === 1
@@ -154,7 +154,7 @@ export function optics(d: PhoneDesign): Idea[] {
                 ...single,
                 lenses: [night.id],
                 housing: 'circle',
-                flash: year >= 2018 ? 'ring' : 'single',
+                flash: firstOut(choices.flash, ['ring', 'single'], d),
               },
               front.selfie,
             ),
@@ -171,7 +171,7 @@ export function optics(d: PhoneDesign): Idea[] {
               ...stand,
               lenses: [...top.lenses.slice(0, 2), best(long, 11).id],
             },
-            template(year, 'top').front.selfie,
+            classOf(d, 'top').front.selfie,
           ),
         }
       : {

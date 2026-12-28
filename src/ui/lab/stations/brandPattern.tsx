@@ -37,7 +37,7 @@ export function PatternPage({ design, edit, look }: StationProps) {
           label="Pattern"
           options={pricedIn(choices.pattern, year)}
           value={back.pattern}
-          year={year}
+          shelves={design}
           fill
           onPick={(p) => {
             sound('pick');

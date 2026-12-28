@@ -1,0 +1,64 @@
+/* The instruments of the test lab, drawn in the light of the room. */
+.instrument {
+  display: block;
+  flex: none;
+  width: 100px;
+  aspect-ratio: 120 / 78;
+  overflow: visible;
+}
+.instrument :is(path, rect, circle) {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.instrument .in-case {
+  fill: rgb(0 0 0 / 0.18);
+  stroke: var(--muted);
+  stroke-width: 2;
+}
+.instrument .in-solid {
+  fill: var(--muted);
+}
+.instrument .in-fill {
+  fill: var(--glow);
+}
+.instrument .in-fill[data-low] {
+  fill: var(--bad);
+}
+.instrument .in-hot {
+  fill: #ff9a5a;
+}
+.instrument .in-line {
+  stroke: var(--ink);
+  stroke-width: 2.4;
+}
+.instrument .in-tick {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+.instrument .in-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.instrument .in-mark {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.instrument .in-curve {
+  stroke: var(--glow);
+  stroke-width: 2.8;
+}
+.instrument .in-phone {
+  fill: var(--ink);
+}
+.instrument text {
+  fill: var(--muted);
+  font-size: 10px;
+  text-anchor: middle;
+}
+.instrument text[data-start] {
+  text-anchor: start;
+}
+.instrument text[data-end] {
+  text-anchor: end;
+}

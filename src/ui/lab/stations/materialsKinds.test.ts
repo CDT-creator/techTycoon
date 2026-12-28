@@ -12,7 +12,7 @@ describe('the sample cupboard', () => {
   it('keeps each material in one drawer, and none before its year', () => {
     for (const [, materials] of both)
       for (const year of [2007, 2014, 2026]) {
-        const found = drawersOf(materials, year, materials[0]!.id).flatMap((d) => d.materials);
+        const found = drawersOf(materials, { year }, materials[0]!.id).flatMap((d) => d.materials);
         const open = materials.filter((m) => m.year <= year);
         expect(found.length).toBe(open.length);
         expect(new Set(found)).toEqual(new Set(open));
@@ -21,7 +21,7 @@ describe('the sample cupboard', () => {
 
   it('still holds the one in use when it is ahead of its time', () => {
     const late = catalog.backs.find((m) => m.year > 2007)!;
-    const drawers = drawersOf(catalog.backs, 2007, late.id);
+    const drawers = drawersOf(catalog.backs, { year: 2007 }, late.id);
     expect(drawers.find((d) => d.id === kindOf(late))!.materials).toContain(late);
   });
 

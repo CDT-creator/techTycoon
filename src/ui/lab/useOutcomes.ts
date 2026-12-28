@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import type { PhoneDesign } from '../../design/types';
 import { type GameState, useGame } from '../../state/store';
 import { figuresOf } from '../design/figures';
-import type { Effect } from '../kit';
+import type { Choice, Effect } from '../kit';
+import { onSale } from '../kit/arrange';
 import type { Differences } from '../kit/OptionCard';
 import { useStable } from '../kit/shared';
 import { effectsOf } from './effects';
@@ -33,15 +34,17 @@ const NOTHING: Known = { cost: 0, outcomes: new Map() };
  * What each of some choices would do to the phone on the bench, worked out from their own
  * actions a few at a time, once the hand is still. Until then the last answers stand.
  */
-export function useOutcomes<T extends { id: string; year?: number }>(
+export function useOutcomes<T extends Choice>(
   options: readonly T[],
   inUse: string,
-  year: number,
   choose: (option: T) => void,
 ): { effects(id: string): Effect[] | undefined; differences: Differences } {
   const design = useGame(phoneOnBench);
   const [known, setKnown] = useState(NOTHING);
-  const onSale = useStable(() => options.filter((o) => (o.year ?? 0) <= year || o.id === inUse));
+  const offered = useStable((shelves: PhoneDesign) => {
+    const chosen = new Set([inUse]);
+    return options.filter((o) => onSale(o, shelves, chosen));
+  });
   const run = useStable(choose);
   // Pages may write the list anew each time, so it is known by what is in it.
   const ids = options.map((o) => o.id).join();
@@ -49,7 +52,7 @@ export function useOutcomes<T extends { id: string; year?: number }>(
     if (!design) return undefined;
     const next = new Map<string, Outcome>();
     const costOf = (d: PhoneDesign) => figuresOf(d).cost.total;
-    const left = onSale();
+    const left = offered(design);
     const work = () => {
       const until = performance.now() + SLICE;
       while (left.length && performance.now() < until) {
@@ -62,7 +65,7 @@ export function useOutcomes<T extends { id: string; year?: number }>(
     };
     let timer = window.setTimeout(work, SETTLED);
     return () => clearTimeout(timer);
-  }, [design, ids, inUse, year, onSale, run]);
+  }, [design, ids, inUse, offered, run]);
   return useMemo(() => {
     const { cost, outcomes } = known;
     // Against the one in use, and not the phone of this moment: so they hold while a dial

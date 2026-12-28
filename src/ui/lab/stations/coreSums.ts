@@ -1,5 +1,6 @@
 import { catalog, pick, pricedIn } from '../../../design/catalog';
 import type { Chip } from '../../../design/catalog/types';
+import type { Shelves } from '../../../design/days';
 import { gigabytes } from '../../../design/engineering';
 import type { Band } from '../../../design/market';
 import { leastFor } from '../../../design/selwick';
@@ -30,7 +31,7 @@ export const MAKERS: Record<string, string> = {
 const RECENT = 4;
 
 export interface ShelfFilter {
-  year: number;
+  shelves: Shelves;
   klass: Klass | null;
   maker: string | null;
   /** The chip in use, which is never put away for being old. */
@@ -38,8 +39,9 @@ export interface ShelfFilter {
 }
 
 /** The chips on offer, cheapest first, with the old ones set aside. */
-export function chipShelf({ year, klass, maker, chosen }: ShelfFilter) {
-  const made = offered(pricedIn(catalog.chips, year), year, chosen)
+export function chipShelf({ shelves, klass, maker, chosen }: ShelfFilter) {
+  const { year } = shelves;
+  const made = offered(pricedIn(catalog.chips, year), shelves, chosen)
     .filter((c) => (!klass || c.tier === klass) && (!maker || c.maker === maker))
     .toSorted((a, b) => a.cost - b.cost);
   const current = made.filter((c) => c.year > year - RECENT || c.id === chosen);
@@ -85,9 +87,10 @@ const roundly = (n: number) => {
 };
 
 /** What fits on this phone: photos from its own main camera, or songs, or films. */
-export function whatFits({ year, inside, camera }: PhoneDesign) {
+export function whatFits(design: PhoneDesign) {
+  const { year, inside, camera } = design;
   // The system fills half of the least it runs on.
-  const free = Math.max(0, inside.storage - leastFor(year).storage / 2) * 1000;
+  const free = Math.max(0, inside.storage - leastFor(design).storage / 2) * 1000;
   const { megapixels } = pick(catalog.lenses, camera.lenses[0] ?? '');
   return {
     photos: roundly(free / photoOf(megapixels)),

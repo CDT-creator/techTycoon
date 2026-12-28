@@ -1,0 +1,48 @@
+/* A score that is still a range */
+.band {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+}
+.band b {
+  font-size: var(--text-m);
+  line-height: 1.1;
+}
+.band i {
+  position: relative;
+  height: 8px;
+  border-radius: 4px;
+  /* A notch at every whole point. */
+  background:
+    repeating-linear-gradient(90deg, var(--muted) 0 1px, transparent 0 calc(100% / var(--points))) 0
+      0 / 100% 100%,
+    rgb(0 0 0 / 0.28);
+}
+.band i::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: calc(100% * var(--low));
+  width: calc(100% * (var(--high) - var(--low)));
+  border-radius: 4px;
+  background: var(--glow);
+  transition:
+    left 0.3s var(--ease),
+    width 0.3s var(--ease);
+}
+.band i::after {
+  content: '';
+  position: absolute;
+  inset-block: -2px;
+  left: calc(100% * var(--middle) - 1px);
+  width: 2px;
+  background: var(--ink);
+  transition: left 0.3s var(--ease);
+}
+.band small {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1;
+}

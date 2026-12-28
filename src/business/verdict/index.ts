@@ -1,8 +1,18 @@
+import type { Shelves } from '../../design/days';
 import type { Score, ScoreId } from '../../design/engineering';
 import { fitFor } from '../../design/suits';
 import type { BuyerId, PhoneDesign } from '../../design/types';
 import { figuresOf } from '../../design/worked';
-import { bugPoints, FAULT_POINTS, heatPoints, MOST, scoreOf, testPoints, valueAt } from '../points';
+import {
+  bugPoints,
+  FAULT_POINTS,
+  heatPoints,
+  mistrustPoints,
+  MOST,
+  scoreOf,
+  testPoints,
+  valueAt,
+} from '../points';
 import { hundredth, tenth } from '../rounding';
 import type { Line, Place, ScoreParts } from '../types';
 import { called } from '../words';
@@ -15,6 +25,8 @@ import { PLACE_OF, SCORE_WORD } from './places';
 /** What the reviewers have in their hands. */
 export interface Reviewed {
   design: PhoneDesign;
+  /** The shops on the day it comes out. Whether it is first with anything is judged there. */
+  shop: Shelves;
   group: BuyerId;
   /** Dollars, and what they would find fair. */
   price: number;
@@ -26,6 +38,8 @@ export interface Reviewed {
   fault: string | null;
   /** Fans of the company. A mark on the box needs them. */
   fans: number;
+  /** How closely they look, since a box of this maker promised too much. */
+  mistrust?: number;
 }
 
 export interface PartVerdict {
@@ -118,7 +132,7 @@ function valuePart({ price, fair }: Reviewed): PartVerdict {
 const COUNT = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
 const ROUNDS = ['No round', 'One round', 'Two rounds', 'Three rounds'];
 
-function reliabilityPart({ design, bugs, rounds, fault }: Reviewed): PartVerdict {
+function reliabilityPart({ design, bugs, rounds, fault, mistrust }: Reviewed): PartVerdict {
   const { heat } = figuresOf(design);
   const tests: Place = { at: 'tests' };
   const many = COUNT[bugs] ?? `${bugs}`;
@@ -160,12 +174,24 @@ function reliabilityPart({ design, bugs, rounds, fault }: Reviewed): PartVerdict
           },
         ]
       : []),
+    ...(mistrust
+      ? [
+          {
+            text: 'The last box of this maker promised too much, so they looked twice.',
+            effect: -mistrustPoints(mistrust),
+          },
+        ]
+      : []),
   ];
   return part('reliability', 'Reliability', tenth(Math.max(0, sum(lines))), lines);
 }
 
-function designPart({ design, group, fans }: Reviewed): PartVerdict {
-  const lines = [...looksFor(design, group), ...boxLines(design, fans), ...firstLines(design)];
+function designPart({ design, shop, group, fans }: Reviewed): PartVerdict {
+  const lines = [
+    ...looksFor(design, group),
+    ...boxLines(design, fans),
+    ...firstLines(design, shop),
+  ];
   return part('design', 'Design', tenth(sum(lines)), lines);
 }
 

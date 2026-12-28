@@ -19,28 +19,35 @@ import { stocks } from './stocks';
 export { type ChoiceGroup, choices } from './choices';
 export { priceIn, pricedIn, shortageOf } from './prices';
 
-/** Notes on every part which rule its price follows over the years. */
-const falling = <T extends Priced>(fall: FallKind, list: T[]): T[] =>
-  list.map((part) => ({ ...part, fall }));
+/**
+ * Gives every part a name that no other has, "lenses/peri8", and notes which rule its price
+ * follows over the years. A step of a ladder goes by its amount: "charge/120".
+ */
+const shelf = <T extends Priced & ({ id: string } | { value: number })>(
+  kind: string,
+  fall: FallKind,
+  list: T[],
+): T[] =>
+  list.map((part) => ({ ...part, key: `${kind}/${'id' in part ? part.id : part.value}`, fall }));
 
 export const catalog = {
-  chips: falling('chip', chips),
-  panels: falling('screen', panels),
-  resolutions: falling('screen', resolutions),
-  glasses: falling('screen', glasses),
-  lenses: falling('camera', lenses),
-  selfies: falling('camera', selfies),
-  frames: falling('body', frames),
-  backs: falling('body', backs),
-  coolings: falling('small', coolings),
-  modems: falling('radio', modems),
-  ram: falling('memory', ram),
-  storage: falling('storage', storage),
-  refresh: falling('screen', refresh),
-  charge: falling('small', charge),
-  wireless: falling('small', wireless),
-  stocks: falling('box', stocks),
-  boxItems: falling('box', boxItems),
+  chips: shelf('chips', 'chip', chips),
+  panels: shelf('panels', 'screen', panels),
+  resolutions: shelf('resolutions', 'screen', resolutions),
+  glasses: shelf('glasses', 'screen', glasses),
+  lenses: shelf('lenses', 'camera', lenses),
+  selfies: shelf('selfies', 'camera', selfies),
+  frames: shelf('frames', 'body', frames),
+  backs: shelf('backs', 'body', backs),
+  coolings: shelf('coolings', 'small', coolings),
+  modems: shelf('modems', 'radio', modems),
+  ram: shelf('ram', 'memory', ram),
+  storage: shelf('storage', 'storage', storage),
+  refresh: shelf('refresh', 'screen', refresh),
+  charge: shelf('charge', 'small', charge),
+  wireless: shelf('wireless', 'small', wireless),
+  stocks: shelf('stocks', 'box', stocks),
+  boxItems: shelf('boxItems', 'box', boxItems),
   colours,
   backdrops,
   logos,

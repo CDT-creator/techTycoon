@@ -1,3 +1,4 @@
+import type { Shelves } from '../design/days';
 import type { PhoneDesign } from '../design/types';
 import { fitFor } from '../design/suits';
 import { type Bug, bugsIn } from './bugs';
@@ -28,9 +29,11 @@ export interface Review extends Verdict {
 }
 
 export function reviewOf(product: Product, design: PhoneDesign): Review {
-  const { group, price, fair, bugs, rounds, fault, order, word } = product;
+  const { year, day, group, price, fair, bugs, rounds, fault, order, word, mistrust } = product;
+  const shop: Shelves = { year, day };
   const verdict = verdictOn({
     design,
+    shop,
     group,
     price,
     fair,
@@ -38,6 +41,7 @@ export function reviewOf(product: Product, design: PhoneDesign): Review {
     rounds,
     fault,
     fans: order.fans,
+    mistrust,
   });
   const fit = fitFor(design, group);
   const weak = fit.lines.reduce((a, b) => (b.effect < a.effect ? b : a));
@@ -51,10 +55,13 @@ export function reviewOf(product: Product, design: PhoneDesign): Review {
     score: product.score,
     weakest: {
       line: verdict.parts.fit.cause,
-      cure: weak.effect < 0 ? cureFor(design, group, weak.score) : null,
+      // Every change that might have helped is tried on the phone, so only when somebody asks.
+      get cure() {
+        return weak.effect < 0 ? cureFor(design, group, weak.score) : null;
+      },
     },
     against: price / fair - 1,
-    ...besides(neighboursFor(group, product.year), product.parts.fit),
+    ...besides(neighboursFor(group, shop), product.parts.fit),
     bugs: bugsIn(bugs, design),
     fault: fault && faultName(fault),
     stoodOut: { best: extreme(1), worst: worst.effect > 0 ? null : worst },

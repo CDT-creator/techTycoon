@@ -1,4 +1,4 @@
-import { type RefObject, useEffect, useLayoutEffect } from 'react';
+import { type RefObject, useLayoutEffect } from 'react';
 import { useStudio } from '../../app/studio';
 import { appSize, boxOf, useAppSize } from '../../app/turn';
 
@@ -20,5 +20,5 @@ export function useAir(ref: RefObject<HTMLElement | null>) {
     return () => watch.disconnect();
   }, [studio, ref, size]);
   // Leave the set as it was found.
-  useEffect(() => () => studio?.setPadding(0, 0), [studio]);
+  useLayoutEffect(() => () => studio?.setPadding(0, 0), [studio]);
 }

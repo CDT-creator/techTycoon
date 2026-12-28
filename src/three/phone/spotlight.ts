@@ -2,9 +2,13 @@ import { Box3, type Group, type Mesh, type MeshStandardMaterial, Vector3 } from 
 import { aim, type View } from '../view';
 import { ember, type Place, remark, ring, warmth } from './marks';
 
-/** One part of the inside that a page of the lab is about. */
-export type Spot = 'chip' | 'memory' | 'cooling' | 'radio';
-const SPOTS: readonly string[] = ['chip', 'memory', 'cooling', 'radio'] satisfies Spot[];
+/** One part of the inside that a page of the lab, or a question on the way to the shops, is about. */
+export type Spot = 'chip' | 'memory' | 'cooling' | 'radio' | 'battery';
+const SPOTS: readonly string[] = ['chip', 'memory', 'cooling', 'radio', 'battery'] satisfies Spot[];
+/** Those that lie on the board. The others are layers of their own. */
+type OnBoard = Exclude<Spot, 'cooling' | 'battery'>;
+const isLayer = (spot: Spot): spot is 'cooling' | 'battery' =>
+  spot === 'cooling' || spot === 'battery';
 export const isSpot = (focus: string): focus is Spot => SPOTS.includes(focus);
 
 /** Chips of one kind. On a crowded board they lie on the `far` side, the one facing the screen. */
@@ -16,7 +20,7 @@ export interface Lit {
   /** The layers of the inside by name. */
   layers: Record<string, Mesh>;
   material: MeshStandardMaterial;
-  chips: Record<Exclude<Spot, 'cooling'>, Chips>;
+  chips: Record<OnBoard, Chips>;
   /** Depth of the middle of the board, about which it is turned over. */
   pivot: number;
   /** How far the board has moved out, in mm. Below 0, towards the back. */
@@ -29,6 +33,7 @@ const ABOUT: Record<Spot, string[]> = {
   memory: ['board'],
   radio: ['board'],
   cooling: ['cooling', 'fan'],
+  battery: ['battery'],
 };
 const IN_FRONT = ['cover', 'lids', 'screws', 'cameras', 'fan', 'battery', 'boxes'];
 const DIM = 0.32;
@@ -54,7 +59,7 @@ function variantsOf(material: MeshStandardMaterial) {
 
 /** Whether the board has to be turned over to see what a spot is about. */
 export const isBehind = ({ chips }: Lit, spot: Spot | null) =>
-  !!spot && spot !== 'cooling' && chips[spot].far;
+  !!spot && !isLayer(spot) && chips[spot].far;
 
 /**
  * Turns a light on one part of the inside: what lies in front of it goes, the rest is
@@ -72,7 +77,7 @@ export function light(lit: Lit, marks: Group, spot: Spot | null, skin: number) {
   remark(marks, []);
   if (!spot) return;
   // On the part itself, so that they move with it while the phone comes apart.
-  (layers[spot === 'cooling' ? 'cooling' : 'board'] ?? layers.midframe)?.add(marks);
+  (layers[isLayer(spot) ? spot : 'board'] ?? layers.midframe)?.add(marks);
   if (spot === 'cooling') {
     const at = raised(chips.chip);
     // Copper and graphite carry the warmth away from the chip. Without them it stays there.
@@ -80,9 +85,17 @@ export function light(lit: Lit, marks: Group, spot: Spot | null, skin: number) {
     remark(marks, [...wide, ...at.map((p) => ember(p, skin, 1, layers.cooling ? 0.8 : 1))]);
     return;
   }
+  if (spot === 'battery') return remark(marks, [ring(faceOf(layers.battery!))]);
   const at = raised(chips[spot]);
   const warm = spot === 'chip' ? warmth(skin) : undefined;
   remark(marks, [...(warm ? at.map((p) => ember(p, skin)) : []), ...at.map((p) => ring(p, warm))]);
+}
+
+/** The side of a layer that faces the back. */
+function faceOf(mesh: Mesh): Place {
+  const { min, max } = extent(mesh);
+  const [w, h] = [max.x - min.x, max.y - min.y];
+  return { x: min.x + w / 2, y: min.y + h / 2, z: min.z - ABOVE, w, h };
 }
 
 /** Just above the face that is looked at, which is towards the back unless the board is turned. */
@@ -103,11 +116,13 @@ export function viewOfSpot({ layers, chips, away }: Lit, spot: Spot, side: numbe
   // Of a phone without any cooling, the part around the chip will do.
   const cooler = layers.cooling && extent(layers.cooling);
   const [low, high] =
-    spot !== 'cooling'
-      ? heights(chips[spot].places)
-      : cooler
-        ? [cooler.min.y, cooler.max.y]
-        : [top - wide, top];
+    spot === 'battery'
+      ? heights([faceOf(layers.battery!)])
+      : spot !== 'cooling'
+        ? heights(chips[spot].places)
+        : cooler
+          ? [cooler.min.y, cooler.max.y]
+          : [top - wide, top];
   const turn = spot === 'cooling' ? 0.32 : 0.42;
   return aim(
     new Vector3(

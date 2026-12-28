@@ -95,7 +95,7 @@ function Main({ company, onEdit }: { company: Company | null; onEdit(): void }) 
         <MusicSettings />
         <UnitSettings />
         <SaveSettings />
-        <p className="k-hint">Tech Tycoon {version}. Step one of eight: the phone lab.</p>
+        <p className="k-hint">Tech Tycoon {version}. Step two of eight: one launch.</p>
       </div>
     </Stage>
   );

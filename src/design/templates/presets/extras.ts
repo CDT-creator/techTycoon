@@ -1,9 +1,9 @@
-import { catalog, pick } from '../../catalog';
+import { catalog, choices, pick } from '../../catalog';
+import { firstOut } from '../../days';
 import { mostSupport } from '../../selwick';
 import type { PhoneDesign } from '../../types';
-import { template } from '../build';
 import { type Klass, klasses } from '../usual';
-import { type Change, type Idea, NAMES } from './ideas';
+import { type Change, classOf, type Idea, NAMES } from './ideas';
 
 /** Unlocking, water, sound and keys. */
 export function features(d: PhoneDesign): Idea[] {
@@ -21,32 +21,21 @@ export function features(d: PhoneDesign): Idea[] {
       details: { ...p.details, ...details },
     });
   const of = (klass: Klass): [Inside, Details] => {
-    const { unlock, speakers, haptics, water, nfc } = template(year, klass).inside;
-    const { headphone, sideKey, grille } = template(year, klass).details;
+    const { unlock, speakers, haptics, water, nfc } = classOf(d, klass).inside;
+    const { headphone, sideKey, grille } = classOf(d, klass).details;
     return [
       { unlock, speakers, haptics, water, nfc, infrared: false, fmRadio: false },
       { headphone, sideKey, grille, stylus: false },
     ];
   };
   const [inside, details] = of('middle');
-  const latest = <T extends string>(list: readonly (readonly [number, T])[]) =>
-    list.findLast(([from]) => from <= year)![1];
   const blurbs: Record<Klass, string> = {
     entry: 'Only what a phone cannot do without. Cheap to make, easy to repair, quickly forgotten.',
     middle: `The extras people expect in ${year}, and none they would have to look up.`,
     top: 'Every comfort of the year, well made. Each one takes room, money and a seal.',
   };
-  const sealed = latest([
-    [2007, 'none'],
-    [2010, 'splash'],
-    [2013, 'ip67'],
-    [2016, 'ip68'],
-  ] as const);
-  const loud = latest([
-    [2007, 'mono'],
-    [2012, 'stereo'],
-    [2019, 'quad'],
-  ] as const);
+  const sealed = firstOut(choices.water, ['ip68', 'ip67', 'splash', 'none'], d);
+  const loud = firstOut(choices.speakers, ['quad', 'stereo', 'mono'], d);
   return [
     ...klasses.map((klass) => ({
       id: klass,
@@ -54,7 +43,7 @@ export function features(d: PhoneDesign): Idea[] {
       blurb: blurbs[klass],
       change: equipped(...of(klass)),
     })),
-    year < 2010
+    sealed === 'none'
       ? {
           id: 'bare',
           name: 'Bare essentials',
@@ -111,7 +100,7 @@ function opensWith(d: PhoneDesign, wanted: PhoneDesign['inside']['unlock']) {
     face: ['notch', 'smallNotch', 'pill'].includes(d.display.cutout) || d.display.bezelTop >= 6,
   };
   if (possible[wanted] !== false) return wanted;
-  return d.year >= 2015 ? 'side' : d.year >= 2014 ? 'rear' : 'pin';
+  return firstOut(choices.unlock, ['side', 'rear', 'pin'], d);
 }
 
 /** Every promise worth a card, with what it asks of the engineers. */

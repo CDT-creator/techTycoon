@@ -2,14 +2,15 @@ import type { Look } from '../../three/surface';
 import type { Finish, Hex } from '../types';
 import type { Priced } from './prices';
 
-/** Anything the player can pick. Figures are per phone. `priceIn` says what it costs in a year. */
+/**
+ * Anything the player can pick. It arrives on the day `on` of its `year`. Figures are per phone, and
+ * `priceIn` says what it costs in a year.
+ */
 export interface Option extends Priced {
   id: string;
   name: string;
   /** One plain sentence: what you gain and what you give up. */
   blurb: string;
-  /** Year it can first be used. */
-  year: number;
 }
 
 export interface Chip extends Option {

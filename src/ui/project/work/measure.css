@@ -1,0 +1,97 @@
+/* The sheet of the lab: five lines, and the one that is being measured is open. */
+.measured {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.measured li {
+  border-radius: var(--radius-s);
+  background: var(--panel-2);
+  transition: opacity 0.2s;
+}
+.measured li[data-state='ahead'] {
+  opacity: 0.5;
+}
+.lab .measured button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 62px 62px;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 27px;
+  padding: 0 12px;
+  color: var(--ink);
+  font-size: var(--text-s);
+  text-align: left;
+}
+.measured button[aria-expanded='true'] {
+  font-weight: 600;
+}
+.measured button > :not(span) {
+  text-align: right;
+}
+.measured button small {
+  color: var(--muted);
+  font-size: var(--text-s);
+}
+.measured button b {
+  font-size: var(--text-m);
+}
+.reading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 12px 5px;
+}
+.reading > div {
+  display: grid;
+  gap: 3px;
+}
+.reading p {
+  display: grid;
+}
+.reading b {
+  color: var(--glow);
+  font-size: 25px;
+  line-height: 1;
+}
+.reading small {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.reading span {
+  font-size: var(--text-s);
+  line-height: 1.3;
+  transition: opacity 0.25s;
+}
+.reading [data-hidden] {
+  opacity: 0;
+}
+@container app (width < 860px) {
+  .lab .measured button {
+    grid-template-columns: minmax(0, 1fr) 54px 54px;
+    padding-inline: 10px;
+    font-stretch: 86%;
+  }
+}
+@container app (height > 480px) {
+  .lab .measured button {
+    min-height: 40px;
+    font-size: var(--text-m);
+  }
+  .reading {
+    gap: 26px;
+    padding-bottom: 14px;
+  }
+  .reading .instrument {
+    width: 172px;
+  }
+  .reading b {
+    font-size: 34px;
+  }
+  .reading :is(span, small) {
+    font-size: var(--text-m);
+  }
+}

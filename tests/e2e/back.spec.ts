@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { button, expect, openCompany, startPhone, step, test } from './play';
+import { button, expect, firstPlace, openCompany, openDoors, startPhone, step, test } from './play';
 
 // The Back button of an Android phone. It never leaves the game while there is a step to go back.
 
@@ -19,20 +19,25 @@ test('in the opening it goes back one step at a time', async ({ page }) => {
   await expect(button(page, /^Continue as/)).toBeVisible();
 });
 
-test('from the choice of a new phone it leads to the garage', async ({ page }) => {
+test('from the other years it leads through the door again, and from there to the garage', async ({
+  page,
+}) => {
   await page.goto('/');
   await openCompany(page);
+  const concept = page.getByRole('heading', { name: 'A concept phone' });
+  await step(button(page, /The door to other years/), concept);
   await step(button(page, /who is it for/), button(page, 'Take it to the lab'));
+  await goBack(page);
+  await expect(concept).toBeVisible();
   await goBack(page);
   await expect(page.getByRole('heading', { name: 'A new phone' })).toBeVisible();
   await goBack(page);
-  await expect(button(page, /Your first phone goes here/)).toBeVisible();
+  await expect(firstPlace(page)).toBeVisible();
 });
 
 test('a second company that is not founded leads back to the first', async ({ page }) => {
   await page.goto('/');
-  await openCompany(page, { name: 'Tin Harbour' });
-  await button(page, 'Back home').tap();
+  await openDoors(page, { name: 'Tin Harbour' });
   const sign = button(page, /Tin Harbour.*Your companies/);
   await sign.tap();
   const saves = page.getByRole('dialog', { name: 'Your companies' });

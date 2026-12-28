@@ -1,0 +1,222 @@
+/* The sales of a phone: a column for every week, over a ribbon of what was hoped for, and the
+   stock under it. The weeks stand on one line for both, so each has its own height below. */
+.curve {
+  --axis: 15px;
+  --shelf: 34px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-height: 0;
+}
+.curve[data-low] {
+  --shelf: 20px;
+}
+
+/* The week that is picked */
+.curve-reading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 34px;
+}
+.curve-reading p {
+  display: grid;
+  line-height: 1.15;
+}
+.curve-reading b {
+  font-size: var(--text-s);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.curve-reading small {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.curve-reading [data-note] {
+  color: var(--warn);
+}
+.curve-reading dl {
+  display: flex;
+  flex: none;
+  gap: 13px;
+  margin: 0;
+}
+.curve-reading dl > div {
+  display: grid;
+  line-height: 1.12;
+}
+.curve-reading dd {
+  order: -1;
+  margin: 0;
+  font-size: var(--text-m);
+  white-space: nowrap;
+}
+.curve-reading dt {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+/* The key to the colours. */
+.curve-reading dt::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--glow);
+}
+.curve-reading [data-of='forecast'] dt::before {
+  background: color-mix(in srgb, var(--ink), transparent 76%);
+}
+.curve-reading [data-of='stock'] dt::before {
+  background: var(--muted);
+}
+
+@container app (width < 900px) {
+  .curve-reading {
+    font-stretch: 82%;
+  }
+  .curve-reading dl {
+    gap: 9px;
+  }
+  .curve-reading dd {
+    font-size: var(--text-s);
+  }
+}
+
+.curve-chart {
+  position: relative;
+  flex: 1;
+  display: flex;
+  min-height: calc(86px + var(--axis) + var(--shelf));
+}
+.curve[data-low] .curve-chart {
+  min-height: 94px;
+}
+.curve-back {
+  position: absolute;
+  inset: 0 0 calc(var(--axis) + var(--shelf));
+  border-bottom: 1px solid var(--line);
+}
+.curve-back svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.curve-back path {
+  fill: color-mix(in srgb, var(--ink), transparent 81%);
+}
+.curve-line {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 1px solid var(--line);
+}
+.curve-line span {
+  position: absolute;
+  right: 0;
+  bottom: 1px;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-style: normal;
+  font-weight: 550;
+}
+
+.lab .curve-week {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) var(--axis) var(--shelf);
+  justify-items: center;
+  padding: 0;
+  border-radius: 5px;
+  outline-offset: -2px;
+  touch-action: var(--pan-y);
+}
+.curve-week[data-on] {
+  background: color-mix(in srgb, var(--ink), transparent 91%);
+}
+.curve-plot {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: min(56%, 24px);
+}
+.curve-plot i,
+.curve-stock i {
+  display: block;
+  flex: none;
+  width: 100%;
+}
+.curve-sold {
+  height: var(--sold);
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--glow);
+  transition: height 0.25s var(--ease);
+}
+/* Buyers who found an empty shelf: what the column could have been. */
+.curve-missed {
+  height: var(--missed);
+  margin-bottom: 2px;
+  border-radius: 4px 4px 0 0;
+  box-shadow: inset 0 0 0 1.5px var(--warn);
+}
+/* What the curve says is still to come. */
+.curve-week:is([data-kind='next'], [data-kind='ahead']) .curve-sold {
+  background: color-mix(in srgb, var(--glow), transparent 66%);
+}
+.curve-week[data-kind='next'] .curve-sold {
+  background: color-mix(in srgb, var(--glow), transparent 38%);
+}
+/* A week that never came, and any week before the first one has been counted. */
+.curve-week[data-kind='unknown'] :is(.curve-plot, .curve-stock) {
+  visibility: hidden;
+}
+.curve-number {
+  align-self: center;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1;
+}
+.curve-week[data-on] .curve-number {
+  color: var(--ink);
+  font-weight: 700;
+}
+.curve-chart[data-long] .curve-week:nth-of-type(even):not([data-on]) .curve-number {
+  visibility: hidden;
+}
+
+/* The warehouse */
+.curve-stock {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  width: calc(100% - 2px);
+}
+.curve-stock i {
+  height: var(--stock);
+  background: var(--muted);
+  transition: height 0.25s var(--ease);
+}
+.curve-week:is([data-kind='next'], [data-kind='ahead']) .curve-stock i {
+  background: color-mix(in srgb, var(--muted), transparent 62%);
+}
+.curve-stock svg {
+  position: absolute;
+  bottom: 2px;
+  left: calc(50% - 7.5px);
+  color: var(--ink);
+  filter: drop-shadow(0 0 2px var(--panel));
+}
+.curve-label {
+  position: absolute;
+  right: 2px;
+  bottom: calc(var(--shelf) - 13px);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1;
+  pointer-events: none;
+}

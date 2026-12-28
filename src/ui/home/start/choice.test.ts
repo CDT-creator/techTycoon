@@ -3,6 +3,7 @@ import { figures } from '../../../design/engineering';
 import { starters } from '../../../design/presets';
 import type { PhoneDesign } from '../../../design/types';
 import { LAST_YEAR, YEARS } from '../../../design/years';
+import { tooNewFor } from '../../design/backdate';
 import { betterFor } from '../../lab/sheet/people';
 import {
   agedIn,
@@ -47,10 +48,30 @@ describe('a phone by class', () => {
   });
 });
 
+describe('on the first of any month', () => {
+  it.each(YEARS)('every way to begin in %i can be built from what is out', (year) => {
+    for (let month = 1; month <= 12; month++) {
+      const day = `${String(month).padStart(2, '0')}-01`;
+      for (const { id: klass } of starts) {
+        const phone = phoneOf(choice({ klass, year, day }));
+        expect(phone).toMatchObject({ year, day });
+        const at = `${klass} ${day}`;
+        expect(tooNewFor(phone, phone), at).toEqual([]);
+        expect(
+          figures(phone)
+            .problems.filter((p) => p.level === 'stop')
+            .map((p) => p.title),
+          at,
+        ).toEqual([]);
+      }
+    }
+  });
+});
+
 describe('a blank phone', () => {
   it.each(YEARS)('costs less to make than any class of %s', (year) => {
     const cost = (d: PhoneDesign) => figures(d).cost.total;
-    expect(cost(startIn(year, 'blank'))).toBeLessThan(cost(startIn(year, 'entry')));
+    expect(cost(startIn({ year }, 'blank'))).toBeLessThan(cost(startIn({ year }, 'entry')));
   });
 });
 
@@ -64,8 +85,8 @@ it('says where a phone came from', () => {
 
 describe('a phone of your own', () => {
   it('goes forward unchanged and back with older parts', () => {
-    expect(movedTo(nightjar, 2024)).toEqual({ ...nightjar, year: 2024 });
-    const older = movedTo(nightjar, 2010);
+    expect(movedTo(nightjar, { year: 2024 })).toEqual({ ...nightjar, year: 2024 });
+    const older = movedTo(nightjar, { year: 2010 });
     expect(older.year).toBe(2010);
     expect(older.inside.chip).not.toBe(nightjar.inside.chip);
     expect(figures(older).problems.filter((p) => p.level === 'stop')).toEqual([]);

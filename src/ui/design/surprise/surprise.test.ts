@@ -1,10 +1,12 @@
 import { describe as group, expect, it } from 'vitest';
-import { catalog, pick } from '../../../design/catalog';
+import { catalog, choices, pick } from '../../../design/catalog';
 import { buyers, marketOf } from '../../../design/buyers';
+import { isOut } from '../../../design/days';
 import { newPhone } from '../../../design/defaults';
 import { figures, LEAST_MARKUP, limits, typical } from '../../../design/engineering';
 import type { BuyerId } from '../../../design/types';
 import { fitFor } from '../../lab/sheet/people';
+import { tooNewFor } from '../backdate';
 import { logoTrouble } from '../logoCheck';
 import { distance } from '../paint';
 import { agree, seenInTheDark } from './look';
@@ -56,6 +58,20 @@ group.each(YEARS)('a surprise from %i', (year) => {
   it('is not the same one again', () => {
     const looks = new Set(made.map((d) => `${d.back.material} ${d.back.colour} ${d.frame.colour}`));
     expect(looks.size).toBeGreaterThan(SEEDS.length * 0.6);
+  });
+});
+
+group.each(YEARS)('a surprise on a day of %i', (year) => {
+  const days = Array.from({ length: 12 }, (_, month) => `${`${month + 1}`.padStart(2, '0')}-01`);
+  it.each(days)('%s is made of what is out', (day) => {
+    for (const seed of SEEDS.slice(0, 3)) {
+      const aim = buyers[seed % buyers.length]!.id;
+      const d = surprise(newPhone({ year, day, aim }), seeded(seed * 31 + year));
+      expect(d).toMatchObject({ year, day });
+      expect(figures(d).problems.filter((p) => p.level === 'stop')).toEqual([]);
+      expect(tooNewFor(d, d)).toEqual([]);
+      expect(isOut(pick(choices.wallpaper, d.display.wallpaper), d)).toBe(true);
+    }
   });
 });
 

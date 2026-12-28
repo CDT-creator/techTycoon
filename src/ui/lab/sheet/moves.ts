@@ -1,5 +1,6 @@
 import { catalog, choices, pick } from '../../../design/catalog';
 import type { Amount, Cooling } from '../../../design/catalog/types';
+import { type Arriving, isOut } from '../../../design/days';
 import { type Facts, gigabytes, limits } from '../../../design/engineering';
 import type { StationId } from '../../../design/stations';
 import type { PhoneDesign } from '../../../design/types';
@@ -55,13 +56,16 @@ type Maker = (d: PhoneDesign, f: Facts, u: Units) => Omit<Move, 'kind' | 'statio
 
 /** Nobody wants to be told to fit a part from ten years ago. */
 const CURRENT = 7;
-const current = <T extends { id: string; year: number }>(list: T[], year: number, inUse: string) =>
-  list.filter((o) => o.year <= year && o.year > year - CURRENT && o.id !== inUse);
+const current = <T extends Arriving & { id: string }>(list: T[], d: PhoneDesign, inUse: string) =>
+  offered(list, d, inUse).filter((o) => o.year > d.year - CURRENT);
+/** Whatever else there is, however old. */
+const offered = <T extends Arriving & { id: string }>(list: T[], d: PhoneDesign, inUse: string) =>
+  list.filter((o) => isOut(o, d) && o.id !== inUse);
 
-/** One step down and one step up on a ladder, as far as the year goes. */
-function steps(list: Amount[], value: number, year: number, most = Infinity): number[] {
+/** One step down and one step up on a ladder, as far as the shelves go. */
+function steps(list: Amount[], value: number, d: PhoneDesign, most = Infinity): number[] {
   const open = list
-    .filter((a) => a.year <= year && a.value > 0 && a.value <= most)
+    .filter((a) => isOut(a, d) && a.value > 0 && a.value <= most)
     .map((a) => a.value)
     .sort((a, b) => a - b);
   return [open.findLast((v) => v < value), open.find((v) => v > value)].filter(
@@ -105,13 +109,11 @@ const FEATURES: { [K in 'water' | 'unlock' | 'speakers']: Record<Inside[K], stri
 };
 const feature =
   (group: keyof typeof FEATURES): Maker =>
-  ({ inside, year }) =>
-    choices[group]
-      .filter((o) => o.year <= year && o.id !== inside[group])
-      .map((o) => ({
-        what: (FEATURES[group] as Record<string, string>)[o.id]!,
-        apply: patch('inside', { [group]: o.id }),
-      }));
+  (d) =>
+    offered(choices[group], d, d.inside[group]).map((o) => ({
+      what: (FEATURES[group] as Record<string, string>)[o.id]!,
+      apply: patch('inside', { [group]: o.id }),
+    }));
 
 /** "A heat pipe", but just "graphene film". */
 const cooler = ({ id, name }: Cooling) =>
@@ -133,16 +135,16 @@ const makers: Record<MoveKind, [StationId, Maker]> = {
   ],
   refresh: [
     'display',
-    ({ display, year }, { panel }) =>
-      steps(catalog.refresh, display.refresh, year, panel.maxRefresh).map((refresh) => ({
+    (d, { panel }) =>
+      steps(catalog.refresh, d.display.refresh, d, panel.maxRefresh).map((refresh) => ({
         what: `Running the screen at ${measure(refresh, 1, 'Hz')}`,
         apply: patch('display', { refresh }),
       })),
   ],
   resolution: [
     'display',
-    ({ display, year }, { resolution }) =>
-      current(catalog.resolutions, year, display.resolution)
+    (d, { resolution }) =>
+      current(catalog.resolutions, d, d.display.resolution)
         .filter((r) => r.across < resolution.across * 1.6 && r.across > resolution.across * 0.5)
         .map((r) => ({
           what: `A screen with ${measure(r.across)} lines`,
@@ -162,97 +164,92 @@ const makers: Record<MoveKind, [StationId, Maker]> = {
   ],
   panel: [
     'display',
-    ({ display, year }) =>
-      current(catalog.panels, year, display.panel).map((p) => ({
+    (d) =>
+      current(catalog.panels, d, d.display.panel).map((p) => ({
         what: `${capital(withArticle(inline(p.name)))} screen`,
         apply: patch('display', {
           panel: p.id,
-          refresh: Math.min(display.refresh, p.maxRefresh),
-          brightness: Math.min(display.brightness, p.maxBrightness),
+          refresh: Math.min(d.display.refresh, p.maxRefresh),
+          brightness: Math.min(d.display.brightness, p.maxBrightness),
         }),
       })),
   ],
   glass: [
     'display',
-    ({ display, year }) =>
-      current(catalog.glasses, year, display.glass).map((g) => ({
+    (d) =>
+      current(catalog.glasses, d, d.display.glass).map((g) => ({
         what: `${g.name} over the screen`,
         apply: patch('display', { glass: g.id }),
       })),
   ],
   chip: [
     'core',
-    ({ inside, year }) =>
-      current(catalog.chips, year, inside.chip)
-        .filter((c) => c.year > year - 4)
+    (d) =>
+      current(catalog.chips, d, d.inside.chip)
+        .filter((c) => c.year > d.year - 4)
         .map((c) => ({
           what: `The ${c.maker} ${c.name}`,
-          apply: patch('inside', { chip: c.id, ram: Math.min(inside.ram, c.maxRam) }),
+          apply: patch('inside', { chip: c.id, ram: Math.min(d.inside.ram, c.maxRam) }),
         })),
   ],
   cooling: [
     'core',
-    ({ inside, year }, { cooling }) =>
-      catalog.coolings
-        .filter((c) => c.year <= year && c.id !== inside.cooling)
-        .map((c) => ({
-          what:
-            c.id === 'none'
-              ? `Leaving out the ${inline(cooling.name)}`
-              : `${cooler(c)}${cooling.id === 'none' ? '' : ` instead of the ${inline(cooling.name)}`}`,
-          apply: patch('inside', { cooling: c.id }),
-        })),
+    (d, { cooling }) =>
+      offered(catalog.coolings, d, d.inside.cooling).map((c) => ({
+        what:
+          c.id === 'none'
+            ? `Leaving out the ${inline(cooling.name)}`
+            : `${cooler(c)}${cooling.id === 'none' ? '' : ` instead of the ${inline(cooling.name)}`}`,
+        apply: patch('inside', { cooling: c.id }),
+      })),
   ],
   ram: [
     'core',
-    ({ inside, year }, { chip }) =>
-      steps(catalog.ram, inside.ram, year, chip.maxRam).map((ram) => ({
+    (d, { chip }) =>
+      steps(catalog.ram, d.inside.ram, d, chip.maxRam).map((ram) => ({
         what: `${gigabytes(ram)} of memory`,
         apply: patch('inside', { ram }),
       })),
   ],
   storage: [
     'core',
-    ({ inside, year }) =>
-      steps(catalog.storage, inside.storage, year).map((storage) => ({
+    (d) =>
+      steps(catalog.storage, d.inside.storage, d).map((storage) => ({
         what: `${gigabytes(storage)} of storage`,
         apply: patch('inside', { storage }),
       })),
   ],
   modem: [
     'core',
-    ({ inside, year }) =>
-      current(catalog.modems, year, inside.modem).map((m) => ({
+    (d) =>
+      current(catalog.modems, d, d.inside.modem).map((m) => ({
         what: `The ${m.name} radio`,
         apply: patch('inside', { modem: m.id }),
       })),
   ],
   frame: [
     'materials',
-    ({ frame, year }) =>
-      current(catalog.frames, year + CURRENT, frame.material)
-        .filter((m) => m.year <= year)
-        .map((m) => ({
-          what: `${capital(withArticle(inline(m.name)))} frame`,
-          apply: remake('frame', m.id),
-        })),
+    (d) =>
+      offered(catalog.frames, d, d.frame.material).map((m) => ({
+        what: `${capital(withArticle(inline(m.name)))} frame`,
+        apply: remake('frame', m.id),
+      })),
   ],
   back: [
     'materials',
-    ({ back, year }) =>
-      catalog.backs
-        .filter((m) => m.year <= year && m.id !== back.material)
-        .map((m) => ({
-          what: `${capital(withArticle(inline(m.name)))} back`,
-          apply: remake('back', m.id),
-        })),
+    (d) =>
+      offered(catalog.backs, d, d.back.material).map((m) => ({
+        what: `${capital(withArticle(inline(m.name)))} back`,
+        apply: remake('back', m.id),
+      })),
   ],
   lens: [
     'optics',
-    ({ camera, year }) => {
+    (d) => {
+      const { camera } = d;
       const at = camera.lenses.findIndex((id) => pick(catalog.lenses, id).type === 'wide');
       const wides = catalog.lenses.filter((l) => l.type === 'wide');
-      return current(wides, year, camera.lenses[at] ?? '').map((l) => ({
+      return current(wides, d, camera.lenses[at] ?? '').map((l) => ({
         what: `The ${l.name} as main camera`,
         apply: patch('camera', {
           lenses: at < 0 ? [l.id, ...camera.lenses.slice(1)] : camera.lenses.with(at, l.id),
@@ -332,10 +329,10 @@ const makers: Record<MoveKind, [StationId, Maker]> = {
   ],
   charge: [
     'power',
-    ({ inside, details, year }) =>
-      details.port === 'none'
+    (d) =>
+      d.details.port === 'none'
         ? []
-        : steps(catalog.charge, inside.charge, year).map((charge) => ({
+        : steps(catalog.charge, d.inside.charge, d).map((charge) => ({
             what: `Charging at ${measure(charge, 0.1, 'W').replace('.0', '')}`,
             apply: patch('inside', { charge }),
           })),
@@ -373,9 +370,9 @@ const makers: Record<MoveKind, [StationId, Maker]> = {
   ],
   flash: [
     'optics',
-    ({ camera, year }) =>
-      choices.flash
-        .filter((o) => o.year <= year && o.id !== 'none' && o.id !== camera.flash)
+    (d) =>
+      offered(choices.flash, d, d.camera.flash)
+        .filter((o) => o.id !== 'none')
         .map((o) => ({
           what: FLASHES[o.id as Exclude<Flash, 'none'>],
           apply: patch('camera', { flash: o.id as Flash }),
@@ -398,7 +395,7 @@ const makers: Record<MoveKind, [StationId, Maker]> = {
 const capital = (text: string) => text[0]!.toUpperCase() + text.slice(1);
 export const moveKinds = Object.keys(makers) as MoveKind[];
 
-/** Every move of some kinds that this phone could make in its year. */
+/** Every move of some kinds that this phone could make by its day. */
 export function movesOf(d: PhoneDesign, kinds: readonly MoveKind[], units: Units): Move[] {
   const facts = factsOf(d);
   return kinds.flatMap((kind) => {

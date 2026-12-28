@@ -11,12 +11,14 @@ interface StationRailProps {
   figures: Figures;
   open: PlaceId;
   signed: boolean;
+  /** Benches about which the last phone has taught something. */
+  taught: readonly StationId[];
   onOpen(id: PlaceId): void;
 }
 
 /** The walk through the lab: nine benches, then the desk where the sheet is signed. */
 export const StationRail = memo(function StationRail(props: StationRailProps) {
-  const { figures, open, signed, onOpen } = props;
+  const { figures, open, signed, taught, onOpen } = props;
   const serious = figures.problems.filter((p) => p.level !== 'tip');
   const at = (id: StationId) => serious.filter((p) => stationOf(p.group, p.title) === id);
   const items = [
@@ -51,6 +53,11 @@ export const StationRail = memo(function StationRail(props: StationRailProps) {
                 <span className="visually-hidden">
                   {troubles.length} {troubles.length > 1 ? 'problems' : 'problem'}
                 </span>
+              </i>
+            )}
+            {!troubles.length && taught.some((bench) => bench === id) && (
+              <i data-level="note">
+                <span className="visually-hidden">, a lesson from the last phone</span>
               </i>
             )}
           </button>

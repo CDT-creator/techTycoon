@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { sound } from '../../../audio';
 import { screenBox } from '../../../design/layout';
-import { type Look, lookIn, looks } from '../../../design/selwick';
+import { autumnOf, type Look, lookIn, looksBy } from '../../../design/selwick';
 import type { PhoneDesign } from '../../../design/types';
 import type { Show } from '../../../three/phone/screen';
 import { paintFace } from '../../../three/phone/screenFace';
@@ -17,7 +17,7 @@ const WIDE = 64;
  * one on the phone on the bench, for as long as the page is open.
  */
 export function Looks({ design }: { design: PhoneDesign }) {
-  const now = lookIn(design.year);
+  const now = lookIn(design);
   const [tried, setTried] = useState<Look | null>(null);
   // The phone may be moved to another year meanwhile.
   const look = tried && tried.from < now.from ? tried : now;
@@ -25,7 +25,12 @@ export function Looks({ design }: { design: PhoneDesign }) {
     name: `look ${look.id}`,
     paint: (c, w, h, { inside, ...phone }) => {
       // None of the older looks knew a finger could be read through the screen.
-      const then = { ...phone, year: look.from, inside: { ...inside, unlock: 'pin' as const } };
+      const then = {
+        ...phone,
+        year: look.from,
+        day: undefined,
+        inside: { ...inside, unlock: 'pin' as const },
+      };
       c.drawImage(paintFace(then, w, h).canvas, 0, 0);
     },
   };
@@ -33,25 +38,23 @@ export function Looks({ design }: { design: PhoneDesign }) {
   return (
     <>
       <div className="looks" role="radiogroup" aria-label="How the lock screen has looked">
-        {looks
-          .filter(({ from }) => from <= design.year)
-          .map((l) => (
-            <button
-              key={l.id}
-              type="button"
-              role="radio"
-              aria-checked={l === look}
-              onClick={() => {
-                if (l === look) return;
-                sound('tick');
-                setTried(l);
-              }}
-            >
-              <Miniature year={l === now ? design.year : l.from} design={design} />
-              <b>{l.name}</b>
-              <span className="figure">{l.from}</span>
-            </button>
-          ))}
+        {looksBy(design).map((l) => (
+          <button
+            key={l.id}
+            type="button"
+            role="radio"
+            aria-checked={l === look}
+            onClick={() => {
+              if (l === look) return;
+              sound('tick');
+              setTried(l);
+            }}
+          >
+            <Miniature year={l === now ? autumnOf(design) : l.from} design={design} />
+            <b>{l.name}</b>
+            <span className="figure">{l.from}</span>
+          </button>
+        ))}
       </div>
       <p className="software-say">{look.about}</p>
       {look !== now && (
@@ -66,7 +69,7 @@ export function Looks({ design }: { design: PhoneDesign }) {
 /** The look of a year on an ordinary phone of that year. */
 export function Miniature({ year, design }: { year: number; design: PhoneDesign }) {
   const { wallpaper, wallpaperColour } = design.display;
-  const phone = ordinary(year, wallpaper, wallpaperColour);
+  const phone = ordinary({ year }, wallpaper, wallpaperColour);
   const { width, height, radius } = screenBox(phone);
   const round = radius + 3;
   return (

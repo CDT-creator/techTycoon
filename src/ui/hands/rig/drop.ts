@@ -1,0 +1,135 @@
+import { Euler, Quaternion } from 'three';
+import type { Side, WeakPlace } from '../../../business';
+import type { PhoneDesign } from '../../../design/types';
+import { factsOf } from '../../../design/worked';
+import { ease, type Play, type Stage } from './play';
+import { mark, part, block, rod, shadow, slab } from './props';
+
+/** How it hangs in the claw for each side, so that this side meets the stone first. */
+const POSES: Record<Side, [x: number, y: number, z: number]> = {
+  corner: [0.12, -0.3, 0.62],
+  edge: [0.08, -0.4, 0],
+  face: [1.32, 0, 0.34],
+  back: [-1.32, 0, 0.34],
+};
+/** Seconds: the lift out of sight, the fall, the last hand's breadth of it slowed down, and the rest. */
+const LIFT = 0.9;
+const LAST = 0.75;
+
+/** Glass and pottery crack. Everything else gets white marks. */
+const cracks = (place: WeakPlace, design: PhoneDesign) =>
+  place === 'glass' ||
+  (place === 'back' && ['glass', 'ceramic'].includes(factsOf(design).back.look))
+    ? 'cracks'
+    : 'marks';
+
+/** A phone falls onto stone. The last of it is seen slowed down. */
+export function dropPlay({ design, model, holder, props, leave, beat }: Stage): Play {
+  const { width, height, thickness } = design.body;
+  const [w, h] = [width / 10, height / 10];
+  const floor = -h * 0.62;
+  const stone = slab(h * 1.7, h * 1.1);
+  stone.position.y = floor;
+  const dark = shadow();
+  dark.position.y = floor + 0.02;
+  const claw = part(rod(0.34, 6), 'steel', 0, 0, 0);
+  const jaw = part(block(w * 0.7, 0.5, thickness / 10 + 1), 'dark');
+  props.add(stone, dark, claw, jaw);
+
+  let [side, hit]: [Side, boolean] = ['corner', false];
+  const pose = new Quaternion();
+  /** The lowest point of the phone below its middle, as it is turned. */
+  const under = (q: Quaternion) => {
+    let low = 0;
+    for (const x of [-1, 1])
+      for (const y of [-1, 1])
+        for (const z of [-1, 1]) {
+          const [a, b, c] = [(x * w) / 2, (y * h) / 2, (z * thickness) / 20];
+          // Only the height of the turned corner is needed.
+          const { x: qx, y: qy, z: qz, w: qw } = q;
+          low = Math.min(
+            low,
+            2 * (qx * qy + qw * qz) * a +
+              (1 - 2 * (qx * qx + qz * qz)) * b +
+              2 * (qy * qz - qw * qx) * c,
+          );
+        }
+    return -low;
+  };
+  const hang = (up: number) => {
+    holder.quaternion.copy(pose);
+    holder.position.set(0, up, 0);
+    const top = up + under(pose);
+    claw.position.y = top + 3.2;
+    jaw.position.y = top;
+    const near = Math.max(0, 1 - (up - floor) / (h * 1.9));
+    dark.scale.set(h * (1.1 - near * 0.25), h * (0.9 - near * 0.25), 1);
+    dark.material.opacity = 0.25 + near * 0.6;
+  };
+  const start = h * 0.24;
+
+  return {
+    view: { yaw: -0.22, pitch: 0.16, distance: h * 4.1, x: 0, y: -h * 0.08, aspect: 0.72 },
+    rest(setting) {
+      if (setting.test !== 'drop') return;
+      side = setting.side;
+      hit = false;
+      pose.setFromEuler(new Euler(...POSES[side]));
+      claw.visible = jaw.visible = true;
+      hang(start);
+    },
+    run(t, _dt, setting, result) {
+      if (setting.test !== 'drop') return true;
+      const ground = floor + under(pose);
+      const far = h * 1.9;
+      if (t < LIFT) {
+        // The winch takes it up, out of the picture, as high as was asked.
+        hang(start + ease(t, 0, LIFT) * far);
+        return false;
+      }
+      claw.visible = jaw.visible = false;
+      const fall = t - LIFT - 0.25;
+      if (fall < LAST) {
+        const s = Math.max(0, fall / LAST);
+        // Fast at first and slow over the last hand's breadth.
+        const gone = s < 0.4 ? (s / 0.4) * 0.72 : 0.72 + ((s - 0.4) / 0.6) * 0.28;
+        hang(start + far - gone * (start + far - ground));
+        return false;
+      }
+      if (!hit) {
+        hit = true;
+        beat(result.held ? 'thud' : 'crack');
+        if (!result.held) damage();
+      }
+      const after = fall - LAST;
+      // Two small jumps, and then it lies there with its damaged side up.
+      const jump = Math.abs(Math.sin(after * 5.2)) * h * 0.24 * Math.exp(-after * 3.2);
+      const lies = new Quaternion().setFromEuler(
+        new Euler(
+          result.held ? -0.95 : -0.62,
+          result.place === 'back' && !result.held ? Math.PI : 0,
+          0.5,
+        ),
+      );
+      const over = ease(after, 0.1, 1.5);
+      holder.quaternion.copy(pose).slerp(lies, over);
+      holder.position.y = floor + under(holder.quaternion) + jump;
+      dark.material.opacity = 0.8;
+      return after > 1.9;
+
+      function damage() {
+        const { place, strain } = result;
+        const corner = { x: -w * 4.6, y: -h * 4.7, strain };
+        const at = {
+          corner,
+          edge: { ...corner, x: 0 },
+          face: { x: w, y: h * 1.6, strain },
+          back: { x: -w, y: h, strain },
+        }[side];
+        const face = place === 'back' ? 'back' : 'front';
+        leave(mark(design, face, cracks(place, design), at));
+        if (place === 'glass' && strain > 1.45) model.screenOn = false;
+      }
+    },
+  };
+}

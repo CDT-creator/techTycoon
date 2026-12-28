@@ -1,4 +1,5 @@
-import { catalog, choices } from '../../../design/catalog';
+import { isOut, type Shelves } from '../../../design/days';
+import { parts } from '../../../design/shelves';
 import type { PhoneDesign } from '../../../design/types';
 import { specSheet } from '../../device/spec';
 
@@ -53,8 +54,6 @@ export function swapsOf(before: PhoneDesign, after: PhoneDesign): Swap[] {
     .map((r) => ({ label: r.label, from: r.value, to: now.get(r.id)! }));
 }
 
-/** How many parts and options go on sale after one year and up to another. */
-export function arrivedBetween(from: number, to: number): number {
-  const lists = [...Object.values(catalog), ...Object.values(choices)];
-  return lists.flat().filter((o) => 'year' in o && o.year > from && o.year <= to).length;
-}
+/** How many parts and options lie on the later shelves and not on the earlier ones. */
+export const arrivedBetween = (from: Shelves, to: Shelves): number =>
+  [...parts.values()].filter((p) => isOut(p, to) && !isOut(p, from)).length;

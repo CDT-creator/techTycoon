@@ -16,17 +16,12 @@ const fronts: Record<Look['id'], Front> = { cloth, satin, tape, margin, slips, l
 const KEPT = 3;
 const papers = new Map<string, HTMLCanvasElement>();
 /**
- * The wallpaper alone, as it lies under the words of the year. It takes longest, and stays the
+ * The wallpaper alone, as it lies under the words of its look. It takes longest, and stays the
  * same while the panel or the cutout changes, so it is kept.
  */
-export function paintPaper(
-  c: CanvasRenderingContext2D,
-  w: number,
-  h: number,
-  { display, year }: PhoneDesign,
-) {
-  const { wallpaper, wallpaperColour } = display;
-  const low = Math.round(fronts[lookIn(year).id].low({ c, w, h, u: unitOf(w, h) }));
+export function paintPaper(c: CanvasRenderingContext2D, w: number, h: number, design: PhoneDesign) {
+  const { wallpaper, wallpaperColour } = design.display;
+  const low = Math.round(fronts[lookIn(design).id].low({ c, w, h, u: unitOf(w, h) }));
   const key = [wallpaper, wallpaperColour, w, h, low].join();
   let paper = papers.get(key);
   if (!paper) {
@@ -38,12 +33,12 @@ export function paintPaper(
   c.drawImage(paper, 0, 0);
 }
 
-/** The lock screen of Selwick, in the look of the phone's year. */
+/** The lock screen of Selwick, in the look that the phone came with. */
 export function paintFace(design: PhoneDesign, w: number, h: number): CanvasRenderingContext2D {
   const c = canvas(w, h);
   paintPaper(c, w, h, design);
   const face = faceOn(c, w, h, design);
-  fronts[lookIn(design.year).id].paint(face);
+  fronts[lookIn(design).id].paint(face);
   const { unlock } = design.inside;
   if (unlock === 'underScreen' || unlock === 'faceAndUnder') seal(face);
   return c;

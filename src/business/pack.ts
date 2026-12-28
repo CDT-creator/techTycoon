@@ -10,7 +10,7 @@ const FORM = 1;
 // prettier-ignore
 export const KINDS: PaymentKind[] = [
   'opening', 'sales', 'clearance', 'production', 'reorder', 'tooling', 'test', 'market', 'campaign',
-  'cure', 'fix', 'storage', 'returns', 'repairs', 'pay', 'interest',
+  'cure', 'fix', 'storage', 'returns', 'repairs', 'pay', 'interest', 'rig', 'sorry',
 ];
 
 function rowOf(p: Product): unknown[] {
@@ -24,7 +24,8 @@ function rowOf(p: Product): unknown[] {
     order.day, order.units, order.unitCost, order.campaign, order.campaignCost, order.reach,
     order.quiet, order.fans, phones.low, phones.middle, phones.high, score.low, score.middle, score.high,
     tally.weeks.join(' '), tally.missed, tally.returned, tally.repaired, tally.fans,
-    KINDS.map((kind) => p.sums[kind] ?? 0).join(' '),
+    KINDS.map((kind) => p.sums[kind] ?? 0).join(' '), p.day,
+    p.came?.map((r) => `${r.units} ${r.arrives}`).join(' '), p.claims, p.mistrust, p.hurt,
   ];
 }
 
@@ -39,14 +40,15 @@ export function unpacked(saved: unknown): unknown {
     day, units, unitCost, campaign, campaignCost, reach,
     quiet, fans, low, middle, high, worst, likely, best,
     weeks, missed, returned, repaired, won,
-    sums,
+    sums, shopDay, came, claims, mistrust, hurt,
   ] = saved as unknown[];
   const numbers = (text: unknown) =>
     typeof text === 'string' && text ? text.split(' ').map(Number) : [];
   // prettier-ignore
   return {
-    design, year, launched, group, price, fair, unitCost, score, word, wear, demand, rounds,
-    fault, asked, made, closed, cleared, coming: null, reliability,
+    design, year, day: shopDay, launched, group, price, fair, unitCost, score, word, wear, demand, rounds,
+    fault, asked, made, closed, cleared, coming: null, came: pairs(numbers(came)), reliability,
+    claims, mistrust, hurt,
     bugs: typeof bugs === 'string' && bugs ? bugs.split(' ') : [],
     parts: { fit, value, reliability, design: looks },
     order: {
@@ -62,6 +64,10 @@ export function unpacked(saved: unknown): unknown {
     ),
   };
 }
+
+/** Second orders out of a row of numbers: so many phones on that day, and so on. */
+const pairs = (row: number[]) =>
+  row.flatMap((units, i) => (i % 2 ? [] : [{ units, arrives: row[i + 1] }]));
 
 /** The company as it is written down. */
 export const packed = (business: Business) => ({

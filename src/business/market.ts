@@ -61,11 +61,21 @@ export const CAMPAIGN_REACH: Record<CampaignId, number> = {
   large: 0.3,
 };
 
-type Brand = Pick<Business, 'opened' | 'day' | 'fans' | 'lastScore' | 'products' | 'project'>;
+type Brand = Pick<
+  Business,
+  'opened' | 'day' | 'fans' | 'lastScore' | 'products' | 'project' | 'mistrust'
+>;
+
+/** Share of its place that a brand loses in the shops while they mistrust its boxes. */
+const MISTRUST = 0.12;
 
 /** The share of all shelves this company gets: what it began with, by the score of its last phone. */
-export const shareOf = ({ opened, lastScore }: Pick<Brand, 'opened' | 'lastScore'>) =>
-  newShare(opened) * ((lastScore ?? SOUND) / SOUND);
+export const shareOf = ({
+  opened,
+  lastScore,
+  mistrust,
+}: Pick<Brand, 'opened' | 'lastScore' | 'mistrust'>) =>
+  newShare(opened) * ((lastScore ?? SOUND) / SOUND) * (1 - MISTRUST * (mistrust?.weight ?? 0));
 
 /**
  * Phones for the same people that the company still has in the shops, as far as they would sell

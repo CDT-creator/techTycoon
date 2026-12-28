@@ -1,8 +1,9 @@
 import { catalog, pick } from './catalog';
 import type { Amount } from './catalog/types';
 import { figures, limits } from './engineering';
-import { rivals } from './presets';
+import type { Shelves } from './days';
 import { mostSupport } from './selwick';
+import { rivalsOn } from './shops';
 import { klasses, template } from './templates';
 import type { Company, PhoneDesign } from './types';
 
@@ -23,7 +24,7 @@ export type DialId =
   | 'wireless'
   | 'support';
 
-/** Where the phones on sale in a year stand on one dial, in the dial's own unit. */
+/** Where the phones on sale stand on one dial, in the dial's own unit. */
 export interface Band {
   /** The value a phone of each class usually has. Rising, except where less is better. */
   entry: number;
@@ -132,29 +133,29 @@ export const withValue =
   (d: PhoneDesign): PhoneDesign =>
     dials[dial].set(d, value);
 
-/** A rival is on sale in its own year and the two after it. */
-export const ON_SALE = 2;
 const bands = new Map<string, Band>();
 
-/** Where this year's phones stand on a dial. Worked out once for each year. */
-export function bandOf(dial: DialId, year: number): Band {
-  const key = `${dial} ${year}`;
-  const band = bands.get(key) ?? describe(dial, year);
+/**
+ * Where the phones in the shops stand on a dial, on the day a phone is drawn from or in the whole
+ * of its year. Worked out once for each day.
+ */
+export function bandOf(dial: DialId, { year, day }: Shelves): Band {
+  const key = `${dial} ${year} ${day ?? ''}`;
+  const band = bands.get(key) ?? describe(dial, { year, day });
   bands.set(key, band);
   return band;
 }
 
-function describe(dial: DialId, year: number): Band {
+function describe(dial: DialId, shelves: Shelves): Band {
   const less = lessIsBetter(dial);
   const further = less ? Math.min : Math.max;
   const ahead = (a: number, b: number) => (less ? a < b : a > b);
   // A class never stands behind the one below it, even in a year when a big battery makes the top
   // phone a hair thicker than the middle one.
   const [entry, middle, top] = klasses
-    .map((klass) => valueOf(dial, template(year, klass)))
+    .map((klass) => valueOf(dial, template(shelves.year, klass, shelves.day)))
     .map((_, i, all) => further(...all.slice(0, i + 1))) as [number, number, number];
-  const leader = rivals
-    .filter(({ design }) => design.year <= year && design.year >= year - ON_SALE)
+  const leader = rivalsOn(shelves)
     .map(({ design, company }) => ({ value: valueOf(dial, design), phone: design, company }))
     .toSorted((a, b) => b.phone.year - a.phone.year)
     .reduce<Band['leader']>((best, r) => (best && !ahead(r.value, best.value) ? best : r), null);

@@ -9,13 +9,66 @@ import {
 } from './makers';
 import { early, phone } from './phone';
 
-/** Phones from other companies, from the first touchscreens to 2016, oldest first. */
+/** Phones from other companies, from those that are in the shops when the game begins to 2016, oldest first. */
 // prettier-ignore
 export const rivalsThen: Rival[] = [
   {
+    company: castellan,
+    about: 'A computer with an aerial. There is a pen in its side, and you have to mean it when you press.',
+    design: phone('rival-postern', '2006-09-18', early, {
+      name: 'Postern',
+      aim: 'power',
+      software: { support: 2 },
+      backdrop: '#7cc4f2',
+      body: { width: 63, height: 127, thickness: 13.6, radius: 6, profile: 'flat', backCurve: 0 },
+      frame: { material: 'steel', finish: 'brushed', colour: '#d6d8db' },
+      back: { material: 'aluminium', finish: 'brushed', colour: '#182c52' },
+      display: {
+        panel: 'lcdBright', resolution: 'hvga', brightness: 380, glass: 'pressFilm', bezelSide: 5.4, bezelTop: 17,
+        bezelBottom: 26, wallpaper: 'orbit', wallpaperColour: '#3e5c84',
+      },
+      front: { button: 'arrows', colour: '#0f172b' },
+      camera: { lenses: ['wide2'], place: 'right', housing: 'circle', bump: 0.4, colour: '#0f172b' },
+      details: { port: 'mini', grille: 'slots', antennaLines: true, stylus: true, cardSlot: true, openBack: true },
+      inside: { chip: 'anvil1', ram: 0.25, storage: 2, battery: 1900, modem: '3g', cooling: 'castTray' },
+      brand: { place: 'lower', finish: 'engraved', colour: '#d6d8db', size: 0.9 },
+      box: {
+        stock: 'coated', colour: '#182c52', accent: '#d6d8db', inside: '#d6d8db', art: 'logo', print: 'foil',
+        room: 0.2, ribbon: false, message: 'Castellan. Est. 1979.', contents: ['cable', 'charger', 'cloth', 'guide'],
+      },
+    }),
+  },
+  {
+    company: ottoline,
+    about: 'The cover slides over the lens with the click of a powder compact. People buy it for the click.',
+    design: phone('rival-prelude', '2006-12-04', early, {
+      name: 'Prelude',
+      aim: 'everyday',
+      software: { support: 1 },
+      backdrop: '#f0bfa9',
+      body: { width: 53, height: 107, thickness: 13.4, radius: 14, profile: 'round', backCurve: 0.4 },
+      frame: { material: 'steel', finish: 'polished', colour: '#d6ae5e' },
+      back: { material: 'plasticGloss', finish: 'polished', colour: '#f9d9e1' },
+      display: {
+        panel: 'lcdBright', resolution: 'qvga', brightness: 300, glass: 'acrylic', bezelSide: 5, bezelTop: 15,
+        bezelBottom: 24, wallpaper: 'ribbon', wallpaperColour: '#c8505a',
+      },
+      front: { button: 'arrows', colour: '#f9d9e1' },
+      camera: { lenses: ['wide2'], housing: 'slider', bump: 0.8, colour: '#d6ae5e', ring: '#d6ae5e' },
+      details: { port: 'mini', grille: 'dots', antennaLines: true },
+      inside: { chip: 'tern20', ram: 0.125, storage: 2, battery: 1100, modem: '2gFast' },
+      brand: { place: 'lower', finish: 'mirror', colour: '#d6ae5e', size: 0.9 },
+      box: {
+        style: 'lid', stock: 'coated', colour: '#f9d9e1', accent: '#d6ae5e', inside: '#c8505a', art: 'logo',
+        print: 'foil', trayColour: '#8c1329', message: 'For somebody.',
+        contents: ['cable', 'charger', 'cloth', 'letter'],
+      },
+    }),
+  },
+  {
     company: halvard,
     about: 'Six keys, one screen and no surprises. Halvard thinks a phone should be answered, then put away.',
-    design: phone('rival-holme', 2007, early, {
+    design: phone('rival-holme', '2007-01-29', early, {
       name: 'Holme',
       aim: 'business',
       software: { support: 2 },
@@ -42,7 +95,7 @@ export const rivalsThen: Rival[] = [
   {
     company: kumquat,
     about: 'A phone for the price of a pair of shoes. It does very little, and it does it in orange.',
-    design: phone('rival-zest', 2007, early, {
+    design: phone('rival-zest', '2007-01-15', early, {
       name: 'Zest',
       aim: 'students',
       software: { support: 1 },
@@ -68,7 +121,7 @@ export const rivalsThen: Rival[] = [
   {
     company: castellan,
     about: 'A slab of steel with the quickest chip in the shop. Castellan charges for both, and people pay.',
-    design: phone('rival-keep', 2008, early, {
+    design: phone('rival-keep', '2008-09-15', early, {
       name: 'Keep',
       aim: 'power',
       software: { support: 2 },
@@ -94,7 +147,7 @@ export const rivalsThen: Rival[] = [
   {
     company: cinderblock,
     about: 'The first Cinderblock. It was drawn on site with a carpenter’s pencil, and it shows.',
-    design: phone('rival-kerb', 2009, early, {
+    design: phone('rival-kerb', '2009-11-09', early, {
       name: 'Kerb',
       aim: 'students',
       software: { support: 1 },
@@ -111,7 +164,7 @@ export const rivalsThen: Rival[] = [
       front: { button: 'keys', colour: '#17181a' },
       camera: { lenses: ['wide3'], place: 'centre', flash: 'single', colour: '#17181a', ring: '#b3d930' },
       details: { port: 'barrel', grille: 'mesh', sideKey: 'camera', keyColour: '#b3d930' },
-      inside: { chip: 'lark1', ram: 0.25, storage: 4, battery: 2300, modem: '3g' },
+      inside: { chip: 'lark1', ram: 0.25, storage: 4, battery: 2300, modem: '3g', speakers: 'loud' },
       brand: { place: 'lower', finish: 'print', colour: '#b3d930', size: 1.2 },
       box: {
         style: 'drawer', stock: 'kraft', colour: '#f4f2ee', accent: '#17181a', inside: '#b3d930', pattern: 'blocks',
@@ -122,7 +175,7 @@ export const rivalsThen: Rival[] = [
   {
     company: lenswright,
     about: 'A camera with a phone stuck to it. The pictures are lovely, and callers sound far away.',
-    design: phone('rival-eighteen', 2009, early, {
+    design: phone('rival-eighteen', '2009-07-15', early, {
       name: 'Eighteen',
       aim: 'creators',
       software: { support: 1 },
@@ -136,7 +189,7 @@ export const rivalsThen: Rival[] = [
       },
       front: { button: 'touch', selfie: 'selfie03', colour: '#17181a' },
       camera: {
-        lenses: ['wide8early'], place: 'centre', housing: 'circle', bump: 1, flash: 'single', scale: 1.2,
+        lenses: ['wide8early'], place: 'centre', housing: 'circle', bump: 1, flash: 'xenon', scale: 1.2,
         colour: '#2b2c30', ring: '#d6d8db',
       },
       details: { port: 'micro', sideKey: 'camera', antennaLines: true, keyColour: '#cc1224' },
@@ -151,7 +204,7 @@ export const rivalsThen: Rival[] = [
   {
     company: ottoline,
     about: 'Bronze, pearl and a ribbon in the box. Ask what is inside and the shop changes the subject.',
-    design: phone('rival-overture', 2010, early, {
+    design: phone('rival-overture', '2010-12-06', early, {
       name: 'Overture',
       aim: 'everyday',
       software: { support: 1 },
@@ -178,7 +231,7 @@ export const rivalsThen: Rival[] = [
   {
     company: castellan,
     about: 'Steel, glass and nothing loose. It set the price that everyone else is measured by.',
-    design: phone('rival-barbican', 2011, early, {
+    design: phone('rival-barbican', '2011-09-19', early, {
       name: 'Barbican',
       aim: 'power',
       software: { support: 3 },
@@ -204,7 +257,7 @@ export const rivalsThen: Rival[] = [
   {
     company: ottoline,
     about: 'Bought as a present more often than as a phone. The gold is real, and the chip is ordinary.',
-    design: phone('rival-matinee', 2012, early, {
+    design: phone('rival-matinee', '2012-12-05', early, {
       name: 'Matinee',
       aim: 'everyday',
       software: { support: 2 },
@@ -231,7 +284,7 @@ export const rivalsThen: Rival[] = [
   {
     company: kumquat,
     about: 'Round, orange and sold next to the sweets. Slow, tough and impossible to dislike.',
-    design: phone('rival-pip', 2013, early, {
+    design: phone('rival-pip', '2013-10-14', early, {
       name: 'Pip',
       aim: 'students',
       software: { support: 1 },
@@ -256,9 +309,39 @@ export const rivalsThen: Rival[] = [
     }),
   },
   {
+    company: halvard,
+    about: 'The grey of a wet quay, and proof against one. It opens for its owner’s finger and for nobody else.',
+    design: phone('rival-brygge', '2014-10-13', early, {
+      name: 'Brygge',
+      aim: 'business',
+      software: { support: 3 },
+      backdrop: '#a9bd8e',
+      body: { width: 68, height: 139, thickness: 9.8, radius: 9, profile: 'round', backCurve: 0.2 },
+      frame: { material: 'aluminium', finish: 'matte', colour: '#8fa9b5' },
+      back: { material: 'softTouch', finish: 'matte', colour: '#647f93' },
+      display: {
+        panel: 'ipsThin', resolution: 'hd', brightness: 480, glass: 'tempered2', bezelSide: 3, bezelTop: 13,
+        bezelBottom: 15, wallpaper: 'peaks', wallpaperColour: '#8fa9b5',
+      },
+      front: { button: 'pill', selfie: 'selfie2', colour: '#647f93' },
+      camera: { lenses: ['wide8'], place: 'left', flash: 'single', scale: 0.85, ring: '#aeb4ba' },
+      details: { port: 'micro', antennaLines: true, sideKey: 'mute' },
+      inside: {
+        chip: 'lark3', ram: 2, storage: 32, battery: 2600, cooling: 'graphite', charge: 10, modem: '4g',
+        unlock: 'home', nfc: true, water: 'ip67',
+      },
+      brand: { place: 'lower', finish: 'engraved', colour: '#aeb4ba', size: 0.8 },
+      box: {
+        style: 'drawer', stock: 'recycledGrey', colour: '#f1efe8', accent: '#647f93', inside: '#8fa9b5',
+        art: 'logo', print: 'emboss', room: 0.1, tray: 'pulp', message: 'God tur.',
+        contents: ['cable', 'charger', 'simPin', 'guide'],
+      },
+    }),
+  },
+  {
     company: cinderblock,
     about: 'Somebody asked for a phone that can play anything. Cinderblock asked how large it was allowed to be.',
-    design: phone('rival-girder', 2015, early, {
+    design: phone('rival-girder', '2015-11-09', early, {
       name: 'Girder',
       aim: 'power',
       software: { support: 2 },
@@ -291,7 +374,7 @@ export const rivalsThen: Rival[] = [
   {
     company: halvard,
     about: 'Pale, square and calm. Halvard left out everything it could not explain in one sentence.',
-    design: phone('rival-fjell', 2016, early, {
+    design: phone('rival-fjell', '2016-08-22', early, {
       name: 'Fjell',
       aim: 'business',
       software: { support: 4 },

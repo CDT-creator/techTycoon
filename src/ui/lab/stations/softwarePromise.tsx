@@ -1,4 +1,4 @@
-import { mostSupport, versionOf } from '../../../design/selwick';
+import { autumnOf, mostSupport, versionOf } from '../../../design/selwick';
 import type { PhoneDesign } from '../../../design/types';
 import { factsOf, figuresOf } from '../../design/figures';
 import { cx, money, onColour } from '../../kit';
@@ -39,7 +39,7 @@ export function PromisePage({ design, edit, expert }: StationProps) {
       <Label design={design} />
       <Buyers against="one year" before={promising(1)(design)} after={design} />
       <h3>What you sign up for</h3>
-      <Autumns support={support} most={most} year={year} />
+      <Autumns support={support} most={most} design={design} />
       <Meter
         label={`Upkeep for every ${SOLD.toLocaleString('en-GB')} sold`}
         value={upkeep}
@@ -79,8 +79,16 @@ function Label({ design }: { design: PhoneDesign }) {
 }
 
 /** The autumns ahead: a version to fit in each one, until the promise runs out and apps move on. */
-function Autumns({ support, most, year }: { support: number; most: number; year: number }) {
-  const first = versionOf(year);
+function Autumns({
+  support,
+  most,
+  design,
+}: {
+  support: number;
+  most: number;
+  design: PhoneDesign;
+}) {
+  const [first, autumn] = [versionOf(design), autumnOf(design)];
   const last = support + APPS_REACH_BACK;
   return (
     <>
@@ -88,7 +96,7 @@ function Autumns({ support, most, year }: { support: number; most: number; year:
         {upTo(most + APPS_REACH_BACK).map((n) => (
           <li key={n} className={cx(n <= support && 'autumn-kept', n > last && 'autumn-gone')}>
             <b className="figure">{first + n}</b>
-            <span className="figure">{year + n - 1}</span>
+            <span className="figure">{autumn + n}</span>
           </li>
         ))}
       </ol>

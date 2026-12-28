@@ -1,9 +1,12 @@
 import { create } from 'zustand';
 import { catalog, choices, pick } from '../../../design/catalog';
 import type { Lens } from '../../../design/catalog/types';
+import { isOut, type Shelves } from '../../../design/days';
 import { type Facts, measure } from '../../../design/engineering';
+import { choice } from '../../../design/engineering/parts';
 import { cameraFits } from '../../../design/engineering/problems/rules';
 import type { CameraArrangement, PhoneDesign } from '../../../design/types';
+import { FIRST_YEAR } from '../../../design/years';
 import type { Seen } from '../../design/pictures/parts';
 
 export type Kind = Lens['type'];
@@ -65,12 +68,12 @@ export function missingKind(lenses: Pick<Lens, 'type'>[]): Kind {
  * A sound lens to put in an empty place: of the kind that is missing, not too deep,
  * and neither the dearest nor the oldest. The player swaps it from there.
  */
-export function nextLens(lenses: Lens[], room: number, year: number): Lens {
+export function nextLens(lenses: Lens[], room: number, shelves: Shelves): Lens {
   const kind = missingKind(lenses);
-  const out = catalog.lenses.filter((l) => l.year <= year);
+  const out = catalog.lenses.filter((l) => isOut(l, shelves));
   // Before the special ones arrive, a second everyday camera is all there is.
   const some = [kind, ...kindsInOrder]
-    .map((k) => out.filter((l) => l.type === k && l.year > year - 5))
+    .map((k) => out.filter((l) => l.type === k && l.year > shelves.year - 5))
     .find((list) => list.length > 0)!;
   const fitting = some.filter((l) => !tooDeep(l, room));
   const byQuality = (fitting.length ? fitting : some).toSorted((a, b) => a.quality - b.quality);
@@ -81,7 +84,7 @@ export function nextLens(lenses: Lens[], room: number, year: number): Lens {
 export function oneMore(design: PhoneDesign): { lenses: string[]; note: string } {
   const { lenses } = design.camera;
   const has = lenses.map((id) => pick(catalog.lenses, id));
-  const next = nextLens(has, lensRoom(measure(design)), design.year);
+  const next = nextLens(has, lensRoom(measure(design)), design);
   return {
     lenses: [...lenses, next.id],
     note: `Added ${KINDS[next.type].name} to ${design.name}`,
@@ -99,16 +102,13 @@ export function withLenses(design: PhoneDesign, lenses: string[]): PhoneDesign {
   });
   if (lenses.length < 2) return lay('single');
   if (design.camera.arrangement !== 'single') return lay(design.camera.arrangement);
-  const laid = LAYOUTS.filter((id) => arrivalOf(id) <= design.year).map(lay);
+  const laid = LAYOUTS.filter((id) => isOut(choice('arrangement', id), design)).map(lay);
   return laid.find((d) => cameraFits(measure(d))) ?? laid[0] ?? lay('single');
 }
-const arrivalOf = (id: CameraArrangement) => choices.arrangement.find((a) => a.id === id)!.year;
 
-/** The first year in which a phone can have a second lens. */
-const FIRST_PAIR = Math.min(...LAYOUTS.map(arrivalOf));
-/** Until then there is one lens, and nothing to add or to lay out. */
-export const mayHavePair = ({ year, camera }: PhoneDesign) =>
-  year >= FIRST_PAIR || camera.lenses.length > 1;
+/** Until somebody can lay out two, there is one lens, and nothing to add. */
+export const mayHavePair = (design: PhoneDesign) =>
+  design.camera.lenses.length > 1 || LAYOUTS.some((id) => isOut(choice('arrangement', id), design));
 
 /** With two lenses a ring, a triangle and a square are all a stack, and nothing reaches across. */
 const OF_TWO: CameraArrangement[] = ['row', 'column', 'diagonal'];
@@ -132,19 +132,18 @@ export const waysToHold = ({ arrangement, housing, lenses }: PhoneDesign['camera
 
 const ZOOMS: Kind[] = ['tele', 'periscope'];
 /** The quality of the best lens on sale that does the same job. */
-export const bestOfKind = (type: Kind, year: number) =>
+export const bestOfKind = (type: Kind, shelves: Shelves) =>
   Math.max(
     ...catalog.lenses
-      .filter((l) => l.year <= year)
+      .filter((l) => isOut(l, shelves))
       .filter((l) => l.type === type || (ZOOMS.includes(type) && ZOOMS.includes(l.type)))
       .map((l) => l.quality),
   );
-export const bestSelfie = (year: number) =>
-  Math.max(...catalog.selfies.filter((s) => s.year <= year).map((s) => s.quality));
+export const bestSelfie = (shelves: Shelves) =>
+  Math.max(...catalog.selfies.filter((s) => isOut(s, shelves)).map((s) => s.quality));
 
 /**
- * How good the pictures of a camera are next to the best of its year, 0 to 1. The camera
- * score looks at the year as well, so the two tell one story. Quality is light: half of it
+ * How good the pictures of a camera are next to the best that can be bought, 0 to 1. Quality is light: half of it
  * is half as good at night, and by day there is enough to hide some of the difference.
  */
 export function marksOf(quality: number, best: number): { day: number; night: number } {
@@ -160,10 +159,11 @@ export type Rival = 'usual' | 'best' | 'past';
  * The lens on the other side of a comparison, of the same kind as this one. It looks
  * at the same thing: a shorter lens has to cut out the middle of its picture.
  */
-export function rivalLens(lens: Lens, rival: Rival, year: number): Seen | null {
-  const until = rival === 'past' ? year - 5 : year;
+export function rivalLens(lens: Lens, rival: Rival, { year, day }: Shelves): Seen | null {
+  const then = { year: rival === 'past' ? year - 5 : year, day };
+  if (then.year < FIRST_YEAR) return null;
   const list = catalog.lenses
-    .filter((l) => l.type === lens.type && l.year <= until)
+    .filter((l) => l.type === lens.type && isOut(l, then))
     .toSorted((a, b) => a.quality - b.quality);
   const best = list.at(-1);
   if (!best) return null;

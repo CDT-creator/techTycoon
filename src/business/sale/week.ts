@@ -47,19 +47,26 @@ export const weeksFor = (score: number) => (score >= WEEKS.from ? WEEKS.long : W
 
 /** The share of the first of sixteen weeks. */
 const FIRST = (1 - KEEPS) / (1 - KEEPS ** WEEKS.usual);
-const shareOf = (week: number) => FIRST * KEEPS ** (week - 1);
-type Wanted = Pick<Deal, 'demand' | 'score'>;
+/** What one week has of the phones that are wanted in sixteen. */
+export const shareOf = (week: number) => FIRST * KEEPS ** (week - 1);
+type Wanted = Pick<Deal, 'demand' | 'score' | 'hurt'>;
+/** From this score on a phone sells for longer, and what the longer shelf life adds to the usual one. */
+export const LONG_FROM = WEEKS.from;
+export const LONG_LIFE = (1 - KEEPS ** WEEKS.long) / (1 - KEEPS ** WEEKS.usual);
 /** Phones wanted over the whole shelf life. A long one adds six in a hundred. */
-export const wantedInAll = ({ demand, score }: Wanted): number =>
+export const wantedInAll = ({ demand, score }: Omit<Wanted, 'hurt'>): number =>
   whole((demand * (1 - KEEPS ** weeksFor(score))) / (1 - KEEPS ** WEEKS.usual));
 /** Phones wanted in one week. Weeks count from 1. */
-export function wantedIn(week: number, { demand, score }: Wanted): number {
+export function wantedIn(week: number, { demand, score, hurt }: Wanted): number {
   const weeks = weeksFor(score);
   const all = wantedInAll({ demand, score });
   let before = 0;
   for (let w = 1; w < week; w++) before += Math.min(all - before, whole(demand * shareOf(w)));
   // The last week takes what rounding has left over, so that all of them add up.
-  return week === weeks ? all - before : Math.min(all - before, whole(demand * shareOf(week)));
+  const usual =
+    week === weeks ? all - before : Math.min(all - before, whole(demand * shareOf(week)));
+  if (!hurt || week <= hurt.after) return usual;
+  return whole(usual * hurt.keep * hurt.fades ** (week - hurt.after - 1));
 }
 
 /** Share of the phones sold that come back in the first month: 3% for each point below 6. */
@@ -98,8 +105,9 @@ export function sellWeek(deal: Deal, before: Tally): Week {
   const sold = Math.min(wanted, before.stock);
   const stock = before.stock - sold;
   const all = soldBy(before) + sold;
-  const returned = whole(all * returnRate(deal.score));
-  const repaired = whole(all * repairRate(deal));
+  const { hurt } = deal;
+  const returned = whole(all * returnRate(deal.score)) + (hurt?.back ?? 0);
+  const repaired = whole(all * repairRate(deal)) + (hurt?.mended ?? 0);
   return {
     tally: {
       weeks: [...before.weeks, sold],
@@ -107,7 +115,7 @@ export function sellWeek(deal: Deal, before: Tally): Week {
       missed: before.missed + wanted - sold,
       returned,
       repaired,
-      fans: whole(all * fanRate(deal.score)),
+      fans: whole(all * fanRate(deal.score)) - (hurt?.fans ?? 0),
     },
     sums: {
       sales: sold * each.received,

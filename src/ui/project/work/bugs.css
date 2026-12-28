@@ -1,0 +1,98 @@
+/* A tag on a bug, beside the phone. It is a button: the phone turns to its part. */
+.lab .bug-tag {
+  position: relative;
+  min-height: 30px;
+  padding: 4px 9px 4px 7px;
+  color: var(--ink);
+  font-size: var(--text-s);
+  font-weight: 550;
+  line-height: 1.15;
+  text-align: left;
+}
+.bug-tag::before {
+  content: '';
+  position: absolute;
+  inset: -5px -8px;
+}
+
+.bench-bugs {
+  display: grid;
+  gap: 12px;
+}
+.bug-card {
+  --pin: var(--glow);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 3px 10px;
+  min-height: 92px;
+  align-content: start;
+  padding: 10px 14px 12px;
+  border-left: 3px solid var(--pin);
+  border-radius: 4px var(--radius) var(--radius) 4px;
+  background: var(--panel-2);
+  animation: side 0.24s var(--ease);
+}
+.bug-card[data-grave='2'] {
+  --pin: var(--warn);
+}
+.bug-card[data-grave='3'] {
+  --pin: var(--bad);
+}
+.lab .bug-card h3 {
+  margin: 0;
+  font-size: var(--text-l);
+}
+.bug-card small {
+  color: var(--pin);
+  font-size: var(--text-s);
+}
+.bug-card p {
+  grid-column: 1 / -1;
+  font-size: var(--text-m);
+  line-height: 1.35;
+}
+
+/* So many that are known, and so many that may be there */
+.bug-count {
+  margin: 0;
+}
+.bug-count > div {
+  display: flex;
+  gap: 5px;
+}
+.bug-count :is(img, i) {
+  /* However many there are, they stay in one row. */
+  flex: 0 1 29px;
+  aspect-ratio: 1;
+}
+.bug-count img {
+  object-fit: contain;
+  transition:
+    opacity 0.2s,
+    transform 0.3s var(--ease);
+}
+.bug-count img[data-out] {
+  opacity: 0.15;
+  transform: scale(0.7);
+}
+.bug-count i {
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--muted);
+  border-radius: 50%;
+  color: var(--ink);
+  font-size: var(--text-m);
+  font-style: normal;
+  font-weight: 600;
+}
+.bug-count i[data-maybe] {
+  border-style: dashed;
+  opacity: 0.5;
+}
+.bug-count figcaption {
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: var(--text-s);
+  line-height: 1.35;
+}

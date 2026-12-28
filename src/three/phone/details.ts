@@ -550,7 +550,10 @@ function infrared(w: Wall, p: EdgePart): BufferGeometry[] {
 // Front
 // ---------------------------------------------------------------------------
 
-function buildFrontParts(design: PhoneDesign, shape: BodyShape): Group {
+/** How far down a key stays that has stuck, in mm: nearly level with the glass. */
+const DOWN = 0.52;
+
+function buildFrontParts(design: PhoneDesign, shape: BodyShape, stuck?: number): Group {
   const group = new Group();
   const front = frontLayout(design);
   const colour = new Color(design.front.colour);
@@ -587,8 +590,8 @@ function buildFrontParts(design: PhoneDesign, shape: BodyShape): Group {
       part(lamp.translate(x, y, surfaceAt(x, y)), { colour: 0x49e07c, rough: 0.4, light: 1.8 }),
     );
   }
-  for (const k of front.keys) {
-    const z = surfaceAt(k.x, k.y);
+  for (const [i, k] of front.keys.entries()) {
+    const z = surfaceAt(k.x, k.y) - (i === stuck ? DOWN : 0);
     solids.push(...frontKey(k, z, design, colour, dark));
     glyphs.push(...glyphOn(k, z));
   }
@@ -713,13 +716,13 @@ function earpiece(e: Box, z: number, colour: Color): BufferGeometry[] {
 /**
  * Keys, ports, grilles and everything else set into the frame and the front,
  * seen from the front. It has two parts to move apart with their layers:
- * `frame` and `front`, found with `getObjectByName`.
+ * `frame` and `front`, found with `getObjectByName`. `stuck` is the number of a front key that has stayed down.
  */
-export function buildDetails(design: PhoneDesign, shape: BodyShape): Group {
+export function buildDetails(design: PhoneDesign, shape: BodyShape, stuck?: number): Group {
   const group = new Group();
   const frame = buildFrameParts(design, shape);
   frame.name = 'frame';
-  const front = buildFrontParts(design, shape);
+  const front = buildFrontParts(design, shape, stuck);
   front.name = 'front';
   return group.add(frame, front);
 }

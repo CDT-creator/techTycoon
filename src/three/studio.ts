@@ -1,4 +1,4 @@
-import { type Object3D, PerspectiveCamera, Group, Scene, WebGLRenderer } from 'three';
+import { type Object3D, PerspectiveCamera, Group, Scene, type Vector3, WebGLRenderer } from 'three';
 import { calmMotion } from '../app/motion';
 import { appRoom, point, watchRoom } from '../app/turn';
 import { Backdrop } from './backdrop';
@@ -25,6 +25,8 @@ export class Studio {
   onFrame: ((dt: number) => boolean) | null = null;
   /** Told when the device takes the picture away, and when it gives it back. */
   onAway: ((away: boolean) => void) | null = null;
+  /** Told after every picture, while the camera stands where it was taken from. For labels that follow a part. */
+  readonly drawn = new Set<() => void>();
   interactive = true;
 
   private lighting: Lighting;
@@ -95,6 +97,12 @@ export class Studio {
     this.invalidate();
   }
 
+  /** Where a point of the scene lies in the picture that was drawn last, in the game's own pixels. */
+  spotOf(point: Vector3): { x: number; y: number } {
+    const { x, y } = point.clone().project(this.camera);
+    return { x: ((x + 1) / 2) * this.size.w, y: ((1 - y) / 2) * this.size.h };
+  }
+
   /** Where the camera is, or is on its way to. */
   at(): View {
     return { ...this.goal };
@@ -158,6 +166,7 @@ export class Studio {
     this.dirty = false;
     this.place();
     this.renderer.render(this.scene, this.camera);
+    for (const tell of this.drawn) tell();
   }
 
   private tick = (now: number) => {

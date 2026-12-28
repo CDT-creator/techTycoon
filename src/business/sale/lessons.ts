@@ -8,11 +8,14 @@ import { fitFor } from '../../design/suits';
 import { eachOf, playOut, newTally, soldBy } from './week';
 import { faultName, faultPlace } from '../work/faults';
 import { totalOf } from '../money';
+import { claimLine } from '../trials/claims/kinds';
+import { replayed } from '../trials/claims/result';
+import { aheadOf } from './ahead';
 import { campaignResult } from './page';
 
 /** Something to do better next time, out of the figures of a launch that is over. */
 export interface Lesson {
-  id: 'stock' | 'fit' | 'price' | 'bugs' | 'fault' | 'box' | 'campaign' | 'good';
+  id: 'stock' | 'fit' | 'price' | 'bugs' | 'fault' | 'box' | 'claim' | 'campaign' | 'good';
   /** What happened, with its number. */
   text: string;
   /** What to do about it. */
@@ -133,6 +136,7 @@ function faultLesson({ fault, ...product }: Product): Lesson | null {
 function boxLesson(product: Product, design: PhoneDesign): Lesson | null {
   const { lines } = verdictOn({
     design,
+    shop: { year: product.year, day: product.day },
     group: product.group,
     price: product.price,
     fair: product.fair,
@@ -140,6 +144,7 @@ function boxLesson(product: Product, design: PhoneDesign): Lesson | null {
     rounds: product.rounds,
     fault: product.fault,
     fans: product.order.fans,
+    mistrust: product.mistrust,
   }).parts.design;
   const poor = lines.find((l) => l.place?.at === 'box' && l.effect <= 0);
   if (!poor) return null;
@@ -149,6 +154,26 @@ function boxLesson(product: Product, design: PhoneDesign): Lesson | null {
     cure: 'The box is worth up to 0.3 of the score, and it can be changed until the order.',
     place: { at: 'box' },
     worth: worthOf(product, 0.1),
+  };
+}
+
+/** A box that promised too much. The seed is not needed: what was printed and what was said is on the page. */
+function claimLesson(product: Product, design: PhoneDesign): Lesson | null {
+  const doubted = product.claims?.doubted;
+  const claim = doubted && product.claims!.printed.find((c) => c.kind === doubted.kind);
+  if (!claim || !product.hurt || product.hurt.keep >= 1) return null;
+  const { hurt: _hurt, ...calm } = product;
+  const cost =
+    aheadOf(replayed(calm)).profit - aheadOf(replayed(product)).profit - (product.sums.sorry ?? 0);
+  return {
+    id: 'claim',
+    text: `The box said “${claimLine(claim, design)}”, and somebody tried it${doubted.week ? ` in week ${doubted.week}` : ' on launch day'}. That cost ${dollars(cost)}.`,
+    cure:
+      claim.proof === 'proved'
+        ? 'It had been seen to hold. Saying so on the first day is cheaper than silence.'
+        : 'One prototype on the rig costs less than one line that does not hold.',
+    place: { at: 'box' },
+    worth: cost,
   };
 }
 
@@ -177,6 +202,7 @@ export function lessonsOf(product: Product, design: PhoneDesign): Lesson[] {
     bugLesson(product),
     faultLesson(product),
     boxLesson(product, design),
+    claimLesson(product, design),
     campaignLesson(product),
   ].filter((l) => l !== null);
   if (found.length) return found.sort((a, b) => b.worth - a.worth).slice(0, MOST);

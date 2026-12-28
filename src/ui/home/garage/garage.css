@@ -49,78 +49,6 @@
   mix-blend-mode: plus-lighter;
 }
 
-/* A word of welcome on the dark wall */
-.garage-hello {
-  position: absolute;
-  top: calc(var(--safe-top) + 12px);
-  left: calc(var(--safe-left) + 18px);
-  width: min(calc(37 * var(--vw)), 480px);
-}
-.garage-hello h1 {
-  font-size: clamp(20px, calc(5.6 * var(--vh)), 32px);
-  font-weight: 650;
-  line-height: 1.12;
-  letter-spacing: -0.018em;
-  text-wrap: balance;
-}
-.garage-hello p {
-  max-width: 44ch;
-  margin-top: 4px;
-  font-size: clamp(13px, calc(3.5 * var(--vh)), 17px);
-  line-height: 1.38;
-}
-.garage .garage-hello p button {
-  position: relative;
-  color: var(--glow);
-  font-weight: 600;
-}
-.garage-hello p button::before {
-  content: '';
-  position: absolute;
-  inset: -12px -8px;
-}
-
-/* The company's sign, enamel on steel, by the light of one lamp */
-.garage .garage-sign {
-  position: absolute;
-  top: calc(27 * var(--vh));
-  left: calc(var(--safe-left) + 20px);
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  min-width: 104px;
-  max-width: calc(17 * var(--vw));
-  padding: 10px 13px 8px;
-  border-radius: 9px;
-  background:
-    radial-gradient(ellipse at 90% 30%, rgb(255 255 255 / 0.13), transparent 60%),
-    color-mix(in oklab, var(--accent), var(--room) 24%);
-  box-shadow:
-    inset 0 0 0 2px color-mix(in srgb, var(--on-accent), transparent 72%),
-    0 1px 0 rgb(255 255 255 / 0.16),
-    3px 8px 16px rgb(0 0 0 / 0.5);
-  color: color-mix(in srgb, var(--on-accent), transparent 8%);
-}
-.garage-sign b {
-  max-width: 100%;
-  overflow: hidden;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.15;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.garage-sign span {
-  font-size: 11.5px;
-  line-height: 1.1;
-}
-
-.garage .garage-lost {
-  position: absolute;
-  top: calc(var(--safe-top) + 14px);
-  right: calc(var(--safe-right) + 92px);
-}
-
 /* The shelf on the back wall */
 .garage-shelf {
   position: absolute;
@@ -173,133 +101,26 @@
   background: var(--glow);
 }
 
-/* All of them, when there are many */
-.k-dialog:has(.garage-all) {
-  max-width: 860px;
-}
-.garage-all {
-  display: grid;
-  gap: 18px;
-}
-.garage-all .k-heading {
-  padding: 0;
-}
-.garage-all-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
-  gap: 8px;
-  margin: 8px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.garage-all-grid button {
-  display: grid;
-  justify-items: center;
-  gap: 1px;
-  width: 100%;
-  padding: 10px 6px 8px;
-  border: 0;
-  border-radius: var(--radius);
-  background: var(--panel-2);
-  line-height: 1.25;
-  cursor: pointer;
-}
-.garage-all-grid .home-photo {
-  width: 66px;
-  height: 110px;
-  margin-bottom: 5px;
-}
-.garage-all-grid b {
-  max-width: 100%;
-  overflow: hidden;
-  font-size: 13.5px;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.garage-all-grid small {
-  color: var(--muted);
-  font-size: 12.5px;
+/* Messages stand on the front of the bench, over the keys and beside the main button. */
+.app:has(.garage) > .k-toasts {
+  bottom: calc(var(--safe-bottom) + 64px);
 }
 
-/* Paper labels */
-.garage-tag {
-  position: relative;
-  display: grid;
-  padding: 5px 14px 6px 24px;
-  background: var(--paper);
-  color: var(--room);
-  font-size: clamp(13px, calc(2.7 * var(--vh)), 17px);
-  line-height: 1.2;
-  text-align: left;
-  white-space: nowrap;
-  clip-path: polygon(11px 0, 100% 0, 100% 100%, 11px 100%, 0 calc(100% - 11px), 0 11px);
-}
-/* The hole for the string. */
-.garage-tag::before {
-  content: '';
+/* Before there is a phone: its outline in chalk */
+.garage .garage-chalk {
   position: absolute;
-  top: calc(50% - 4px);
-  left: 9px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--room);
-}
-.garage-tag b {
-  max-width: 25ch;
-  overflow: hidden;
-  font-size: clamp(15px, calc(3.2 * var(--vh)), 22px);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  text-overflow: ellipsis;
-}
-.garage-tag svg {
-  margin-left: 2px;
-  vertical-align: -2px;
-}
-/* On the shelf they hang under the board. */
-.garage-tag[data-small] {
-  max-width: 100%;
-  margin-top: 9px;
-  padding: 3px 5px 4px;
-  border-radius: 2px;
-  background: color-mix(in oklab, var(--paper), var(--room) 12%);
-  clip-path: none;
-  font-size: clamp(11.5px, calc(2.2 * var(--vh)), 15px);
-  line-height: 1.14;
-  text-align: center;
-}
-.garage-tag[data-small]::before {
-  top: -9px;
-  left: calc(50% - 0.5px);
-  width: 1px;
-  height: 9px;
-  border-radius: 0;
-  background: var(--paper);
-}
-.garage-tag[data-small] b {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  font-size: clamp(12px, calc(2.5 * var(--vh)), 17px);
-  font-stretch: 75%;
-  overflow-wrap: break-word;
-  white-space: normal;
-}
-.garage-label {
-  position: absolute;
-  top: calc(var(--foot-y) - 26px);
-  left: calc(var(--foot-x) + clamp(58px, calc(18.5 * var(--vh)), 130px));
-  filter: drop-shadow(2px 5px 4px rgb(0 0 0 / 0.55));
-  transform: rotate(-2.5deg);
-  animation: garage-label 0.5s 0.3s var(--ease) both;
-}
-@keyframes garage-label {
-  from {
-    opacity: 0;
-    transform: translateY(-10px) rotate(3deg);
-  }
+  top: calc(var(--foot-y) * 0.2);
+  left: var(--foot-x);
+  width: calc(var(--foot-y) * 0.42);
+  height: calc(var(--foot-y) * 0.8);
+  padding: 12px;
+  border: 2.5px dashed color-mix(in srgb, var(--ink), transparent 34%);
+  border-radius: 16px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-wrap: balance;
+  transform: translateX(-50%);
 }
 
 /* What else can be done with it, on the front of the bench */
@@ -325,81 +146,97 @@
   line-height: 1.1;
   text-shadow: 0 1px 3px rgb(0 0 0 / 0.7);
 }
-.garage-settings {
-  position: absolute;
-  top: calc(var(--safe-top) + 10px);
-  right: calc(var(--safe-right) + 12px);
-}
 
-/* Messages stand on the front of the bench, over the keys and beside the main button. */
-.app:has(.garage) > .k-toasts {
-  bottom: calc(var(--safe-bottom) + 64px);
-}
-
-/* On to the lab */
-.garage-go {
+/* Bugs hang on the phone as tags, teal as everything of the test lab, until somebody mends them. */
+.garage-bugs {
   position: absolute;
-  right: calc(var(--safe-right) + 14px);
-  bottom: calc(var(--safe-bottom) + 12px);
+  top: calc(var(--foot-y) * 0.42);
+  right: calc(100% - var(--foot-x) + clamp(38px, calc(12 * var(--vh)), 92px));
   display: grid;
-  gap: 8px;
   justify-items: end;
-  width: clamp(190px, calc(27 * var(--vw)), 300px);
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.garage .garage-go button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 42px;
-  padding: 0 16px 0 12px;
-  border-radius: 13px;
-  background: var(--shade);
-  font-size: 15px;
+.garage-bug {
+  position: relative;
+  padding: 3px 9px 4px 8px;
+  border-radius: 4px;
+  background: #5fcbb4;
+  box-shadow: 1px 3px 6px rgb(0 0 0 / 0.45);
+  color: #06302b;
+  font-size: clamp(12px, calc(3.5 * var(--vh)), 15px);
+  font-stretch: 85%;
   font-weight: 600;
-  transition: transform 0.14s var(--ease);
-}
-.garage .garage-go button:active {
-  transform: translateY(1px) scale(0.985);
-}
-.garage .garage-go [data-main] {
-  justify-content: space-between;
-  width: 100%;
-  min-height: 56px;
-  padding: 0 16px;
-  background: var(--accent-fill);
-  box-shadow: var(--shadow-key), var(--shadow);
-  color: var(--on-accent-fill);
-  font-size: 13px;
-  font-weight: 550;
   line-height: 1.2;
-  text-align: left;
-}
-.garage-go [data-main] b {
-  display: block;
-  overflow: hidden;
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: -0.015em;
-  text-overflow: ellipsis;
   white-space: nowrap;
+  transform: rotate(-1.5deg);
+  animation: garage-label 0.4s var(--ease) both;
 }
-.garage-go svg {
-  flex: none;
+.garage-bug:nth-child(even) {
+  margin-right: 9px;
+  transform: rotate(1.2deg);
+}
+.garage-bug[data-grave='3'] {
+  background: #ff9d86;
+  color: #43110a;
+}
+/* The thread it hangs by. */
+.garage-bug::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  width: clamp(12px, calc(5 * var(--vh)), 40px);
+  height: 1px;
+  background: color-mix(in srgb, var(--ink), transparent 45%);
+}
+.garage-bug[data-cured] {
+  animation: garage-cured 0.9s ease-in both;
+}
+.garage-bug[data-cured]::after {
+  content: none;
+}
+@keyframes garage-cured {
+  30% {
+    opacity: 1;
+    transform: rotate(-14deg) translateY(4px);
+    text-decoration: line-through;
+  }
+  to {
+    opacity: 0;
+    transform: rotate(-38deg) translateY(90px);
+  }
 }
 
-/* Before there is a phone: its outline in chalk */
-.garage .garage-chalk {
+/* An order by the door, a carton for every thousand */
+.garage-cartons {
   position: absolute;
-  top: calc(var(--foot-y) * 0.2);
-  left: var(--foot-x);
-  width: calc(var(--foot-y) * 0.42);
-  height: calc(var(--foot-y) * 0.8);
-  padding: 12px;
-  border: 2.5px dashed color-mix(in srgb, var(--ink), transparent 34%);
-  border-radius: 16px;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.25;
-  text-wrap: balance;
-  transform: translateX(-50%);
+}
+.garage-cartons img {
+  position: absolute;
+  width: var(--carton);
+  height: var(--carton);
+  object-fit: contain;
+  filter: brightness(0.8) drop-shadow(0 3px 4px rgb(0 0 0 / 0.4));
+  animation: garage-carton 0.45s var(--ease) both;
+}
+@keyframes garage-carton {
+  from {
+    opacity: 0;
+    transform: translateY(-26px);
+  }
+}
+.garage-cartons > .garage-tag.garage-tag {
+  position: absolute;
+  bottom: 3px;
+  left: -7px;
+  width: max-content;
+  max-width: none;
+  margin: 0;
+  transform: translateX(-100%);
+}
+.garage-cartons > .garage-tag.garage-tag::before {
+  content: none;
 }

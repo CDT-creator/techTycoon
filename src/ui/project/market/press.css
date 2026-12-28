@@ -1,0 +1,28 @@
+/* The button that has to be held */
+.market-press.k-btn {
+  overflow: hidden;
+  touch-action: none;
+}
+.market-press > i {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--on-accent-fill), transparent 72%);
+  transform: scaleX(0);
+  transform-origin: 0 0;
+  transition: transform 0.2s var(--ease);
+}
+.market-press[data-holding] > i {
+  transform: none;
+  transition: transform var(--hold) linear;
+}
+.market-press[data-done] > i {
+  transform: none;
+}
+.market-press > span {
+  position: relative;
+  white-space: normal;
+}
+/* What is ordered, and what for: two lines where they do not fit in one. */
+.market-press > span > span {
+  white-space: nowrap;
+}

@@ -6,6 +6,7 @@ import { BackPattern } from '../pictures/bodyBack';
 import { Lenses } from '../../design/pictures/phone';
 import { groupKeys } from '../../kit/shared';
 import { colourName } from './brandPaints';
+import { hasPatterns } from './offers';
 
 export type Painted = 'back' | 'second' | 'frame' | 'keys';
 export const PART_NAMES: Record<Painted, string> = {
@@ -40,7 +41,7 @@ export function PartPicker({ design, value, onChange }: PartPickerProps) {
       <div className="parts">
         <LittleBack design={design} value={value} onChoose={choose} />
         <div role="radiogroup" aria-label="Part to paint" onKeyDown={groupKeys}>
-          {PARTS.map((id) => (
+          {PARTS.filter((id) => id !== 'second' || hasPatterns(design)).map((id) => (
             <button
               key={id}
               type="button"

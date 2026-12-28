@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { sound } from '../../../audio';
 import { catalog, pick, pricedIn } from '../../../design/catalog';
+import { newestFirst } from '../../../design/days';
 import type { Show } from '../../../three/phone/screen';
 import { patch } from '../../design/panel';
 import { GlassPicture, paintWear } from '../../design/pictures/parts';
@@ -21,7 +22,7 @@ const worn: Show = {
 export function GlassPage({ design, edit, look }: StationProps) {
   const { display, name, year } = design;
   const options = useMemo(
-    () => pricedIn(catalog.glasses, year).toSorted((a, b) => b.year - a.year || b.cost - a.cost),
+    () => pricedIn(catalog.glasses, year).toSorted((a, b) => newestFirst(a, b) || b.cost - a.cost),
     [year],
   );
   const [age, setAge] = useState<'new' | 'year'>('year');
@@ -32,7 +33,7 @@ export function GlassPage({ design, edit, look }: StationProps) {
         label="Glass"
         options={options}
         value={display.glass}
-        year={year}
+        shelves={design}
         sorts={[
           { id: 'tough', label: 'Survives drops', by: (g) => g.toughness, descending: true },
           { id: 'hard', label: 'Resists scratches', by: (g) => g.scratch, descending: true },

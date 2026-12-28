@@ -96,6 +96,7 @@ export class Desk {
   /** Tape hiss, shared by the tracks that want it. */
   dust: AudioBuffer | null = null;
   private volume: GainNode;
+  private top: AudioNode;
 
   constructor(
     readonly ctx: BaseAudioContext,
@@ -117,12 +118,25 @@ export class Desk {
     const top = ceiling(ctx);
     this.music.connect(rumble).connect(clarity).connect(glue).connect(this.volume);
     this.volume.connect(top.input);
+    this.top = top.input;
     this.sounds.connect(top.input);
     top.output.connect(out);
   }
 
   setVolume(level: number, over = 0.08) {
     this.volume.gain.setTargetAtTime(level, this.ctx.currentTime, over);
+  }
+
+  /** Sends the music through something on its way out, such as the speaker of a phone. Returns the way back. */
+  through(input: AudioNode, output: AudioNode): () => void {
+    this.volume.disconnect();
+    this.volume.connect(input);
+    output.connect(this.top);
+    return () => {
+      output.disconnect();
+      this.volume.disconnect();
+      this.volume.connect(this.top);
+    };
   }
 
   /** Makes the room and tape noise a track needs, one side at a time so nothing stalls. */

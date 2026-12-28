@@ -4,17 +4,23 @@ import { type Screen, useGame } from '../state/store';
 import { clearToast, toast, ToastHost, wearAccent } from '../ui/kit';
 import { focusIfLost } from '../ui/kit/shared';
 import { Backroom } from '../ui/lab/Backroom';
+import { ClaimsScreen, DoubtScreen, HandsScreen } from '../ui/hands/screens';
+import { NewsScreen } from '../ui/home/news/NewsScreen';
 import { BoxScreen } from '../ui/screens/BoxScreen';
 import { CompareScreen } from '../ui/screens/CompareScreen';
 import { DeviceScreen } from '../ui/screens/DeviceScreen';
 import { HomeScreen } from '../ui/screens/HomeScreen';
 import { LabScreen } from '../ui/screens/LabScreen';
+import { LaunchScreen } from '../ui/screens/LaunchScreen';
+import { ProductScreen } from '../ui/screens/ProductScreen';
+import { ProjectScreen } from '../ui/screens/ProjectScreen';
 import { SettingsScreen } from '../ui/screens/SettingsScreen';
 import { UnboxScreen } from '../ui/screens/UnboxScreen';
 import { WelcomeScreen } from '../ui/screens/WelcomeScreen';
 import { SaveNotices } from '../ui/saves';
 import { useBackButton } from './back';
 import { Broken } from './Broken';
+import { stopWhenLeaving } from './clock';
 import { Frame } from './Frame';
 import { NoPicture } from './NoPicture';
 import { StudioProvider, useStudio } from './studio';
@@ -54,6 +60,26 @@ function show(screen: Screen): ReactNode {
       return <CompareScreen ids={screen.ids} />;
     case 'settings':
       return <SettingsScreen />;
+    case 'prototype':
+    case 'lab':
+    case 'sample':
+    case 'price':
+    case 'plan':
+      return <ProjectScreen stop={screen.name} />;
+    case 'launch':
+      return <LaunchScreen id={screen.id} />;
+    case 'product':
+      return <ProductScreen id={screen.id} />;
+    case 'news':
+      return <NewsScreen year={screen.year} />;
+    case 'hands':
+      return <HandsScreen id={screen.id} />;
+    case 'claims':
+      return <ClaimsScreen id={screen.id} />;
+    case 'doubt':
+      return <DoubtScreen id={screen.id} />;
+    default:
+      return screen satisfies never;
   }
 }
 
@@ -72,6 +98,7 @@ function Current() {
     last.current = key;
     if (heading) focusIfLost(heading);
   }, [key]);
+  useEffect(stopWhenLeaving, []);
   // At once, so a message about the change itself, said right after it, stays.
   useEffect(
     () =>

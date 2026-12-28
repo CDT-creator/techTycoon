@@ -1,0 +1,95 @@
+/* The job sheet: the way on the left, money and the way out on the right. */
+.k-dialog:has(.job) footer {
+  padding: 10px 20px 14px;
+}
+.k-dialog:has(.job) {
+  max-width: 760px;
+}
+.job {
+  display: grid;
+  grid-template-columns: minmax(0, 11fr) minmax(0, 8fr);
+  gap: 10px 24px;
+}
+.job-says {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.35;
+}
+.job-says i {
+  display: block;
+  height: 5px;
+  margin-top: 8px;
+  border-radius: 3px;
+  background: linear-gradient(var(--glow), var(--glow)) 0 0 / calc(var(--share) * 100%) 100%
+    no-repeat var(--panel-3);
+}
+.job-way {
+  display: grid;
+  align-content: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.job-way li {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto 16px;
+  align-items: center;
+  gap: 0 10px;
+  min-height: 38px;
+  padding: 4px 0;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.25;
+}
+.job-way li:first-child {
+  border-top: 0;
+}
+.job-way img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  filter: grayscale(0.8) opacity(0.6);
+}
+.job-way b {
+  font-weight: 600;
+}
+.job-way small {
+  font-size: 13.5px;
+}
+.job-way span {
+  grid-column: 2 / -1;
+  font-size: 13px;
+}
+.job-way svg {
+  color: var(--good);
+}
+.job-way :is([data-done], [data-now]) {
+  color: var(--ink);
+}
+.job-way :is([data-done], [data-now]) img {
+  filter: none;
+}
+.job-way [data-done] span {
+  color: var(--muted);
+}
+.job-way [data-now] small {
+  color: var(--glow);
+}
+.job-side {
+  display: grid;
+  align-content: start;
+  justify-items: stretch;
+  gap: 14px;
+}
+.job-side h3 {
+  font-size: 15px;
+  font-weight: 650;
+}
+.job-shelve {
+  display: grid;
+  gap: 8px;
+  font-size: 13.5px;
+  line-height: 1.35;
+}

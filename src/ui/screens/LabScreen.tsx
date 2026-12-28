@@ -13,8 +13,10 @@ import { Button, Empty, PeekContext } from '../kit';
 import { useStable } from '../kit/shared';
 import { useRoom } from '../lab/Backroom';
 import { Breakdown } from '../lab/Breakdown';
+import { leaveAt, placeOf } from '../lab/depths';
 import '../lab/lab.css';
 import { LabBar } from '../lab/LabBar';
+import { useLessons } from '../lab/LastTime';
 import { type ReadoutId, Readouts } from '../lab/Readouts';
 import { SheetPanel } from '../lab/SheetPanel';
 import { StationPanel } from '../lab/StationPanel';
@@ -30,9 +32,6 @@ export function LabScreen({ id }: { id: string }) {
   return design ? <Lab design={design} /> : <Gone />;
 }
 
-/** The place each phone was left in, for coming back to it. */
-const leftIn = new Map<string, PlaceId>();
-
 const viewFor = (place: PlaceId, design: PhoneDesign) =>
   place === 'sheet' ? 'whole' : focusOf(place, design);
 
@@ -40,9 +39,7 @@ function Lab({ design }: { design: PhoneDesign }) {
   const { id } = design;
   const signed = design.stage === 'locked';
   // What was signed is read. On a bench, one tap would break the seal.
-  const [open, setOpen] = useState<PlaceId>(() =>
-    signed ? 'sheet' : (leftIn.get(id) ?? 'drawing'),
-  );
+  const [open, setOpen] = useState<PlaceId>(() => (signed ? 'sheet' : (placeOf(id) ?? 'drawing')));
   const [dialog, setDialog] = useState<DialogName | null>(null);
   const [breakdown, setBreakdown] = useState<ReadoutId | null>(null);
   const { edit, peek, peeked } = useLab(design);
@@ -55,7 +52,7 @@ function Lab({ design }: { design: PhoneDesign }) {
 
   const goTo = useStable((to: PlaceId) => {
     sound('open');
-    leftIn.set(id, to);
+    leaveAt(id, to);
     setBreakdown(null);
     setOpen(to);
     turnTo(viewFor(to, design));
@@ -63,11 +60,13 @@ function Lab({ design }: { design: PhoneDesign }) {
   useWarnings(design, edit, open);
   const actions = usePhoneActions(design, edit, () => turnTo('back'));
   const figures = figuresOf(design);
+  const lessons = useLessons(design);
+  const taught = useMemo(() => lessons.map(({ place }) => place.bench), [lessons]);
   const openAbout = useCallback(() => setDialog('about'), []);
   const openMenu = useCallback(() => setDialog('menu'), []);
 
   // Browsing the lab with a keyboard or a pad: the dots on the rail come from the design itself.
-  const rail = <StationRail {...{ figures, open, signed }} onOpen={goTo} />;
+  const rail = <StationRail {...{ figures, open, signed, taught }} onOpen={goTo} />;
   return (
     <PeekContext value={peek}>
       <div className="lab" data-place={open} data-focus={focus}>

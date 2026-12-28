@@ -125,7 +125,7 @@ export function Group({ ref, label, group, design, fitting, kept, onPick, pictur
         label={label}
         options={options}
         value={kept(design)}
-        year={design.year}
+        shelves={design}
         disabled={blocked}
         trouble={trouble}
         facts={bill}

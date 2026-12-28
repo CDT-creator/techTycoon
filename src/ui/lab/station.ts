@@ -17,18 +17,12 @@ export interface StationProps {
   expert: boolean;
 }
 
-/** Something with a year in which it can first be had. */
-export interface Dated {
-  id: string;
-  year: number;
-}
-
 /** One page of a station. A station has up to five. */
 export interface StationPage {
   id: string;
   label: string;
   /**
-   * Whether there is anything on it to choose for this phone, where that depends on the year.
+   * Whether there is anything on it to choose for this phone, where that depends on its day.
    * What still matters of a page that is left out stands on the page named in `else`.
    */
   open?: { if(design: PhoneDesign): boolean; else: string };

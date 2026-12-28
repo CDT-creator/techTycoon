@@ -1,5 +1,6 @@
 import { catalog } from '../../catalog';
 import type { Amount, Option } from '../../catalog/types';
+import { type Arriving, isOut, type Shelves } from '../../days';
 import { along, up } from '../maths';
 import type { Facts } from '../measure';
 import { amount, choice, find } from '../parts';
@@ -28,17 +29,17 @@ export const BULKY = [
 
 /**
  * What a phone is told whose parts come from a later year. Only an old save can hold one: a phone
- * that is moved back takes the parts of its new year, by `backdate` in the interface.
+ * that is moved back takes the parts there were, by `backdate` in the interface.
  */
 export const TOO_NEW = 'Too new for its year';
 
 export const bends = (f: Facts) => f.panel.flexible;
 export const isThin = (list: number[], thickness: number) => Math.max(...list) > thickness + 1e-6;
-/** Highest step of a ladder that a limit and the year allow. */
-export const highest = (list: Amount[], most: number, year: number) =>
-  Math.max(...list.filter((s) => s.value <= most && s.year <= year).map((s) => s.value));
-export const lowestFrom = (list: Amount[], least: number, year: number) =>
-  list.find((s) => s.value >= least && s.year <= year)?.value;
+/** Highest step of a ladder that a limit and the shelves allow. */
+export const highest = (list: Amount[], most: number, shelves: Shelves) =>
+  Math.max(...list.filter((s) => s.value <= most && isOut(s, shelves)).map((s) => s.value));
+export const lowestFrom = (list: Amount[], least: number, shelves: Shelves) =>
+  list.find((s) => s.value >= least && isOut(s, shelves))?.value;
 
 /** The thinnest borders a factory can make around this screen. */
 export function borders(f: Facts) {
@@ -65,14 +66,24 @@ export function ringShare(f: Facts): number {
 }
 export const cameraFits = (f: Facts) => ringShare(f) >= LEAST_RING;
 
-/** Every option the design uses, with the year it arrived. */
-export function partsOf(f: Facts): [group: ProblemGroup, name: string, year: number][] {
+/** An option that a design uses, in the words of its sheet. */
+export interface Used {
+  group: ProblemGroup;
+  name: string;
+  /** The day it arrived. */
+  part: Arriving;
+}
+/** Every option the design uses. */
+export function partsOf(f: Facts): Used[] {
   const { d } = f;
   const { inside, display, details, box, brand } = d;
   const of = (group: ProblemGroup, ...options: Option[]) =>
-    options.map((o): [ProblemGroup, string, number] => [group, o.name, o.year]);
-  const step = (group: ProblemGroup, list: Amount[], value: number, name: string) =>
-    [group, name, amount(list, value).year] as [ProblemGroup, string, number];
+    options.map((part): Used => ({ group, name: part.name, part }));
+  const step = (group: ProblemGroup, list: Amount[], value: number, name: string): Used => ({
+    group,
+    name,
+    part: amount(list, value),
+  });
   return [
     ...of('inside', f.chip, f.cooling, f.modem),
     ...of(

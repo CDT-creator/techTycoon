@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { catalog, choices } from '../design/catalog';
 import { klasses, template } from '../design/templates';
 import { stations } from '../design/stations';
-import { FIRST_YEAR, YEARS } from '../design/years';
+import { YEARS } from '../design/years';
 import { bugRows, bugsIn, drawBugs } from './bugs';
-import { arrivalsOf, KIND_NAME, newsOf, shiftsOf } from './news';
 import { lessonsOf } from './sale/lessons';
 import { paymentName } from './sale/page';
 import { anyPhone, dice } from './testing/phones';
@@ -65,42 +63,6 @@ describe('bugs', () => {
       return first.filter((b) => b.own).length / first.length;
     });
     expect(special.reduce((a, b) => a + b, 0) / special.length).toBeGreaterThan(0.5);
-  });
-});
-
-describe('news of a year', () => {
-  it('shows what arrived, ranked and not everything, on benches that exist', () => {
-    for (const year of YEARS) {
-      const { arrivals, moods, people } = newsOf(year);
-      expect(arrivals.length, `${year}`).toBeGreaterThanOrEqual(3);
-      expect(arrivals.length).toBeLessThanOrEqual(9);
-      expect(people).toBeGreaterThan(900_000);
-      expect(moods).toHaveLength(5);
-      for (const a of arrivals) {
-        expect(KIND_NAME[a.kind]).toBeTruthy();
-        expect(a.blurb, a.name).toMatch(/\.$/);
-        expect(stations.some((s) => s.id === a.bench)).toBe(true);
-        expect(a.price).toBeGreaterThanOrEqual(0);
-      }
-      const kinds = arrivals.map((a) => a.kind);
-      for (const kind of kinds)
-        expect(kinds.filter((k) => k === kind).length).toBeLessThanOrEqual(2);
-    }
-  });
-
-  it('knows its parts from the catalogue, and only those of that year', () => {
-    for (const { id } of arrivalsOf(2013).filter((a) => a.kind === 'lens'))
-      expect(catalog.lenses.find((l) => l.id === id)!.year).toBe(2013);
-    expect(arrivalsOf(2013).some((a) => a.kind === 'unlock')).toBe(true);
-    expect(choices.unlock.find((u) => u.id === 'home')!.year).toBe(2013);
-  });
-
-  it('tells how the ordinary phone moved, once there is a year before', () => {
-    expect(shiftsOf(FIRST_YEAR)).toEqual([]);
-    const [first] = shiftsOf(2013);
-    expect(first!.was).not.toBe(first!.now);
-    for (const year of YEARS.slice(1))
-      for (const { was, now } of shiftsOf(year)) expect(was).not.toBe(now);
   });
 });
 

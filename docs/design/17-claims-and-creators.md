@@ -17,6 +17,16 @@ A box can carry up to three claims, each with a number the player sets: a fall o
 - **What the player can do then:** *own up* (stickers over the claim, repairs for free, dear now and forgiven sooner), *say nothing* (cheap, and it smoulders), or *insist* (works if the claim was true after all, and is a disaster if it was not).
 - The game never says "you are lying". The button says what is on the box and what the rig has shown, side by side, and leaves it there.
 
+### The rules as they were built (mine)
+
+- **Five kinds of line:** a fall, minutes under a metre of water, hours of use, times the plug goes in, and nits. A screen brighter than every other in the shops says "the brightest screen of 2009" by itself.
+- **The gain** depends on the number and on who reads it, never on whether it is true: up to 15% more people for one very bold line, 60% of that for the second and 35% for the third.
+- **The uneasy feeling is the forecast.** With a line that nobody has seen to hold, its low end drops to 40%. What really happens still lies inside the range, unless the maker insists on something untrue.
+- **Being found out:** a lie of a tenth is found out in about one launch of four, one of half as much again in most, a bolder one in all. A reviewer tries the boldest line on about half of the launch days. Less than 3% too much is nobody's business. Now and then somebody doubts what is true but unproved.
+- **Three answers:** owning up costs stickers and letters, and shops look twice at one more phone. Silence costs nothing today, sales go on falling, and it lasts for two phones. Insisting ends the story if the box was right and is a disaster if it was not. Nobody can tell from the reader's figure which of the two it is.
+- **Looking twice:** 12% less of the shelves and 0.1 to 0.2 points of Reliability.
+- Over three launches an honest box earns more than a small lie, and far more than a bold one. In one launch the small lie earns about as much as the truth. A test holds that.
+
 ## People with a camera (after step 3, with the control room)
 
 From about 2007 a few people film themselves with new phones. By 2012 they count, and by 2016 more buyers have seen a video than read a review. (Their weight follows the years, as it did in the world.)

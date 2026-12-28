@@ -1,0 +1,114 @@
+/* The honest page. The lines scroll, and what they add up to stays in sight under them. */
+.product-money .lab-side-body {
+  gap: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.ledger {
+  width: 100%;
+  /* Not collapsed, or the lines would stay behind when the foot sticks. */
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--text-s);
+}
+.ledger :is(th, td) {
+  border-top: 1px solid var(--line);
+}
+.ledger tbody > tr:first-child > * {
+  border-top: 0;
+}
+.ledger th {
+  padding: 0;
+  font-weight: 500;
+  text-align: left;
+}
+.lab .ledger th button {
+  display: block;
+  width: 100%;
+  min-height: 34px;
+  padding: 3px 0;
+  font-weight: 550;
+  line-height: 1.2;
+  text-align: left;
+}
+.ledger small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+.ledger td.figure {
+  padding-left: 10px;
+  font-size: var(--text-m);
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* From where the sum stood to where this line takes it. */
+.ledger-step {
+  position: relative;
+  width: 27%;
+  padding: 0;
+}
+.ledger-step::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: calc(100% * var(--zero));
+  width: 1px;
+  background: var(--muted);
+  opacity: 0.5;
+}
+.ledger-step i {
+  position: absolute;
+  top: calc(50% - 4px);
+  left: calc(100% * min(var(--from), var(--to)));
+  width: max(2px, 100% * (max(var(--from), var(--to)) - min(var(--from), var(--to))));
+  height: 8px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--ink), transparent 55%);
+}
+.ledger [data-in] .ledger-step i {
+  background: var(--glow);
+}
+
+.ledger .ledger-story td {
+  border-top: 0;
+  padding: 0 0 9px;
+  color: var(--muted);
+  line-height: 1.38;
+}
+
+/* What it all comes to */
+.ledger tfoot {
+  position: sticky;
+  bottom: 0;
+  box-shadow: 0 -10px 12px -6px var(--panel);
+}
+.ledger tfoot :is(th, td) {
+  border-top: 2px solid var(--ink);
+  background: var(--panel);
+}
+.ledger tfoot th {
+  padding: 3px 0;
+  font-size: var(--text-m);
+  font-weight: 650;
+}
+.ledger tfoot td.figure {
+  font-size: var(--text-xl);
+}
+.ledger [data-lost] {
+  color: var(--bad);
+}
+.ledger tfoot .ledger-more > * {
+  border-top: 1px solid var(--line);
+}
+.ledger .ledger-more th {
+  padding: 2px 0;
+  color: var(--muted);
+  font-size: var(--text-s);
+  font-weight: 500;
+}
+.ledger .ledger-more td.figure {
+  font-size: var(--text-m);
+}

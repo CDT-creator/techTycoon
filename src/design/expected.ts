@@ -1,3 +1,5 @@
+import { catalog } from './catalog';
+import { isOut } from './days';
 import type { PhoneDesign } from './types';
 
 /** One thing buyers of a year look for when they open the box. */
@@ -35,15 +37,13 @@ export function expectations(d: PhoneDesign): Expectation[] {
         name: 'A charger',
         any: [
           ...(!wired && wireless > 0 ? ['chargerDesk'] : []),
-          ...(charge >= 15 && year >= 2014
-            ? ['chargerFast', 'charger']
-            : ['charger', 'chargerFast']),
+          ...(charge >= 15 ? ['chargerFast', 'charger'] : ['charger', 'chargerFast']),
           'chargerDesk',
         ],
         weight: 'must',
         why:
           year < 2014
-            ? `In ${year} nobody has a drawer full of them yet.`
+            ? `In ${year} nobody has a drawer full of them.`
             : `Leaving it out in ${year} would make the news.`,
       },
     headphone &&
@@ -87,7 +87,12 @@ export function expectations(d: PhoneDesign): Expectation[] {
       why: 'Many rivals now add a clear case.',
     },
   ];
-  return list.filter((e) => e !== false);
+  const sold = (id: string) => catalog.boxItems.some((i) => i.id === id && isOut(i, d));
+  // Nobody misses what nobody sells.
+  return list
+    .filter((e) => e !== false)
+    .map((e) => ({ ...e, any: e.any.filter(sold) }))
+    .filter((e) => e.any.length > 0);
 }
 
 /** What has changed about boxes by this year, in a sentence. */

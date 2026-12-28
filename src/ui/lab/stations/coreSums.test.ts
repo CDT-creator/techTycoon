@@ -10,7 +10,7 @@ const phone = newPhone();
 const chip = (id: string) => pick(catalog.chips, id);
 
 describe('the shelf of chips', () => {
-  const all = { year: 2015, klass: null, maker: null, chosen: 'glint1' } as const;
+  const all = { shelves: { year: 2015 }, klass: null, maker: null, chosen: 'glint1' } as const;
   it('starts with the cheapest and leaves out the old ones', () => {
     const { current, older } = chipShelf(all);
     const costs = current.map((c) => c.cost);
@@ -72,7 +72,7 @@ it('reads the same temperature as the figures beside the phone', () => {
 });
 
 describe('what an amount of memory is worth', () => {
-  const says = (gb: number, year: number) => standingOf(gb, bandOf('ram', year), year);
+  const says = (gb: number, year: number) => standingOf(gb, bandOf('ram', { year }), year);
   it('belongs to its year', () => {
     expect(says(4, 2015)).toMatch(/^More than the dearest/);
     expect(says(4, 2016)).toMatch(/ordinary phone of 2016/);

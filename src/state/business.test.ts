@@ -143,8 +143,15 @@ describe('a phone on its way', () => {
     const copy = get().duplicate(id)!;
     get().edit(copy, wider);
     expect(first()).toMatchObject({ id: copy, stage: 'draft', body: { width: 80 } });
+    // Nobody could buy the one before it yet, so there is nothing to learn from it.
+    expect(first().after).toBeUndefined();
     get().remove(copy);
     expect(get().designs).toHaveLength(1);
+    wait();
+    const next = get().duplicate(id)!;
+    expect(first()).toMatchObject({ id: next, after: id });
+    const saved = parseSave(JSON.stringify(get().saveOf()))!;
+    expect(saved.designs[0]).toMatchObject({ id: next, after: id });
   });
 
   it('undo never reaches back across a decision', () => {
@@ -182,6 +189,96 @@ describe('a phone on its way', () => {
     expect(first()).toMatchObject({ year: 2008, stage: 'locked' });
     expect(get().bringUp(id)).toBe(false);
     expect(get().develop(id)).toBe(true);
+  });
+});
+
+describe('the day a phone is drawn from', () => {
+  const day = () => first().day;
+  /** Days without anything on the bench, whatever the papers say. */
+  const live = (days: number) => {
+    for (let i = 0; i < days; i++) {
+      while (waitingFor(get().business!)) get().seen();
+      get().tick();
+    }
+  };
+
+  it('is today for a new phone of this year, and none for any other', () => {
+    get().start({ ...template(2009, 'middle') });
+    expect(day()).toBeUndefined();
+    get().openBusiness(2009);
+    get().start({ ...template(2009, 'middle', '01-01'), id: 'a' });
+    expect(day()).toBe('01-01');
+    live(40);
+    get().start({ ...template(2009, 'middle', '02-10'), id: 'b' });
+    expect(day()).toBe('02-10');
+    get().start({ ...template(2012, 'middle'), id: 'c' });
+    expect(first()).toMatchObject({ id: 'c', year: 2012 });
+    expect(day()).toBeUndefined();
+  });
+
+  it('is none for a concept: one with something still to come, or one that wants the whole year', () => {
+    get().openBusiness(2010);
+    // Its picture of 640 lines comes in June.
+    get().start({ ...template(2010, 'top') });
+    expect(day()).toBeUndefined();
+    get().start({ ...template(2010, 'middle', '01-01'), day: undefined, id: 'w' }, true);
+    expect(day()).toBeUndefined();
+  });
+
+  it('never moves by itself, and moves to today when it is asked to', () => {
+    get().openBusiness(2010);
+    const id = get().start({ ...template(2010, 'middle', '01-01') });
+    live(120);
+    expect(day()).toBe('01-01');
+    expect(get().bringUp(id)).toBe(true);
+    expect(day()).toBe('05-01');
+    expect(texts()[0]).toBe(`Brought ${first().name} up to 1 May 2010`);
+    expect(get().bringUp(id)).toBe(false);
+  });
+
+  it('is today again for the next model and for a phone that goes on the bench', () => {
+    const id = drawPhone('Nightjar', 2007);
+    expect(day()).toBeUndefined();
+    get().openBusiness(2007);
+    live(20);
+    get().develop(id);
+    expect(day()).toBe('01-21');
+    get().shelve();
+    live(30);
+    get().duplicate(id);
+    expect(first()).toMatchObject({ stage: 'draft', year: 2007, day: '02-20' });
+  });
+
+  it('is kept, with what the company has of its own, and nonsense is not', () => {
+    get().openBusiness(2010);
+    const id = get().start({ ...template(2010, 'middle', '01-01'), own: ['chips/vela1'] });
+    get().saveNow();
+    const again = openGame(drawer).useGame.getState().designs[0]!;
+    expect(again).toMatchObject({ id, day: '01-01', own: ['chips/vela1'] });
+    const [odd] = parseSave(
+      JSON.stringify({
+        ...get().saveOf()!,
+        designs: [{ ...first(), day: '13-45', own: ['chips/none', 4, 'lenses/peri8'] }],
+      }),
+    )!.designs;
+    expect(odd!.day).toBeUndefined();
+    expect(odd!.own).toEqual(['lenses/peri8']);
+  });
+
+  it('stops the clock for a real first, and only for that', () => {
+    get().openBusiness(2007);
+    get().setRunning(true);
+    const told: Happening[] = [];
+    while (!waitingFor(get().business!)) told.push(...get().tick());
+    expect(told.at(-1)).toEqual({ kind: 'first', part: 'frames/goldPlated', stops: true });
+    expect(told.filter((h) => h.kind === 'arrivals').length).toBeGreaterThan(3);
+    // It is still there after a reload, and gone once it was looked at.
+    const again = openGame(drawer).useGame;
+    expect(waitingFor(again.getState().business!)).toMatchObject({
+      showing: { kind: 'first', part: 'frames/goldPlated' },
+    });
+    again.getState().seen();
+    expect(waitingFor(again.getState().business!)).toBeNull();
   });
 });
 

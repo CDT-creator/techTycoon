@@ -1,6 +1,7 @@
 import { Dices } from 'lucide-react';
 import { type CSSProperties, memo, useMemo } from 'react';
 import { sound } from '../../../audio';
+import { isOut } from '../../../design/days';
 import { useGame } from '../../../state/store';
 import { Button, OptionGrid, SectionHeading } from '../../kit';
 import { lookOf, looksFor, surprise } from '../looks';
@@ -11,16 +12,16 @@ import { deepen } from '../../usePhone';
 /** Finished boxes to start from. */
 export const LooksPanel = memo(function LooksPanel({ design, edit, look }: BoxPanelProps) {
   const company = useGame((s) => s.company);
-  const { name, year, back, frame } = design;
+  const { name, back, frame } = design;
   const looks = useMemo(
     () => looksFor(design, company),
     // The looks only borrow colours from the phone.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [back.colour, frame.colour, company],
   );
-  // The year is only worth showing on the ones that have to wait.
-  const options = looks.map(({ year: from, ...rest }) =>
-    from > year ? { ...rest, year: from } : rest,
+  const worn = lookOf(design.box, looks) ?? '';
+  const options = looks.filter(
+    ({ id, parts }) => id === worn || parts.every((p) => isOut(p, design)),
   );
   return (
     <section className="design-stack box-looks">
@@ -33,7 +34,7 @@ export const LooksPanel = memo(function LooksPanel({ design, edit, look }: BoxPa
             icon={Dices}
             onClick={() => {
               sound('pick');
-              edit(surprise(year, Math.random), 'look', `Rolled the dice on the ${name} box`);
+              edit(surprise(design, Math.random), 'look', `Rolled the dice on the ${name} box`);
               look('whole');
             }}
           >
@@ -44,8 +45,7 @@ export const LooksPanel = memo(function LooksPanel({ design, edit, look }: BoxPa
       <OptionGrid
         label="Ready-made looks"
         options={options}
-        value={lookOf(design.box, looks) ?? ''}
-        year={year}
+        value={worn}
         fill
         picture={({ dress, set }) => (
           <span className="box-set" style={{ '--backdrop': deepen(set).wall } as CSSProperties}>

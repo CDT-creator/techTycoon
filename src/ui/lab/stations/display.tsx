@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { sound } from '../../../audio';
 import { catalog, pick, pricedIn } from '../../../design/catalog';
 import type { Panel } from '../../../design/catalog/types';
+import { newestFirst } from '../../../design/days';
 import type { PhoneDesign } from '../../../design/types';
 import { factsOf } from '../../design/figures';
 import { PanelPicture, useVerdicts } from '../../design/pictures/parts';
@@ -20,12 +21,9 @@ import { SharpnessPage } from './displaySharpness';
 import { testCard, useShow } from './displayShow';
 
 const percent = (share: number) => `${Math.round(share * 100)}%`;
-/** Newest first, with the two kinds apart. */
-const byYear = (a: Panel, b: Panel) => b.year - a.year;
-
 const swap = (id: string) => (d: PhoneDesign) => ({
   ...d,
-  display: withPanel(d.display, pick(catalog.panels, id), d.year),
+  display: withPanel(d.display, pick(catalog.panels, id), d),
 });
 
 function PanelPage({ design, edit, look, expert }: StationProps) {
@@ -33,7 +31,7 @@ function PanelPage({ design, edit, look, expert }: StationProps) {
   const panel = pick(catalog.panels, display.panel);
   const { thick } = useUnits();
   useShow(testCard);
-  const options = useMemo(() => pricedIn(catalog.panels, year).toSorted(byYear), [year]);
+  const options = useMemo(() => pricedIn(catalog.panels, year).toSorted(newestFirst), [year]);
   const rules = useVerdicts(design, options, swap, (d) => d.display.panel);
   const facts = (p: Panel) => {
     const next = p.id === panel.id ? design : swap(p.id)(design);
@@ -44,7 +42,7 @@ function PanelPage({ design, edit, look, expert }: StationProps) {
       brightness < display.brightness
         ? `Dims to ${measure(brightness)} nits`
         : `Up to ${measure(p.maxBrightness)} nits`,
-      refresh < display.refresh ? `Slows to ${refresh} Hz` : `Up to ${fastest(p, year)} Hz`,
+      refresh < display.refresh ? `Slows to ${refresh} Hz` : `Up to ${fastest(p, design)} Hz`,
       `${factsOf(next).hours.toFixed(1)} hours`,
       p.flexible ? 'Bends' : 'Stiff',
     ];
@@ -56,7 +54,7 @@ function PanelPage({ design, edit, look, expert }: StationProps) {
         options={options}
         value={display.panel}
         share={panelShare(design)}
-        year={year}
+        shelves={design}
         section={(p) =>
           p.kind === 'oled' ? 'OLED: every dot is its own light' : 'LCD: one light behind them all'
         }

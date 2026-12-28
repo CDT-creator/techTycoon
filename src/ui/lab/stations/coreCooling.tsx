@@ -61,7 +61,7 @@ export function CoolingPage({ design, edit, look, expert }: StationProps) {
           label="Cooling"
           options={options}
           value={inside.cooling}
-          year={year}
+          shelves={design}
           onPick={choose}
           disabled={(o) => rules(o).blocked}
           trouble={(o) => rules(o).tag}

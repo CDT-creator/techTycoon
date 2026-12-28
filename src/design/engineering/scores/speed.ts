@@ -1,3 +1,5 @@
+import { catalog } from '../../catalog';
+import { isOut, type Shelves } from '../../days';
 import { along, round, share } from '../maths';
 import type { Facts } from '../measure';
 import type { Score } from '../types';
@@ -12,13 +14,17 @@ export function strainOf(f: Facts, across = f.resolution.across): number {
   return (pixels * (f.d.display.refresh / 60)) / able;
 }
 
+/** The pace of the quickest chip that can be bought by now. The points go by the whole year. */
+const quickest = (shelves: Shelves) =>
+  Math.max(...catalog.chips.filter((c) => isOut(c, shelves)).map(paceOf));
+
 export function speedScore(f: Facts): Score {
   const { chip, usual, year, heat, body } = f;
   const { ram, storage } = f.d.inside;
   const { best, slow } = usual;
   const pace = standing(paceOf(chip), slow.pace, best.pace);
   const play = standing(chip.graphics, slow.graphics, best.graphics);
-  const ofBest = Math.min(1, paceOf(chip) / best.pace);
+  const ofBest = Math.min(1, paceOf(chip) / quickest(f.d));
   const memory = Math.log2(Math.max(ram / usual.ram, 0.01));
   const room = Math.log2(Math.max(storage / usual.storage, 0.01));
   const strain = strainOf(f);
@@ -27,20 +33,20 @@ export function speedScore(f: Facts): Score {
     [
       Math.max(0, 11 + 30 * pace),
       say(
-        pace,
-        [0.95, `The ${chip.name} is as quick as any phone chip of ${year}.`],
+        ofBest === 1 ? 1 : pace,
+        [0.95, `The ${chip.name} is as quick as any phone chip on sale.`],
         [
           0.7,
-          `The ${chip.name} opens apps fast, at ${percent(ofBest)} of the speed of the year’s best.`,
+          `The ${chip.name} opens apps fast, at ${percent(ofBest)} of the speed of the best on sale.`,
         ],
         [
           0.3,
-          `The ${chip.name} is quick enough in daily use, at ${percent(ofBest)} of the speed of the year’s best.`,
+          `The ${chip.name} is quick enough in daily use, at ${percent(ofBest)} of the speed of the best on sale.`,
         ],
         [0.1, `The ${chip.name} copes with daily use, but large apps open slowly.`],
         [
           -9,
-          `The ${chip.name} is slow. The best chip of ${year} is ${round(1 / ofBest, 1)} times as fast.`,
+          `The ${chip.name} is slow. The best chip on sale is ${round(1 / ofBest, 1)} times as fast.`,
         ],
       ),
     ],

@@ -1,8 +1,10 @@
+import { isOut, type Shelves } from '../design/days';
+import { mostSupport } from '../design/selwick';
+import { lastChange } from '../design/shelves';
 import { settle } from '../design/templates/settle';
 import type { PhoneDesign } from '../design/types';
-import { stopsOf } from '../design/worked';
-import { mostSupport } from '../design/selwick';
-import { yearToday } from './calendar';
+import { partsIn, stopsOf } from '../design/worked';
+import { shelvesToday, yearToday } from './calendar';
 import { priceOf } from './level';
 import { spendable } from './money';
 import type { Business } from './types';
@@ -12,14 +14,17 @@ import type { Business } from './types';
  * disagree with the project and the products.
  *
  * - `draft`: nobody has signed it.
- * - `signed`: it can go into development today.
- * - `older`: signed, but drawn for a year that is over. It has to be brought up to the year first.
- * - `concept`: signed, with parts of a later year. It waits on its shelf.
+ * - `signed`: everything in it is out, and it can go into development today.
+ * - `older`: signed, but drawn for a year that is over. It has to be brought up to this one first.
+ * - `concept`: signed, with something in it that is still to come. It waits on its shelf.
+ * - `ready`: drawn for a later year, and now the last of its parts has come. Once it is brought to
+ *   this year it can be built.
  * - `developing`: on the bench.
  * - `selling`: in the shops.
  * - `sold`: its sale is over.
  */
-export type Standing = 'draft' | 'signed' | 'older' | 'concept' | 'developing' | 'selling' | 'sold';
+export type Standing =
+  'draft' | 'signed' | 'older' | 'concept' | 'ready' | 'developing' | 'selling' | 'sold';
 
 type Known = Pick<Business, 'project' | 'products' | 'opened' | 'day'> | null | undefined;
 
@@ -32,8 +37,16 @@ export function standingOf(design: PhoneDesign, business: Known): Standing {
   if (business?.project?.design === design.id) return 'developing';
   if (design.stage !== 'locked') return 'draft';
   if (!business) return 'signed';
+  if (waitsFor(design, business).length) return 'concept';
   const year = yearToday(business);
-  return design.year === year ? 'signed' : design.year < year ? 'older' : 'concept';
+  return design.year === year ? 'signed' : design.year < year ? 'older' : 'ready';
+}
+
+/** The parts of a phone that nobody sells yet, by their names, the last to come first. */
+export function waitsFor(design: PhoneDesign, clock: Pick<Business, 'opened' | 'day'>): string[] {
+  const shelves = { ...shelvesToday(clock), own: design.own };
+  const late = partsIn(design).filter(({ part }) => !isOut(part, shelves));
+  return [...new Set(late.map(({ name }) => name))];
 }
 
 /** What may still be changed in a design: everything, only the box and the buyers, or nothing. */
@@ -65,6 +78,7 @@ const no = (why: string, cure?: 'bringUp'): Answer => ({ ok: false, why, ...(cur
 export function mayDevelop(design: PhoneDesign, business: Business): Answer {
   const { name, year } = design;
   const now = yearToday(business);
+  const missing = waitsFor(design, business);
   switch (standingOf(design, business)) {
     case 'draft':
       return no(`${name} is not signed yet. Its sheet is waiting for a line.`);
@@ -74,7 +88,16 @@ export function mayDevelop(design: PhoneDesign, business: Business): Answer {
     case 'sold':
       return no(`${name} has been built. The next model starts from a copy.`);
     case 'concept':
-      return no(`${name} is drawn with parts of ${year}. It waits on its shelf until then.`);
+      return no(
+        missing.length > 1
+          ? `${name} waits for “${missing[0]}” and ${missing.length - 1} more. Nobody sells them yet.`
+          : `${name} waits for “${missing[0]}”. Nobody sells it yet.`,
+      );
+    case 'ready':
+      return no(
+        `${name} was drawn for ${year}, and everything in it is out already. In ${now} it costs more.`,
+        'bringUp',
+      );
     case 'older':
       return no(
         `${name} was drawn for ${year}, and this is ${now}. Its parts are still sold, for less.`,
@@ -92,20 +115,43 @@ export function mayDevelop(design: PhoneDesign, business: Business): Answer {
 
 export interface Modern {
   design: PhoneDesign;
-  /** Whether more than the year had to change, so that it needs a new signature. */
+  /** Whether more than its day had to change, so that it needs a new signature. */
   changed: boolean;
 }
 /**
- * An older design brought up to a year. Its parts are still sold, for less. Only what no longer
+ * A phone as it goes on from today: one of this year is drawn from today's shelves, if all of it
+ * lies there and still works. One of another year stays where it is until it is brought up.
+ */
+export function drawnToday(design: PhoneDesign, clock: Pick<Business, 'opened' | 'day'>) {
+  const { year, day } = shelvesToday(clock);
+  if (design.year !== year || design.day === day || waitsFor(design, clock).length) return design;
+  const now: PhoneDesign = { ...design, day };
+  return stopsOf(now).length > stopsOf(design).length ? design : now;
+}
+
+/**
+ * Whether a phone may be brought up to today: one of another year, or one that was begun before
+ * something came that it could have now. Never one that waits for a part, and none by itself.
+ */
+export function mayBringUp(design: PhoneDesign, business: Business): boolean {
+  if (freedomOf(design, business) !== 'all' || waitsFor(design, business).length) return false;
+  const { year, day } = shelvesToday(business);
+  if (design.year !== year) return true;
+  return !!design.day && !!day && design.day < lastChange(year, day);
+}
+
+/**
+ * A design brought up to a day. What is in it is still sold, usually for less. Only what no longer
  * works is changed: a radio whose masts have gone, or too little memory for the new system.
  */
-export function modernised(design: PhoneDesign, year: number): Modern {
+export function modernised(design: PhoneDesign, { year, day }: Shelves): Modern {
   const moved: PhoneDesign = {
     ...design,
     year,
+    day,
     software: { support: Math.min(mostSupport(year), design.software.support) },
   };
-  const mended = settle({ ...moved, year: design.year }, moved);
+  const mended = settle({ ...moved, year: design.year, day: design.day }, moved);
   const same = (Object.keys(moved) as (keyof PhoneDesign)[]).every(
     (key) => mended[key] === moved[key],
   );

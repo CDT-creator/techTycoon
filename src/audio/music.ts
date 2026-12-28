@@ -106,6 +106,17 @@ class Music {
     if (this.player && this.rig) this.player.setMood(mood, this.rig.ctx.currentTime);
   }
 
+  /** The choice, the volume and whether it plays, for whoever borrows the band and gives it back. */
+  get chosenTrack() {
+    return this.choice;
+  }
+  get level() {
+    return this.volume;
+  }
+  get playing() {
+    return this.on;
+  }
+
   /** What is playing, or null. The same object every time, so it can be compared. */
   now(): TrackInfo | null {
     return infos.find((t) => t.id === this.player?.track.id) ?? null;

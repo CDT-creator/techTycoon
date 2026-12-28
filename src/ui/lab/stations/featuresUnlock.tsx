@@ -17,11 +17,11 @@ import { hasChoice } from './offers';
 const opening = (id: string) => patch('inside', { unlock: id as Unlock });
 
 /** Once there is more than a code. */
-export const opensManyWays = ({ year, inside }: PhoneDesign) =>
-  hasChoice(choices.unlock, year, inside.unlock);
+export const opensManyWays = (design: PhoneDesign) =>
+  hasChoice(choices.unlock, design, design.inside.unlock);
 
 export function UnlockPage({ design, edit, look }: StationProps) {
-  const { inside, name, year } = design;
+  const { inside, name } = design;
   const trial = useTrial(design, edit);
   const group = useGroup('unlock', design, opening, (d) => d.inside.unlock);
   const { unlock } = trial.shown.inside;
@@ -39,7 +39,7 @@ export function UnlockPage({ design, edit, look }: StationProps) {
           label="Unlocking"
           options={group.options.toReversed()}
           value={inside.unlock}
-          year={year}
+          shelves={design}
           disabled={group.blocked}
           trouble={group.trouble}
           facts={(o) => [`${secondsToOpen[o.id as Unlock]} s`, ...group.bill(o)]}

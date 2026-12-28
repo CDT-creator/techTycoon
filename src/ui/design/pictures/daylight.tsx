@@ -3,7 +3,9 @@ import type { Panel } from '../../../design/catalog/types';
 import { FULL_SUN, glareOf, type Sight, sightIn, whiteOf } from '../../../design/engineering/glare';
 import type { PhoneDesign } from '../../../design/types';
 import { area, block, oval, type Pen, upright } from './brushes';
-import { ordinary, paintLockScreen, shapeOf, useYearOnBench } from './lockScreen';
+import type { Shelves } from '../../../design/days';
+import { lookIn } from '../../../design/selwick';
+import { ordinary, paintLockScreen, shapeOf, useDayOnBench } from './lockScreen';
 import { blank, Painted } from './painted';
 
 /** What people say about a picture they can or cannot make out. */
@@ -119,7 +121,7 @@ export function saidIn(place: Place, { nits, glass, panel }: Screen): string {
       : 'It glows';
 }
 
-function paintPlace(c: Pen, w: number, h: number, place: Place, screen: Screen, year: number) {
+function paintPlace(c: Pen, w: number, h: number, place: Place, screen: Screen, day: Shelves) {
   const far = blank(24, 30);
   place.paint(far);
   c.imageSmoothingEnabled = true;
@@ -130,7 +132,7 @@ function paintPlace(c: Pen, w: number, h: number, place: Place, screen: Screen, 
   soft.drawImage(far.canvas, 0, 0, 72, 90);
   c.drawImage(soft.canvas, 0, 0, w, h);
 
-  const phone = ordinary(year, screen.wallpaper, screen.wallpaperColour);
+  const phone = ordinary(day, screen.wallpaper, screen.wallpaperColour);
   const pw = Math.round(w * 0.56);
   const ph = Math.round(pw * shapeOf(phone));
   const [x, y] = [(w - pw) / 2, h * 0.14];
@@ -165,13 +167,13 @@ function paintPlace(c: Pen, w: number, h: number, place: Place, screen: Screen, 
 export const PlacePicture = memo(
   function PlacePicture({ place, screen }: { place: Place; screen: Screen }) {
     const { nits, glass, panel, wallpaper, wallpaperColour } = screen;
-    const year = useYearOnBench();
+    const day = useDayOnBench();
     return (
       <Painted
-        name={`place ${place.id} ${year} ${nits} ${glass} ${panel.id} ${wallpaper} ${wallpaperColour}`}
+        name={`place ${place.id} ${day.year} ${lookIn(day).id} ${nits} ${glass} ${panel.id} ${wallpaper} ${wallpaperColour}`}
         width={98}
         height={92}
-        paint={(c, w, h) => paintPlace(c, w, h, place, screen, year)}
+        paint={(c, w, h) => paintPlace(c, w, h, place, screen, day)}
       />
     );
   },

@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react';
 import { sound } from '../../../audio';
 import { catalog, choices, pick, pricedIn } from '../../../design/catalog';
 import type { Selfie } from '../../../design/catalog/types';
+import { newestFirst } from '../../../design/days';
 import type { PhoneDesign } from '../../../design/types';
 import type { Show } from '../../../three/phone/screen';
 import { patch } from '../../design/panel';
@@ -16,7 +17,7 @@ import { paintViewfinder } from './opticsViewfinder';
 
 /** Nothing first, then the newest. */
 const inOrder = (a: Selfie, b: Selfie) =>
-  Number(!a.quality) - Number(!b.quality) || b.year - a.year;
+  Number(!a.quality) - Number(!b.quality) || newestFirst(a, b);
 const swap = (id: string) => patch('front', { selfie: id });
 /** You, on the screen of the phone, as its front camera sees you. */
 const mirror: Show = {
@@ -40,16 +41,16 @@ export function FrontPage({ design, edit, look }: StationProps) {
         label="Selfie camera"
         options={selfies}
         value={front.selfie}
-        year={year}
+        shelves={design}
         disabled={(s) => rules(s).blocked}
         trouble={(s) => rules(s).tag}
         facts={(s) => {
           if (!s.quality) return [];
-          const { day, night } = marksOf(s.quality, bestSelfie(year));
+          const { day, night } = marksOf(s.quality, bestSelfie(design));
           return [
             `By day ${inTenths(day)}`,
             `At night ${inTenths(night)}`,
-            `10 is the best front camera of ${year}`,
+            '10 is the best on sale',
           ];
         }}
         onPick={(s) => {
@@ -71,7 +72,7 @@ export function FrontPage({ design, edit, look }: StationProps) {
         label="Flash"
         options={pricedIn(choices.flash, year)}
         value={camera.flash}
-        year={year}
+        shelves={design}
         onPick={(o) => {
           sound('pick');
           edit(

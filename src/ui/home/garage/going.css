@@ -1,0 +1,162 @@
+/* What is going on: cards pinned to the bare wall on the left, over the bicycle. */
+.garage-going {
+  position: absolute;
+  top: calc(var(--safe-top) + 58px);
+  bottom: calc(var(--safe-bottom) + 64px);
+  left: calc(var(--safe-left) + 10px);
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  width: clamp(178px, calc(21.5 * var(--vw)), 262px);
+  margin: 0;
+  padding: 0;
+  overflow: var(--one-way) auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  list-style: none;
+  pointer-events: auto;
+}
+.garage-going::-webkit-scrollbar {
+  display: none;
+}
+.garage-going li {
+  animation: garage-card 0.4s var(--ease);
+}
+@keyframes garage-card {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+}
+.garage .garage-going button {
+  position: relative;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: center;
+  align-content: center;
+  gap: 0 8px;
+  width: 100%;
+  min-height: 46px;
+  padding: 5px 9px 6px 7px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--panel-2), transparent 12%);
+  font-size: 13px;
+  line-height: 1.2;
+  text-align: left;
+}
+.garage-going img,
+.garage-going .home-photo {
+  grid-row: span 2;
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+/* A phone stands over the edge of its card. */
+.garage-going .home-photo {
+  height: 42px;
+}
+.garage-going .home-photo img {
+  width: 100%;
+  height: 100%;
+}
+.garage-going b {
+  grid-column: 2 / -1;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.garage-going span:not(.home-photo) {
+  overflow: hidden;
+  color: color-mix(in srgb, var(--ink), transparent 22%);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.garage-going .figure {
+  font-size: 14px;
+}
+.garage-going [data-tone='bad'] {
+  color: var(--bad);
+}
+.garage-going [data-kind='sale'] b {
+  grid-column: 2;
+}
+.garage-going [data-kind='sale'] b ~ .figure {
+  grid-row: 2;
+  grid-column: 2;
+}
+.garage-going [data-kind='sale'] b ~ .figure + .figure {
+  grid-column: 3;
+}
+.garage-weeks {
+  grid-row: 1;
+  grid-column: 3;
+  width: 48px;
+  height: 15px;
+  fill: var(--glow);
+}
+/* How far along a phone in development is. */
+.garage-way {
+  position: absolute;
+  inset: auto 9px 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(var(--glow), var(--glow)) 0 0 / calc(var(--share) * 100%) 100%
+    no-repeat rgb(255 255 255 / 0.13);
+}
+/* What waits for an answer stands in the light. */
+.garage .garage-going [data-waits] {
+  background: color-mix(in oklab, var(--glow), var(--room) 12%);
+  color: var(--room);
+}
+.garage-going [data-waits] span:not(.home-photo) {
+  color: var(--room);
+}
+.garage-going [data-waits] .garage-way {
+  display: none;
+}
+.garage .garage-going [data-kind='ready'] {
+  box-shadow: inset 0 0 0 2px var(--glow);
+}
+
+/* Until something hangs there, a word of welcome. It stays for screen readers. */
+.garage-hello {
+  position: absolute;
+  top: calc(var(--safe-top) + 64px);
+  left: calc(var(--safe-left) + 18px);
+  width: min(calc(22 * var(--vw)), 330px);
+}
+.garage-hello h1 {
+  font-size: clamp(18px, calc(6 * var(--vh)), 30px);
+  font-weight: 650;
+  line-height: 1.14;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+.garage-hello p {
+  margin-top: 6px;
+  font-size: clamp(13px, calc(3.6 * var(--vh)), 16px);
+  line-height: 1.4;
+}
+.garage:has(.garage-going) .garage-hello {
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@container app (max-width: 900px) {
+  .garage-weeks {
+    display: none;
+  }
+  .garage-going [data-kind='sale'] b {
+    grid-column: 2 / -1;
+  }
+  .garage-going [data-kind='sale'] .figure {
+    font-size: 13px;
+  }
+  .garage .garage-going button {
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    column-gap: 6px;
+  }
+}

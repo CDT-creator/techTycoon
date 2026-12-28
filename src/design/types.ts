@@ -1,3 +1,5 @@
+import type { Day } from './days';
+
 /**
  * The design of a phone and its box, as plain data. Everything else (the 3D
  * model, the figures, the thumbnails, the shelf) is worked out from this, so a
@@ -68,8 +70,17 @@ export interface PhoneDesign {
   id: string;
   name: string;
   tagline: string;
-  /** Technology year: options that arrive later are locked. */
+  /** The year it is drawn for: its buyers, its prices and what is usual are of this year. */
   year: number;
+  /**
+   * The day of that year whose shelves it is drawn from, "07-01". Without one the whole year is
+   * open: a concept, a ready-made phone, or one from before the game had days.
+   */
+  day?: Day;
+  /** Parts its company has before the shops do, by their keys: "lenses/peri8". */
+  own?: string[];
+  /** The phone that was sold before it and that it began as a copy of. Its lessons lie on the benches. */
+  after?: string;
   createdAt: number;
   updatedAt: number;
   /** Colour of the photo set behind the phone. */
@@ -206,6 +217,16 @@ export interface BoxDesign {
   seal: 'none' | 'sticker' | 'band' | 'wrap';
   /** Ids from the box contents catalogue. */
   contents: string[];
+  /** What it promises, up to three lines, each with a number the maker chose. Most boxes have none. */
+  claims?: Claim[];
+}
+
+/** What a box can claim: a fall, minutes under water, hours of use, thousands of plugs, or nits. */
+export type ClaimKind = 'fall' | 'water' | 'hours' | 'plugs' | 'nits';
+export interface Claim {
+  kind: ClaimKind;
+  /** Metres, minutes under a metre of water, hours, thousands of times, or nits. */
+  value: number;
 }
 
 /** Who the player is. Shared by every design. */

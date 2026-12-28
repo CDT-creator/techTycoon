@@ -141,3 +141,20 @@ describe('a whole save', () => {
     for (const text of [null, '', '{', '[]', '{"version":2}']) expect(parseSave(text)).toBeNull();
   });
 });
+
+it('keeps the lines on a box, and leaves out what no box could say', () => {
+  const phone = newPhone();
+  const claims = [
+    { kind: 'fall', value: 1.4 },
+    { kind: 'fall', value: 2 },
+    { kind: 'wishes', value: 3 },
+    { kind: 'water', value: 1e9 },
+  ];
+  const saved = repairDesign({ ...phone, box: { ...phone.box, claims } })!;
+  const [fall, water, ...rest] = saved.box.claims!;
+  expect(fall).toEqual({ kind: 'fall', value: 1.4 });
+  expect(water!.kind).toBe('water');
+  expect(water!.value).toBeLessThan(1000);
+  expect(rest).toEqual([]);
+  expect(repairDesign(phone)!.box).not.toHaveProperty('claims');
+});

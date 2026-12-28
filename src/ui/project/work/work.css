@@ -1,0 +1,131 @@
+/* What the three workshops have in common: marks that come one after another, and large figures on a tag. */
+.checks {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.checks li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 33px;
+  padding: 0 12px 0 9px;
+  overflow: hidden;
+  border-radius: var(--radius-s);
+  background: var(--panel-2);
+  color: var(--muted);
+  font-size: var(--text-m);
+  transition: color 0.2s;
+}
+.checks li[data-passed] {
+  color: var(--ink);
+}
+.checks li > :not(em) {
+  position: relative;
+}
+.checks span {
+  flex: 1;
+}
+.checks i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+.checks li[data-passed] i {
+  background: var(--good);
+  box-shadow: none;
+  color: var(--room);
+  animation: mark 0.32s var(--ease);
+}
+.checks li[data-passed='false'] i {
+  background: var(--bad);
+}
+.checks li[data-passed='false'] {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--bad), transparent 40%);
+}
+/* How much of a budget is used up, along the foot of its line */
+.checks li[data-passed][style]::before {
+  content: '';
+  position: absolute;
+  inset: auto auto 0 0;
+  width: calc(100% * var(--used));
+  height: 3px;
+  background: var(--glow);
+  opacity: 0.7;
+  animation: fill 0.5s var(--ease);
+}
+.checks li[data-passed='false'][style]::before {
+  background: var(--bad);
+}
+@keyframes mark {
+  from {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+@keyframes fill {
+  from {
+    width: 0;
+  }
+}
+
+/* A figure on a tag */
+.pin-figure {
+  display: grid;
+  padding: 5px 10px 6px 9px;
+}
+.pin-figure b {
+  color: var(--pin);
+  font-size: var(--text-xl);
+  line-height: 1.05;
+  white-space: nowrap;
+}
+.pin-figure small {
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+/* What was paid at the factory */
+.bill {
+  display: grid;
+  gap: 4px;
+  padding: 9px 13px 10px;
+  border-radius: var(--radius);
+  background: var(--panel-2);
+}
+.lab .bill h3 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0;
+  font-size: var(--text-m);
+}
+.bill b {
+  color: var(--glow);
+  font-size: var(--text-l);
+}
+.bill p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: var(--text-s);
+  line-height: 1.25;
+}
+.bill img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+@container app (height > 480px) {
+  .checks li {
+    min-height: 46px;
+  }
+}

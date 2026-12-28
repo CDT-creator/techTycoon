@@ -412,15 +412,6 @@
   padding: 0;
   list-style: none;
 }
-.compare-ahead {
-  margin-top: 22px;
-}
-.compare-ahead svg {
-  transition: transform 0.2s var(--ease);
-}
-.compare-ahead[aria-expanded='true'] svg {
-  transform: rotate(180deg);
-}
 .compare-poster {
   position: relative;
   display: grid;

@@ -32,12 +32,18 @@ export const isBug = (id: string) => rowBy.has(id);
 /** What a phone has because of a choice breaks more often than what every phone has. */
 const OWN = 3;
 
+/** Every bug this phone could have, and how much likelier than an ordinary one it is. */
+export function chancesOf(design: PhoneDesign): { id: string; weight: number }[] {
+  const f = factsOf(design);
+  return bugRows
+    .filter(([, , , , , when]) => !when || when(f))
+    .map((row) => ({ id: row[0], weight: row[5] ? OWN : 1 }));
+}
+
 /** So many bugs for this phone, in the order in which they are found. */
 export function drawBugs(design: PhoneDesign, seed: number, count: number): string[] {
-  const f = factsOf(design);
-  const can = bugRows.filter(([, , , , , when]) => !when || when(f));
-  const roll = ([id]: BugRow) => luck(seed, design.id, 'bug', id);
-  return shuffled(can, roll, (row) => (row[5] ? OWN : 1))
+  const roll = ({ id }: { id: string }) => luck(seed, design.id, 'bug', id);
+  return shuffled(chancesOf(design), roll, ({ weight }) => weight)
     .slice(0, count)
-    .map(([id]) => id);
+    .map(({ id }) => id);
 }

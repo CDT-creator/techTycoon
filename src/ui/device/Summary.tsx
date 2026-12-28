@@ -1,6 +1,7 @@
-import { Package, PackageOpen, Pencil, Scale } from 'lucide-react';
+import { FileText, Package, PackageOpen, Pencil, Scale } from 'lucide-react';
 import type { ReactNode, Ref } from 'react';
 import type { PhoneDesign } from '../../design/types';
+import { HoldButton } from '../hands';
 import { Icon } from '../kit';
 import { Face } from '../lab/sheet/Face';
 import { SignedPaper } from '../lab/sheet/Paper';
@@ -17,23 +18,29 @@ export interface SummaryActions {
 
 interface ActionsProps {
   actions: SummaryActions;
-  /** The design is finished, so its box is what is left to do. */
-  signed: boolean;
+  /** The one that is the next thing to do, if it is one of these. */
+  main: 'edit' | 'box' | null;
+  /** It can still be drawn differently. */
+  free: boolean;
+  id: string;
 }
 
 /** What can be done with this phone. Always in view. */
-export function Actions({ actions, signed }: ActionsProps) {
-  const action = (label: string, icon: ReactNode, run: () => void, main = false) => (
-    <button type="button" data-main={main || undefined} onClick={run}>
+export function Actions({ actions, main, free, id }: ActionsProps) {
+  const action = (label: string, icon: ReactNode, run: () => void, on = false) => (
+    <button type="button" data-main={on || undefined} onClick={run}>
       {icon}
       {label}
     </button>
   );
   return (
     <div className="device-actions">
-      {action('Edit', <Icon of={Pencil} size={22} />, actions.edit, !signed)}
-      {action('Box', <Icon of={Package} size={22} />, actions.box, signed)}
+      {free
+        ? action('Edit', <Icon of={Pencil} size={22} />, actions.edit, main === 'edit')
+        : action('Sheet', <Icon of={FileText} size={22} />, actions.edit)}
+      {action('Box', <Icon of={Package} size={22} />, actions.box, main === 'box')}
       {action('Unbox', <Icon of={PackageOpen} size={22} />, actions.unbox)}
+      <HoldButton id={id} />
       {action('Compare', <Icon of={Scale} size={22} />, actions.compare)}
     </div>
   );

@@ -85,11 +85,11 @@ function sentence(group: RecapGroup, designs: PhoneDesign[], opening: string, co
   return `${opening} you ${list(things)}${more}.`;
 }
 
-/** Letters that fit on about three lines of a phone, or on two. */
-export const ROOM = { usual: 135, short: 80 };
+/** Letters that fit into the word of welcome. */
+const ROOM = 170;
 
 /** The last thing worked on and, if there is room, the thing before it. */
-export function summary(groups: RecapGroup[], designs: PhoneDesign[], room = ROOM.usual): string {
+export function summary(groups: RecapGroup[], designs: PhoneDesign[], room = ROOM): string {
   const [last, before] = groups;
   if (!last) return '';
   const tries = [3, 2, 1].map((count) => sentence(last, designs, last.when, count));
@@ -100,42 +100,21 @@ export function summary(groups: RecapGroup[], designs: PhoneDesign[], room = ROO
   return both.length <= room ? both : first;
 }
 
-export interface Greeting {
-  title: string;
-  text: string;
-  /** Present when there is a longer list to look at. */
-  groups: RecapGroup[];
-}
+/** "Good evening, Polly", by the clock on the wall of the player. */
+export const greeting = (founder: string, now: number) =>
+  `Good ${partOfDay(new Date(now).getHours())}, ${founder}`;
 
-interface Visit {
-  founder: string;
-  designs: PhoneDesign[];
-  /** The phone that was changed last, if there is one. */
-  last: PhoneDesign | undefined;
-  diary: DiaryEntry[];
-  previousVisit: number;
-  /** Letters there is room for. */
-  room?: number;
-}
+/** A break shorter than this is no reason to tell anybody what they were doing. */
+const BREAK = 10 * 60_000;
 
-/**
- * The recap is for picking up the thread, so it steps aside as soon as something
- * has been done in this visit.
- */
-export function greet(
-  { founder, designs, last, diary, previousVisit, room }: Visit,
+/** What was done up to the last visit, for picking up the thread. Null when there was no real break. */
+export function lately(
+  diary: DiaryEntry[],
+  designs: PhoneDesign[],
+  previousVisit: number,
   now: number,
-): Greeting {
-  const busy = diary.some((e) => e.at > previousVisit);
-  const groups = busy ? [] : recap(diary, previousVisit, now);
-  if (groups.length)
-    return { title: `Welcome back, ${founder}`, text: summary(groups, designs, room), groups };
-  if (!last)
-    return { title: `Hello, ${founder}`, text: 'The bench is clear and the lamps are on.', groups };
-  const part = partOfDay(new Date(now).getHours());
-  return {
-    title: `Good ${part}, ${founder}`,
-    text: `${last.name} is just where you left it.`,
-    groups,
-  };
+): { text: string; groups: RecapGroup[] } | null {
+  if (!previousVisit || now - previousVisit < BREAK) return null;
+  const groups = recap(diary, previousVisit, now);
+  return groups.length ? { text: summary(groups, designs), groups } : null;
 }

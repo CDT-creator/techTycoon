@@ -5,7 +5,7 @@ import { type Klass, template } from '../design/templates';
 import type { BuyerId, PhoneDesign } from '../design/types';
 import { figuresOf } from '../design/worked';
 import { YEARS } from '../design/years';
-import { develop, jobOf, mayReorder, reorder } from './decide';
+import { develop, mayReorder, reorder } from './decide';
 import { advance, seen, waitingFor } from './advance';
 import { levelIn, priceOf } from './level';
 import { reachOf } from './market';
@@ -20,7 +20,15 @@ import { eachOf, newTally, sellWeek, soldBy, wantedInAll } from './sale/week';
 import { anyPhone, dice, middle, signed } from './testing/phones';
 import { prototypeOf } from './work/prototype';
 import { delayed } from './work/schedule';
-import { answerOnce, benchOf, playThrough, startGame, type Style, untilStop } from './testing/play';
+import {
+  answerOnce,
+  benched,
+  benchOf,
+  playThrough,
+  startGame,
+  type Style,
+  untilStop,
+} from './testing/play';
 
 const SEEDS = [13, 7932, 15_851, 23_770, 31_689, 39_608, 47_527, 55_446];
 const made = (year: number, klass: Klass, aim: BuyerId) =>
@@ -72,7 +80,7 @@ describe('fair prices', () => {
 
   it('stand beside rivals that ask one price each, within 6% of what their own buyers find fair', () => {
     for (const year of YEARS) {
-      const shop = rivalsOnSale(year);
+      const shop = rivalsOnSale({ year });
       expect(shop.length, `${year}`).toBeGreaterThanOrEqual(2);
       for (const { price, now } of shop) {
         expect(price % 5).toBe(0);
@@ -80,7 +88,7 @@ describe('fair prices', () => {
         expect(Math.abs(price - fair)).toBeLessThanOrEqual(fair * 0.06 + 2.5);
       }
       for (const { id } of buyers)
-        expect(neighboursFor(id, year).map((n) => n.price)).toEqual(shop.map((s) => s.price));
+        expect(neighboursFor(id, { year }).map((n) => n.price)).toEqual(shop.map((s) => s.price));
     }
   });
 });
@@ -181,7 +189,7 @@ describe('no trick wins', () => {
       // One bill is shared by every phone that is sold, so money suits a company that sells many.
       const old = { ...opened(2007, 13), day: Math.round((design.year - 2007) * 365.25) + 9 };
       const company = i % 2 ? old : opened(design.year, 13);
-      const job = jobOf(develop(company, design)!.business, [design])!;
+      const job = benchOf(benched(company, design));
       const { ways } = prototypeOf(job);
       const worth = ways.map((way) => {
         const stops = delayed(job.project.stops, job.business.day, way.days);

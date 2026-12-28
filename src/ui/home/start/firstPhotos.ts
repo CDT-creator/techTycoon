@@ -22,8 +22,8 @@ export function useFirstPhotos({ founder, name, logo, colour }: Company, ready: 
     let wanted = true;
     const company = { founder, name, logo, colour };
     const timer = setTimeout(async () => {
-      const phones = starts.map(({ id }) => shotOf(startIn(FIRST_YEAR, id), company));
-      const news = arrivals(FIRST_YEAR).slice(0, IN_SIGHT).map(newsShot);
+      const phones = starts.map(({ id }) => shotOf(startIn({ year: FIRST_YEAR }, id), company));
+      const news = arrivals({ year: FIRST_YEAR }).slice(0, IN_SIGHT).map(newsShot);
       for (const shot of [...phones, ...news])
         if (wanted) await develop(shot).catch(() => undefined);
     }, SETTLED);

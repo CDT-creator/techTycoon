@@ -1,5 +1,6 @@
 import { catalog, choices, pick } from '../../../design/catalog';
 import type { Amount } from '../../../design/catalog/types';
+import { isOut } from '../../../design/days';
 import { duration, minutesToFill, PORT_WATTS } from '../../../design/engineering';
 import type { DialId } from '../../../design/market';
 import { Dial } from '../Dial';
@@ -71,10 +72,10 @@ interface WayProps extends StationProps {
 
 /** One way to charge: how many watts, and what half an hour of them gives. */
 function Way({ design, edit, dial, label, note, list, none, half, plugged, most }: WayProps) {
-  const { inside, year } = design;
+  const { inside } = design;
   const watts = inside[dial];
   const stops = list
-    .filter((a) => a.year <= year)
+    .filter((a) => isOut(a, design))
     .toSorted((a, b) => a.value - b.value)
     .map(({ value }) => ({ value, label: value ? `${value} W` : none }));
   const blurb = list.find((a) => a.value === watts)?.blurb;

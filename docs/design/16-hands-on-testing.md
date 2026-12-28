@@ -47,6 +47,16 @@ The player turns the dial and lets go; the 3D phone falls, sinks or bends, with 
 - **What you have proved, you may print.** "Survives a fall from 1.5 metres" on the box and in the advertisements, if you saw it happen. Reviewers do the same test and say so. You may also print what you have not proved, or what you know to be untrue, and see how long it lasts: `17-claims-and-creators.md`. (you)
 - **Later,** from the garage, any phone of yours can be taken into the hand again, and a rival's too when it has been bought.
 
+## How it became (mine)
+
+- **The held phone** (`src/ui/hands/hold`) is one honest model, `feelOf(design)`: pictures a second, delay, opening times, colours, black and heat from the parts that were chosen. The middle phone of 2007 draws 22 pictures a second and answers after 186 ms, that of 2026 draws 120 and answers after 25. Slowness is acted: between two of its pictures nothing is drawn at all.
+- **While a game runs, a second is as long as 24 seconds** for the heat, and the figure beside the phone says so.
+- **The game is "Buttonhole":** one thread, too many buttons. The needle has to go through a hole, the ribbon follows.
+- **Every bug belongs to exactly one of the eleven tests** (`src/business/trials/sides.ts`). Marks beside each test say where more can go wrong in this phone. Four tests find about one and a half bugs in a round. A second round in the lab is still worth its days.
+- **What is found is mended at once,** also in a phone that is rushed out.
+- **A prototype for the rig** costs $4,000 in 2007 and grows with the level. The rig stays open until the order, for the sake of the box, but finds bugs only while the lab works.
+- **A corner is the worst side to fall on.** It breaks at exactly the height that the lab writes down.
+
 ## Not here
 
 No scores for skill: a player who loses the game still learns how the phone runs. Nothing needs sound, speed of fingers or both hands. All of it can be skipped.

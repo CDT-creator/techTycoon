@@ -17,7 +17,7 @@ export const BuildPanel = memo(function BuildPanel(p: BoxPanelProps) {
   const { design, edit, look, demonstrate } = p;
   const units = useGame((s) => s.settings.units);
   const { length } = unitsFor(units);
-  const { box, name, year } = design;
+  const { box, name } = design;
   const { size } = useMemo(() => boxFacts(design, figuresOf(design)), [design]);
   const pick = (style: string) => {
     const { name: called } = choices.boxStyle.find((s) => s.id === style)!;
@@ -33,7 +33,7 @@ export const BuildPanel = memo(function BuildPanel(p: BoxPanelProps) {
           label="Construction"
           options={choices.boxStyle}
           value={box.style}
-          year={year}
+          shelves={design}
           fill
           picture={(o) => <BoxPhoto kind="style" id={o.id as BoxStyle} />}
           onChange={pick}

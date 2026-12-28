@@ -2,11 +2,10 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useBack } from '../../../app/back';
 import { sound } from '../../../audio';
+import { shelvesToday, yearToday } from '../../../business';
 import { starters } from '../../../design/presets';
-import type { PhoneDesign } from '../../../design/types';
-import { FIRST_YEAR } from '../../../design/years';
+import { LAST_YEAR } from '../../../design/years';
 import { useGame } from '../../../state/store';
-import { fit, type View } from '../../../three/studio';
 import { Button, IconButton } from '../../kit';
 import { groupKeys } from '../../kit/shared';
 import { useRoom } from '../../lab/Backroom';
@@ -15,11 +14,14 @@ import { usePhoneModel } from '../../usePhone';
 import { HoldPhotos } from '../Photo';
 import { closeNewPhone, startFrom } from '../starting';
 import { useAir } from '../useAir';
+import { useSettled } from '../useSettled';
 import { useTurntable } from '../useTurntable';
 import { Aims } from './Aims';
-import { type Choice, nameOf, originOf, phoneOf, readyIn, type Way } from './choice';
+import { buildable, type Choice, nameOf, originOf, phoneOf, readyIn, type Way } from './choice';
+import { Door } from './Door';
 import { Chosen, Era } from './Era';
 import './start.css';
+import { standingView } from './view';
 import { Fresh, Ready, Yours } from './Ways';
 import { YearDial } from './YearDial';
 
@@ -30,50 +32,51 @@ const WAYS: { id: Way; label: string }[] = [
 ];
 const NONE = new Set<number>();
 const READY = new Set(starters.map((d) => d.year));
+/** How far ahead the dial stands when somebody comes through the door. */
+const AHEAD = 3;
 
-/** Small phones look small and large ones large, but none is lost in the room. */
-const viewFor = ({ body }: PhoneDesign, back: boolean): View => ({
-  yaw: back ? Math.PI - 0.42 : -0.5,
-  pitch: 0.1,
-  distance: fit(0, 5.6 + body.height * 0.072),
-  aspect: 0.6,
-  x: 0,
-  y: 0,
-});
-
-/** The door to the lab: what to start from, which year, and who it is for. */
+/**
+ * What a new phone starts from, and who it is for. It is a phone of today, drawn from what lies in the shops
+ * this morning. Behind a small door is the other kind: a concept of any year, with everything that year has.
+ */
 export function NewPhone() {
   const company = useGame((s) => s.company);
   const designs = useGame((s) => s.designs);
+  const business = useGame((s) => s.business!);
+  const now = yearToday(business);
+  const { day: morning } = shelvesToday(business);
   const own = useMemo(() => designs.toSorted((a, b) => b.updatedAt - a.updatedAt), [designs]);
-  const [choice, setChoice] = useState<Choice>(() => {
-    const year = own[0]?.year ?? FIRST_YEAR;
-    return {
-      way: 'fresh',
-      year,
-      klass: 'middle',
-      yours: own[0],
-      ready: readyIn(year, starters[0]!),
-    };
-  });
+  const today = useMemo(() => buildable(starters, business), [business]);
+  const [concept, setConcept] = useState(false);
+  const [choice, setChoice] = useState<Choice>(() => ({
+    way: 'fresh',
+    year: now,
+    klass: 'middle',
+    yours: own[0],
+    ready: today.at(-1) ?? starters[0]!,
+  }));
   const [aiming, setAiming] = useState(false);
+  const { way, klass, yours, ready } = choice;
+  // The dial can run past many years a second. The model waits for it to slow down.
+  const year = useSettled(choice.year, 130);
+  const day = concept ? undefined : morning;
+  // One model for every choice, so the phone changes in front of the player's eyes.
+  const design = useMemo(
+    () => ({ ...phoneOf({ ...choice, year, day }), id: 'start' }),
+    [choice, year, day],
+  );
+  const name = nameOf(choice, designs);
+
+  useRoom(concept ? 'software' : 'start');
+  const air = useRef<HTMLDivElement>(null);
+  useAir(air);
+  const model = usePhoneModel(design);
+  const rested = useTurntable(model, standingView(design, way === 'ready' && !aiming));
+
   const pick = (change: Partial<Choice>) => {
     sound('pick');
     setChoice((c) => ({ ...c, ...change }));
   };
-  const { way, klass, yours, ready } = choice;
-  // The dial can run past many years a second. The model waits for it to slow down.
-  const year = useSettled(choice.year, 130);
-  // One model for every choice, so the phone changes in front of the player's eyes.
-  const design = useMemo(() => ({ ...phoneOf({ ...choice, year }), id: 'start' }), [choice, year]);
-  const name = nameOf(choice, designs);
-
-  useRoom('start');
-  const air = useRef<HTMLDivElement>(null);
-  useAir(air);
-  const model = usePhoneModel(design);
-  const rested = useTurntable(model, viewFor(design, way === 'ready' && !aiming));
-
   const turnDial = (to: number) =>
     setChoice((c) => ({
       ...c,
@@ -82,56 +85,77 @@ export function NewPhone() {
     }));
   const change = (to: Way) => {
     sound('tap');
-    setChoice((c) => ({ ...c, way: to, year: to === 'ready' ? c.ready.year : c.year }));
+    setChoice((c) => ({
+      ...c,
+      way: to,
+      year: concept && to === 'ready' ? c.ready.year : c.year,
+    }));
+  };
+  const throughTheDoor = () => {
+    setConcept(true);
+    setChoice((c) => ({ ...c, way: 'fresh', year: Math.min(LAST_YEAR, now + AHEAD) }));
   };
   const leave = () => {
     sound('close');
-    if (aiming) setAiming(false);
-    else closeNewPhone();
+    if (aiming) return setAiming(false);
+    if (!concept) return closeNewPhone();
+    setConcept(false);
+    setChoice((c) => ({ ...c, way: 'fresh', year: now, ready: today.at(-1) ?? c.ready }));
   };
   useBack(leave);
   // Who it is for takes the place of what stood here, so say where the player is now.
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
-    if (aiming) heading.current!.focus({ preventScroll: true });
-  }, [aiming]);
+    if (aiming || concept) heading.current!.focus({ preventScroll: true });
+  }, [aiming, concept]);
+  const ways = WAYS.filter((w) =>
+    w.id === 'yours' ? !!yours : w.id === 'ready' ? concept || today.length > 0 : true,
+  );
   return (
-    <div className="lab start" data-aiming={aiming || undefined}>
+    <div
+      className="lab start"
+      data-aiming={aiming || undefined}
+      data-concept={concept || undefined}
+    >
       <header className="start-bar">
         <IconButton
-          label={aiming ? 'Back' : 'Back home'}
+          label={aiming || concept ? 'Back' : 'Back home'}
           icon={ArrowLeft}
           word="Back"
           onClick={leave}
         />
         <h1 ref={heading} tabIndex={-1}>
-          {aiming ? 'Who is it for?' : 'A new phone'}
+          {aiming ? 'Who is it for?' : concept ? 'A concept phone' : 'A new phone'}
         </h1>
       </header>
       {aiming ? (
         <Chosen design={design} name={name} from={originOf(choice)} />
       ) : (
-        <Era year={choice.year} />
+        <Era year={choice.year} day={day} />
       )}
       <div ref={air} className="start-air" />
-      <YearDial
-        value={choice.year}
-        marks={way === 'ready' ? READY : way === 'yours' && yours ? new Set([yours.year]) : NONE}
-        onChange={turnDial}
-      />
+      {concept ? (
+        <YearDial
+          value={choice.year}
+          marks={way === 'ready' ? READY : way === 'yours' && yours ? new Set([yours.year]) : NONE}
+          onChange={turnDial}
+        />
+      ) : (
+        !aiming && <Door onOpen={throughTheDoor} />
+      )}
       <HoldPhotos value={!rested}>
         <section
           className="lab-side start-side"
           aria-label={aiming ? 'Who it is for' : 'What to start from'}
         >
-          {!aiming && (
+          {!aiming && ways.length > 1 && (
             <div
               className="lab-pages"
               role="tablist"
               aria-label="Ways to begin"
               onKeyDown={(e) => groupKeys(e)}
             >
-              {WAYS.filter((w) => w.id !== 'yours' || yours).map((w) => (
+              {ways.map((w) => (
                 <button
                   key={w.id}
                   type="button"
@@ -146,11 +170,11 @@ export function NewPhone() {
               ))}
             </div>
           )}
-          <div key={aiming ? 'aim' : way} className="lab-side-body">
+          <div key={`${concept} ${aiming ? 'aim' : way}`} className="lab-side-body">
             {aiming ? (
               <Aims value={design.aim} year={year} onPick={(aim) => pick({ aim })} />
             ) : way === 'fresh' ? (
-              <Fresh {...{ year, klass, company }} onPick={(to) => pick({ klass: to })} />
+              <Fresh {...{ year, day, klass, company }} onPick={(to) => pick({ klass: to })} />
             ) : way === 'yours' && yours ? (
               <Yours
                 {...{ year, company }}
@@ -160,9 +184,10 @@ export function NewPhone() {
               />
             ) : (
               <Ready
+                phones={concept ? starters : today}
                 chosen={ready}
                 company={company}
-                onPick={(d) => pick({ ready: d, year: d.year })}
+                onPick={(d) => pick(concept ? { ready: d, year: d.year } : { ready: d })}
               />
             )}
           </div>
@@ -175,7 +200,7 @@ export function NewPhone() {
                 iconEnd={ArrowRight}
                 onClick={() => {
                   sound('success');
-                  startFrom(phoneOf(choice), name);
+                  startFrom(phoneOf({ ...choice, day }), name, concept);
                 }}
               >
                 Take it to the lab
@@ -199,14 +224,4 @@ export function NewPhone() {
       </HoldPhotos>
     </div>
   );
-}
-
-/** The value once it has stopped changing for a moment. */
-function useSettled<T>(value: T, wait: number): T {
-  const [settled, setSettled] = useState(value);
-  useEffect(() => {
-    const timer = setTimeout(() => setSettled(value), wait);
-    return () => clearTimeout(timer);
-  }, [value, wait]);
-  return settled;
 }

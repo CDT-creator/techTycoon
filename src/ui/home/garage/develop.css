@@ -1,0 +1,44 @@
+/* What development takes, in four figures. In the garage and on the signed sheet. */
+.k-dialog:has(.develop) {
+  max-width: 560px;
+}
+.develop {
+  display: grid;
+  gap: 12px;
+}
+.develop-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.develop-facts li {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  align-items: center;
+  gap: 0 9px;
+  padding: 7px 8px 8px 9px;
+  border-radius: 12px;
+  background: var(--panel-2);
+}
+.develop-facts img {
+  grid-row: span 2;
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.4));
+}
+.develop-facts b {
+  align-self: end;
+  font-size: 20px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.develop-facts span {
+  align-self: start;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.25;
+}

@@ -1,5 +1,6 @@
-import { catalog, choices } from '../../../design/catalog';
+import { catalog, choices, pick } from '../../../design/catalog';
 import type { Material } from '../../../design/catalog/types';
+import { isOut, type Shelves } from '../../../design/days';
 import type {
   BackPattern,
   Finish,
@@ -31,9 +32,9 @@ export const agree = (a: Hex, b: Hex) => plain(a) || plain(b) || turn(a, b) < 32
 
 const metal = (hex: Hex) => ['#d6ae5e', '#e4d2b3', '#dfa791', '#d6d8db', '#50565e'].includes(hex);
 
-function chooseFrame(back: Hex, year: number, dice: Dice) {
+function chooseFrame(back: Hex, shelves: Shelves, dice: Dice) {
   const sober = catalog.frames.filter((f) => f.look !== 'rubber' || dice.often(0.15));
-  const material = dice.one(fresh(sober, year, 12));
+  const material = dice.one(fresh(sober, shelves, 12));
   const suits = material.colours.filter((c) => agree(c, back));
   const closest = [...material.colours].sort((a, b) => distance(a, back) - distance(b, back))[0]!;
   // Usually a match for the back, now and then a metal that sets it off.
@@ -48,10 +49,16 @@ export const seenInTheDark = ({ back, frame }: PhoneDesign) =>
 
 const BUSY: BackPattern[] = ['circuit', 'terrazzo', 'grid', 'facets'];
 
-function choosePattern(material: Material, colour: Hex, year: number, dice: Dice, often: number) {
+function choosePattern(
+  material: Material,
+  colour: Hex,
+  shelves: Shelves,
+  dice: Dice,
+  often: number,
+) {
   const natural = ['wood', 'carbon', 'metal'].includes(material.look);
   const open = choices.pattern
-    .filter((p) => p.year <= year && p.id !== 'solid')
+    .filter((p) => isOut(p, shelves) && p.id !== 'solid')
     .map((p) => p.id as BackPattern);
   const pattern = dice.often(natural ? often * 0.2 : often) ? dice.one(open) : 'solid';
   const calm = BUSY.includes(pattern) ? [0.2, 0.45] : [0.3, 0.75];
@@ -88,8 +95,8 @@ const RADIUS: Record<FrameProfile, [number, number]> = {
   waterfall: [10, 15],
 };
 
-export function freshBody(d: PhoneDesign, year: number, dice: Dice): PhoneDesign['body'] {
-  const known = (id: FrameProfile) => choices.profile.find((p) => p.id === id)!.year <= year;
+export function freshBody(d: PhoneDesign, shelves: Shelves, dice: Dice): PhoneDesign['body'] {
+  const known = (id: FrameProfile) => isOut(pick(choices.profile, id), shelves);
   const profile = dice.weighted(PROFILES.filter(([id]) => known(id)));
   const [least, most] = RADIUS[profile];
   const half = (n: number) => Math.round(n * 2) / 2;
@@ -104,21 +111,21 @@ export function freshBody(d: PhoneDesign, year: number, dice: Dice): PhoneDesign
 }
 
 /** Dresses the phone from its back outwards. */
-export function freshLook(d: PhoneDesign, year: number, dice: Dice, taste: Taste): PhoneDesign {
-  const material = dice.one(fresh(catalog.backs, year, 14));
+export function freshLook(d: PhoneDesign, shelves: Shelves, dice: Dice, taste: Taste): PhoneDesign {
+  const material = dice.one(fresh(catalog.backs, shelves, 14));
   const mood = dice.often(taste.lively);
   const inMood = material.colours.filter((c) => plain(c) !== mood);
   const colour = dice.one(inMood.length ? inMood : material.colours);
-  const frame = chooseFrame(colour, year, dice);
+  const frame = chooseFrame(colour, shelves, dice);
   const backdrop = chooseBackdrop(colour, frame.colour, dice);
   const back = {
     material: material.id,
     finish: dice.one(material.finishes) as Finish,
     colour,
-    ...choosePattern(material, colour, year, dice, taste.pattern),
+    ...choosePattern(material, colour, shelves, dice, taste.pattern),
   };
   const lively = [colour, backdrop, back.colour2].find((c) => !plain(c)) ?? '#6893ea';
-  const inks = choices.logoFinish.filter((f) => f.year <= year && f.id !== 'glow');
+  const inks = choices.logoFinish.filter((f) => isOut(f, shelves) && f.id !== 'glow');
   const loud = partners(colour);
   return {
     ...d,
@@ -127,7 +134,7 @@ export function freshLook(d: PhoneDesign, year: number, dice: Dice, taste: Taste
     frame,
     display: {
       ...d.display,
-      wallpaper: dice.one(choices.wallpaper).id as Wallpaper,
+      wallpaper: dice.one(choices.wallpaper.filter((w) => isOut(w, shelves))).id as Wallpaper,
       wallpaperColour: lively,
     },
     camera: {

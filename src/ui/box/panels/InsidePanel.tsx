@@ -70,7 +70,7 @@ function TrayChoice({ design, edit, look }: BoxPanelProps) {
         label="Tray"
         options={choices.tray}
         value={box.tray}
-        year={design.year}
+        shelves={design}
         fill
         picture={(o) => <BoxPhoto kind="tray" id={o.id as BoxDesign['tray']} />}
         onChange={(id, o) => {

@@ -37,7 +37,7 @@ export function WayFamily({ design, edit, look, label, field, options, view, not
       label={label}
       options={useMemo(() => pricedIn(options, year), [options, year])}
       value={camera[field]}
-      year={year}
+      shelves={design}
       disabled={(o) => rules(o).blocked}
       trouble={(o) => rules(o).tag}
       onPick={(o) => {
@@ -88,10 +88,13 @@ function Alone({ design, edit, look }: StationProps) {
 
 /** How several lenses stand to each other, and where they sit on the back. */
 export function LayoutPage(props: StationProps) {
-  const { body, back, camera, name, year } = props.design;
+  const { body, back, camera, name, year, day, own } = props.design;
   // While the slider moves, the small backs catch up when there is time.
   const settled = { ...props, design: useDeferredValue(props.design) };
-  const ways = useMemo(() => offered(waysToLay(camera), year, camera.arrangement), [camera, year]);
+  const ways = useMemo(
+    () => offered(waysToLay(camera), { year, day, own }, camera.arrangement),
+    [camera, year, day, own],
+  );
   const [only, second] = ways;
   return (
     <div className="optics-plain">

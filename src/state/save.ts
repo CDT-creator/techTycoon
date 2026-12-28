@@ -3,12 +3,15 @@
  * so every value is checked and anything missing or odd gets its usual value.
  */
 import { type ChoiceGroup, choices } from '../design/catalog';
+import { isDay } from '../design/days';
 import { newPhone } from '../design/defaults';
 import { limits } from '../design/engineering';
 import { mostSupport } from '../design/selwick';
+import { parts } from '../design/shelves';
 import type { BuyerId, Company, PhoneDesign } from '../design/types';
 import { packed } from '../business/pack';
 import { repairBusiness } from '../business/repair';
+import { readClaims } from '../business/trials/repair';
 import type { DiaryEntry, Game, SaveData, Settings } from './types';
 
 export const defaultSettings: Settings = {
@@ -125,15 +128,23 @@ export function repairDesign(raw: unknown): PhoneDesign | null {
   const { support } = design.software;
   const lenses = design.camera.lenses.slice(0, LENSES);
   const locked = design.stage === 'locked';
+  const claims = readClaims(isObject(raw.box) ? raw.box.claims : undefined, design.year);
+  const own = list(raw.own).filter(
+    (key): key is string => typeof key === 'string' && parts.has(key),
+  );
   return {
     ...design,
     aim: BUYERS.includes(design.aim) ? design.aim : usual.aim,
     stage: locked ? 'locked' : 'draft',
+    ...(isDay(raw.day) && { day: raw.day }),
+    ...(own.length > 0 && { own }),
+    ...(typeof raw.after === 'string' && { after: raw.after }),
     // Older saves kept no date of signing. The last change is the nearest to it.
     ...(locked && { signedAt: time(raw.signedAt) || design.updatedAt }),
     ...(locked && isInk(raw.signature) && { signature: raw.signature }),
     software: { support: Math.min(mostSupport(design.year), Math.max(1, Math.round(support))) },
     camera: { ...design.camera, lenses: lenses.length ? lenses : usual.camera.lenses },
+    ...(claims.length > 0 && { box: { ...design.box, claims } }),
   };
 }
 

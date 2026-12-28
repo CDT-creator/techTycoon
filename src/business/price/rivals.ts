@@ -1,5 +1,6 @@
-import { ON_SALE } from '../../design/market';
-import { rivals } from '../../design/presets';
+import type { Shelves } from '../../design/days';
+import type { Rival } from '../../design/presets';
+import { rivalsOn } from '../../design/shops';
 import { fitFor } from '../../design/suits';
 import type { BuyerId, Company, PhoneDesign } from '../../design/types';
 import { fairFor } from './fair';
@@ -24,23 +25,25 @@ export interface OnSale {
   now: PhoneDesign;
   price: number;
 }
-const shops = new Map<number, OnSale[]>();
+const asked = new Map<string, OnSale>();
 
-/** The phones of other makers that stand in the shops in a year, the cheapest first. */
-export function rivalsOnSale(year: number): OnSale[] {
-  const shop =
-    shops.get(year) ??
-    rivals
-      .filter(({ design }) => design.year <= year && design.year >= year - ON_SALE)
-      .map(({ company, design }) => {
-        const now = { ...design, year };
-        const asked = fairFor(now, design.aim).price * (1 + (NERVE[company.name] ?? 0));
-        return { company, design, now, price: Math.round(asked / STEP) * STEP };
-      })
-      .sort((a, b) => a.price - b.price);
-  shops.set(year, shop);
-  return shop;
+/** A phone as it is sold in a year, which is the same on every day of it. */
+function soldIn({ company, design }: Rival, year: number): OnSale {
+  const key = `${design.id} ${year}`;
+  const known = asked.get(key);
+  if (known) return known;
+  const now = { ...design, year };
+  const price = fairFor(now, design.aim).price * (1 + (NERVE[company.name] ?? 0));
+  const sale = { company, design, now, price: Math.round(price / STEP) * STEP };
+  asked.set(key, sale);
+  return sale;
 }
+
+/** The phones of other makers that stand in the shops on a day, or in a year, the cheapest first. */
+export const rivalsOnSale = (shop: Shelves): OnSale[] =>
+  rivalsOn(shop)
+    .map((rival) => soldIn(rival, shop.year))
+    .sort((a, b) => a.price - b.price);
 
 /** A rival as one group sees it. */
 export interface Neighbour extends OnSale {
@@ -48,8 +51,8 @@ export interface Neighbour extends OnSale {
   /** What the group would find fair for it. */
   fair: number;
 }
-export const neighboursFor = (group: BuyerId, year: number): Neighbour[] =>
-  rivalsOnSale(year).map((rival) => ({
+export const neighboursFor = (group: BuyerId, shop: Shelves): Neighbour[] =>
+  rivalsOnSale(shop).map((rival) => ({
     ...rival,
     fit: fitFor(rival.now, group).value,
     fair: fairFor(rival.now, group).price,

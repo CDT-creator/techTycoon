@@ -7,7 +7,7 @@ import { LEAST_ORDER, orderAt, planOf } from './plan';
 import { priceDial } from './price/answers';
 import { within } from './rounding';
 import { eachOf, soldBy, weeksFor } from './sale/week';
-import { mayDevelop } from './standing';
+import { drawnToday, mayDevelop } from './standing';
 import type { Business, CampaignId, Job, Product, Project } from './types';
 import { mendedPile, noBugs, nextRound } from './work/bugCount';
 import { labSheetOf, RUSH_DAYS, ROUND_DAYS } from './work/lab';
@@ -41,9 +41,10 @@ const withProject = (business: Business, change: Partial<Project>): Business => 
   project: business.project && { ...business.project, ...change },
 });
 
-/** Puts a signed phone on the bench. */
-export function develop(business: Business, design: PhoneDesign): Decision {
-  if (!mayDevelop(design, business).ok) return null;
+/** Puts a signed phone on the bench. From then on its engineers take what lies in the shops today. */
+export function develop(business: Business, signed: PhoneDesign): Decision {
+  if (!mayDevelop(signed, business).ok) return null;
+  const design = drawnToday(signed, business);
   const stops = scheduleFrom(business.day, daysFor(design, business.products.length === 0));
   const project: Project = {
     design: design.id,
@@ -62,7 +63,7 @@ export function develop(business: Business, design: PhoneDesign): Decision {
     order: null,
     sums: {},
   };
-  return { business: { ...business, project } };
+  return { business: { ...business, project }, ...(design !== signed && { design }) };
 }
 
 /** Gives the project up. The money that was spent is spent. */
@@ -128,6 +129,8 @@ export function answerSample(job: Job, id: SampleAnswer['id'] | 'ok'): Decision 
   const done = { fix: 'fixed', ship: 'shipped', change: 'changed' } as const;
   const next = withProject(business, {
     waits: null,
+    // What the rig has shown was shown by the phone as it was.
+    ...(id === 'change' && project.trials && { trials: { ...project.trials, shown: {} } }),
     fault: { ...fault, answer: done[id] },
     stops: delayed(stops, business.day, answer.days),
   });

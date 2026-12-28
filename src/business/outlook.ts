@@ -1,10 +1,12 @@
 import type { BuyerId, PhoneDesign } from '../design/types';
+import { shopsOn } from './calendar';
 import { between, luck } from './luck';
 import { reachOf } from './market';
 import { appealOf, bugPoints, priceFactor, valueAt } from './points';
 import { type Fair, fairFor } from './price/fair';
 import { hundredth, tenth, whole, within } from './rounding';
 import { wantedInAll } from './sale/week';
+import { gainOf, uneasiness } from './trials/claims';
 import type { Business, CampaignId, Job, Range, ScoreParts } from './types';
 import { pointsOf, verdictOn } from './verdict';
 import { hiddenAtFirst, wearOf } from './work/bugCount';
@@ -71,16 +73,34 @@ export interface Outlook {
 
 const points = (n: number) => hundredth(within(n, 0, 10));
 
+/**
+ * What asking buyers does to the forecast: as it is without their answer, and with it. Until they have
+ * been asked only the width of the second can be told. Where it lies is what they are paid to say.
+ */
+export function askingOf(job: Job): { before: Outlook; after: Outlook } {
+  const { aim } = job.design;
+  const wide = (by: number): Range => ({ low: -by, middle: 0, high: by });
+  const answer = job.project.asked === aim ? wordKnown(job) : wide(ASKED);
+  return { before: outlookOf(job, aim, wide(WORD)), after: outlookOf(job, aim, answer) };
+}
+
+const aimedAt = (job: Job, group: BuyerId): Job =>
+  job.design.aim === group ? job : { ...job, design: { ...job.design, aim: group } };
+
 /** Everything about a launch that does not change while a dial moves is worked out once here. */
-export function outlookOf(job: Job, group: BuyerId = job.design.aim): Outlook {
+export function outlookOf(
+  job: Job,
+  group: BuyerId = job.design.aim,
+  word: Range = wordKnown(aimedAt(job, group)),
+): Outlook {
   const { business, project, design } = job;
-  const mine = { ...job, design: design.aim === group ? design : { ...design, aim: group } };
+  const mine = aimedAt(job, group);
   const fair = fairFor(design, group);
   const bugs = bugsAhead(mine);
-  const word = wordKnown(mine);
   const fixed = pointsOf(
     verdictOn({
       design,
+      shop: shopsOn(design.year, { opened: business.opened, day: project.stops.launch }),
       group,
       price: fair.price,
       fair: fair.price,
@@ -88,6 +108,7 @@ export function outlookOf(job: Job, group: BuyerId = job.design.aim): Outlook {
       rounds: Math.max(1, project.rounds),
       fault: shippedFault(project),
       fans: business.fans,
+      mistrust: business.mistrust?.weight,
     }).parts,
   );
   const better = tenth(bugPoints(bugs.low) - bugPoints(bugs.middle));
@@ -115,9 +136,12 @@ export function outlookOf(job: Job, group: BuyerId = job.design.aim): Outlook {
     };
   };
   const reaches = new Map<CampaignId, number>();
+  // What stands on the box brings more people, and one line that nobody has tried a longer low end.
+  const [claimed, uneasy] = [1 + gainOf(design, group), uneasiness(design, project, business.seed)];
   const reach = (campaign: CampaignId) => {
     const people =
-      reaches.get(campaign) ?? whole(reachOf(business, group, design.year, campaign).total);
+      reaches.get(campaign) ??
+      whole(reachOf(business, group, design.year, campaign).total * claimed);
     reaches.set(campaign, people);
     return people;
   };
@@ -125,7 +149,7 @@ export function outlookOf(job: Job, group: BuyerId = job.design.aim): Outlook {
     const { low, middle, high } = rating(price);
     const buyers = reach(campaign) * priceFactor(price, fair.price);
     const buy = (rated: number) => whole(buyers * appealOf(rated));
-    return { low: buy(low), middle: buy(middle), high: buy(high) };
+    return { low: whole(buy(low) * uneasy), middle: buy(middle), high: buy(high) };
   };
   return {
     group,

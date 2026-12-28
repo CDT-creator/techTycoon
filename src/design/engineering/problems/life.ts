@@ -1,6 +1,9 @@
+import { catalog } from '../../catalog';
+import { isOut } from '../../days';
 import { limits } from '../limits';
 import { round, up } from '../maths';
 import { BENDS, CHARGES_THROUGH, measure } from '../measure';
+import { amount } from '../parts';
 import { SQUARE, TWO_HANDS } from '../scores/hand';
 import { coolingName, grams, hoursOf, inline, mAh, mm, NBSP, percent, watts } from '../words';
 import { fix, set } from './change';
@@ -160,7 +163,7 @@ export const lifeAdvice: Check[] = [
         'inside',
         'The charging electronics do nothing',
         `Without a port, charging at ${watts(charge)} by cable is not possible.`,
-        f.year >= 2019 && fix('Take them out', set('inside', { charge: 0 })),
+        isOut(amount(catalog.charge, 0), f.d) && fix('Take them out', set('inside', { charge: 0 })),
       )
     );
   },

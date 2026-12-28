@@ -1,0 +1,72 @@
+/* Opening day: the frame of the chooser, with what the morning brings in the panel. */
+.open-day .lab-side-body {
+  align-content: safe center;
+}
+.open-day h2 {
+  font-size: clamp(19px, calc(6 * var(--vh)), 28px);
+  font-weight: 650;
+  line-height: 1.14;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.open-says {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.open-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.open-facts li {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  align-items: center;
+  gap: 0 9px;
+  padding: 7px 8px 8px 9px;
+  border-radius: 12px;
+  background: var(--panel-2);
+}
+.open-facts img {
+  grid-row: span 2;
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.4));
+}
+.open-facts b {
+  align-self: end;
+  font-size: 20px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.open-facts span {
+  align-self: start;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.2;
+}
+/* There is no way back from here, so its name stands over the year. */
+.open-day .start-bar {
+  left: calc(var(--safe-left) + 18px);
+}
+@container app (max-width: 860px) {
+  .open-says {
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .open-facts li {
+    grid-template-columns: minmax(0, 1fr);
+    padding-left: 11px;
+  }
+  .open-facts img {
+    display: none;
+  }
+  .open-facts b {
+    font-size: 18px;
+  }
+}

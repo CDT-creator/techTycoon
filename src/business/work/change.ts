@@ -1,4 +1,3 @@
-import { choices } from '../../design/catalog';
 import { limits } from '../../design/engineering';
 import { find } from '../../design/engineering/parts';
 import type { Finish, PhoneDesign } from '../../design/types';
@@ -7,7 +6,8 @@ import { stopsOf } from '../../design/worked';
 /** A change of design that the bench or the factory proposes. */
 export type Change = (d: PhoneDesign) => PhoneDesign;
 
-type Group = 'inside' | 'display' | 'camera' | 'body' | 'frame' | 'back' | 'front' | 'brand';
+type Group =
+  'inside' | 'display' | 'camera' | 'body' | 'frame' | 'back' | 'front' | 'brand' | 'details';
 export const set =
   <K extends Group>(group: K, values: Partial<PhoneDesign[K]>): Change =>
   (d) => ({ ...d, [group]: { ...d[group], ...values } });
@@ -46,10 +46,6 @@ export function otherFinish(d: PhoneDesign, part: 'frame' | 'back', wanted: Fini
   const { finishes } = find[part](d[part].material);
   return wanted.find((finish) => finish !== d[part].finish && finishes.includes(finish));
 }
-
-/** Whether something could be had in the year of a phone. */
-export const sold = (group: keyof typeof choices, id: string, year: number) =>
-  (choices[group].find((o) => o.id === id)?.year ?? Infinity) <= year;
 
 /** Whether a phone can still be built after a change, or at least no worse than before. */
 export function buildable(before: PhoneDesign, after: PhoneDesign): boolean {

@@ -63,7 +63,7 @@ export function Dial(p: DialProps) {
   const [typing, setTyping] = useState(false);
   /** A typed number that was out of reach: where the dial stopped instead, and why. */
   const [stopped, setStopped] = useState<{ at: number; why: string } | null>(null);
-  const band = bandOf(dial, design.year);
+  const band = bandOf(dial, design);
   const last = useLastModel(design);
 
   // Stops stand at equal distances, so the dial works in places along the row.

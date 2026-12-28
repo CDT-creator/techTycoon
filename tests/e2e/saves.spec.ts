@@ -1,9 +1,11 @@
 import {
   button,
   expect,
+  firstPlace,
   goTo,
   middleOf,
   openCompany,
+  openDoors,
   panel,
   startPhone,
   test,
@@ -26,6 +28,21 @@ test('a phone is still there after a reload', async ({ page, finger }) => {
   await expect(dial).toHaveAttribute('aria-valuenow', battery!);
 });
 
+test('a day that has gone by is still gone after a reload, and the clock stands', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await openDoors(page);
+  await page.getByRole('radio', { name: '4x' }).tap();
+  const date = page.locator('.garage-date b');
+  await expect(date).toHaveText('3 Jan 2007');
+  await page.getByRole('radio', { name: 'Pause' }).tap();
+  const day = await date.textContent();
+  await page.reload();
+  await expect(date).toHaveText(day!);
+  await expect(page.getByRole('radio', { name: 'Pause' })).toBeChecked();
+});
+
 test('two companies live in two slots', async ({ page }) => {
   await page.goto('/');
   await openCompany(page, { name: 'Tin Harbour' });
@@ -37,10 +54,9 @@ test('two companies live in two slots', async ({ page }) => {
   const saves = page.getByRole('dialog', { name: 'Your companies' });
   await saves.getByRole('button', { name: /Slot 2/ }).tap();
   await saves.getByRole('button', { name: 'New company' }).tap();
-  await openCompany(page, { name: 'Second Wind' });
-  await button(page, 'Back home').tap();
+  await openDoors(page, { name: 'Second Wind' });
   await expect(sign('Second Wind')).toBeVisible();
-  await expect(button(page, /Your first phone goes here/)).toBeVisible();
+  await expect(firstPlace(page)).toBeVisible();
 
   await page.reload();
   await sign('Second Wind').tap();

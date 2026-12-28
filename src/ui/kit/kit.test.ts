@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Hex } from '../../design/types';
 import { arrange, type Choice, sortsFor } from './arrange';
 import { chroma, contrast, hexToHsv, hsvToHex, isDull, onColour, parseHex } from './colour';
-import { changes, measure, money, signed, snapTo } from './format';
+import { changes, exact, measure, money, signed, snapTo } from './format';
 import { nextInGroup } from './group';
 import { landing, nextStop, resist, sheetStops, speedOf, spring, tame } from './snap';
 
@@ -18,6 +18,7 @@ describe('numbers', () => {
     ]);
     expect(money(-4.2)).toBe('−$4.20');
     expect(money(-0.001)).toBe('$0.00');
+    expect([498_449_10, -23_706_90, 0].map(exact)).toEqual(['$498,449.10', '−$23,706.90', '$0.00']);
   });
   it('signs a difference unless it rounds to nothing', () => {
     expect(signed(4.2, money)).toBe('+$4.20');
@@ -94,21 +95,24 @@ describe('option cards', () => {
     { id: 'far', name: 'Far', year: 2024, cost: 1 },
     { id: 'near', name: 'Near', year: 2019, cost: 9 },
     { id: 'new', name: 'New', year: 2015, cost: 2 },
+    { id: 'soon', name: 'Soon', year: 2016, on: '09-16', cost: 3 },
   ];
-  const base = { year: 2016, chosen: new Set(['old']) };
+  const base = { shelves: { year: 2016, day: '09-15' }, chosen: new Set(['old']) };
   const ids = (a: Partial<typeof base> & { sort?: ReturnType<typeof sortsFor>[number] }) =>
     arrange(list, { ...base, ...a }).flatMap((s) => s.options.map((o) => o.id));
 
-  it('leaves out what a later year brings', () => {
+  it('leaves out what a later day brings', () => {
     expect(ids({})).toEqual(['old', 'new']);
+    expect(ids({ shelves: { year: 2016, day: '09-16' } })).toEqual(['old', 'new', 'soon']);
   });
   it('never hides the one in use', () => {
     expect(ids({ chosen: new Set(['far']) })).toEqual(['old', 'far', 'new']);
   });
-  it('sorts by cost and by year', () => {
+  it('sorts by cost and by the day it came', () => {
     const [cost, year] = sortsFor(list);
     expect(ids({ sort: cost })).toEqual(['new', 'old']);
-    expect(ids({ sort: year, year: 2026 })).toEqual(['far', 'near', 'new', 'old']);
+    const late = { year: 2026, day: '01-01' };
+    expect(ids({ sort: year, shelves: late })).toEqual(['far', 'near', 'soon', 'new', 'old']);
     expect(sortsFor([list[0]!])).toEqual([]);
   });
   it('drops the sections once sorted', () => {

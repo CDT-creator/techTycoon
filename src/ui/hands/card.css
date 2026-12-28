@@ -1,0 +1,53 @@
+/* Two cards that stand on other people's screens: the way to the tests, and the lines on the box. */
+.tryit,
+.claims-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 7px 11px 7px 9px;
+  border: 0;
+  border-radius: var(--radius);
+  background: color-mix(in oklab, var(--panel), var(--glow) 16%);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.tryit > i,
+.claims-card > i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--glow);
+  color: var(--room);
+}
+.tryit > span,
+.claims-card > span {
+  flex: 1;
+  display: grid;
+  gap: 1px;
+}
+.tryit b,
+.claims-card b {
+  font-size: var(--text-m);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.tryit small,
+.claims-card small {
+  color: var(--muted);
+  font-size: var(--text-s);
+  line-height: 1.28;
+}
+.tryit em,
+.claims-card em {
+  flex: none;
+  color: var(--glow);
+  font-size: var(--text-s);
+  font-style: normal;
+}

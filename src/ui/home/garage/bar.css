@@ -1,0 +1,241 @@
+/* Along the top of the garage: the sign, the money and the fans on the left, the clock on the right. The shelf
+   with the phones reaches up between them. */
+.garage-bar {
+  position: absolute;
+  top: calc(var(--safe-top) + 8px);
+  left: calc(var(--safe-left) + 14px);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* The company's sign, enamel on steel, by the light of one lamp */
+.garage .garage-sign {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(15 * var(--vw));
+  height: 40px;
+  padding: 0 11px 0 8px;
+  border-radius: 9px;
+  background:
+    radial-gradient(ellipse at 90% 30%, rgb(255 255 255 / 0.13), transparent 60%),
+    color-mix(in oklab, var(--accent), var(--room) 24%);
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--on-accent), transparent 72%),
+    0 1px 0 rgb(255 255 255 / 0.16),
+    2px 5px 12px rgb(0 0 0 / 0.5);
+  color: color-mix(in srgb, var(--on-accent), transparent 8%);
+}
+.garage-sign b {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A figure that opens its page */
+.garage .garage-figure {
+  position: relative;
+  display: grid;
+  grid-template-columns: 30px auto;
+  align-items: center;
+  gap: 0 7px;
+  min-height: 44px;
+  text-align: left;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.6);
+}
+.garage-figure img {
+  grid-row: span 2;
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.45));
+}
+.garage-figure b {
+  align-self: end;
+  font-size: 20px;
+  line-height: 1;
+}
+.garage-figure > span {
+  align-self: start;
+  font-size: 12px;
+  line-height: 1.15;
+  opacity: 0.78;
+  white-space: nowrap;
+}
+.garage-figure[data-debt] b {
+  color: var(--bad);
+}
+/* Money that has just moved says what it was for, and is gone again. */
+.garage-cash em {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 1px);
+  left: 0;
+  padding: 3px 9px 4px;
+  border-radius: 8px;
+  background: rgb(0 0 0 / 0.62);
+  font-size: 15px;
+  font-style: normal;
+  line-height: 1.2;
+  white-space: nowrap;
+  animation: garage-money 3.6s both;
+}
+.garage-cash em i {
+  color: var(--ink);
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 500;
+}
+.garage-cash [data-tone='good'] {
+  color: var(--good);
+}
+.garage-cash [data-tone='bad'] {
+  color: var(--bad);
+}
+@keyframes garage-money {
+  from {
+    opacity: 0;
+    transform: translateY(-7px);
+  }
+  8%,
+  86% {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* The clock: the date over the keys that let days pass */
+.garage-clock {
+  position: absolute;
+  top: calc(var(--safe-top) + 7px);
+  right: calc(var(--safe-right) + 14px);
+  display: grid;
+  justify-items: stretch;
+  gap: 1px;
+  width: 180px;
+  padding: 0 3px 3px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--room), transparent 20%);
+}
+.garage .garage-date {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding-top: 4px;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.6);
+}
+.garage-date::before {
+  content: '';
+  position: absolute;
+  inset: -7px 0 0;
+}
+.garage-date span {
+  font-size: 13px;
+  opacity: 0.8;
+}
+.garage-date b {
+  font-size: 20px;
+  line-height: 1.1;
+}
+/* The day that is passing. */
+.garage-date > i {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2.5px;
+  border-radius: 2px;
+  background: var(--glow);
+  transform-origin: 0 50%;
+  animation: garage-day linear both;
+}
+@keyframes garage-day {
+  from {
+    transform: scaleX(0);
+  }
+}
+.garage-speeds {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  padding: 2px;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.07);
+}
+.garage .garage-speeds button {
+  position: relative;
+  height: 36px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1;
+}
+.garage-speeds .figure {
+  font-size: 17px;
+}
+.garage-speeds button::before {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+.garage-speeds [aria-checked='true'] {
+  background: color-mix(in srgb, var(--ink), transparent 78%);
+}
+.garage-clock[data-going] [aria-checked='true'] {
+  background: var(--glow);
+  color: var(--room);
+}
+.garage .garage-lost {
+  position: absolute;
+  top: calc(var(--safe-top) + 92px);
+  right: calc(var(--safe-right) + 14px);
+}
+
+/* The corner by the bicycle: settings and the wireless */
+.garage-corner {
+  position: absolute;
+  bottom: calc(var(--safe-bottom) + 9px);
+  left: calc(var(--safe-left) + 10px);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.garage-corner .home-playing {
+  position: static;
+  width: auto;
+}
+.garage-corner .home-playing p {
+  max-width: 150px;
+}
+/* What is playing has no room beside the keys of the phone on a small screen. */
+@container app (max-width: 1040px) {
+  .garage-corner .home-playing p {
+    display: none;
+  }
+}
+@container app (max-width: 860px) {
+  .garage-bar {
+    gap: 9px;
+  }
+  .garage .garage-sign {
+    padding: 0 6px;
+  }
+  /* Only for those who listen. */
+  .garage-sign b {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+  .garage-clock {
+    right: calc(var(--safe-right) + 8px);
+    width: 152px;
+  }
+}

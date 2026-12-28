@@ -3,13 +3,16 @@ import { cameraLayout } from '../../design/layout';
 import { bandOf } from '../../design/market';
 import type { PhoneDesign, Unlock } from '../../design/types';
 import { aim, type View } from '../view';
+import type { Flaw } from './flaws';
 import { keysShown, readerKey } from './keys';
 import type { BodyShape } from './shape';
 import { isSpot, type Lit, type Spot, viewOfSpot } from './spotlight';
 
 /**
  * Something to look at. `size` is the whole phone among others of its year, `lenses` the camera
- * and nothing else, and `reader` whatever opens it.
+ * and nothing else, and `reader` whatever opens it. `lid` is the edge along which
+ * the back of a prototype stands open, `lying` is a phone on its side, as somebody picks it up, and
+ * `flaw` is the place where the factory has gone wrong.
  */
 export type Focus =
   | 'whole'
@@ -26,6 +29,9 @@ export type Focus =
   | 'screen'
   | 'logo'
   | 'inside'
+  | 'lid'
+  | 'lying'
+  | 'flaw'
   | Spot;
 
 /** The phone as it stands on the stage. */
@@ -37,6 +43,7 @@ export interface Posed {
   ahead: number;
   lit: Lit | null;
   logo?: Object3D;
+  flaw?: Flaw | null;
 }
 
 const MM = 0.1;
@@ -66,7 +73,7 @@ export function viewOf(part: Focus, phone: Posed): View {
     case 'size': {
       // As far away as suits the largest phones of the year, so that growing is seen as growing.
       const [wide, tall] = (['width', 'height'] as const).map(
-        (dial) => bandOf(dial, design.year).top * LARGE * MM,
+        (dial) => bandOf(dial, design).top * LARGE * MM,
       );
       return aim(at(0, 0), -0.5, 0.12, Math.max(w, wide!) + t + 1, Math.max(h, tall!) * 1.05);
     }
@@ -125,6 +132,20 @@ export function viewOf(part: Focus, phone: Posed): View {
       const { point, width } = markSpot(phone);
       return aim(point, Math.PI + side * 0.3, 0.14, width + 2.4, Math.max(4.2, width * 0.9));
     }
+    case 'flaw':
+      return phone.flaw?.view ?? viewOf('back', phone);
+    case 'lying':
+      return aim(at(0, 0), -0.3, 0.3, h + 2.4, w + 3.4);
+    case 'lid': {
+      const wide = w * Math.cos(INTO_GAP) + t * Math.sin(INTO_GAP);
+      return aim(
+        at((-side * w) / 2, h * 0.16, -t / 2),
+        Math.PI + side * INTO_GAP,
+        0.2,
+        wide + 3.4,
+        Math.max(7.2, h * 0.68),
+      );
+    }
     case 'inside': {
       const turn = 1.02;
       const [front, back] = [ahead * MM, behind * MM];
@@ -134,6 +155,9 @@ export function viewOf(part: Focus, phone: Posed): View {
     }
   }
 }
+
+/** How far to walk round a phone, from its back, to look into the gap under a back that stands open. */
+const INTO_GAP = 1.16;
 
 /** How far from its end a phone is looked at from above or below, so that it fills the stage. */
 const DOWN = 5;

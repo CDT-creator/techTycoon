@@ -1295,7 +1295,15 @@ export function dish(
 }
 
 /** Everything on the back, seen from behind: +Z out of the back, +X to the right. */
-export function buildCameras(design: PhoneDesign, shape: BodyShape): Group {
+/** How far off a ring sits that nobody has set straight, in mm. */
+const OFF = { x: 1.1, y: -0.7 };
+
+/** `amiss` is a fault of the factory: the second ring sits crooked, or the cover has stopped half way. */
+export function buildCameras(
+  design: PhoneDesign,
+  shape: BodyShape,
+  amiss?: 'crooked' | 'half',
+): Group {
   const group = new Group();
   const { housing, ring, colour, flash } = design.camera;
   const bump = raise(design);
@@ -1329,9 +1337,23 @@ export function buildCameras(design: PhoneDesign, shape: BodyShape): Group {
     solids.push(moved(part(hole, { colour: 0x030304, rough: 0.8, light: 0.4 }), x, y, base));
   }
 
-  if (layout.lid) solids.push(...slidingCover(layout.plates[0]!, layout.lid, base, colour, ring));
+  if (layout.lid) {
+    const { x, r, y } = layout.lid;
+    const half = amiss === 'half' ? (x + layout.lenses[0]!.x) / 2 : x;
+    solids.push(
+      ...slidingCover(
+        layout.plates[0]!,
+        { x: half, y, r },
+        base + (amiss === 'half' ? 1.2 : 0),
+        colour,
+        ring,
+      ),
+    );
+  }
 
-  for (const spot of layout.lenses) {
+  for (const [i, { ...spot }] of layout.lenses.entries()) {
+    if (i === 1 && amiss === 'crooked')
+      Object.assign(spot, { x: spot.x + OFF.x, y: spot.y + OFF.y });
     const lens = lensAt(spot, base, ring);
     solids.push(lens.solid);
     glass.push(lens.glass);

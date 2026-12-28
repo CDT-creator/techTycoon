@@ -1,5 +1,6 @@
 import { catalog, pick, priceIn } from '../../../design/catalog';
 import type { Chip } from '../../../design/catalog/types';
+import { isOut } from '../../../design/days';
 import { drinkersOf, gigabytes } from '../../../design/engineering';
 import type { PhoneDesign } from '../../../design/types';
 import { MakerMark } from '../../design/pictures/parts';
@@ -41,7 +42,7 @@ export function ChipSheet({ design, inUse, expert }: SheetProps) {
           <Outcome design={design} inUse={inUse} />
         </div>
         <div>
-          <h4>Next to the best of {year}</h4>
+          <h4>Next to the best on sale</h4>
           <Bars chip={chip} now={now} design={design} />
         </div>
       </div>
@@ -103,7 +104,8 @@ function Outcome({ design, inUse }: Omit<SheetProps, 'expert'>) {
 
 /** Three speeds as shares of the best on sale. A tick marks the chip in use. */
 function Bars({ chip, now, design }: { chip: Chip; now: Chip; design: PhoneDesign }) {
-  const { best } = factsOf(design).usual;
+  const onSale = catalog.chips.filter((c) => isOut(c, design) || c === chip);
+  const best = (key: 'single' | 'multi' | 'graphics') => Math.max(...onSale.map((c) => c[key]));
   const rows = [
     ['One core', 'single'],
     ['All cores', 'multi'],
@@ -115,10 +117,10 @@ function Bars({ chip, now, design }: { chip: Chip; now: Chip; design: PhoneDesig
         <li key={key}>
           <span>{label}</span>
           <i className={cx(chip !== now && 'core-ticked')}>
-            <i style={{ width: percent(Math.min(1, chip[key] / best[key])) }} />
-            {chip !== now && <b style={{ left: percent(Math.min(1, now[key] / best[key])) }} />}
+            <i style={{ width: percent(chip[key] / best(key)) }} />
+            {chip !== now && <b style={{ left: percent(Math.min(1, now[key] / best(key))) }} />}
           </i>
-          <span className="figure">{percent(chip[key] / best[key])}</span>
+          <span className="figure">{percent(chip[key] / best(key))}</span>
         </li>
       ))}
     </ul>

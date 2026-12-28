@@ -12,32 +12,41 @@ since it was approved. How the code is put together is in [docs/ARCHITECTURE.md]
 
 ## Where it stands
 
-The game is built in eight steps, and this is step 1: **the phone lab**. You can design a phone of
-any year from 2007 to 2026, read its sheet and sign it. You cannot sell it yet.
+The game is built in eight steps, and this is step 2: **one launch**. You open a company on 1 January of
+any year from 2007 to 2026, design a phone, take it through development, price it, order it, launch it and
+sell it until its shelf life is over. The page it closes with is honest to the cent.
 
 What is there:
 
-- The opening: your name, your company, its logo and its colour.
-- A new phone from the entry, middle or top class of a year, from a grey blank, from one of your own
-  phones, or from one of nineteen finished designs.
-- Nine benches for the shape, body, screen, cameras, chip, battery, features, system and looks. The
-  figures beside the phone answer every change: hours of use, weight, thickness, heat, speed held,
-  space and cost. Rest a finger on a choice to see what it would do before you make it.
-- A band under each dial that shows where this year's phones, the leading rival and the last phone you
-  signed stand.
-- Three depths for each bench: ready-made answers, every choice, or the fine figures as well.
-- The pre-flight sheet: how well the phone suits its buyers, what is wrong with it and how to mend
-  it, what it costs and where the money goes, every part, and a line to sign on.
-- The box: its shape, paper, print and contents, and a film of somebody opening it.
-- A page for each phone, and a comparison with your other phones and those of six invented rivals.
+- The opening: your name, your company, its logo and its colour, and the year in which you open.
+- The garage: your money, the date with a clock that you wind, your fans, and what is going on. The phone in
+  development grows on the bench, from a bare frame to a phone beside its box. One button always says what
+  comes next.
+- A clock: a day takes two seconds, or a half or a quarter of that. It stands still whenever something asks
+  for you, and never runs while you are away.
+- A new phone of today, from the entry, middle or top class, from a grey blank, from one of your own phones
+  or from a finished design. Behind a small door you draw a concept of any other year. It waits on the shelf
+  until the last of its parts goes on sale.
+- Parts, systems and rival phones that arrive on the day they really came. Small arrivals are cards on the
+  wall, a real first stops the clock with a front page, and 1 January says what buyers now expect.
+- The phone lab with nine benches for the shape, body, screen, cameras, chip, battery, features, system and
+  looks, and the figures that answer every change. Rest a finger on a choice to see what it would do before
+  you make it.
+- The pre-flight sheet: how well the phone suits its buyers, what is wrong with it and how to mend it, what
+  it costs, and a line to sign on.
+- The way to the shops in five stops: the prototype, the test lab, the factory sample, the price and the
+  launch plan. Each asks one question that comes from your own design.
+- Your phone in your hand: switched on, played with, dropped, drowned and bent, before anybody buys it.
+- Launch day with four reviewers who say why, then the sales week by week, a second order, and the lesson.
+- The box: its shape, paper, print, contents and claims, and a film of somebody opening it.
+- A comparison with your other phones and those of invented rivals.
 - Five places for companies, each with three automatic copies and three that you name.
 - Seven tunes, made in code like every other sound.
 
 What is not there yet:
 
-- Time and money. No clock, development, prices, launch, reviews or sales. A signed phone waits.
-- The company. No staff, research, rivals that act, events, contracts or awards. Home is one garage.
-- What a box does beyond looking good: freight, breakage and what reviewers make of it.
+- The company. No staff, research, patches, price cuts, events, contracts or awards. Home is one garage.
+- Rivals that act. Their phones arrive and stay in the shops, but nobody answers yours.
 - Processors of your own.
 - The Android app. For now the game is a web page.
 

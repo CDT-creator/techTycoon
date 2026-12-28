@@ -20,6 +20,10 @@
   height: clamp(74px, calc(25 * var(--vh)), 150px);
   border-bottom: 1.5px solid color-mix(in srgb, var(--pen), transparent 45%);
 }
+/* Once it is signed the way on has to be in sight as well. */
+[data-sealed] .sign-line {
+  height: clamp(48px, calc(15 * var(--vh)), 130px);
+}
 /* A cross marks the place, as it always has. */
 .sign-line::before {
   content: '\00d7';

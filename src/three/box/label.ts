@@ -1,4 +1,5 @@
 import { catalog, pick } from '../../design/catalog';
+import { claimLine } from '../../design/claims';
 import { gigabytes } from '../../design/engineering';
 import type { Company, PhoneDesign } from '../../design/types';
 import { random } from '../grain';
@@ -12,6 +13,8 @@ export interface LabelText {
   company: Company;
   sideText: string;
   lines: string[];
+  /** What the box promises, on its face. Most promise nothing. */
+  claims: string[];
   inTheBox: string;
   code: string;
 }
@@ -34,6 +37,7 @@ export function labelText(d: PhoneDesign, company: Company): LabelText {
       `${inside.battery.toLocaleString('en-GB')} mAh battery`,
       `${body.height} x ${body.width} x ${body.thickness} mm`,
     ],
+    claims: (d.box.claims ?? []).map((claim) => claimLine(claim, d)),
     inTheBox: ['phone', ...items].join(', '),
     code: Array.from({ length: 12 }, () => Math.floor(digits() * 10)).join(''),
   };

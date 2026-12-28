@@ -15,6 +15,10 @@ export interface Artwork {
   company: Company;
   front: Picture | null;
   back: Picture | null;
+  /** Up to three lines that stand above everything else. */
+  claims?: string[];
+  /** How much further down they begin, in centimetres, where a seal lies over the upper edge. */
+  claimsFrom?: number;
   /** The part of the sheet that shows from the front, in centimetres. Patterns go past it. */
   frame: Area;
 }
@@ -40,13 +44,49 @@ export function drawFace(s: Sheet, art: Artwork, pass: Pass) {
   const loud = art.art === 'pattern';
   // Choosing the pattern as the picture always shows one.
   const pattern = loud && art.pattern === 'none' ? 'waves' : art.pattern;
+  const { x, y, w, h } = art.frame;
+  const strip = claimStrip(s, art, w);
+  s.c.save();
+  if (strip) {
+    // Nobody reads small words on a pattern, so it stops where they stand.
+    s.c.beginPath();
+    s.c.rect(0, 0, s.w, s.h);
+    s.c.rect(0, 0, s.w, y + strip.height);
+    s.c.clip('evenodd');
+  }
   s.c.fillStyle = s.c.strokeStyle = loud ? pass.ink : pass.soft;
   patterns[pattern](s.c, s.w, s.h);
-  const { x, y, w, h } = art.frame;
+  s.c.restore();
   s.c.save();
   s.c.translate(x, y);
-  layouts[art.art](s, art, pass, w, h);
+  strip?.print(pass.ink);
+  const top = strip?.height ?? 0;
+  s.c.translate(0, top);
+  layouts[art.art](s, art, pass, w, h - top);
   s.c.restore();
+}
+
+/** What the box promises: one line under another across the top, with a rule below. Null for a quiet box. */
+function claimStrip(s: Sheet, { claims = [], claimsFrom = 0 }: Artwork, w: number) {
+  if (!claims.length) return null;
+  const margin = Math.min(w * 0.085, 0.9);
+  const wide = w - margin * 2;
+  const wanted: TextStyle = { size: 0.62, weight: 650, spacing: -0.02 };
+  // All of them as large as the longest allows, so that none seems to matter less.
+  const size = Math.min(...claims.map((line) => s.fitted(line, wide, wanted).size));
+  const step = size * 1.42;
+  const top = margin + claimsFrom;
+  const end = top + claims.length * step + size * 0.1;
+  return {
+    height: end + 0.1,
+    print(ink: string) {
+      claims.forEach((line, i) =>
+        s.text(line, margin, top + size * 0.8 + i * step, { ...wanted, size, colour: ink }),
+      );
+      s.c.fillStyle = ink;
+      s.c.fillRect(margin, end, wide, 0.045);
+    },
+  };
 }
 
 type Layout = (s: Sheet, art: Artwork, pass: Pass, w: number, h: number) => void;

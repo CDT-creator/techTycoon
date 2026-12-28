@@ -1,4 +1,5 @@
 import { memo, useMemo, useRef } from 'react';
+import type { Day } from '../../../design/days';
 import type { PhoneDesign } from '../../../design/types';
 import { FIRST_YEAR } from '../../../design/years';
 import type { Focus } from '../../../three/phone/model';
@@ -8,11 +9,12 @@ import { Photo } from '../Photo';
 import { type Arrival, arrivals, insideNews } from '../years';
 
 /** What could be put in a phone for the first time that year. */
-export const News = memo(function News({ year }: { year: number }) {
+export const News = memo(function News({ year, day }: { year: number; day?: Day }) {
   const row = useRef<HTMLUListElement>(null);
   useEdges(row);
-  const seen = useMemo(() => arrivals(year), [year]);
-  const inside = useMemo(() => insideNews(year), [year]);
+  const seen = useMemo(() => arrivals({ year, day }), [year, day]);
+  const inside = useMemo(() => insideNews({ year, day }), [year, day]);
+  if (!seen.length && !inside.length) return null;
   return (
     <section className="start-news">
       <h3>{year === FIRST_YEAR ? 'On sale from the start' : `Just arrived in ${year}`}</h3>

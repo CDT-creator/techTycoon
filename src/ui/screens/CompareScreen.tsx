@@ -8,6 +8,7 @@ import { list } from '../device/compare';
 import '../device/device.css';
 import '../device/compare.css';
 import '../device/set.css';
+import { ComparePrices } from '../device/ComparePrices';
 import { goBack } from '../device/goBack';
 import { Lineup } from '../device/Lineup';
 import type { Side } from '../device/Photo';
@@ -18,6 +19,7 @@ import { SizeOverlay } from '../device/SizeOverlay';
 import { SpecTable } from '../device/SpecTable';
 import { verdict } from '../device/verdict';
 import { IconButton, SectionHeading } from '../kit';
+import { useJob } from '../project';
 import { useBackdrop } from '../usePhone';
 
 const SIDES: { id: Side; label: string }[] = [
@@ -85,6 +87,8 @@ function Comparison({ phones, hidden, onSwap, onRemove }: ComparisonProps) {
   const large = useMedia('(min-width: 1000px) and (min-height: 600px)');
   const [side, setSide] = useState<Side>('front');
   const words = useMemo(() => verdict(phones), [phones]);
+  const job = useJob();
+  const pricing = job?.project.waits === 'price' || job?.project.waits === 'plan';
   return (
     <div className="compare" data-wide={wide || undefined} inert={hidden}>
       <div className="photo-set" aria-hidden />
@@ -118,6 +122,7 @@ function Comparison({ phones, hidden, onSwap, onRemove }: ComparisonProps) {
         onRemove={onRemove}
       />
       <div className="compare-panel" data-clear>
+        {job && pricing && <ComparePrices job={job} phones={phones} />}
         <section className="compare-section">
           <SectionHeading title="The verdict" />
           <p className="compare-verdict">

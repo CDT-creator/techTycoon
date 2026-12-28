@@ -1,4 +1,5 @@
 import { catalog, choices, pick } from '../../design/catalog';
+import { type Arriving, isOut, type Shelves } from '../../design/days';
 import type { BoxDesign, Company, Hex, PhoneDesign } from '../../design/types';
 import { luminance, mix, readable } from '../../three/box/colour';
 
@@ -9,8 +10,8 @@ export interface Look {
   id: string;
   name: string;
   blurb: string;
-  /** Year from which it can be made. */
-  year: number;
+  /** Its paper, its shape and its tray, which all have to be on sale. */
+  parts: Arriving[];
   /** The backdrop it is photographed on. Not part of the box. */
   set: Hex;
   dress: Dress;
@@ -111,7 +112,7 @@ export function looksFor(d: PhoneDesign, company: Company | null): Look[] {
       pick(choices.boxStyle, dress.style),
       pick(choices.tray, dress.tray),
     ];
-    return { id, name, set, blurb, year: Math.max(...parts.map((p) => p.year)), dress };
+    return { id, name, set, blurb, parts, dress };
   });
 }
 
@@ -135,10 +136,10 @@ const PALETTES: [Hex, Hex, Hex][] = [
 ];
 
 /** A box nobody asked for that still holds together. `next` gives numbers from 0 to 1. */
-export function surprise(year: number, next: () => number): Dress {
+export function surprise(shelves: Shelves, next: () => number): Dress {
   const any = <T>(list: readonly T[]): T => list[Math.floor(next() * list.length)]!;
-  const made = <T extends { id: string; year: number }>(list: readonly T[]) =>
-    any(list.filter((o) => o.year <= year)).id;
+  const made = <T extends Arriving & { id: string }>(list: readonly T[]) =>
+    any(list.filter((o) => isOut(o, shelves))).id;
   const [colour, accent, inside] = any(PALETTES);
   const art = any(['device', 'logo', 'wordmark', 'pattern', 'pair'] as const);
   const patterns = choices.boxPattern.slice(art === 'pattern' ? 1 : 0);

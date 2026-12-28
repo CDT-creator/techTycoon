@@ -1,4 +1,5 @@
 import { catalog } from '../../catalog';
+import { isOut } from '../../days';
 import { leastFor } from '../../selwick';
 import type { Finish } from '../../types';
 import { choice, find, THIRSTY } from '../parts';
@@ -12,9 +13,9 @@ import { BULKY, type Check, highest, lowestFrom, problem } from './rules';
 export const detailAdvice: Check[] = [
   (f) => {
     const { ram } = f.d.inside;
-    if (ram >= f.usual.ram * 0.4 || ram < leastFor(f.year).ram) return false;
-    const step = lowestFrom(catalog.ram, f.usual.ram * 0.7, f.year) ?? ram;
-    const next = Math.min(step, highest(catalog.ram, f.chip.maxRam, f.year));
+    if (ram >= f.usual.ram * 0.4 || ram < leastFor(f.d).ram) return false;
+    const step = lowestFrom(catalog.ram, f.usual.ram * 0.7, f.d) ?? ram;
+    const next = Math.min(step, highest(catalog.ram, f.chip.maxRam, f.d));
     return problem(
       'warn',
       'inside',
@@ -25,10 +26,10 @@ export const detailAdvice: Check[] = [
   },
   (f) => {
     const { storage } = f.d.inside;
-    const next = lowestFrom(catalog.storage, f.usual.storage * 0.5, f.year);
+    const next = lowestFrom(catalog.storage, f.usual.storage * 0.5, f.d);
     return (
       storage < f.usual.storage * 0.35 &&
-      storage >= leastFor(f.year).storage &&
+      storage >= leastFor(f.d).storage &&
       problem(
         'warn',
         'inside',
@@ -95,7 +96,7 @@ export const detailAdvice: Check[] = [
     const { level, weakest } = dropsOf(f);
     if (
       level - f.usual.toughness >= -0.1 ||
-      f.year < 2012 ||
+      !isOut(find.boxItem('caseClear'), f.d) ||
       inBox(f.d, 'caseClear', 'caseLeather')
     )
       return false;
@@ -209,7 +210,8 @@ export const detailAdvice: Check[] = [
     ),
   (f) => {
     const { charge } = f.d.inside;
-    const add = charge >= 15 && f.year >= 2014 ? 'chargerFast' : 'charger';
+    const fast = charge >= 15 && isOut(find.boxItem('chargerFast'), f.d);
+    const add = fast ? 'chargerFast' : 'charger';
     const wanted = f.year < 2020 || charge >= 65;
     if (!wanted || f.d.details.port === 'none' || !charge || f.d.box.style === 'slim') return false;
     if (inBox(f.d, 'chargerFast') || (add === 'charger' && inBox(f.d, 'charger'))) return false;

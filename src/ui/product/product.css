@@ -1,0 +1,215 @@
+/* The page of a phone in the shops. It has the frame of the lab (lab.css), with the pages of the phone
+   where the rail of benches is, and the phone stands on paper in its own colour. */
+.app:has(.product) {
+  --rail: clamp(100px, calc(11.8 * var(--vw)), 148px);
+  --side: clamp(310px, calc(41.5 * var(--vw)), 520px);
+  --column: 120px;
+  /* The buttons between the phone and the panel. */
+  --tools: 56px;
+}
+/* The paper hangs where the phone stands. */
+.app:has(.product) .photo-set {
+  --at: calc(
+    (
+        100% + var(--safe-left) + var(--rail) + var(--column) - var(--safe-right) - var(--side) -
+          var(--tools)
+      ) /
+      2
+  );
+  --wide: 34%;
+}
+.product > .product-air {
+  position: absolute;
+  inset: calc(8px + var(--safe-top)) calc(var(--side) + var(--safe-right) + var(--tools))
+    calc(24px + var(--safe-bottom)) calc(var(--rail) + var(--safe-left) + var(--column));
+  pointer-events: none;
+}
+
+/* "Compare" is a longer word than the lab has. */
+.product .lab-tools button {
+  width: 54px;
+}
+
+/* Five pages have more room than ten benches. */
+.lab .product-rail button {
+  padding-left: 9px;
+}
+.product-rail img {
+  width: 32px;
+  height: 32px;
+}
+
+.product .lab-bar p {
+  color: var(--glow);
+  font-size: var(--text-s);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.product-figures b {
+  font-size: var(--text-l);
+}
+.product-figures button:active {
+  background: rgb(255 255 255 / 0.12);
+}
+
+/* The dark side: a heading, the page, and what can be done at its foot */
+.product-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: calc(8px + var(--safe-top)) 16px 5px;
+}
+.product-head:has(> .k-icon) {
+  padding-left: 6px;
+}
+.product-head h2 {
+  font-size: var(--text-xl);
+  font-weight: 650;
+  line-height: 1.15;
+}
+.product-head p {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: var(--text-s);
+  line-height: 1.3;
+}
+.product .lab-side-body {
+  gap: 11px;
+  padding-top: 4px;
+}
+.product-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px calc(8px + var(--safe-bottom));
+}
+.product-foot .k-btn {
+  flex: 1 1 auto;
+  padding-inline: 12px;
+  white-space: nowrap;
+}
+.product-foot .market-press {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+}
+.product-loss .market-press {
+  background: var(--bad);
+  color: var(--on-bad);
+}
+.product-foot p {
+  color: var(--muted);
+  font-size: var(--text-s);
+  line-height: 1.3;
+}
+
+/* The chart takes all the height there is, and scrolls only where that is too little. */
+.product-sales .lab-side-body {
+  grid-template-rows: minmax(0, 1fr);
+  align-content: stretch;
+}
+.product-sales .curve {
+  min-height: 182px;
+}
+
+/* Before the money goes */
+.product-step .lab-side-body {
+  gap: 9px;
+}
+/* The curve gets whatever height the question leaves. */
+.product-order .lab-side-body {
+  grid-template-rows: auto auto minmax(94px, 1fr);
+  align-content: stretch;
+}
+.product-step .k-slider {
+  margin-block: -5px -3px;
+}
+.product-end .lab-side-body {
+  gap: 9px;
+}
+.product-sums {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+}
+.product-sums > div {
+  display: grid;
+  align-content: start;
+  line-height: 1.15;
+}
+.product-sums dd {
+  order: -1;
+  margin: 0;
+  font-size: var(--text-xl);
+  white-space: nowrap;
+}
+.product-sums dt {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.product-sums [data-tone='good'] dd {
+  color: var(--good);
+}
+.product-sums [data-tone='bad'] dd {
+  color: var(--bad);
+}
+.product-says {
+  font-size: var(--text-s);
+  line-height: 1.38;
+}
+.product-ways {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-m);
+}
+.product-ways thead th {
+  padding-bottom: 4px;
+  color: var(--muted);
+  font-size: var(--text-s);
+  font-weight: 550;
+}
+.product-ways :is(td, thead th) {
+  width: 27%;
+  text-align: right;
+}
+.product-ways tbody th {
+  font-weight: 500;
+  text-align: left;
+}
+.product-ways tbody tr {
+  height: 32px;
+  border-top: 1px solid var(--line);
+}
+.product-ways tbody td {
+  font-size: var(--text-l);
+}
+.product-ways tbody tr:last-child {
+  border-top: 2px solid var(--ink);
+  font-weight: 650;
+}
+
+/* On a narrow phone the letters stand closer, so that nothing has to go on a second line. */
+@container app (width < 900px) {
+  .product-side
+    :is(
+      .product-head p,
+      .product-foot .k-btn,
+      .product-sums,
+      .product-says,
+      .product-ways th,
+      .ledger th,
+      .result,
+      .end-lessons header
+    ) {
+    font-stretch: 82%;
+  }
+  .product-foot .k-btn {
+    padding-inline: 8px;
+    font-size: var(--text-s);
+  }
+  .product .ledger-step {
+    width: 18%;
+  }
+}

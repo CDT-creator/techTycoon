@@ -19,7 +19,7 @@ const LIVELY = shades(
 
 /** What the screen shows in the shop window. Free, and the first thing anybody sees. */
 export function ScreenPage({ design, edit, look }: StationProps) {
-  const { name, display, back, year } = design;
+  const { name, display, back } = design;
   // The pictures follow a moment behind, so that a finger on the chart stays quick.
   const colour = useDeferredValue(display.wallpaperColour);
   const suits = useMemo(() => [back.colour, back.colour2, ...LIVELY], [back.colour, back.colour2]);
@@ -44,7 +44,7 @@ export function ScreenPage({ design, edit, look }: StationProps) {
           label="Wallpaper"
           options={choices.wallpaper}
           value={display.wallpaper}
-          year={year}
+          shelves={design}
           fill
           onPick={(o) => {
             sound('pick');

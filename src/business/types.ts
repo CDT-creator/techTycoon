@@ -1,6 +1,8 @@
+import type { Day } from '../design/days';
 import type { BudgetId } from '../design/engineering/budgets';
 import type { StationId } from '../design/stations';
 import type { BuyerId, PhoneDesign } from '../design/types';
+import type { Hurt, Mistrust, OnTheBox, Trials } from './trials/types';
 
 /** Money is always whole cents. Only a price in the shop is written in dollars. */
 export type Cents = number;
@@ -18,6 +20,8 @@ export type PaymentKind =
   | 'campaign'
   | 'cure'
   | 'fix'
+  | 'rig'
+  | 'sorry'
   | 'storage'
   | 'returns'
   | 'repairs'
@@ -124,6 +128,8 @@ export interface Project {
   /** The price that was set, in dollars, for one group. Without one it follows the fair price. */
   price: { group: BuyerId; dollars: number } | null;
   order: Order | null;
+  /** What the player tried with their own hands. A phone nobody tried has none. */
+  trials?: Trials;
   /** Payments for it so far. They go along to the product's own page. */
   sums: Sums;
 }
@@ -136,7 +142,10 @@ export interface ScoreParts {
   design: number;
 }
 
-/** What every week of sales is worked out from. Nothing in it changes after launch day. */
+/**
+ * What every week of sales is worked out from. Nothing in it changes after launch day, but for what
+ * a claim on the box does that did not hold.
+ */
 export interface Deal {
   /** Dollars. */
   price: number;
@@ -151,6 +160,8 @@ export interface Deal {
   wear: number;
   /** Phones the buyers would take in the first sixteen weeks. */
   demand: number;
+  /** What a claim did to the sale once somebody had said that it was not true. */
+  hurt?: Hurt;
 }
 /** How a sale stands. */
 export interface Tally {
@@ -173,7 +184,13 @@ export interface Reorder {
 /** A phone that is on sale or has been. The design can no longer change. */
 export interface Product extends Deal {
   design: string;
+  /**
+   * The year it was drawn for, and the day of it on which it came out: its rivals and its firsts
+   * are judged by that day. Phones sold before the game had days have none.
+   */
   year: number;
+  day?: Day;
+  /** Days since the opening of the company. */
   launched: number;
   group: BuyerId;
   fair: number;
@@ -186,11 +203,17 @@ export interface Product extends Deal {
   /** A factory fault that was shipped, by id. */
   fault: string | null;
   asked: boolean;
+  /** What its box claimed. A box without claims has none. */
+  claims?: OnTheBox;
+  /** How closely the reviewers looked, because of the box of an earlier phone. */
+  mistrust?: number;
   order: Order;
   tally: Tally;
   made: number;
   /** A second order that is on its way. */
   coming: Reorder | null;
+  /** The ones that have come, oldest first. Most phones have none. */
+  came?: Reorder[];
   /** The day the last one was sold or cleared. Null while it is on sale. */
   closed: number | null;
   cleared: number;
@@ -201,7 +224,11 @@ export interface Product extends Deal {
 export type Showing =
   | { kind: 'launch'; design: string }
   | { kind: 'closed'; design: string }
-  | { kind: 'year'; year: number };
+  /** Somebody says that a claim on its box is not true, and waits for an answer. */
+  | { kind: 'claim'; design: string }
+  | { kind: 'year'; year: number }
+  /** A real first: the part by its key, "lenses/peri8". `arrivalOf` and `headlineOf` tell the rest. */
+  | { kind: 'first'; part: string };
 
 export type Speed = 1 | 2 | 4;
 
@@ -223,6 +250,8 @@ export interface Business {
   products: Product[];
   /** The first one is on the screen, and the clock stands still for it. */
   showing: Showing[];
+  /** Shops and reviewers look twice, since a box of this company promised too much. */
+  mistrust?: Mistrust;
 }
 
 /** Where something can be put right. */
@@ -230,11 +259,30 @@ export type Place =
   | { at: 'lab'; bench: StationId; page?: string }
   | { at: 'price' | 'box' | 'tests' | 'factory' | 'order' };
 
+/** What a line of the Design part is about, for a reviewer with words of his own. */
+export type Topic =
+  | 'colour'
+  | 'twoColours'
+  | 'pattern'
+  | 'back'
+  | 'slim'
+  | 'bulky'
+  | 'lid'
+  | 'opening'
+  | 'contents'
+  | 'new'
+  | 'hours'
+  | 'thinnest'
+  | 'pictures'
+  | 'screen'
+  | 'quick';
+
 /** One line of a sum, in words. */
 export interface Line {
   text: string;
   effect: number;
   place?: Place;
+  about?: Topic;
 }
 
 /** A project with the design it is about: what every question before the launch needs. */
@@ -247,11 +295,17 @@ export interface Job {
 /** What a day brought, for the garage to show. Those marked `stops` hold the clock. */
 export type Happening = { stops: boolean } & (
   | { kind: 'stop'; stop: StopId; design: string }
-  | { kind: 'launch' | 'soldOut' | 'closed'; design: string }
+  | { kind: 'launch' | 'soldOut' | 'closed' | 'claim'; design: string }
   | { kind: 'week'; design: string; week: number; sold: number; stock: number }
   | { kind: 'arrived'; design: string; units: number }
   | { kind: 'month'; year: number; month: number; paid: Cents }
   | { kind: 'year'; year: number }
+  /** A real first has come into the shops. The clock waits until its page has been looked at. */
+  | { kind: 'first'; part: string }
+  /** Smaller things of the last few days, by their keys: one card for the list. */
+  | { kind: 'arrivals'; parts: string[] }
+  /** The last part of a concept has come, so it can be built now. */
+  | { kind: 'ready'; design: string }
   /** Cash has gone below zero, so the bank steps in. */
   | { kind: 'bank'; owed: Cents }
   /** The bank gives no more, and nothing on sale could bring money in. */

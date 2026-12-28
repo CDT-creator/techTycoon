@@ -1,4 +1,5 @@
 import { catalog } from '../../../design/catalog';
+import { isOut } from '../../../design/days';
 import { type Facts, limits, minutesToFill, PORT_WATTS } from '../../../design/engineering';
 import type { PhoneDesign, Port } from '../../../design/types';
 
@@ -17,7 +18,7 @@ export const withPort =
   (port: Port) =>
   (d: PhoneDesign): PhoneDesign => {
     const most = PORT_WATTS[port];
-    const steps = catalog.charge.filter((a) => a.year <= d.year && a.value <= most);
+    const steps = catalog.charge.filter((a) => isOut(a, d) && a.value <= most);
     const charge =
       port === 'none' || d.inside.charge <= most
         ? d.inside.charge

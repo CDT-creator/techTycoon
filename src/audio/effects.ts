@@ -1,19 +1,10 @@
 /** Interface sounds: small, soft and woody, made once and then reused. */
 import { toBuffer } from './desk';
-import {
-  add,
-  bandpass,
-  edges,
-  Filter,
-  noise,
-  peak,
-  ring,
-  type Samples,
-  scale,
-  seconds,
-  shape,
-} from './dsp';
-import { type Rng, rng } from './theory';
+import { edges, peak, type Samples, scale, seconds } from './dsp';
+import { launchEffects, type LaunchSound } from './launchEffects';
+import { air, bells, type Effect, RATE, touch, wood } from './made';
+import { rigEffects, type RigSound } from './rigEffects';
+import { rng } from './theory';
 
 export type SoundName =
   | 'tap'
@@ -26,79 +17,13 @@ export type SoundName =
   | 'success'
   | 'lock'
   | 'lid'
-  | 'reveal';
-
-interface Effect {
-  /** Highest point of the wave. Kept low: these should be felt more than heard. */
-  level: number;
-  length: number;
-  /** Has a clear pitch, so it is moved into the key of the music. */
-  tuned?: boolean;
-  /** Shortest time between two of them, in milliseconds. */
-  gap?: number;
-  make(out: Samples, r: Rng): void;
-}
-
-const RATE = 44100;
-
-/** A knock on a piece of wood: a few overtones that die at once. */
-function wood(out: Samples, at: number, hertz: number, decay: number, level = 1) {
-  const x = new Float32Array(Math.max(1, out.length - seconds(RATE, at)));
-  ring([x], RATE, { hertz, level, decay });
-  ring([x], RATE, { hertz: hertz * 2.76, level: level * 0.3, decay: decay * 0.4 });
-  ring([x], RATE, { hertz: hertz * 4.9, level: level * 0.1, decay: decay * 0.2 });
-  edges(x, RATE, 0.0012, 0.004);
-  add(out, x, 1, seconds(RATE, at));
-}
-
-/** Air moving: noise in a band that slides from one pitch to another. */
-function air(
-  out: Samples,
-  r: Rng,
-  from: number,
-  to: number,
-  length: number,
-  level: number,
-  at = 0,
-) {
-  const x = noise(seconds(RATE, length), r);
-  const f = new Filter(RATE);
-  for (let i = 0; i < x.length; i++) {
-    const t = i / x.length;
-    f.step(x[i]!, from * (to / from) ** t, 2);
-    x[i] = f.band * Math.sin(Math.PI * t) ** 1.6;
-  }
-  add(out, x, level, seconds(RATE, at));
-}
-
-/** The smallest scrape of a fingertip. */
-function touch(out: Samples, r: Rng, level: number, at = 0) {
-  const x = bandpass(noise(seconds(RATE, 0.02), r), RATE, 1500, 0.8);
-  add(
-    out,
-    shape(x, RATE, (t) => Math.exp(-t / 0.0025)),
-    level,
-    seconds(RATE, at),
-  );
-}
-
-/** Notes of a soft bell, each starting a little after the last. */
-function bells(
-  out: Samples,
-  notes: readonly (readonly [at: number, hertz: number, level: number])[],
-  decay: number,
-) {
-  for (const [at, hertz, level] of notes) {
-    const x = new Float32Array(out.length - seconds(RATE, at));
-    ring([x], RATE, { hertz, level, decay });
-    ring([x], RATE, { hertz: hertz * 2.003, level: level * 0.22, decay: decay * 0.5 });
-    ring([x], RATE, { hertz: hertz * 3.98, level: level * 0.07, decay: decay * 0.16 });
-    edges(x, RATE, 0.006, 0.01);
-    add(out, x, 1, seconds(RATE, at));
-  }
-}
+  | 'reveal'
+  | RigSound
+  | LaunchSound;
 
 const EFFECTS: Record<SoundName, Effect> = {
+  ...rigEffects,
+  ...launchEffects,
   tap: {
     level: 0.1,
     length: 0.09,
@@ -241,17 +166,23 @@ export class Effects {
     private out: AudioNode,
   ) {}
 
+  /** Makes a sound ahead of its moment. The long ones take a frame or two. */
+  prepare(name: SoundName): AudioBuffer {
+    let buffer = this.buffers.get(name);
+    if (!buffer) {
+      buffer = toBuffer(this.ctx, [renderEffect(name)], RATE);
+      this.buffers.set(name, buffer);
+    }
+    return buffer;
+  }
+
   /** `tonic` is the pitch class of the music's key, so tuned sounds fit it. */
   play(name: SoundName, tonic = 0) {
     const { tuned, gap = 25 } = EFFECTS[name];
     const now = performance.now();
     if (now - (this.last.get(name) ?? -1000) < gap) return;
     this.last.set(name, now);
-    let buffer = this.buffers.get(name);
-    if (!buffer) {
-      buffer = toBuffer(this.ctx, [renderEffect(name)], RATE);
-      this.buffers.set(name, buffer);
-    }
+    const buffer = this.prepare(name);
     const shift = tonic > 6 ? tonic - 12 : tonic;
     // No two taps on a real button sound quite the same.
     const playbackRate = tuned ? 2 ** (shift / 12) : 0.97 + Math.random() * 0.06;

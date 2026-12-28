@@ -1,5 +1,6 @@
-import { catalog } from '../../catalog';
+import { catalog, choices } from '../../catalog';
 import type { Chip, Cooling, Lens, Modem } from '../../catalog/types';
+import { firstOut, isOut } from '../../days';
 import { type EdgeKind, edgeLayout } from '../../layout';
 import { leastFor } from '../../selwick';
 import type { PhoneDesign } from '../../types';
@@ -71,8 +72,8 @@ export function smallerCamera(f: Facts): Fix {
   // The layout has already found the size that fits. It tries sizes 3.5% apart, hence the margin.
   const drawn = ringShare(f) * f.d.camera.scale;
   const fitting = round(Math.floor((drawn * 0.96) / LEAST_RING / step) * step, 2);
-  const layouts = (['square', 'column', 'triangle'] as const).filter(
-    (id) => choice('arrangement', id).year <= f.year,
+  const layouts = (['square', 'column', 'triangle'] as const).filter((id) =>
+    isOut(choice('arrangement', id), f.d),
   );
   const options: Fix[] = [
     ...(fitting >= least ? [fix('Make the rings smaller', set('camera', { scale: fitting }))] : []),
@@ -102,7 +103,7 @@ export function betterCooling(f: Facts, goal: number): Cooling | undefined {
   const need = f.load * goal ** 2;
   const sealed = ['ip67', 'ip68'].includes(f.d.inside.water);
   return catalog.coolings
-    .filter((c) => c.year <= f.year && !(c.id === 'fan' && sealed))
+    .filter((c) => isOut(c, f.d) && !(c.id === 'fan' && sealed))
     .filter((c) => f.carry + (c.watts - f.cooling.watts) * f.coolerShare >= need)
     .sort((p, q) => p.cost - q.cost)
     .find((c) => measure(set('inside', { cooling: c.id })(f.d)).fits);
@@ -111,8 +112,18 @@ export function betterCooling(f: Facts, goal: number): Cooling | undefined {
 export function coolerChip(f: Facts, goal: number): Chip | undefined {
   const most = f.carry / goal ** 2 - f.modem.power * 0.3;
   return catalog.chips
-    .filter((c) => c.year <= f.year && c.power <= most && c.maxRam >= leastFor(f.year).ram)
+    .filter((c) => isOut(c, f.d) && c.power <= most && c.maxRam >= leastFor(f.d).ram)
     .reduce<Chip | undefined>((top, c) => (top && top.single >= c.single ? top : c), undefined);
+}
+/** Another place for a fingerprint reader that cannot stay where it is, or none if there is no other. */
+export function readerElsewhere(f: Facts): Fix {
+  const unlock = firstOut(choices.unlock, ['side', 'rear', 'pin'], f.d);
+  const says = {
+    side: 'Put the reader in the power key',
+    rear: 'Put the reader on the back',
+    pin: 'Use a code',
+  };
+  return fix(says[unlock], set('inside', { unlock }));
 }
 /** The last year in which the masts of an old network still answered. */
 export const LAST_CALL: Record<string, number> = {
@@ -124,7 +135,7 @@ export const LAST_CALL: Record<string, number> = {
 /** The cheapest radio that nobody would call old. */
 export const currentModem = (f: Facts): Modem =>
   catalog.modems
-    .filter((m) => m.year <= f.year && m.generation >= f.usual.generation - 0.6)
+    .filter((m) => isOut(m, f.d) && m.generation >= f.usual.generation - 0.6)
     .reduce((low, m) => (m.cost < low.cost ? m : low));
 
 /** Below this share of its speed the chip counts as overheating; above the second it is fine. */
@@ -134,7 +145,7 @@ export const COOL = 0.86;
 /** Fewest lines that still look crisp on this screen. */
 export const crispFrom = (f: Facts) =>
   catalog.resolutions.find(
-    (r) => r.year <= f.year && r.across / (f.screen.width / 25.4) >= f.usual.ppi * 0.85,
+    (r) => isOut(r, f.d) && r.across / (f.screen.width / 25.4) >= f.usual.ppi * 0.85,
   );
 
 /** The model moves a logo down when the camera is in its place. */
@@ -201,8 +212,8 @@ export function largerBattery(f: Facts): number {
 
 /** A lighter frame, a lighter back or a battery that is not so large, if one of them is enough. */
 export function lighter(f: Facts, most: number): Fix | false {
-  const frame = f.year >= 2015 ? 'titanium' : 'aluminium';
-  const back = f.year >= 2010 && !f.d.details.openBack ? 'glass' : 'polycarbonate';
+  const frame = isOut(find.frame('titanium'), f.d) ? 'titanium' : 'aluminium';
+  const back = isOut(find.back('glass'), f.d) && !f.d.details.openBack ? 'glass' : 'polycarbonate';
   const grams = (f.space.lines[0]!.volume / f.battery) * BATTERY_WEIGHT;
   const battery = Math.max(limits.battery.min, roundDown(f.battery - (f.weight - most) / grams));
   const lasts = (f.hours * battery) / f.battery >= f.usual.hours;
@@ -235,7 +246,7 @@ export function everydayLens(f: Facts): Lens {
   const depth =
     f.body.thickness + f.body.bump - (f.lensReach - Math.max(...f.lenses.map((l) => l.depth)));
   return catalog.lenses
-    .filter((l) => l.type === 'wide' && l.year <= f.year && l.depth <= depth)
+    .filter((l) => l.type === 'wide' && isOut(l, f.d) && l.depth <= depth)
     .filter((l) => l.quality <= f.usual.best.wide * 0.75 && l.ring <= 1)
     .reduce((top, l) => (l.quality > top.quality ? l : top), catalog.lenses[0]!);
 }

@@ -1,3 +1,5 @@
+import type { Arriving } from '../days';
+
 /** How the price of one kind of part moves after it arrives. */
 interface Fall {
   /** What a part costs extra in its first year, while only one factory can make it. */
@@ -54,15 +56,17 @@ const SAMPLE = 0.3;
 /** The game begins here, with parts that were already a year old. */
 const START = 2007;
 
-export interface Priced {
-  year: number;
+export interface Priced extends Arriving {
   /** Dollars once it has been on sale for a year. */
   cost: number;
   /** Which rule its price follows. Without one it stays as it is. */
   fall?: FallKind;
 }
 
-/** What a part costs in a year: dear when it is new, then cheaper every year, unless it runs short. */
+/**
+ * What a part costs in a year: dear when it is new, then cheaper every year, unless it runs short.
+ * Prices are new on 1 January, whatever day of the year a part came on.
+ */
 export function priceIn({ year: arrived, cost, fall }: Priced, year: number): number {
   if (!fall) return cost;
   const { first, keep, floor } = falls[fall];

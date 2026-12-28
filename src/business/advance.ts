@@ -1,13 +1,27 @@
+import type { Shelves } from '../design/days';
 import type { PhoneDesign } from '../design/types';
+import { partsIn } from '../design/worked';
 import { LAST_YEAR } from '../design/years';
-import { isMonthEnd, isNewYear, today, yearToday } from './calendar';
+import { isMonthEnd, isNewYear, shelvesToday, today, yearToday } from './calendar';
 import { clear, jobOf } from './decide';
 import { launch, payCampaign } from './launch';
 import { priceOf } from './level';
 import { addSums, book, creditOf, INTEREST, owed, payFor } from './money';
+import { newsOn } from './news';
 import { whole } from './rounding';
 import { sellWeek, weeksFor } from './sale/week';
-import type { Business, Cents, Happening, Milestone, Product, StopId, Sums } from './types';
+import { type Standing, standingOf } from './standing';
+import { doubtedAfterWeek } from './trials/claims';
+import type {
+  Business,
+  Cents,
+  Happening,
+  Milestone,
+  Product,
+  Showing,
+  StopId,
+  Sums,
+} from './types';
 import { firstRound } from './work/bugCount';
 import { firstSample } from './work/sample';
 
@@ -18,10 +32,12 @@ import { firstSample } from './work/sample';
  * 1. The date changes.
  * 2. A second order arrives, in the morning, so its phones can be sold the same week.
  * 3. A week of sales ends for every phone that was launched on this weekday. After its last week
- *    the sale closes and what is left is cleared.
+ *    the sale closes and what is left is cleared. Before that somebody may doubt a claim on its box.
  * 4. The phone on the bench reaches a stop, its campaign is paid, or it is launched.
  * 5. On the last day of a month pay and rent go out, and then the bank takes its interest.
- * 6. On 1 January the shops have new parts, for as long as the catalogue has years.
+ * 6. On 1 January buyers want more and parts cost less, for as long as the catalogue has years.
+ * 7. What has come into the shops today is told: a real first with a page that stops the clock, the
+ *    rest on a quiet card. A concept whose last part it was can be built from now on.
  */
 export interface Day {
   business: Business;
@@ -55,7 +71,7 @@ export function advance(before: Business, designs: readonly PhoneDesign[]): Day 
   const happenings: Happening[] = [];
   const tell = (h: Happening) => happenings.push(h);
   let business: Business = { ...before, day: before.day + 1 };
-  for (const { design } of before.products) business = shopDay(business, design, tell);
+  for (const { design } of before.products) business = shopDay(business, design, designs, tell);
   business = benchDay(business, designs, tell);
   if (isMonthEnd(business.opened, business.day)) business = monthEnd(business, tell);
   const { year } = today(business);
@@ -63,6 +79,7 @@ export function advance(before: Business, designs: readonly PhoneDesign[]): Day 
     business = { ...business, showing: [...business.showing, { kind: 'year', year }] };
     tell({ kind: 'year', year, stops: true });
   }
+  if (year <= LAST_YEAR) business = newsDay(business, designs, tell);
   if (owed(business) && !owed(before)) tell({ kind: 'bank', owed: owed(business), stops: true });
   if (isStuck(business)) tell({ kind: 'stuck', stops: true });
   return { business, happenings };
@@ -70,7 +87,12 @@ export function advance(before: Business, designs: readonly PhoneDesign[]): Day 
 
 type Tell = (h: Happening) => void;
 
-function shopDay(business: Business, id: string, tell: Tell): Business {
+function shopDay(
+  business: Business,
+  id: string,
+  designs: readonly PhoneDesign[],
+  tell: Tell,
+): Business {
   let product = business.products.find((p) => p.design === id)!;
   if (product.closed !== null) return business;
   const put = (next: Product, sums: Sums = {}): Business => ({
@@ -82,7 +104,8 @@ function shopDay(business: Business, id: string, tell: Tell): Business {
   if (coming?.arrives === business.day) {
     const { units } = coming;
     const tally = { ...product.tally, stock: product.tally.stock + units };
-    const filled = { ...product, coming: null, made: product.made + units, tally };
+    const came = [...(product.came ?? []), coming];
+    const filled = { ...product, coming: null, came, made: product.made + units, tally };
     business = put(filled);
     product = filled;
     tell({ kind: 'arrived', design: id, units, stops: false });
@@ -102,7 +125,17 @@ function shopDay(business: Business, id: string, tell: Tell): Business {
     return clear(business, id)!.business;
   }
   if (!stock && product.tally.stock) tell({ kind: 'soldOut', design: id, stops: true });
-  return business;
+  const design = designs.find((d) => d.id === id);
+  const doubted = design && doubtedAfterWeek({ ...product, tally }, design, business.seed);
+  if (!doubted) return business;
+  tell({ kind: 'claim', design: id, stops: true });
+  return {
+    ...business,
+    products: business.products.map((p) =>
+      p.design === id ? { ...p, claims: doubted.claims } : p,
+    ),
+    showing: [...business.showing, { kind: 'claim', design: id }],
+  };
 }
 
 function benchDay(business: Business, designs: readonly PhoneDesign[], tell: Tell): Business {
@@ -145,6 +178,25 @@ function monthEnd(business: Business, tell: Tell): Business {
   tell({ kind: 'month', year, month, paid, stops: false });
   return { ...after, money: book(after, { interest: -interest }) };
 }
+
+function newsDay(business: Business, designs: readonly PhoneDesign[], tell: Tell): Business {
+  const shops = shelvesToday(business);
+  const { firsts, card } = newsOn(shops);
+  for (const { key } of firsts) tell({ kind: 'first', part: key, stops: true });
+  if (card) tell({ kind: 'arrivals', parts: card.arrivals.map((a) => a.key), stops: false });
+  for (const design of designs)
+    if (completedOn(design, shops) && mayFollow(standingOf(design, business)))
+      tell({ kind: 'ready', design: design.id, stops: false });
+  const pages = firsts.map(({ key }): Showing => ({ kind: 'first', part: key }));
+  return pages.length ? { ...business, showing: [...business.showing, ...pages] } : business;
+}
+/** Whether the last part of a phone has come on this very day. */
+function completedOn(design: PhoneDesign, { year, day }: Shelves): boolean {
+  const last = partsIn(design).find(({ part }) => !part.key || !design.own?.includes(part.key));
+  return !!last && last.part.year === year && last.part.on === day;
+}
+/** A signed phone that nobody has put on the bench is one that waited. */
+const mayFollow = (standing: Standing) => standing === 'signed' || standing === 'ready';
 
 /** What the player has just seen is done with, and the next thing or the clock goes on. */
 export const seen = (business: Business): Business => ({

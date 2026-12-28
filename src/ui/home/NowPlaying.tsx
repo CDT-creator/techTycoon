@@ -10,7 +10,7 @@ export function NowPlaying() {
       <IconButton
         label={on ? 'Pause the music' : 'Play the music'}
         icon={on ? Pause : Play}
-        word={on ? 'Pause' : 'Play'}
+        word="Music"
         onClick={toggle}
       />
       <IconButton

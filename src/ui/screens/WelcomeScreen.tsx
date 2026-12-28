@@ -15,7 +15,6 @@ import { LogoPicker } from '../home/LogoPicker';
 import { NameField } from '../home/NameField';
 import { companies, founders, shuffler } from '../home/names';
 import { useFirstPhotos } from '../home/start/firstPhotos';
-import { offerNewPhone } from '../home/starting';
 import { Stage } from '../home/Stage';
 import { useAccent } from '../home/useAccent';
 import { useTurntable } from '../home/useTurntable';
@@ -90,7 +89,6 @@ export function WelcomeScreen() {
     }
     sound('success');
     useGame.getState().found(company);
-    offerNewPhone();
   };
   const back = () => {
     sound('close');

@@ -35,6 +35,10 @@ const PRICES = {
   cure: 40_000,
   /** Taking a fault out of the line. */
   fix: 30_000,
+  /** One prototype more, built by hand to be broken on the rig. */
+  proto: 4_000,
+  /** Stickers over a claim, and the letters that go with them. */
+  sorry: 30_000,
 };
 export type Price = keyof typeof PRICES;
 

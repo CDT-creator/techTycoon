@@ -51,7 +51,7 @@ const SWAPS: ((d: PhoneDesign, plain: PhoneDesign) => PhoneDesign)[] = [
 export function withinReach(d: PhoneDesign): PhoneDesign {
   const [cost, purse] = [costOf(d), purseOf(d)];
   if (cost <= purse) return d;
-  const plain = template(d.year, 'entry');
+  const plain = template(d.year, 'entry', d.day);
   const savings = SWAPS.map((swap) => ({ swap, by: cost - costOf(swap(d, plain)) }))
     .filter(({ by }) => by > 0)
     .sort((a, b) => b.by - a.by);

@@ -2,6 +2,7 @@ import { memo, useMemo } from 'react';
 import { sound } from '../../../audio';
 import { catalog, pick } from '../../../design/catalog';
 import type { BoxItem } from '../../../design/catalog/types';
+import { isOut } from '../../../design/days';
 import type { PhoneDesign } from '../../../design/types';
 import { useGame } from '../../../state/store';
 import { figuresOf } from '../../design/figures';
@@ -34,8 +35,9 @@ const REASONS: Record<string, string> = {
 /** Why things would not work in this box, found by asking the engineering about each one. */
 function misfits(d: PhoneDesign): Record<string, string> {
   const found: Record<string, string> = {};
-  for (const { id, year } of catalog.boxItems) {
-    if (year > d.year) continue;
+  for (const item of catalog.boxItems) {
+    if (!isOut(item, d)) continue;
+    const { id } = item;
     const alone = figuresOf({ ...d, box: { ...d.box, contents: [id] } });
     const reason = alone.problems.find((p) => p.title in REASONS);
     if (reason) found[id] = REASONS[reason.title]!;
@@ -47,13 +49,13 @@ function misfits(d: PhoneDesign): Record<string, string> {
 export const ContentsPanel = memo(function ContentsPanel(p: BoxPanelProps) {
   const { design, edit, look } = p;
   const units = useGame((s) => s.settings.units);
-  const { box, name, year } = design;
+  const { box, name, year, day } = design;
   const { contents } = box;
   const reasons = useMemo(
     () => misfits(design),
     // Each thing is tried by itself, so what else is in the box makes no difference.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [design.id, year, box.style, box.room],
+    [design.id, year, day, box.style, box.room],
   );
   const chosen = contents.map((id) => pick(catalog.boxItems, id));
   const sum = (part: 'cost' | 'weight') => chosen.reduce((total, item) => total + item[part], 0);
@@ -86,7 +88,7 @@ export const ContentsPanel = memo(function ContentsPanel(p: BoxPanelProps) {
           label="Things in the box"
           options={items}
           value={contents}
-          year={year}
+          shelves={design}
           section={shelfOf}
           disabled={(o) => (contents.includes(o.id) ? undefined : reasons[o.id])}
           figure={(o) => showWeight(o.weight, units)}

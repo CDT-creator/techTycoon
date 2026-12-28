@@ -16,18 +16,18 @@ const stops = (d: PhoneDesign) =>
 
 describe('another panel', () => {
   it('lowers speed and brightness to what it can do', () => {
-    const slow = withPanel(phone.display, panel('lcdBasic'), 2026);
+    const slow = withPanel(phone.display, panel('lcdBasic'), { year: 2026 });
     expect(slow).toMatchObject({ refresh: 60, brightness: 300 });
     expect(stops(patch('display', slow)(phone))).not.toContain('The screen cannot run that fast');
   });
   it('stays at the limit when it was there, and otherwise as it was', () => {
     const at = { ...phone.display, refresh: 120, brightness: 1800 };
-    expect(withPanel(at, panel('oledClear'), 2026)).toMatchObject({
+    expect(withPanel(at, panel('oledClear'), { year: 2026 })).toMatchObject({
       refresh: 165,
       brightness: 6000,
     });
     const below = { ...phone.display, refresh: 90, brightness: 900 };
-    expect(withPanel(below, panel('oledClear'), 2026)).toMatchObject({
+    expect(withPanel(below, panel('oledClear'), { year: 2026 })).toMatchObject({
       refresh: 90,
       brightness: 900,
     });

@@ -1,4 +1,5 @@
 import { catalog } from '../../design/catalog';
+import { type Arriving, isOut } from '../../design/days';
 import type { ScoreId } from '../../design/engineering';
 import { largestBattery, settle } from '../../design/templates/settle';
 import { inline, mAh } from '../../design/engineering/words';
@@ -29,10 +30,10 @@ const set =
   <K extends Group>(group: K, values: Partial<PhoneDesign[K]>): Change =>
   (d) => ({ ...d, [group]: { ...d[group], ...values } });
 
-/** Parts that are on sale in the year of a phone, and not so old that nobody would fit them. */
+/** Parts that could have gone into a phone, and not so old that nobody would fit them. */
 const AGE = 5;
-const current = <T extends { year: number }>(list: T[], { year }: PhoneDesign) =>
-  list.filter((o) => o.year <= year && o.year > year - AGE);
+const current = <T extends Arriving>(list: T[], d: PhoneDesign) =>
+  list.filter((o) => isOut(o, d) && o.year > d.year - AGE);
 
 /** What a maker would try first for each score. */
 const ideas: Record<ScoreId, (d: PhoneDesign) => Idea[]> = {
@@ -68,7 +69,7 @@ const ideas: Record<ScoreId, (d: PhoneDesign) => Idea[]> = {
       .map((by) => Math.round((d.inside.battery * by) / 50) * 50)
       .map((battery) => [`A battery of ${mAh(battery)}`, set('inside', { battery })]),
   build: (d) => [
-    ...current(catalog.backs, { ...d, year: d.year }).map((b): Idea => [
+    ...current(catalog.backs, d).map((b): Idea => [
       `A back of ${inline(b.name)}`,
       set('back', { material: b.id, finish: b.finishes[0]! }),
     ]),

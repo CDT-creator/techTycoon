@@ -1,9 +1,10 @@
+import { type Arriving, dayNumber, isOut, type Shelves } from '../../design/days';
+
 /** Anything that can be shown as an option card. Catalogue entries fit as they are. */
-export interface Choice {
+export interface Choice extends Partial<Arriving> {
   id: string;
   name: string;
   blurb?: string;
-  year?: number;
   cost?: number;
 }
 export interface Sort<T> {
@@ -32,29 +33,31 @@ export function sortsFor<T extends Choice>(
   const sorts: Sort<T>[] = [];
   if (differ((o) => o.cost))
     sorts.push({ id: 'cost', label: 'Lowest cost', by: (o) => price(o) ?? 0 });
-  if (differ((o) => o.year))
-    sorts.push({ id: 'year', label: 'Newest', by: (o) => o.year ?? 0, descending: true });
+  if (differ(cameOn)) sorts.push({ id: 'year', label: 'Newest', by: cameOn, descending: true });
   return [...sorts, ...extra];
 }
 
 interface Arrangement<T> {
-  year: number;
+  /** What the choice is made from. Without shelves everything is there. */
+  shelves?: Shelves;
   sort?: Sort<T>;
   section?(option: T): string;
   chosen: ReadonlySet<string>;
 }
 
-/** Whether a year has something to offer. What is in use always counts, or it could not be put back. */
-export const onSale = (o: Choice, year: number, chosen: ReadonlySet<string>) =>
-  (o.year ?? 0) <= year || chosen.has(o.id);
+const dated = (o: Choice): o is Choice & Arriving => o.year !== undefined;
+const cameOn = (o: Choice) => (dated(o) ? dayNumber(o) : 0);
+/** Whether something can be chosen. What is in use always counts, or it could not be put back. */
+export const onSale = (o: Choice, shelves: Shelves, chosen: ReadonlySet<string>) =>
+  !dated(o) || isOut(o, shelves) || chosen.has(o.id);
 
 /**
- * Splits what is on sale into sections. Nothing speaks of a later year: new things come as
- * news, in their own year. Sorting puts everything in a single list.
+ * Splits what is on sale into sections. Nothing speaks of what is still to come: new things come as
+ * news, on their own day. Sorting puts everything in a single list.
  */
 export function arrange<T extends Choice>(options: readonly T[], a: Arrangement<T>): Section<T>[] {
-  const open = options.filter((o) => onSale(o, a.year, a.chosen));
-  const { sort } = a;
+  const { sort, shelves, chosen } = a;
+  const open = options.filter((o) => !shelves || onSale(o, shelves, chosen));
   if (sort) {
     const way = sort.descending ? -1 : 1;
     open.sort((x, y) => (sort.by(x) - sort.by(y)) * way);

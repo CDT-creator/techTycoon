@@ -1,14 +1,17 @@
 import type { StoreApi } from 'zustand';
 import { advance, seen, waitingFor } from '../business/advance';
-import { yearToday } from '../business/calendar';
+import { shelvesToday, shortDate, today, yearToday } from '../business/calendar';
 import * as decide from '../business/decide';
 import { totalOf } from '../business/money';
 import { opened } from '../business/open';
 import { printed } from '../business/points';
-import { modernised, standingOf } from '../business/standing';
+import { mayBringUp, modernised } from '../business/standing';
 import { called } from '../business/words';
 import type { Business, Cents, Happening, Job } from '../business/types';
 import { faultName } from '../business/work/faults';
+import { replyTo } from '../business/trials/claims';
+import { tryOut } from '../business/trials/own';
+import { breakOne, rigOpen, withShown } from '../business/trials/rig';
 import { prototypeOf } from '../business/work/prototype';
 import { sampleOf } from '../business/work/sample';
 import type { Decisions } from './decisions';
@@ -109,13 +112,12 @@ export function decisionsOf(
     bringUp: (id) => {
       const { business, designs } = get();
       const design = designs.find((d) => d.id === id);
-      if (!business || !design || standingOf(design, business) !== 'older') return false;
-      const year = yearToday(business);
-      const modern = modernised(design, year);
+      if (!business || !design || !mayBringUp(design, business)) return false;
+      const modern = modernised(design, shelvesToday(business));
       const next = { ...modern.design, updatedAt: Date.now() };
       return settle({ business, design: modern.changed ? asDraft(next) : next }, [
         `year:${id}`,
-        `Brought ${design.name} up to ${year}`,
+        `Brought ${design.name} up to ${shortDate(today(business))} ${yearToday(business)}`,
       ]);
     },
     develop: (id) => {
@@ -173,6 +175,46 @@ export function decisionsOf(
           ...(text && { line: [`sample:${job.design.id}`, text] }),
         };
       }),
+    tryOut: (id) => {
+      const job = decide.jobOf(get().business, get().designs);
+      const tried = job && tryOut(job, id);
+      if (!tried) return null;
+      const { project, found } = tried;
+      settle(
+        { business: { ...job.business, project } },
+        found.bug
+          ? [`found:${job.design.id}`, `Found “${found.bug.name}” in ${job.design.name}`]
+          : undefined,
+      );
+      return found;
+    },
+    breakPrototype: (setting) => {
+      const job = decide.jobOf(get().business, get().designs);
+      const broken = job && breakOne(job, setting);
+      if (!broken) return null;
+      settle({ business: broken.business }, [
+        `rig:${job.design.id}`,
+        `Put a prototype of ${job.design.name} on the rig`,
+      ]);
+      return broken.result;
+    },
+    sawIt: (kind, value) => {
+      const { business } = get();
+      if (!business || !rigOpen(business.project)) return;
+      set({ business: { ...business, project: withShown(business.project, kind, value, true) } });
+    },
+    answerDoubt: (id, reply) => {
+      const { business, designs } = get();
+      const design = designs.find((d) => d.id === id);
+      const answered = business && design && replyTo(business, design, reply);
+      if (!answered) return false;
+      const line = {
+        own: `Owned up to the box of ${design.name}`,
+        silent: `Said nothing about the box of ${design.name}`,
+        insist: `Stood by the box of ${design.name}`,
+      }[reply];
+      return settle({ business: answered.business }, [`doubt:${id}`, line]);
+    },
     aimAt: (group) =>
       onBench((job) => ({
         decided: decide.aimAt(job, group),

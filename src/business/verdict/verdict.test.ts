@@ -21,6 +21,7 @@ const reviewed = (design: PhoneDesign, over: Partial<Reviewed> = {}): Reviewed =
   const fair = fairFor(design, design.aim).price;
   return {
     design,
+    shop: { year: design.year },
     group: design.aim,
     price: fair,
     fair,

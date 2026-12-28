@@ -1,49 +1,21 @@
-import { useMemo, useState } from 'react';
-import { useAppSize } from '../../../app/turn';
-import { sound } from '../../../audio';
-import type { PhoneDesign } from '../../../design/types';
+import { dateText, today } from '../../../business';
 import { useGame } from '../../../state/store';
-import { greet, ROOM } from '../recap';
-import { RecapDialog } from '../RecapDialog';
-import { putOnBench } from '../starting';
+import { greeting } from '../recap';
 
-/** A word of welcome and, after a break, what was done last. */
-export function Hello({ last }: { last: PhoneDesign | undefined }) {
-  const company = useGame((s) => s.company);
-  const diary = useGame((s) => s.diary);
-  const designs = useGame((s) => s.designs);
-  const previousVisit = useGame((s) => s.previousVisit);
-  const { height } = useAppSize();
-  const [reading, setReading] = useState(false);
-  const founder = company?.founder ?? '';
-  const room = height < 640 ? ROOM.short : ROOM.usual;
-  const { title, text, groups } = useMemo(
-    () => greet({ founder, diary, designs, last, previousVisit, room }, Date.now()),
-    [founder, diary, designs, last, previousVisit, room],
-  );
+/** A word for whoever comes in while nothing hangs on the wall yet. */
+export function Hello() {
+  const founder = useGame((s) => s.company?.founder ?? '');
+  const designs = useGame((s) => s.designs.length);
+  const business = useGame((s) => s.business!);
+  const date = dateText(today(business));
   return (
     <header className="garage-hello">
-      <h1>{title}</h1>
+      <h1>{greeting(founder, Date.now())}</h1>
       <p>
-        {text}{' '}
-        {groups.length > 0 && (
-          <button type="button" aria-haspopup="dialog" onClick={() => setReading(true)}>
-            See it all
-          </button>
-        )}
+        {designs
+          ? `It is ${date}, and time stands still until you let it go.`
+          : `${date}. The bench is clear, the lamps are on and the rent is paid until the end of the month.`}
       </p>
-      <RecapDialog
-        open={reading}
-        groups={groups}
-        designs={designs}
-        company={company}
-        onOpen={(d) => {
-          setReading(false);
-          sound('pick');
-          putOnBench(d.id);
-        }}
-        onClose={() => setReading(false)}
-      />
     </header>
   );
 }

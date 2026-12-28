@@ -1,4 +1,5 @@
 import { limits } from '../../../design/engineering';
+import type { Shelves } from '../../../design/days';
 import { bandOf } from '../../../design/market';
 import type { PhoneDesign } from '../../../design/types';
 import { snapTo } from '../../kit/format';
@@ -87,19 +88,20 @@ const SHAPES: Shape[] = [
   },
 ];
 
-const sized = (key: 'width' | 'height', { beside, by }: Shape, year: number) => {
+const sized = (key: 'width' | 'height', { beside, by }: Shape, shelves: Shelves) => {
   const { min, max, step } = limits[key];
-  return snapTo(bandOf(key, year)[beside] * by[key === 'width' ? 0 : 1], min, max, step);
+  return snapTo(bandOf(key, shelves)[beside] * by[key === 'width' ? 0 : 1], min, max, step);
 };
 
-/** The sizes to choose from in a year. In a year when the best are made like the rest, that is one size. */
-export function readySizes(year: number): ReadySize[] {
+/** The sizes to choose from. While the best are made like the rest, those two are one size. */
+export function readySizes(shelves: Shelves): ReadySize[] {
+  const { year } = shelves;
   const sizes = SHAPES.filter((s) => (s.from ?? 0) <= year).map((s) => ({
     id: s.id,
     name: s.name,
     blurb: s.blurb(year),
-    width: sized('width', s, year),
-    height: sized('height', s, year),
+    width: sized('width', s, shelves),
+    height: sized('height', s, shelves),
   }));
   return sizes.filter((s) => sizes.find((other) => sizeIs(s, other)) === s);
 }

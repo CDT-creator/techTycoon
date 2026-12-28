@@ -1,3 +1,4 @@
+import type { Arriving } from '../../design/days';
 import type { Facts } from '../../design/engineering';
 import { article, coolingName, inline, lensName } from '../../design/engineering/words';
 import type { StationId } from '../../design/stations';
@@ -8,7 +9,8 @@ import { choice } from '../../design/engineering/parts';
 export interface Novelty {
   id: string;
   what: string;
-  year: number;
+  /** The day it arrived. */
+  part: Arriving;
   bench: StationId;
 }
 
@@ -26,7 +28,7 @@ const DRY: Partial<Record<PhoneDesign['inside']['water'], string>> = {
   ip68: 'a phone that survives the pool',
 };
 
-/** Everything in a phone that buyers would notice, with the year it arrived. */
+/** Everything in a phone that buyers would notice, with the day it arrived. */
 export function noveltiesIn(f: Facts): Novelty[] {
   const { d, chip, panel, glass, selfie, modem, cooling, back, frame, resolution } = f;
   const { unlock, water } = d.inside;
@@ -35,63 +37,63 @@ export function noveltiesIn(f: Facts): Novelty[] {
     chip.tier === 'flagship' && {
       id: chip.id,
       what: `the ${chip.name}`,
-      year: chip.year,
+      part: chip,
       bench: 'core',
     },
     {
       id: panel.id,
       what: `${article(inline(panel.name))} screen`,
-      year: panel.year,
+      part: panel,
       bench: 'display',
     },
     {
       id: resolution.id,
       what: `a screen ${resolution.across} dots wide`,
-      year: resolution.year,
+      part: resolution,
       bench: 'display',
     },
-    { id: glass.id, what: inline(glass.name), year: glass.year, bench: 'display' },
+    { id: glass.id, what: inline(glass.name), part: glass, bench: 'display' },
     ...f.lenses.map((l): Novelty => ({
       id: l.id,
       what: l.type === 'wide' ? `${article(inline(l.name))} camera` : article(lensName(l)),
-      year: l.year,
+      part: l,
       bench: 'optics',
     })),
     selfie.megapixels > 0 && {
       id: selfie.id,
       what: `${article(inline(selfie.name))} front camera`,
-      year: selfie.year,
+      part: selfie,
       bench: 'optics',
     },
-    { id: modem.id, what: modem.name, year: modem.year, bench: 'core' },
+    { id: modem.id, what: modem.name, part: modem, bench: 'core' },
     cooling.watts > 0 && {
       id: cooling.id,
       what: coolingName(cooling),
-      year: cooling.year,
+      part: cooling,
       bench: 'core',
     },
     {
       id: `back ${back.id}`,
       what: `a back of ${inline(back.name)}`,
-      year: back.year,
+      part: back,
       bench: 'materials',
     },
     {
       id: `frame ${frame.id}`,
       what: `a frame of ${inline(frame.name)}`,
-      year: frame.year,
+      part: frame,
       bench: 'materials',
     },
     unlock in READER && {
       id: unlock,
       what: READER[unlock]!,
-      year: choice('unlock', unlock).year,
+      part: choice('unlock', unlock),
       bench: 'features',
     },
     water in DRY && {
       id: water,
       what: DRY[water]!,
-      year: choice('water', water).year,
+      part: choice('water', water),
       bench: 'features',
     },
   ];

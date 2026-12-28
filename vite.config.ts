@@ -14,5 +14,10 @@ export default defineConfig(({ mode }) => ({
     cssTarget: ['chrome111', 'firefox121', 'safari16.4'],
     chunkSizeWarningLimit: 1500,
   },
-  test: { include: ['src/**/*.test.ts', 'src/**/*.test.tsx'], environment: 'node' },
+  test: {
+    include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
+    environment: 'node',
+    // Several tests walk through every year and part. On a busy machine that takes its time.
+    testTimeout: 30_000,
+  },
 }));

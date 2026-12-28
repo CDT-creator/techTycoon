@@ -2,7 +2,7 @@ import type { Facts } from '../../design/engineering';
 import { inline, mm } from '../../design/engineering/words';
 import type { BackPattern, BuyerId, PhoneDesign } from '../../design/types';
 import { factsOf } from '../../design/worked';
-import type { Line, Place } from '../types';
+import type { Line, Place, Topic } from '../types';
 import { colourName, type Mood, moodOf, twoTone } from './colours';
 
 /** Looks that offend nobody start here. Whatever a group likes or minds moves them by a tenth. */
@@ -10,13 +10,16 @@ const START = 0.2;
 const STEP = 0.1;
 export const MOST_LOOKS = 0.4;
 
-const COLOUR: Place = { at: 'lab', bench: 'brand', page: 'colour' };
-const PATTERN: Place = { at: 'lab', bench: 'brand', page: 'pattern' };
-const BACK: Place = { at: 'lab', bench: 'materials', page: 'back' };
+type Seen = Required<Pick<Line, 'about' | 'place'>>;
+const seen = (about: Topic, place: Place): Seen => ({ about, place });
+const COLOUR = seen('colour', { at: 'lab', bench: 'brand', page: 'colour' });
+const TWO = { ...COLOUR, about: 'twoColours' } as const;
+const PATTERN = seen('pattern', { at: 'lab', bench: 'brand', page: 'pattern' });
+const BACK = seen('back', { at: 'lab', bench: 'materials', page: 'back' });
 const BODY: Place = { at: 'lab', bench: 'drawing', page: 'thickness' };
 
-const likes = (place: Place, text: string): Line => ({ text, effect: STEP, place });
-const minds = (place: Place, text: string): Line => ({ text, effect: -STEP, place });
+const likes = (what: Seen, text: string): Line => ({ text, effect: STEP, ...what });
+const minds = (what: Seen, text: string): Line => ({ text, effect: -STEP, ...what });
 
 /** What there is to see, once, for every group to have an opinion on. */
 interface Sight {
@@ -60,9 +63,11 @@ type Opinion = false | Line;
 type Taste = (s: Sight) => Opinion[];
 
 const bulky = ({ thick, f }: Sight) =>
-  thick > 1.17 && minds(BODY, `At ${mm(f.body.thickness)} it is a lump next to the others.`);
+  thick > 1.17 &&
+  minds(seen('bulky', BODY), `At ${mm(f.body.thickness)} it is a lump next to the others.`);
 const slim = ({ thick, f }: Sight) =>
-  thick < 0.93 && likes(BODY, `At ${mm(f.body.thickness)} it is slim enough to be shown round.`);
+  thick < 0.93 &&
+  likes(seen('slim', BODY), `At ${mm(f.body.thickness)} it is slim enough to be shown round.`);
 
 const tastes: Record<BuyerId, Taste> = {
   students: (s) => [
@@ -87,7 +92,7 @@ const tastes: Record<BuyerId, Taste> = {
   creators: (s) => [
     (s.d.frame.colour !== s.d.back.colour && twoTone(s.d.frame.colour, s.d.back.colour)) ||
     (!!s.pattern && DRAWN.includes(s.pattern))
-      ? likes(COLOUR, 'Two colours that somebody chose for each other.')
+      ? likes(TWO, 'Two colours that somebody chose for each other.')
       : s.mood === 'grey' && minds(COLOUR, 'Grey all over. Ayo looks for the idea in it.'),
     s.feel > 0.1 && likes(BACK, `${s.f.back.name} is a material worth photographing.`),
     s.f.back.look === 'plastic' &&

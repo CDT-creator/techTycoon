@@ -1,7 +1,10 @@
+import { useMemo } from 'react';
+import type { Shelves } from '../../../design/days';
 import { screenBox } from '../../../design/layout';
+import { lookIn } from '../../../design/selwick';
 import { template } from '../../../design/templates';
 import type { Hex, PhoneDesign, Wallpaper } from '../../../design/types';
-import { useGame } from '../../../state/store';
+import { type GameState, useGame } from '../../../state/store';
 import { roomOn } from '../../../three/phone/fronts/face';
 import { paintFace } from '../../../three/phone/screenFace';
 import type { Pen } from './brushes';
@@ -12,18 +15,29 @@ import { REST } from './whole';
  * Small pictures of the lock screen, painted by the same hand as the screen of the 3D phone.
  */
 
-/** The year of the phone on the bench. Drawings get only parts of it, and the lock screen goes by the year. */
-export const useYearOnBench = () =>
-  useGame(({ stack, designs }) => {
-    const screen = stack.at(-1)!;
-    return ('id' in screen && designs.find((d) => d.id === screen.id)?.year) || REST.year;
-  });
+const onBench = ({ stack, designs }: GameState): Shelves => {
+  const screen = stack.at(-1)!;
+  return ('id' in screen && designs.find((d) => d.id === screen.id)) || REST;
+};
+/** The day of the phone on the bench. Drawings get only parts of it, and the lock screen goes by the day. */
+export function useDayOnBench(): Shelves {
+  const year = useGame((s) => onBench(s).year);
+  const day = useGame((s) => onBench(s).day);
+  return useMemo(() => ({ year, day }), [year, day]);
+}
 
-/** An ordinary phone of a year, without a hole in its screen, and with somebody's own wallpaper. */
-export function ordinary(year: number, wallpaper: Wallpaper, wallpaperColour: Hex): PhoneDesign {
+/**
+ * An ordinary phone of a year, without a hole in its screen, and with somebody's own wallpaper. The
+ * day only decides how its lock screen looks.
+ */
+export function ordinary(
+  { year, day }: Shelves,
+  wallpaper: Wallpaper,
+  wallpaperColour: Hex,
+): PhoneDesign {
   const phone = template(year, 'middle');
   const display = { ...phone.display, cutout: 'none' as const, wallpaper, wallpaperColour };
-  return { ...phone, display };
+  return { ...phone, ...(day && { day }), display };
 }
 
 /** How tall a screen is for its width. */
@@ -52,6 +66,7 @@ export function lockScreenUrl(design: PhoneDesign): string {
     wallpaper,
     wallpaperColour,
     year,
+    lookIn(design).id,
     inside.unlock,
     tall,
     roomOn(design),

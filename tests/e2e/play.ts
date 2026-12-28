@@ -83,14 +83,31 @@ export async function step(from: Locator, to: Locator) {
   }).toPass();
 }
 
-/** Through the opening with the names it suggests, or with names of your own. */
-export async function openCompany(page: Page, { founder = '', name = '' } = {}) {
+interface Company {
+  founder?: string;
+  name?: string;
+  /** The year it opens: the first one of the game, unless it is to be the last. */
+  year?: 'first' | 'last';
+}
+
+/** Through the opening with the names it suggests, or with names of your own, to its first morning. */
+export async function openDoors(page: Page, { founder = '', name = '', year }: Company = {}) {
   const call = button(page, /^Call it/);
   if (founder) await page.getByRole('textbox', { name: 'Your name' }).fill(founder);
   await step(button(page, new RegExp(`^Continue as ${founder}`)), call);
   if (name) await page.getByRole('textbox', { name: 'Company name' }).fill(name);
   await step(call, button(page, 'Open for business'));
-  await step(button(page, 'Open for business'), page.getByRole('heading', { name: 'A new phone' }));
+  await step(button(page, 'Open for business'), page.getByRole('heading', { name: 'Opening day' }));
+  if (year === 'last') await page.getByRole('slider', { name: 'Year' }).press('End');
+  await step(button(page, /^Open on 1 January/), firstPlace(page));
+}
+/** The chalk on the empty bench, where the first phone of a company will stand. */
+export const firstPlace = (page: Page) => button(page, /Your first phone goes here/);
+
+/** Through the opening and the empty garage to the choice of the first phone. */
+export async function openCompany(page: Page, company: Company = {}) {
+  await openDoors(page, company);
+  await step(firstPlace(page), page.getByRole('heading', { name: 'A new phone' }));
 }
 
 /** From the choice of a new phone, as it is set, to the lab. */
@@ -100,16 +117,10 @@ export async function startPhone(page: Page) {
   await step(take, rail(page));
 }
 
-interface Start {
-  /** The first year of the game, or the last one. */
-  year?: 'first' | 'last';
-}
-
 /** From an empty game to an ordinary phone in the lab, by the shortest way. */
-export async function toTheLab(page: Page, { year = 'first' }: Start = {}) {
+export async function toTheLab(page: Page, company: Company = {}) {
   await page.goto('/');
-  await openCompany(page);
-  if (year === 'last') await page.getByRole('slider', { name: 'Year' }).press('End');
+  await openCompany(page, company);
   await startPhone(page);
 }
 

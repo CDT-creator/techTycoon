@@ -161,7 +161,7 @@ export function swell(layer: Mesh, design: PhoneDesign, was: Bed, now: Bed): num
   layer.scale.set(across, up, out);
   // The finished layers are half a turn round from the plan, so X runs the other way.
   layer.position.set(a.all.x * across - b.all.x, b.all.y - a.all.y * up, 0);
-  const sticker = (layer.children[0] as Mesh | undefined) ?? newSticker(layer, a, was.deck);
+  const sticker = stickerOn(layer) ?? newSticker(layer, a, was.deck);
   write(sticker, chargeOf(design, a.cells.length), a);
   return (was.deck + FOOT) * (out - 1);
 }
@@ -185,8 +185,11 @@ function newSticker(layer: Mesh, battery: Battery, deck: number): Mesh {
     sticker.rotation.y = Math.PI;
     layer.add(sticker);
   }
-  return layer.children[0] as Mesh;
+  return stickerOn(layer)!;
 }
+
+/** The new charge that lies over the old one. A mark on the battery is a group, and no sticker. */
+const stickerOn = (layer: Mesh) => layer.children.find((c) => c instanceof Mesh);
 
 function write(sticker: Mesh, words: string, battery: Battery) {
   const { map } = sticker.material as MeshStandardMaterial;

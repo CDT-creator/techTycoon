@@ -1,4 +1,5 @@
 import { figures, limits, measure } from '../engineering';
+import { TOO_NEW } from '../engineering/problems/rules';
 import type { StationId } from '../stations';
 import type { PhoneDesign } from '../types';
 
@@ -51,7 +52,8 @@ export function settle(before: PhoneDesign, after: PhoneDesign): PhoneDesign {
   );
   let d = known.includes('The insides do not fit') ? after : roomFor(after, thickest);
   for (let round = 0; round < 8; round++) {
-    const stop = stopsOf(d).find((p) => p.fix && !known.includes(p.title));
+    // When it is drawn is for the player to say, never for a remedy.
+    const stop = stopsOf(d).find((p) => p.fix && p.title !== TOO_NEW && !known.includes(p.title));
     if (!stop) break;
     d = roomFor(stop.fix!.apply(d), thickest);
   }

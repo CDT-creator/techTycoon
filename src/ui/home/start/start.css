@@ -95,6 +95,86 @@
   font-weight: 650;
 }
 
+.start-era small {
+  display: block;
+  margin-top: 7px;
+  color: var(--glow);
+  font-size: 15px;
+}
+.open-day .start-era small {
+  display: none;
+}
+
+/* The door to other years: ajar, with the light of another evening behind it */
+.lab .start-door {
+  position: absolute;
+  bottom: calc(10px + var(--safe-bottom));
+  left: calc(var(--safe-left) + 14px);
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  width: min(calc(100% - var(--side) - 40px), 440px);
+  min-height: 74px;
+  padding: 0 14px 0 6px;
+  text-align: left;
+}
+.start-door > span:last-child {
+  display: grid;
+  gap: 1px;
+  font-size: 13px;
+  line-height: 1.32;
+}
+.start-door b {
+  color: #aab4ff;
+  font-size: 16px;
+  font-weight: 650;
+}
+.start-door-frame {
+  position: relative;
+  width: 46px;
+  height: 72px;
+  border: solid #4a3020;
+  border-width: 3px 3px 0;
+  border-radius: 3px 3px 0 0;
+  background:
+    radial-gradient(circle at 70% 24%, #fff 0 0.8px, transparent 1.4px),
+    radial-gradient(circle at 88% 40%, #cfd6ff 0 0.8px, transparent 1.3px),
+    radial-gradient(circle at 62% 47%, #fff 0 0.6px, transparent 1.2px),
+    linear-gradient(#1d2160, #5a4fa8 58%, #f0a27a 84%, #2a2348 85%);
+  box-shadow: 0 0 26px 1px rgb(122 134 255 / 0.5);
+  perspective: 170px;
+}
+/* The light on the floor. */
+.start-door-frame::after {
+  content: '';
+  position: absolute;
+  inset: 100% -6px auto 14px;
+  height: 9px;
+  background: linear-gradient(rgb(150 160 255 / 0.55), transparent);
+  clip-path: polygon(22% 0, 100% 0, 128% 100%, 0 100%);
+}
+.start-door-frame i {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 84% 54%, #ffd9a0 0 1.7px, transparent 2.4px),
+    linear-gradient(transparent 46%, rgb(0 0 0 / 0.35) 46% 49%, transparent 49%),
+    linear-gradient(100deg, #9a5b35, #6d3c22);
+  box-shadow: inset 0 0 0 4px rgb(0 0 0 / 0.16);
+  transform: rotateY(-38deg);
+  transform-origin: 0 50%;
+  transition: transform 0.5s cubic-bezier(0.5, 0, 0.3, 1);
+}
+.start-door[data-open] i {
+  transform: rotateY(-104deg);
+}
+@media (hover: hover) {
+  .start-door:hover:not([data-open]) i {
+    transform: rotateY(-52deg);
+  }
+}
+
 /* The dial: a lit scale that runs under a pointer */
 .start-dial {
   position: absolute;

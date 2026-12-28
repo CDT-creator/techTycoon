@@ -23,7 +23,12 @@ const occasionOf = ({ style, ribbon, tray, stock }: BoxDesign) =>
   STYLE[style] + Number(ribbon) + Number(tray === 'velvet') + Number(!PLAIN_PAPER.includes(stock));
 
 function shelfLine({ art, pattern, print }: BoxDesign, fans: number): Line {
-  const line = (effect: number, text: string): Line => ({ text, effect, place: BOX });
+  const line = (effect: number, text: string): Line => ({
+    text,
+    effect,
+    place: BOX,
+    about: 'lid',
+  });
   if (print !== 'flat') return line(STEP, 'The print on the lid catches the light across a shop.');
   if (pattern !== 'none' || art === 'pattern')
     return line(STEP, 'The pattern on the box can be seen from the door.');
@@ -34,10 +39,16 @@ function shelfLine({ art, pattern, print }: BoxDesign, fans: number): Line {
   return line(0, 'A mark alone on the lid says little while so few people know it.');
 }
 
+/** What people expect in the box and do not find there, by its name: "a charger". */
+export const missingFrom = (design: PhoneDesign): string[] =>
+  expectations(design)
+    .filter((e) => e.weight === 'must' && !has(design, e))
+    .map((e) => e.name.toLowerCase());
+
 /** Up to 0.3 for the box: how it looks on a shelf, how it opens, and what is in it. */
 export function boxLines(design: PhoneDesign, fans: number): Line[] {
   const { box } = design;
-  const missing = expectations(design).filter((e) => e.weight === 'must' && !has(design, e));
+  const missing = missingFrom(design);
   const slow = occasionOf(box) >= OCCASION;
   return [
     shelfLine(box, fans),
@@ -47,16 +58,15 @@ export function boxLines(design: PhoneDesign, fans: number): Line[] {
         : 'It opens like any box. A ribbon, a finer paper or a better lid would make it an occasion.',
       effect: slow ? STEP : 0,
       place: BOX,
+      about: 'opening',
     },
     {
       text: missing.length
-        ? `${listed(
-            missing.map((e) => e.name.toLowerCase()),
-            'and',
-          ).replace(/^./, (c) => c.toUpperCase())} should be in the box, and is not.`
+        ? `${listed(missing, 'and').replace(/^./, (c) => c.toUpperCase())} should be in the box, and is not.`
         : 'Everything that people expect is in the box.',
       effect: missing.length ? 0 : STEP,
       place: BOX,
+      about: 'contents',
     },
   ];
 }

@@ -1,20 +1,32 @@
+import { type Business, type Standing, standingOf } from '../../../business';
 import type { Company, PhoneDesign } from '../../../design/types';
 import { Dialog, SectionHeading } from '../../kit';
 import { Photo, standing } from '../Photo';
+import './allPhones.css';
 
 interface AllPhonesProps {
   designs: PhoneDesign[];
   company: Company | null;
+  business: Business;
   onTake(design: PhoneDesign): void;
   onClose(): void;
 }
 
+const SHELVES: [title: string, standings: Standing[]][] = [
+  ['In the shops', ['selling']],
+  ['On the bench', ['developing']],
+  ['Still being designed', ['draft']],
+  ['Signed off', ['signed', 'older', 'ready']],
+  ['Concepts', ['concept']],
+  ['Sold', ['sold']],
+];
+
 /** Every phone of the company at once, for when the shelf is too short: the last one worked on first. */
-export function AllPhones({ designs, company, onTake, onClose }: AllPhonesProps) {
+export function AllPhones({ designs, company, business, onTake, onClose }: AllPhonesProps) {
   const recent = designs.toSorted((a, b) => b.updatedAt - a.updatedAt);
   const shelf = (title: string, phones: PhoneDesign[]) =>
     phones.length > 0 && (
-      <section>
+      <section key={title}>
         <SectionHeading small title={`${title}, ${phones.length}`} />
         <ul className="garage-all-grid">
           {phones.map((design) => (
@@ -32,13 +44,11 @@ export function AllPhones({ designs, company, onTake, onClose }: AllPhonesProps)
   return (
     <Dialog open title="All your phones" onClose={onClose}>
       <div className="garage-all">
-        {shelf(
-          'Still being designed',
-          recent.filter((d) => d.stage === 'draft'),
-        )}
-        {shelf(
-          'Signed off',
-          recent.filter((d) => d.stage === 'locked'),
+        {SHELVES.map(([title, standings]) =>
+          shelf(
+            title,
+            recent.filter((d) => standings.includes(standingOf(d, business))),
+          ),
         )}
       </div>
     </Dialog>

@@ -24,8 +24,9 @@ const jobFor = (design: PhoneDesign, seed = 5): Job => benchOf(startGame(design,
 describe('the prototype', () => {
   it('asks about the tightest budget, and every way out really cures it', () => {
     let asked = 0;
-    for (const design of phones) {
-      const job = jobFor(design);
+    for (const drawn of phones) {
+      const job = jobFor(drawn);
+      const { design } = job;
       const { ways, budget, says } = prototypeOf(job);
       const [tightest] = tightnessOf(factsOf(design));
       expect(budget).toBe(tightest!.id);
@@ -180,13 +181,14 @@ describe('what buyers say', () => {
 describe('the factory', () => {
   it('names a fault that this phone can have, with three answers that work', () => {
     let faults = 0;
-    for (const design of phones) {
+    for (const drawn of phones) {
+      const job = jobFor(drawn);
+      const { design } = job;
       const { chance, risks } = factoryRisk(design);
       expect(chance).toBeGreaterThanOrEqual(0);
       expect(chance).toBeLessThanOrEqual(0.7);
       for (const { id } of risks) {
         faults++;
-        const job = jobFor(design);
         const sample = sampleOf({
           ...job,
           project: { ...job.project, fault: { id, answer: 'open' } },

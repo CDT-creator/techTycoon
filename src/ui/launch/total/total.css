@@ -1,0 +1,212 @@
+/* The sum of the four papers, on the dark side of the newsroom. */
+.total {
+  position: absolute;
+  inset: 0 calc(20px + var(--safe-right)) 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  width: calc(49 * var(--vw) - var(--safe-right));
+  max-width: 600px;
+  padding: calc(10px + var(--safe-top)) 0 calc(66px + var(--safe-bottom));
+}
+.total header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.total-sum {
+  display: flex;
+  align-items: baseline;
+  padding-bottom: 7px;
+  color: var(--muted);
+  font-size: clamp(22px, calc(2.7 * var(--vw)), 34px);
+}
+.total-sum span {
+  opacity: 0;
+}
+.total-sum [data-in] {
+  opacity: 1;
+  animation: total-in 0.42s var(--ease);
+}
+.total-sum i {
+  margin: 0 0.34em;
+  font-style: normal;
+  opacity: 0.6;
+}
+@keyframes total-in {
+  from {
+    opacity: 0;
+    transform: translate(-38px, 6px) scale(1.5);
+  }
+}
+.total-score {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.total-score b {
+  font-size: clamp(66px, calc(8.6 * var(--vw)), 112px);
+  font-weight: 720;
+  line-height: 0.78;
+  letter-spacing: -0.04em;
+  transition: color 0.5s;
+}
+.total[data-done] .total-score b {
+  color: var(--glow);
+}
+.total-score span {
+  color: var(--muted);
+  font-size: var(--text-l);
+}
+.total h2 {
+  font-size: clamp(21px, calc(2.5 * var(--vw)), 30px);
+  font-weight: 680;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.total-meaning {
+  min-height: 84px;
+  animation: total-word 0.6s var(--ease) both;
+}
+.total-meaning > * {
+  animation: total-word 0.6s 0.25s var(--ease) both;
+}
+.total-meaning p {
+  margin-top: 5px;
+  color: color-mix(in srgb, var(--ink), var(--muted) 45%);
+  font-size: var(--text-m);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+@keyframes total-word {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.total > footer {
+  position: absolute;
+  right: 0;
+  bottom: calc(12px + var(--safe-bottom));
+  display: flex;
+  gap: 10px;
+}
+
+/* What was expected, as a stretch of a line, and what it became. */
+.total-span > div {
+  position: relative;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--panel-3);
+}
+.total-span i {
+  position: absolute;
+  inset: 0 calc(100% - var(--high)) 0 var(--low);
+  min-width: 14px;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--glow), transparent 52%);
+}
+.total-span u {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  left: var(--value);
+  width: 5px;
+  margin-left: -2.5px;
+  border-radius: 3px;
+  background: var(--ink);
+  box-shadow: 0 0 0 2px var(--room);
+  opacity: 0;
+  transform: translateY(-14px);
+}
+.total-span[data-known] u {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.2s 0.15s,
+    transform 0.45s 0.15s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.total-span p {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: var(--text-s);
+  line-height: 1.2;
+}
+
+/* The first week. The sum has made room for it. */
+.total:has(.total-week) header {
+  align-items: center;
+}
+.total:has(.total-week) > .total-span {
+  display: none;
+}
+.total:has(.total-week) .total-score b {
+  font-size: 44px;
+}
+.total:has(.total-week) .total-sum {
+  padding: 0;
+  font-size: 21px;
+}
+.total-week {
+  display: grid;
+  gap: 14px;
+  animation: total-word 0.5s var(--ease) both;
+}
+.total-week ul {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 0.9fr;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+.total-week li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.total-week img {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.4));
+}
+.total-week li span {
+  display: grid;
+  line-height: 1.08;
+}
+.total-week b {
+  font-size: clamp(23px, calc(2.6 * var(--vw)), 32px);
+  font-weight: 680;
+}
+.total-week small {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.total-week > p {
+  font-size: var(--text-m);
+  line-height: 1.35;
+}
+@container app (width < 860px) {
+  .total-week ul {
+    grid-template-columns: 1.15fr 1.1fr 0.9fr;
+    gap: 6px;
+  }
+  .total-week li {
+    gap: 6px;
+  }
+  .total-week img {
+    width: 27px;
+    height: 27px;
+  }
+  .total-week b {
+    font-size: 21px;
+  }
+}

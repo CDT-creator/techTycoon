@@ -15,13 +15,18 @@ src/
   ui/
     kit/      shared controls: cards, sliders, dialogs, toasts, resting on a choice
     lab/      the phone lab: frame, nine benches (stations/), the sheet (sheet/), pictures
-    home/     the opening, the garage, choosing a new phone (start/), settings
-    device/   a phone's own page and the comparison
+    home/     the opening and opening day (open/), the garage (garage/) with its pages for money, date and
+              fans (office/), choosing a new phone (start/), the newsroom (news/), settings
+    project/  the five stops on the way to the shops, and the frame they share
+    hands/    a phone in the player's own hand, the rig, and claims on the box
+    launch/   launch day: the hall, four papers and what they come to
+    product/  the page of a phone on sale or sold: weeks, money, reviews, a second order, the lesson
+    device/   a phone's page before it is sold, and the comparison
     box/      the box and its film
     saves/    companies, copies and save codes
     design/   what several screens share: figures, the camera, warnings, pictures of parts
     screens/  one component for each screen, putting the above together
-  app/        start-up, the frame round the game, the one shared 3D view
+  app/        start-up, the frame round the game, the clock, the one shared 3D view
   assets/     finished pictures of rooms and objects
 scripts/rooms/   makes those pictures, with Blender
 tests/e2e/       plays the game by touch in a real browser
@@ -41,10 +46,12 @@ the same way:
 
 | Question                                                                                            | Answered by                                                                              |
 | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| What can be chosen, from which year, at what price?                                                 | `catalog`, `choices` and `priceIn` in `design/catalog/`                                  |
+| What can be chosen, from which day, at what price?                                                  | `catalog`, `choices` and `priceIn` in `design/catalog/`                                  |
+| Is it out yet?                                                                                      | `isOut(option, design)` in `design/days.ts` (see "Days")                                 |
 | What is it like? Cost, weight, hours, heat, room, seven scores with reasons, problems with remedies | `figures(design)` in `design/engineering/`                                               |
 | What is ordinary in a year?                                                                         | `template(year, class)` in `design/templates/`, `typical(year)` in `design/engineering/` |
-| Where do this year's phones and rivals stand on a dial?                                             | `bandOf(dial, year)` in `design/market.ts`                                               |
+| Which rivals are in the shops?                                                                      | `rivalsOn(shelves)` in `design/shops.ts`                                                 |
+| Where do phones and rivals stand on a dial?                                                         | `bandOf(dial, shelves)` in `design/market.ts`                                            |
 | Who wants it, and how much?                                                                         | `fitFor(design, group)` in `design/suits.ts`, by the rules of `design/buyers.ts`         |
 | How close is it to its limits?                                                                      | `tightnessOf(facts)` in `design/engineering/budgets.ts`                                  |
 | Which bench solves a problem?                                                                       | `stationOf` in `design/stations.ts`                                                      |
@@ -60,6 +67,23 @@ A **class** and the **usual phone** are two things. A class, `template(year, 'mi
 buy, put together from parts. The usual phone, `typical(year)`, is what buyers are used to, read off lines that
 run through the years, and most scores are measured against it. So a middle-class phone may weigh ten grams less
 than the usual one. In words, never call a class "usual".
+
+### Days
+
+Parts, choices, versions of Selwick and rivals arrive on a day: a `year`, and `on: 'MM-DD'` where that is not
+1 January. Where the days come from stands in `docs/design/14-dates-of-parts.md`. A phone has a year and may have a
+`day`, the one its parts are chosen on. Without a day the whole year is open to it: old saves, concepts and the
+ready-made starters are like that.
+
+- **Whether something is out asks `isOut(option, shelves)`,** and nothing else does. `Shelves` is a year, perhaps a day,
+  and perhaps `own`, the parts that a company has before the shops do. A design is its own shelves, so
+  `isOut(chip, design)` is the usual call. Never compare the year of an option with that of a phone. There is no
+  global today either: what is out depends on the phone that is asked about.
+- **How good or how dear something is goes by the year.** Prices, wishes, the usual phone, `levelIn` and the price of
+  the aisle change on 1 January and at no other time. So nobody has to redraw a phone because it is Tuesday.
+- `template(year, class, day)` is the class as it can be built on that day, with earlier parts for those still to come.
+  Without a day it is the class of the whole year, which is the yardstick.
+- The part keys of `design/shelves.ts`, such as `lenses/peri8`, name a part across all lists.
 
 Designs are never changed in place. A change is a function from one design to the next, such as
 `patch('body', { width: 74 })`.
@@ -114,8 +138,9 @@ deeper.
 
 A decision cannot be undone, and undo never reaches back across one. `freedomOf(design, business)` says what may
 still be changed in a phone, and the store refuses the rest: everything on the shelf, only the box and the
-buyers on the bench, nothing once it is ordered. What a design is to the company (draft, signed, a concept of a
-later year, on the bench, on sale, sold) is worked out by `standingOf` and never saved, so it cannot be wrong.
+buyers on the bench, nothing once it is ordered. What a design is to the company (draft, signed, a concept that
+waits for its parts, ready, on the bench, on sale, sold) is worked out by `standingOf` and never saved, so it cannot
+be wrong.
 
 ### Rules worth knowing
 
@@ -124,6 +149,15 @@ later year, on the bench, on sale, sold) is worked out by `standingOf` and never
 - **One year for each project.** `project.year` is the year the phone is drawn for. Its cost, its buyers, its
   rivals and its reviewers are of that year, also when the launch falls after New Year. `yearToday` is the year
   of the catalogue: it stops at `LAST_YEAR`, while the calendar runs on.
+- **Today** is `shelvesToday(business)`. A new phone of this year begins with it, `develop` moves the phone to it, and
+  `bringUp` does so for a phone that waited in a drawer, when the player asks. It never moves by itself. `waitsFor`
+  names the parts a concept still lacks. On the day the last one comes, `advance` reports `ready`.
+- **The day in the shops** is `shopsOn(year, business)`: which rivals stand there, and who was first. It stops on
+  31 December of the project's year. Forecast, launch and review ask the same day, or the result would leave the range.
+- **News** (`business/news/`) is worked out from the calendar and not saved, so nothing is told twice, whatever is
+  reloaded. `advance` reports a card of `arrivals` for the garage's list, those of a few days together, and about three
+  times a year a `first`, which stops the clock. `cardsSoFar` and `newSoFar` list the year up to today, and
+  `newsOf(year)` is the page of 1 January: what buyers now expect and what parts now cost.
 - **Level.** `levelIn(year)` is the cost of the middle phone over that of 2007. Start money, pay and every bill
   grow with it, so that the first launch is as large a bet in any year.
 - **Luck** (`luck.ts`) follows from the company, the phone and the question. Going back to a copy meets the same
@@ -151,6 +185,41 @@ Prices of 2007 stand in `level.ts`, points of the score in `points.ts`, reach in
 the cost of returns in `sale/week.ts`, bugs in `work/bugCount.ts`. Change one there and run
 `npx vitest run src/business`: the tests say whether the worked launch still holds, whether a first launch still
 earns in every year, and whether a trick has begun to pay.
+
+## Time and the garage
+
+**The clock** is `app/clock.ts`. The garage winds it with `useClock`, and nobody else does. A day passes when five
+things hold: the player wants it to (`running` in the store), `waitingFor` names nothing, no dialog lies over the
+game (`useCovered` in `app/overlay.ts`), the page is in sight, and the garage is on the screen. A day is one timer
+that begins anew whenever the clock is wound, so nothing is ever caught up with.
+
+- `running` is what the player wants, not whether days pass. What asks a question holds the clock by itself, and once
+  it is answered the days go on as before. Whoever leaves the garage for anything else finds the clock paused
+  (`stopWhenLeaving`).
+- Two things stop it without asking anything: a phone that is sold out, and a bank that steps in. `passDay` pauses there.
+- The news opens by itself a moment after the clock has stopped. Everything else waits for the large button.
+
+**The next step.** `nextStep` in `ui/home/garage/next.ts` says the one thing to do next. The large button, the word of
+welcome after a break and the tests read it there, and `wordsFor` in `words.ts` writes it. A new thing that can wait
+for the player gets a case in both, and the type check points at them.
+
+**Cards on the wall** are worked out by `goingOn` (`going.ts`) from the company and the calendar, never from what a day
+returned. So a reload shows the same wall, and nothing has to be saved or taken down. The calendar behind the date is
+`comingUp` (`coming.ts`), which knows only what is agreed. It never says what will arrive in the shops.
+
+**The bench.** `onTheBench` chooses the phone under the lamp, and `useWorkbench` shows it. While a phone is in
+development `progressOf(job).shows` says how far it is, and `model.built` on the 3D phone (`three/phone/built.ts`) leaves
+out what is not in it yet. Bug tags, cartons, cards and labels are ordinary elements over the picture. `place.ts` says
+where the bench, the shelf and the trolley are in the picture of the room, on any screen.
+
+**The newsroom** (`ui/home/news/`) opens at whatever is `showing`, and otherwise lists the year so far. `fitted(phone, key)`
+puts anything new into a phone and says where to look, so the picture and "what it means for you" both come from the part
+itself. A new kind of part needs a line in `FITS` there, or in `seen` in `ui/home/years.ts` if it shows on the outside.
+`fitted.test.ts` tries every headline.
+
+**A stop** on the way to the shops is a component that takes `StopProps`, put together from the frame, the figures and the
+answers in `ui/project/`. How to write one stands at the top of `ui/project/index.ts`. `ui/hands/index.ts` and
+`ui/launch/index.ts` begin with what they offer to others in the same way.
 
 ## The one 3D view
 
@@ -230,7 +299,8 @@ nothing of this, so:
 - Write `calc(100 * var(--vw))`, not `100vw`, and ask `useMedia` or `useAppSize`, not media queries,
   about room.
 - Use `touch-action: var(--pan-y)` or `var(--pan-x)`: which way a finger scrolls turns as well.
-- Dialogs go into `overlay()`, inside the frame.
+- Dialogs go into `overlay()`, inside the frame. Whatever has to be answered first calls `switchOffBehind`, as the kit's
+  `Dialog` does, and the clock of the company stands still until it is gone.
 - Mark a panel, or a row of tools, on the right with `data-clear`, and messages stand to the left of it.
 - Few icons speak for themselves, so give an `IconButton` a `word` to stand under its icon. Its `label` is what a
   screen reader says, and has that word in it.
@@ -258,7 +328,7 @@ The store saves itself. There are five slots, one company each.
   `business/repair.ts` does the same for the company. It leaves out what makes no sense any more, and what the
   labels of a damaged ledger have lost goes to its first line, so they still add up to the cash.
 - A phone whose sale is over is written as a row of values without their names (`business/pack.ts`), because a
-  company keeps all of them. A new field of a product goes at the end of that row, and under a new `FORM` if the
+  company keeps all of them. A new field of a product goes at the end of that row, as `day` did, and under a new `FORM` if the
   others move.
 - `state/sync.ts` keeps the slots alike between devices where the page has a private store. Without one
   the game runs just the same, and a save code carries a company across.
@@ -274,12 +344,17 @@ sites, sound only after a tap, and storage that may refuse.
 
 **A part** (chip, screen, lens, material and so on)
 
-1. Add a row to its file in `design/catalog/`: an id for ever, the year it arrives, the price once it has
+1. Add a row to its file in `design/catalog/`: an id for ever, the year and the day it arrives, the price once it has
    been on sale for a year, and one sentence with a plus and a minus. Later prices follow from
-   `catalog/prices.ts`.
-2. `npm test` says what is wrong with it. No part may be better and cheaper than another of its time.
-3. If one of the three classes should use it, add it to `design/templates/usual.ts`.
-4. A material needs its sample (above). A cooler needs a drawing in `ui/design/pictures/heat.tsx`, a radio
+   `catalog/prices.ts`. The sentence is read on the day the part arrives, so it cannot name what comes later: not
+   "up to 240 W" when the best charger has 18.
+2. The day is that of the first real phone with it, with a line in `docs/design/14-dates-of-parts.md`. If nothing real
+   stands for it, choose a day in a quiet week. If it deserves the front page, add a row to
+   `business/news/headlines.ts`, at most three a year, and say "first" only where it was.
+3. `npm test` says what is wrong with it. No part may be better and cheaper than another of its time.
+4. If one of the three classes should use it, add it to `design/templates/usual.ts`. Until its day the class falls
+   back on the part before it.
+5. A material needs its sample (above). A cooler needs a drawing in `ui/design/pictures/heat.tsx`, a radio
    one in `ui/lab/pictures/coreMast.tsx`.
 
 **A choice** (a kind of port, a way to unlock)
@@ -309,20 +384,30 @@ around is never drawn for it, because the question needs three answers.
 3. A new amount on a dial also needs a rule in `design/market.ts`, and its ends and step in
    `design/engineering/limits.ts`.
 4. If it can go wrong, see that `stationOf` sends the problem to this bench.
+5. If there are days on which it offers nothing to choose, give it `open: { if, else }`. `if` says of a design whether
+   the page is worth a tab, usually with `offers`. `else` names the neighbour that opens in its place when something
+   points to it. A fact that still matters goes to that neighbour.
+
+`ui/lab/quiet.test.tsx` walks through every bench at its simplest and its fullest, for phones of several years and of
+days within them. It fails if a page has nothing to choose, or if a sentence names a part that is still to come, a
+later year, "not yet" and the like, or more watts, hertz or gigabytes than anybody sells. A technology that has a
+common word of its own ("notch", "5G") also needs a row in `FIRST` there.
 
 The ready-made answers of the simple depth are in `design/templates/presets/`.
 
 **A year**
 
-1. Raise `LAST_YEAR` in `design/years.ts`.
-2. Give it colours in `design/templates/looks.ts` and its headline in `ui/home/years.ts`. These two have
-   a row for every year.
+1. Raise `LAST_YEAR` in `design/years.ts`. Opening day and the door to other years follow it.
+2. Give it colours in `design/templates/looks.ts` and its headline in `ui/home/years.ts`, with the parts that the
+   sentence speaks of: until they are out, last year's sentence stays. These two have a row for every year.
 3. Add the parts that arrive, and to `design/templates/usual.ts` whatever the three classes change to. Everything
    that moves in lines (`design/engineering/typical.ts`, prices, wishes of buyers) keeps its last value until it is
    told more.
-4. Add rivals in `design/ready/`, each aimed at buyers who like it. Two makers have to be on sale in every year,
-   and a phone stays on sale for two years after its own.
-5. Run the tests. They try every year; a few name the last one.
+4. Give each part its day (see "A part"), and the year about three headlines. The new version of Selwick comes by
+   itself on the first Tuesday of September.
+5. Add rivals in `design/ready/`, each aimed at buyers who like it and no earlier than its newest part. A phone stays on
+   sale for three years from its day, and two makers have to be on sale on every single day.
+6. Run the tests. They try every year; a few name the last one.
 
 ## Checks
 

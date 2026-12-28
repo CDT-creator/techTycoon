@@ -1,0 +1,256 @@
+/* The pages behind the money, the date and the fans: what there is on the left, one page of it on the right. */
+.k-dialog:has(.office) {
+  max-width: 820px;
+}
+.k-dialog:has(.office-one) {
+  max-width: 660px;
+}
+.office {
+  display: grid;
+  grid-template-columns: minmax(0, 11fr) minmax(0, 10fr);
+  gap: 20px;
+  align-items: start;
+}
+.office button {
+  border: 0;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+}
+.office [data-tone='good'] {
+  color: var(--good);
+}
+.office [data-tone='bad'] {
+  color: var(--bad);
+}
+.office-sum {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  align-items: center;
+  gap: 0 12px;
+  line-height: 1.35;
+}
+.office-sum img {
+  grid-row: span 2;
+  width: 46px;
+}
+.office-sum b {
+  font-size: 30px;
+  line-height: 1;
+}
+.office-sum[data-debt] b {
+  color: var(--bad);
+}
+.office-sum span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.office-months {
+  display: grid;
+  gap: 3px;
+  margin: 12px -8px 0;
+  padding: 0;
+  list-style: none;
+}
+.office-months button {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr) 92px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 4px 9px;
+  border-radius: 10px;
+  text-align: left;
+}
+.office-months [aria-pressed='true'] {
+  background: var(--panel-3);
+}
+.office-months b {
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.office-months .figure {
+  text-align: right;
+}
+.office-bars {
+  display: grid;
+  gap: 2px;
+}
+.office-bars i {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--good);
+}
+.office-bars i + i {
+  background: color-mix(in oklab, var(--bad), var(--panel) 25%);
+}
+
+.office-page h3 {
+  font-size: 16px;
+  font-weight: 650;
+}
+.office-lines {
+  display: grid;
+  margin: 6px 0 0;
+}
+.office-lines > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 1.3;
+}
+.office-lines > div:first-child {
+  border-top: 0;
+}
+.office-lines dd {
+  flex: none;
+  margin: 0;
+  font-size: 15.5px;
+}
+.office-lines [data-total] {
+  border-top: 2px solid color-mix(in srgb, var(--ink), transparent 55%);
+  font-weight: 650;
+}
+.office-lines [data-total] dd {
+  font-weight: 700;
+}
+
+/* What is coming, a line for each day that is agreed */
+.office-one {
+  display: grid;
+  gap: 8px;
+}
+.office-one header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0;
+}
+.office-one header .k-btn {
+  flex: none;
+}
+.office-coming {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.office-coming li {
+  display: grid;
+  grid-template-columns: 28px 84px minmax(0, 1.2fr) minmax(0, 1fr) auto 74px;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 1.2;
+}
+.office-coming li:first-child {
+  border-top: 0;
+}
+.office-coming img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+.office-coming time {
+  font-size: 15px;
+}
+.office-coming b {
+  font-weight: 600;
+}
+.office-coming span,
+.office-coming small {
+  color: var(--muted);
+}
+.office-coming span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.office-coming span.figure {
+  color: var(--ink);
+}
+.office-coming small {
+  font-size: 12.5px;
+  text-align: right;
+}
+
+/* Fans */
+.office-facts,
+.office-won {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.office-facts li {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  align-items: center;
+  gap: 0 11px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: var(--panel-2);
+}
+.office-facts img {
+  grid-row: span 2;
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+.office-facts b {
+  font-size: 23px;
+  line-height: 1.1;
+}
+.office-facts span {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.3;
+}
+.office-won {
+  margin-top: 8px;
+}
+.office-won button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 11px 7px;
+  border-radius: 12px;
+  background: var(--panel-2);
+  text-align: left;
+}
+.office-won b {
+  overflow: hidden;
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.office-won button > :nth-child(2) {
+  grid-row: 2;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.office-won button > :last-child {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  align-self: center;
+  font-size: 19px;
+}
+@container app (max-width: 700px) {
+  .office {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

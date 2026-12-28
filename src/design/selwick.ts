@@ -1,12 +1,23 @@
 import { catalog } from './catalog';
 import type { Chip } from './catalog/types';
+import { type Day, isOut, type Shelves } from './days';
 import { FIRST_YEAR } from './years';
 
+const TUESDAY = 2;
+/** A maker of paper diaries brings its new version when diaries are bought: the first Tuesday of September. */
+export function versionDay(year: number): Day {
+  const first = new Date(Date.UTC(year, 8, 1)).getUTCDay();
+  return `09-0${1 + ((TUESDAY - first + 7) % 7)}`;
+}
+
+/** The autumn that brought the version a phone runs. The first one was there when the game began. */
+export const autumnOf = ({ year, day }: Shelves) =>
+  Math.max(FIRST_YEAR, Math.round(year) - (day && day < versionDay(year) ? 1 : 0));
 /** The system every phone runs, from a maker who sells it to everybody. One version each year. */
-export const versionOf = (year: number) => Math.round(year) - FIRST_YEAR + 1;
+export const versionOf = (shelves: Shelves) => autumnOf(shelves) - FIRST_YEAR + 1;
 
 /**
- * How its lock screen has looked, and from which year. Selwick made paper diaries before it
+ * How its lock screen has looked, and with the version of which year it came. Selwick made paper diaries before it
  * made systems, and one thing has never changed: a ribbon hangs from the top as in a diary,
  * longer as the day goes on. The time stands at its end, and pulling it opens the phone.
  * The 3D phone paints them (`three/phone/fronts/`) and the Software desk tells about them.
@@ -51,9 +62,12 @@ export const looks = [
   },
 ] as const;
 export type Look = (typeof looks)[number];
-export const lookIn = (year: number): Look => looks.findLast((l) => l.from <= year) ?? looks[0];
+/** The looks a phone could have had by now, oldest first. */
+export const looksBy = (shelves: Shelves): Look[] =>
+  looks.filter(({ from }) => from <= autumnOf(shelves));
+export const lookIn = (shelves: Shelves): Look => looksBy(shelves).at(-1) ?? looks[0];
 
-/** The least memory and storage a version runs on at all, in gigabytes, from each year on. */
+/** The least memory and storage a version runs on at all, in gigabytes, from that of each year on. */
 const LEAST: readonly [year: number, ram: number, storage: number][] = [
   [2007, 0.125, 0.5],
   [2010, 0.25, 2],
@@ -63,15 +77,16 @@ const LEAST: readonly [year: number, ram: number, storage: number][] = [
   [2020, 3, 16],
   [2023, 4, 32],
 ];
-export function leastFor(year: number): { ram: number; storage: number } {
-  const [, ram, storage] = LEAST.findLast(([from]) => from <= year) ?? LEAST[0]!;
+export function leastFor(shelves: Shelves): { ram: number; storage: number } {
+  const autumn = autumnOf(shelves);
+  const [, ram, storage] = LEAST.findLast(([from]) => from <= autumn) ?? LEAST[0]!;
   return { ram, storage };
 }
 
 /** The cheapest chip on sale that can use this much memory. */
-export const chipFor = (ram: number, year: number): Chip =>
+export const chipFor = (ram: number, shelves: Shelves): Chip =>
   catalog.chips
-    .filter((c) => c.year <= year && c.maxRam >= ram)
+    .filter((c) => isOut(c, shelves) && c.maxRam >= ram)
     .reduce((low, c) => (c.cost < low.cost ? c : low));
 
 /** How long a promise of new versions anyone would believe: longer as phones last longer. */

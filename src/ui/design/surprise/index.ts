@@ -1,10 +1,11 @@
 import { catalog, pick } from '../../../design/catalog';
+import type { Shelves } from '../../../design/days';
 import { figures, limits, typical } from '../../../design/engineering';
 import { starters } from '../../../design/presets';
 import { template } from '../../../design/templates';
 import type { BoxDesign, BuyerId, PhoneDesign } from '../../../design/types';
 import { fitFor } from '../../lab/sheet/people';
-import { olderBox } from '../backdate';
+import { olderBox, tooNewFor } from '../backdate';
 import { logoTrouble } from '../logoCheck';
 import { mend } from '../mend';
 import { inline, withArticle } from '../words';
@@ -21,26 +22,37 @@ const PICK_OF = 4;
 const PLUMP = 2.2;
 
 /** Ready-made phones to grow from: the last few that were out by that year. */
-const basesFor = (year: number) =>
-  starters.filter((s) => s.year <= year && !s.details.stylus).slice(-4);
+const basesFor = (shelves: Shelves) => {
+  const out = starters.filter(
+    (s) => s.year <= shelves.year && !s.details.stylus && !tooNewFor(s, shelves).length,
+  );
+  return out.length ? out.slice(-4) : [template(shelves.year, 'middle', shelves.day)];
+};
 
 interface Order {
-  year: number;
+  shelves: Shelves;
   aim: BuyerId;
   taste: Taste;
   box: BoxDesign;
 }
-function sketch(base: PhoneDesign, { year, aim, taste, box }: Order, dice: Dice): PhoneDesign {
+function sketch(base: PhoneDesign, { shelves, aim, taste, box }: Order, dice: Dice): PhoneDesign {
   const software = { support: taste.support };
-  let d: PhoneDesign = { ...structuredClone(base), box, year, aim, software, stage: 'draft' };
-  d = { ...d, body: freshBody(d, year, dice) };
-  d = { ...d, display: freshScreen(d, year, dice, taste) };
+  let d: PhoneDesign = {
+    ...structuredClone(base),
+    ...shelves,
+    box,
+    aim,
+    software,
+    stage: 'draft',
+  };
+  d = { ...d, body: freshBody(d, shelves, dice) };
+  d = { ...d, display: freshScreen(d, shelves, dice, taste) };
   d = {
     ...d,
-    inside: freshInside(d, year, dice, taste),
-    camera: freshCamera(d, year, dice, taste),
+    inside: freshInside(d, shelves, dice, taste),
+    camera: freshCamera(d, shelves, dice, taste),
   };
-  return freshLook(d, year, dice, taste);
+  return freshLook(d, shelves, dice, taste);
 }
 
 /** As thin as it goes, or as thin as phones of the year are, whichever is thicker. */
@@ -59,12 +71,13 @@ const promise = (d: PhoneDesign) => fitFor(d, d.aim).exact;
  * are drawn up, and the most promising is kept. The name and the box stay.
  */
 export function surprise(from: PhoneDesign, next: () => number = Math.random): PhoneDesign {
-  const { id, name, tagline, createdAt, updatedAt, year, aim } = from;
+  const { id, name, tagline, createdAt, updatedAt, year, day, own, aim } = from;
+  const shelves: Shelves = { year, day, own };
   const identity = { id, name, tagline, createdAt, updatedAt };
   const dice = diceFrom(next);
-  const bases = basesFor(year);
+  const bases = basesFor(shelves);
   // The box is the player's own work, so it stays.
-  const order: Order = { year, aim, taste: tastes[aim], box: olderBox(from.box, year) };
+  const order: Order = { shelves, aim, taste: tastes[aim], box: olderBox(from.box, shelves) };
   const good: PhoneDesign[] = [];
   for (let i = 0; i < TRIES && good.length < PICK_OF; i++) {
     const drawn = mend(withinReach(sketch(dice.one(bases), order, dice)), 'warn');
@@ -75,7 +88,8 @@ export function surprise(from: PhoneDesign, next: () => number = Math.random): P
   }
   if (good.length)
     return { ...good.reduce((a, b) => (promise(b) > promise(a) ? b : a)), ...identity };
-  return { ...structuredClone(template(year, 'entry')), ...identity, box: order.box, aim };
+  const plain = structuredClone(template(year, 'entry', day));
+  return { ...plain, ...shelves, ...identity, box: order.box, aim };
 }
 
 /** "Walnut back, brass frame, two cameras." for the message that follows. */

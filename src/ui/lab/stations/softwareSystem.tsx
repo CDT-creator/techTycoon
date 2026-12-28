@@ -1,20 +1,21 @@
 import type { PhoneDesign } from '../../../design/types';
-import { lookIn, looks } from '../../../design/selwick';
+import { autumnOf, lookIn, looksBy } from '../../../design/selwick';
+import { type Version, versionIn } from '../../../design/versions';
 import { figuresOf } from '../../design/figures';
 import { money } from '../../kit';
 import { Plain } from '../Plain';
 import type { StationProps } from '../station';
 import { Looks, Miniature } from './softwareLooks';
-import { APPS_REACH_BACK, type Version, versionIn } from './softwareVersions';
+import { APPS_REACH_BACK } from './softwareVersions';
 
 /**
  * The looks of its lock screen, once there is more than one to compare. The only thing to decide
  * here is the promise, so until then the system stands above that.
  */
-export const hasPast = ({ year }: PhoneDesign) => looks.filter((l) => l.from <= year).length > 1;
+export const hasPast = (design: PhoneDesign) => looksBy(design).length > 1;
 
 export function SystemPage({ design, expert }: StationProps) {
-  const now = versionIn(design.year);
+  const now = versionIn(design);
   return (
     <>
       <Selwick design={design} />
@@ -36,7 +37,7 @@ export function Selwick({ design }: { design: PhoneDesign }) {
     <header className="selwick">
       <SelwickMark />
       <div>
-        <h3>Selwick {versionIn(design.year).number}</h3>
+        <h3>Selwick {versionIn(design).number}</h3>
         <p>The system you license, like nearly everybody else.</p>
       </div>
       {licence !== undefined && (
@@ -50,11 +51,11 @@ export function Selwick({ design }: { design: PhoneDesign }) {
 
 /** The system of a year with one look: what it is wrapped in, and what it brought. */
 export function SelwickNow({ design }: { design: PhoneDesign }) {
-  const now = versionIn(design.year);
-  const look = lookIn(design.year);
+  const now = versionIn(design);
+  const look = lookIn(design);
   return (
     <>
-      <Plain name={look.name} picture={<Miniature year={design.year} design={design} />}>
+      <Plain name={look.name} picture={<Miniature year={autumnOf(design)} design={design} />}>
         {look.about}
       </Plain>
       <News version={now} when={`New in ${now.number}`} />
@@ -100,7 +101,7 @@ function Before({ version }: { version: Version }) {
     <>
       <h3>Apps still run on</h3>
       {back.map((year) => {
-        const old = versionIn(year);
+        const old = versionIn({ year });
         return <News key={year} version={old} when={`Selwick ${old.number}, ${year}`} />;
       })}
     </>

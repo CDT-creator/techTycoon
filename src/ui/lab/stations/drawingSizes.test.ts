@@ -6,12 +6,12 @@ import { factsOf } from '../../design/figures';
 import { patch } from '../../design/panel';
 import { readySizes, sizeIn } from './drawingSizes';
 
-const byId = (year: number) => Object.fromEntries(readySizes(year).map((s) => [s.id, s]));
+const byId = (year: number) => Object.fromEntries(readySizes({ year }).map((s) => [s.id, s]));
 
 describe('ready-made sizes', () => {
   it('can all be set on the dials, in every year', () => {
     for (const year of YEARS)
-      for (const size of readySizes(year))
+      for (const size of readySizes({ year }))
         for (const key of ['width', 'height'] as const) {
           const { min, max, step } = limits[key];
           expect(size[key]).toBeGreaterThanOrEqual(min);
@@ -33,22 +33,22 @@ describe('ready-made sizes', () => {
 
   it('are all different', () => {
     for (const year of YEARS) {
-      const sizes = readySizes(year).map((s) => `${s.width} x ${s.height}`);
+      const sizes = readySizes({ year }).map((s) => `${s.width} x ${s.height}`);
       expect(new Set(sizes).size, `${year}`).toBe(sizes.length);
     }
   });
 
   it('leaves the great slabs to the years that had a screen for them', () => {
     const phone = template(2007, 'middle');
-    for (const { width, height } of readySizes(2007))
+    for (const { width, height } of readySizes({ year: 2007 }))
       expect(factsOf(patch('body', { width, height })(phone)).screen.diagonal).toBeLessThan(4);
     expect(byId(2007).slab).toBeUndefined();
     expect(byId(2016).cinema).toBeUndefined();
-    expect(readySizes(2020)).toHaveLength(8);
+    expect(readySizes({ year: 2020 })).toHaveLength(8);
   });
 
   it('knows which one a phone has, and when it has a size of its own', () => {
-    const sizes = readySizes(2020);
+    const sizes = readySizes({ year: 2020 });
     const { width, height } = sizes[3]!;
     expect(sizeIn(sizes, { width, height })).toBe(sizes[3]!.id);
     expect(sizeIn(sizes, { width: 50.5, height: 170.5 })).toBe('');

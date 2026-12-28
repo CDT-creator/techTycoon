@@ -1,32 +1,40 @@
 import { Pencil } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Vector3 } from 'three';
 import { sound } from '../../audio';
+import { freedomOf, mayScrap, productOf } from '../../business';
 import type { PhoneDesign } from '../../design/types';
 import { type Screen, useGame } from '../../state/store';
-import { EDGE_ON } from '../../three/phone/views';
-import { aim } from '../../three/studio';
 import type { ProductView } from '../device/captions';
 import '../device/device.css';
+import { edgeOn } from '../device/edgeOn';
+import { Facts } from '../device/Facts';
 import { HeroTitle, HeroTools } from '../device/Hero';
-import { Costs, History } from '../device/Making';
-import { figuresOf, type Phone } from '../device/phones';
+import { figuresOf } from '../device/phones';
 import { PhotoSet } from '../device/PhotoSet';
-import { Points } from '../device/Points';
-import { pointsOf } from '../device/pointsOf';
-import { Scores } from '../device/Scores';
-import { SpecSheet } from '../device/SpecSheet';
-import { Actions, Summary, type SummaryActions } from '../device/Summary';
+import { leadsOn, Standing } from '../device/Standing';
+import { Actions, type SummaryActions } from '../device/Summary';
 import { useHero } from '../device/useHero';
 import { useMedia, WIDE } from '../design/useMedia';
 import { floorShadow } from '../home/floorShadow';
 import { useTurntable } from '../home/useTurntable';
 import { Button, Empty, Sheet, toast } from '../kit';
+import { ProductPage } from '../product/ProductPage';
 import { usePhoneModel } from '../usePhone';
 
+/** The page of a phone: how it sells once it has been in the shops, and before that what it is. */
 export function DeviceScreen({ id }: { id: string }) {
   const design = useGame((s) => s.designs.find((d) => d.id === id));
-  return design ? <Product design={design} /> : <Gone />;
+  const business = useGame((s) => s.business);
+  const product = productOf(business, id);
+  const now = business?.showing[0];
+  const unseen = now?.kind === 'launch' && now.design === id;
+  if (!design) return <Gone />;
+  if (unseen) return <LaunchFirst id={id} />;
+  return business && product ? (
+    <ProductPage product={product} design={design} business={business} />
+  ) : (
+    <Drawn design={design} />
+  );
 }
 
 /** Height of the handle, the buttons and the space above the summary. */
@@ -34,10 +42,16 @@ const HEAD = 22 + 76 + 28;
 /** Enough of the first heading to show that there is more to pull up. */
 const TEASER = 50;
 
-/** The product page for one of the player's phones. */
-function Product({ design }: { design: PhoneDesign }) {
+/** Nobody reads the score on the page of a phone before its launch day has been seen. */
+function LaunchFirst({ id }: { id: string }) {
+  useEffect(() => useGame.getState().replace({ name: 'launch', id }), [id]);
+  return null;
+}
+
+/** A phone that nobody can buy yet: a draft, a concept, or the one on the bench. */
+function Drawn({ design }: { design: PhoneDesign }) {
   const { id } = design;
-  const company = useGame((s) => s.company);
+  const business = useGame((s) => s.business);
   const units = useGame((s) => s.settings.units);
   const wide = useMedia(WIDE);
   const [view, setView] = useState<ProductView>('whole');
@@ -50,12 +64,6 @@ function Product({ design }: { design: PhoneDesign }) {
     floor: () => floorShadow(design.body),
   });
 
-  const phone = useMemo<Phone>(
-    () => ({ id, name: design.name, design, company, own: true }),
-    [id, design, company],
-  );
-  const figures = figuresOf(design);
-  const points = useMemo(() => pointsOf(figures), [figures]);
   const actions = useMemo<SummaryActions>(() => {
     const open = (screen: Screen) => {
       sound('open');
@@ -74,19 +82,21 @@ function Product({ design }: { design: PhoneDesign }) {
   // Kept as it is while only the view changes.
   const details = useMemo(
     () => (
-      <div className="device-details">
-        <Summary ref={top} design={design} />
+      <Facts design={design} top={top}>
         <Unfinished design={design} onEdit={actions.edit} />
-        <Points points={points} />
-        <Scores figures={figures} year={design.year} />
-        <SpecSheet phone={phone} units={units} />
-        <Costs cost={figures.cost} />
-        <History design={design} />
-      </div>
+      </Facts>
     ),
-    [top, figures, points, design, phone, units, actions],
+    [top, design, actions],
   );
-  const head = <Actions actions={actions} signed={design.stage === 'locked'} />;
+  const freedom = freedomOf(design, business);
+  const boxed = freedom !== 'none' && !leadsOn(design, business);
+  const main = design.stage === 'draft' ? 'edit' : boxed ? 'box' : null;
+  const head = (
+    <>
+      <Standing design={design} />
+      <Actions actions={actions} main={main} free={freedom === 'all'} id={id} />
+    </>
+  );
   return (
     <div className={wide ? 'device device-wide' : 'device'} data-view={view}>
       <PhotoSet colour={design.backdrop} />
@@ -96,7 +106,7 @@ function Product({ design }: { design: PhoneDesign }) {
         view={view}
         onView={setView}
         onCopy={() => duplicate(design)}
-        onScrap={() => scrap(design)}
+        onScrap={mayScrap(design, business) ? () => scrap(design) : undefined}
       />
       {wide ? (
         <section className="device-side" aria-label="About this phone" data-clear>
@@ -132,10 +142,6 @@ function useHeight() {
   }, []);
   return [ref, height] as const;
 }
-
-/** The whole phone from the side, with only a sliver of the screen. */
-const edgeOn = ({ body }: PhoneDesign) =>
-  aim(new Vector3(), EDGE_ON, 0.06, body.width / 20, (body.height / 10) * 1.09);
 
 /** A phone that cannot be built yet says so before anything else. */
 function Unfinished({ design, onEdit }: { design: PhoneDesign; onEdit(): void }) {

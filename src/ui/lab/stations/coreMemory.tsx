@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { sound } from '../../../audio';
 import { catalog, pick, priceIn } from '../../../design/catalog';
 import type { Amount } from '../../../design/catalog/types';
+import { isOut, type Shelves } from '../../../design/days';
 import { gigabytes } from '../../../design/engineering';
 import { bandOf, type DialId, withValue } from '../../../design/market';
 import { leastFor, versionOf } from '../../../design/selwick';
@@ -18,21 +19,20 @@ import { edgeOf } from './featuresParts';
 import { drawOf } from './featuresSums';
 import { Feature } from './featuresSwitch';
 
-const stopsOf = (list: Amount[], year: number) =>
-  list
-    .filter((a) => a.year <= year)
-    .toSorted((a, b) => a.value - b.value)
-    .map(({ value }) => ({ value, label: gigabytes(value) }));
+const sizesOf = (list: Amount[], shelves: Shelves) =>
+  list.filter((a) => isOut(a, shelves)).toSorted((a, b) => a.value - b.value);
+const stopsOf = (list: Amount[], shelves: Shelves) =>
+  sizesOf(list, shelves).map(({ value }) => ({ value, label: gigabytes(value) }));
 
 export function MemoryPage(props: StationProps) {
   const { design, expert } = props;
-  const { year, inside, name } = design;
+  const { inside, name } = design;
   const chip = pick(catalog.chips, inside.chip);
   const fits = whatFits(design);
-  const least = leastFor(year);
+  const least = leastFor(design);
   const needs = (gb: number) => ({
     value: gb,
-    why: `Selwick ${versionOf(year)} does not run on less than ${gigabytes(gb)}.`,
+    why: `Selwick ${versionOf(design)} does not run on less than ${gigabytes(gb)}.`,
   });
   const limit = `The ${chip.name} can use ${gigabytes(chip.maxRam)} and no more. Another chip may take more.`;
   return (
@@ -125,7 +125,7 @@ function Amounts({ design, edit, dial, label, list, most, least, children }: Amo
         edit={edit}
         note={`Changed the ${label.toLowerCase()} of ${design.name}`}
         value={value}
-        stops={stopsOf(list, design.year)}
+        stops={stopsOf(list, design)}
         most={most}
         least={least}
         format={gigabytes}
@@ -133,7 +133,7 @@ function Amounts({ design, edit, dial, label, list, most, least, children }: Amo
       <div className="core-stack">
         <MemoryPicture kind={dial} gb={value} />
         <p>
-          {children} {standingOf(value, bandOf(dial, design.year), design.year)}
+          {children} {standingOf(value, bandOf(dial, design), design.year)}
         </p>
       </div>
     </section>
@@ -150,7 +150,7 @@ function Prices({ design }: Pick<StationProps, 'design'>) {
   return (
     <>
       {rows.map(([label, dial, list, value]) => {
-        const sizes = list.filter((a) => a.year <= year).toSorted((a, b) => a.value - b.value);
+        const sizes = sizesOf(list, design);
         const at = sizes.findIndex((a) => a.value === value);
         const [here, next] = [sizes[at], sizes[at + 1]];
         if (!here) return null;
@@ -167,7 +167,7 @@ function Prices({ design }: Pick<StationProps, 'design'>) {
             note={
               next
                 ? `${gigabytes(next.value)} costs ${money(costWith(next.value) - costWith(value))} more.`
-                : `The most there is in ${year}.`
+                : 'The most there is.'
             }
           />
         );

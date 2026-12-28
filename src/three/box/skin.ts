@@ -50,6 +50,9 @@ class Print {
 /** Masks are worked on pixel by pixel, so they are smaller than the ink to stay quick. */
 const MASK = 640;
 
+/** How far a sticker reaches down over the face of a sleeve, in centimetres. */
+const SEALED = 1.1;
+
 /** Ink, shine mask and relief for one printed surface. */
 interface Press {
   material: MeshPhysicalMaterial;
@@ -172,6 +175,7 @@ export class Skin {
   ) {
     const { face } = prints;
     const { front, back, key } = this.pictures;
+    const claimsFrom = box.style === 'sleeve' && box.seal === 'sticker' ? SEALED : 0;
     const art: Artwork = {
       art: box.art,
       pattern: box.pattern,
@@ -179,6 +183,8 @@ export class Skin {
       company: text.company,
       front,
       back,
+      claims: text.claims,
+      claimsFrom,
       frame: face.frame,
     };
     const what = [
@@ -188,6 +194,8 @@ export class Skin {
       box.stock,
       text.name,
       text.company,
+      text.claims,
+      claimsFrom,
       key,
       face.frame,
     ];

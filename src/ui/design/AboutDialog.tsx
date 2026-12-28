@@ -1,13 +1,14 @@
 import { ArrowRight } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { sound } from '../../audio';
+import { shelvesIn } from '../../business';
+import type { Business } from '../../business/types';
 import type { PhoneDesign } from '../../design/types';
-import { LAST_YEAR } from '../../design/years';
 import { useGame } from '../../state/store';
 import { NAME_ROOM } from '../../state/naming';
 import { Photo } from '../home/Photo';
 import { YearDial } from '../home/start/YearDial';
-import { eras } from '../home/years';
+import { eraOf } from '../home/years';
 import '../lab/sheet/dialogs.css';
 import { arrivedBetween, swapsOf } from '../lab/sheet/swaps';
 import { Button, Dialog, Icon, money, TextField } from '../kit';
@@ -30,7 +31,8 @@ export function AboutDialog({ design, edit, onClose }: AboutDialogProps) {
   const marks = useMemo(() => new Set([design.year]), [design.year]);
   // The dial can pass many years a second. The sums and the picture wait for it to slow down.
   const settled = useSettled(year, 140);
-  const moved = useMemo(() => moveTo(design, settled), [design, settled]);
+  const business = useGame((s) => s.business);
+  const moved = useMemo(() => moveTo(design, settled, business), [design, settled, business]);
 
   const save = () => {
     if (!called) return;
@@ -45,7 +47,7 @@ export function AboutDialog({ design, edit, onClose }: AboutDialogProps) {
     if (renamed || year !== design.year || tagline !== design.tagline)
       edit(
         (d) => ({
-          ...moveTo(d, year),
+          ...moveTo(d, year, business),
           name: called,
           tagline: tagline.trim(),
         }),
@@ -104,10 +106,13 @@ export function AboutDialog({ design, edit, onClose }: AboutDialogProps) {
 }
 
 /** The phone in another year, made of what there was. A new name alone changes no parts. */
-const moveTo = (design: PhoneDesign, year: number): PhoneDesign =>
-  year !== design.year && tooNewFor(design, year).length
-    ? backdate(design, year)
-    : { ...design, year };
+function moveTo(design: PhoneDesign, year: number, business?: Business): PhoneDesign {
+  if (year === design.year) return design;
+  const { day } = shelvesIn(year, business);
+  return tooNewFor(design, { year, day }).length
+    ? backdate(design, { year, day })
+    : { ...design, year, day };
+}
 
 /** The phone as that year would have made it. */
 function Then({ design }: { design: PhoneDesign }) {
@@ -133,7 +138,7 @@ interface ChangesProps {
 /** What phones were like then, and what the move does to this one. */
 function Changes({ design, moved }: ChangesProps) {
   const swaps = useMemo(() => swapsOf(design, moved), [design, moved]);
-  const { title, text } = eras[moved.year] ?? eras[LAST_YEAR]!;
+  const { title, text } = eraOf(moved);
   const era = (
     <p>
       <strong>{title}.</strong> {text}
@@ -148,8 +153,8 @@ function Changes({ design, moved }: ChangesProps) {
         {era}
         <p>
           {moved.year > design.year
-            ? `Nothing has to change, and ${arrivedBetween(design.year, moved.year)} new parts and options open up. ${cost}, because its parts are older.`
-            : `${tooNewFor(design, moved.year).length ? 'Only its looks and its box have to change' : 'Everything in it was already on sale'}. ${cost}, because its parts were newer.`}
+            ? `Nothing has to change, and ${arrivedBetween(design, moved)} new parts and options open up. ${cost}, because its parts are older.`
+            : `${tooNewFor(design, moved).length ? 'Only its looks and its box have to change' : 'Everything in it was already on sale'}. ${cost}, because its parts were newer.`}
         </p>
       </>
     );

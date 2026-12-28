@@ -15,7 +15,7 @@ const sorts: Sort<PaperStock>[] = [{ id: 'smooth', label: 'Smoothest', by: (s) =
 
 /** Papers, photographed in the colour of the box. */
 export const PaperPanel = memo(function PaperPanel({ design, edit, look }: BoxPanelProps) {
-  const { box, name, year } = design;
+  const { box, name } = design;
   return (
     <section className="design-stack">
       <SectionHeading title="Paper and board" hint="The first thing anyone feels." />
@@ -23,7 +23,7 @@ export const PaperPanel = memo(function PaperPanel({ design, edit, look }: BoxPa
         label="Paper"
         options={catalog.stocks}
         value={box.stock}
-        year={year}
+        shelves={design}
         section={family}
         sorts={sorts}
         fill

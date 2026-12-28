@@ -46,9 +46,9 @@ describe('what a phone can have', () => {
     { id: 'new', year: 2015 },
   ];
   it('is what its year sells, and what is in it', () => {
-    expect(offered(list, 2010, 'old').map((o) => o.id)).toEqual(['old']);
-    expect(offered(list, 2010, 'new').map((o) => o.id)).toEqual(['old', 'new']);
-    expect(hasChoice(list, 2010, 'old')).toBe(false);
-    expect(hasChoice(list, 2015, 'old')).toBe(true);
+    expect(offered(list, { year: 2010 }, 'old').map((o) => o.id)).toEqual(['old']);
+    expect(offered(list, { year: 2010 }, 'new').map((o) => o.id)).toEqual(['old', 'new']);
+    expect(hasChoice(list, { year: 2010 }, 'old')).toBe(false);
+    expect(hasChoice(list, { year: 2015 }, 'old')).toBe(true);
   });
 });

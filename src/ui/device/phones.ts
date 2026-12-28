@@ -1,7 +1,8 @@
 import { catalog } from '../../design/catalog';
 import type { ScoreId } from '../../design/engineering';
-import { ON_SALE } from '../../design/market';
+import { type Arriving, isOut, type Shelves } from '../../design/days';
 import { rivals } from '../../design/presets';
+import { isOnSale } from '../../design/shops';
 import type { Company, Hex, PhoneDesign } from '../../design/types';
 
 export { factsOf, figuresOf } from '../design/figures';
@@ -38,14 +39,23 @@ export function allPhones(
   return { own, rivals: rivalPhones };
 }
 
-/** Phones as a buyer of one year would see them, the nearest first. */
-export function shelvesIn(year: number, phones: Phone[]) {
-  const far = (p: Phone) => Math.abs(p.design.year - year);
+/** When a phone came into the shops. */
+const cameOn = ({ design: { year, day } }: Phone): Arriving => ({ year, on: day });
+
+/**
+ * Phones as a buyer of one phone would see them, the nearest first: those beside it in the shop,
+ * the ones before it, and what has come since then up to today. Nobody has seen any others.
+ */
+export function shelvesFor(phone: Shelves, phones: Phone[], today: Shelves) {
+  const far = (p: Phone) => Math.abs(p.design.year - phone.year);
   const near = phones.toSorted((a, b) => far(a) - far(b) || a.name.localeCompare(b.name));
+  const [onSale, others] = [true, false].map((is) =>
+    near.filter(({ design }) => isOnSale(design, phone) === is),
+  ) as [Phone[], Phone[]];
   return {
-    onSale: near.filter(({ design: d }) => d.year <= year && d.year >= year - ON_SALE),
-    earlier: near.filter(({ design: d }) => d.year < year - ON_SALE),
-    later: near.filter(({ design: d }) => d.year > year),
+    onSale,
+    earlier: others.filter((p) => isOut(cameOn(p), phone)),
+    since: others.filter((p) => !isOut(cameOn(p), phone) && isOut(cameOn(p), today)),
   };
 }
 

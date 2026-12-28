@@ -27,11 +27,11 @@ const OPENINGS: Record<string, string> = {
 };
 
 /** Once anybody sells seals. */
-export const canBeSealed = ({ year, inside }: PhoneDesign) =>
-  hasChoice(choices.water, year, inside.water);
+export const canBeSealed = (design: PhoneDesign) =>
+  hasChoice(choices.water, design, design.inside.water);
 
 export function WaterPage({ design, edit, look }: StationProps) {
-  const { back, body, inside, name, year } = design;
+  const { back, body, inside, name } = design;
   const trial = useTrial(design, edit);
   const group = useGroup('water', design, sealed, (d) => d.inside.water);
   const dry = useMemo(() => sealed('none')(design), [design]);
@@ -44,7 +44,7 @@ export function WaterPage({ design, edit, look }: StationProps) {
         value={inside.water}
         // Gluing and testing the seals costs more than the seals do.
         share={drawOf(dry, design).cost}
-        year={year}
+        shelves={design}
         disabled={group.blocked}
         trouble={group.trouble}
         facts={group.bill}

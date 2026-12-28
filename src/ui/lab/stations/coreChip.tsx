@@ -3,6 +3,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { sound } from '../../../audio';
 import { catalog, pick } from '../../../design/catalog';
 import type { Chip as ChipPart } from '../../../design/catalog/types';
+import { isOut, type Shelves } from '../../../design/days';
 import { MakerMark } from '../../design/pictures/parts';
 import { factsOf } from '../../design/figures';
 import { Chip, Icon, OptionCard, PeekContext } from '../../kit';
@@ -22,15 +23,16 @@ const SLOWS = 0.85;
 const FEW = 6;
 
 export function ChipPage({ design, edit, look, expert }: StationProps) {
-  const { inside, name, year } = design;
+  const { inside, name, year, day, own } = design;
+  const shelves = useMemo(() => ({ year, day, own }), [year, day, own]);
   const trial = useTrial(design, edit);
   const [klass, setKlass] = useState<Klass | null>(null);
   const [maker, setMaker] = useState<string | null>(null);
   const [old, setOld] = useState(false);
-  const everything = chipShelf({ year, klass: null, maker: null, chosen: inside.chip });
+  const everything = chipShelf({ shelves, klass: null, maker: null, chosen: inside.chip });
   const { current, older } = useMemo(
-    () => chipShelf({ year, klass, maker, chosen: inside.chip }),
-    [year, klass, maker, inside.chip],
+    () => chipShelf({ shelves, klass, maker, chosen: inside.chip }),
+    [shelves, klass, maker, inside.chip],
   );
   const shown = useMemo(
     () => (old ? [...older, ...current].toSorted((a, b) => a.cost - b.cost) : current),
@@ -42,18 +44,18 @@ export function ChipPage({ design, edit, look, expert }: StationProps) {
     () =>
       new Set(
         catalog.chips
-          .filter((c) => c.year <= year && factsOf(withChip(c)(design)).heat.held < SLOWS)
+          .filter((c) => isOut(c, design) && factsOf(withChip(c)(design)).heat.held < SLOWS)
           .map((c) => c.id),
       ),
-    [design, year],
+    [design],
   );
   const choose = (chip: ChipPart) => {
     trial.edit(withChip(chip), 'inside.chip', `Put the ${chip.name} in ${name}`);
     look('chip');
   };
-  const { differences } = useOutcomes(shown, inside.chip, year, choose);
+  const { differences } = useOutcomes(shown, inside.chip, choose);
   const filter = everything.current.length > FEW && (
-    <Filter {...{ year, klass, setKlass, maker, setMaker }} />
+    <Filter {...{ shelves, klass, setKlass, maker, setMaker }} />
   );
   return (
     <PeekContext value={trial.peek}>
@@ -138,7 +140,7 @@ function Strip({ chosen, differences, name, children }: StripProps) {
 }
 
 interface FilterProps {
-  year: number;
+  shelves: Shelves;
   klass: Klass | null;
   setKlass(klass: Klass | null): void;
   maker: string | null;
@@ -146,15 +148,15 @@ interface FilterProps {
 }
 
 /** By class and by maker. Each one again puts everything back. */
-function Filter({ year, klass, setKlass, maker, setMaker }: FilterProps) {
+function Filter({ shelves, klass, setKlass, maker, setMaker }: FilterProps) {
   const row = useRef<HTMLDivElement>(null);
   useEdges(row);
   const makers = useMemo(
     () =>
       Object.keys(MAKERS).filter((id) =>
-        catalog.chips.some((c) => c.maker === id && c.year <= year),
+        catalog.chips.some((c) => c.maker === id && isOut(c, shelves)),
       ),
-    [year],
+    [shelves],
   );
   const flip = <T,>(on: T | null, id: T, set: (id: T | null) => void) => {
     sound('tick');

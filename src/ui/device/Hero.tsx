@@ -59,7 +59,8 @@ interface HeroToolsProps {
   view: ProductView;
   onView(view: ProductView): void;
   onCopy(): void;
-  onScrap(): void;
+  /** Left out where it cannot be scrapped. */
+  onScrap?: (() => void) | undefined;
 }
 
 /** What can be done with the whole phone, and the places to stand. As in the lab, words under every picture. */
@@ -73,7 +74,7 @@ export function HeroTools({ ref, view, onView, onCopy, onScrap }: HeroToolsProps
     <div ref={ref} className="device-tools" data-clear>
       <div>
         <Tool icon={Copy} label="Copy" onClick={onCopy} />
-        <Tool icon={Trash2} label="Scrap" onClick={onScrap} />
+        {onScrap && <Tool icon={Trash2} label="Scrap" onClick={onScrap} />}
       </div>
       <div role="group" aria-label="View">
         {views.map(({ id, label }) => (

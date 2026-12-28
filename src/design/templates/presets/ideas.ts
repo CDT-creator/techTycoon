@@ -1,5 +1,7 @@
 import type { Amount } from '../../catalog/types';
+import { type Arriving, byArrival, isOut, type Shelves } from '../../days';
 import type { PhoneDesign } from '../../types';
+import { template } from '../build';
 import type { Klass } from '../usual';
 
 /** A ready-made answer for a whole station: the simple way to design. */
@@ -20,16 +22,21 @@ export interface Idea {
   change: Change;
 }
 
-export const inYear = <T extends { year: number }>(list: T[], year: number) =>
-  list.filter((o) => o.year <= year);
-export const newest = <T extends { year: number }>(list: T[], year: number): T | undefined =>
-  inYear(list, year).reduce<T | undefined>((a, b) => (a && a.year >= b.year ? a : b), undefined);
+/** The phone of a class, made of what this one could be made of. */
+export const classOf = ({ year, day }: Shelves, klass: Klass) => template(year, klass, day);
+export const offered = <T extends Arriving>(list: readonly T[], shelves: Shelves) =>
+  list.filter((o) => isOut(o, shelves));
+export const newest = <T extends Arriving>(list: readonly T[], shelves: Shelves): T | undefined =>
+  offered(list, shelves).reduce<T | undefined>(
+    (a, b) => (a && byArrival(a, b) >= 0 ? a : b),
+    undefined,
+  );
 /** The item with the most of something. */
 export const most = <T>(list: T[], size: (item: T) => number): T =>
   list.reduce((a, b) => (size(b) > size(a) ? b : a));
-export const highest = (list: Amount[], year: number, atMost = Infinity) =>
+export const highest = (list: readonly Amount[], shelves: Shelves, atMost = Infinity) =>
   Math.max(
-    ...inYear(list, year)
+    ...offered(list, shelves)
       .map((a) => a.value)
       .filter((v) => v <= atMost),
   );

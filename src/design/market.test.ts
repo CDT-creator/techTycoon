@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { figures } from './engineering';
 import { bandOf, type DialId, lessIsBetter, priceOf, valueOf, withValue } from './market';
-import { rivals } from './presets';
+import { rivalsOn } from './shops';
 import { klasses, template } from './templates';
 import { YEARS } from './years';
 
@@ -25,7 +25,7 @@ const DIALS: DialId[] = [
 describe.each(DIALS)('the band for %s', (dial) => {
   it('climbs from entry to top, or falls where less is better', () => {
     for (const year of YEARS) {
-      const { entry, middle, top } = bandOf(dial, year);
+      const { entry, middle, top } = bandOf(dial, { year });
       const [low, high] = lessIsBetter(dial) ? [top, entry] : [entry, top];
       expect(low, String(year)).toBeLessThanOrEqual(middle);
       expect(middle, String(year)).toBeLessThanOrEqual(high);
@@ -34,7 +34,7 @@ describe.each(DIALS)('the band for %s', (dial) => {
 
   it('stays close to the three phones it comes from', () => {
     for (const year of YEARS) {
-      const band = bandOf(dial, year);
+      const band = bandOf(dial, { year });
       for (const klass of klasses) {
         const own = valueOf(dial, template(year, klass));
         const slack = dial === 'thickness' ? 0.5 : dial === 'borders' ? 0 : own * 0.1;
@@ -45,8 +45,8 @@ describe.each(DIALS)('the band for %s', (dial) => {
 
   it('names the rival on sale that is furthest ahead', () => {
     for (const year of YEARS) {
-      const { leader } = bandOf(dial, year);
-      const onSale = rivals.filter((r) => r.design.year <= year && r.design.year >= year - 2);
+      const { leader } = bandOf(dial, { year });
+      const onSale = rivalsOn({ year });
       const values = onSale.map((r) => valueOf(dial, r.design));
       expect(leader!.value).toBe(lessIsBetter(dial) ? Math.min(...values) : Math.max(...values));
       expect(valueOf(dial, leader!.phone)).toBe(leader!.value);
@@ -57,7 +57,7 @@ describe.each(DIALS)('the band for %s', (dial) => {
   it('can be moved to any value of the band, and back', () => {
     const phone = template(2020, 'middle');
     const copy = structuredClone(phone);
-    const { entry, middle, top, leader } = bandOf(dial, 2020);
+    const { entry, middle, top, leader } = bandOf(dial, { year: 2020 });
     for (const value of [entry, middle, top, leader!.value]) {
       const moved = withValue(dial, value)(phone);
       expect(valueOf(dial, moved)).toBe(value);
@@ -69,7 +69,7 @@ describe.each(DIALS)('the band for %s', (dial) => {
 
 describe('the example of the design document', () => {
   it('has a Cinderblock leading on battery in 2020, with a price for catching up', () => {
-    const { leader } = bandOf('battery', 2020);
+    const { leader } = bandOf('battery', { year: 2020 });
     expect(leader!.company.name).toBe('Cinderblock');
     expect(leader!.value).toBe(8000);
     const phone = template(2020, 'middle');

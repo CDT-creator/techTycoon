@@ -5,6 +5,7 @@ import * as decide from '../decide';
 import { opened } from '../open';
 import { outlookOf } from '../outlook';
 import { largestOrder, planOf, suitingOrder } from '../plan';
+import { waitsFor } from '../standing';
 import type { Business, CampaignId, Happening, Job, StopId } from '../types';
 
 /** A company with a phone on the bench, and everything that happened to it so far. */
@@ -13,9 +14,16 @@ export interface Game {
   designs: PhoneDesign[];
   happenings: Happening[];
 }
+/** A company that puts a phone on the bench as soon as it can: today, or once its last part has come. */
+export function benched(company: Business, design: PhoneDesign): Game {
+  let { day } = company;
+  while (waitsFor(design, { ...company, day }).length) day++;
+  const { business, design: dated = design } = decide.develop({ ...company, day }, design)!;
+  return { business, designs: [dated], happenings: [] };
+}
+/** A company that opened for this phone. */
 export function startGame(design: PhoneDesign, seed = 1): Game {
-  const business = decide.develop(opened(design.year, seed), design)!.business;
-  return { business, designs: [design], happenings: [] };
+  return benched(opened(design.year, seed), design);
 }
 export const benchOf = ({ business, designs }: Game): Job => decide.jobOf(business, designs)!;
 
@@ -25,11 +33,16 @@ export function take(game: Game, decided: decide.Decided | null): Game {
   const designs = game.designs.map((d) => (d.id === design?.id ? design : d));
   return { ...game, business, designs };
 }
-/** Days until something waits. */
+/** Days until something waits. The papers are looked at and put away on the way. */
 export function untilStop(game: Game, most = 400): Game {
   let { business } = game;
   const happenings = [...game.happenings];
-  for (let i = 0; i < most && !waitingFor(business); i++) {
+  const onlyNews = () => business.showing[0]?.kind === 'first';
+  for (let i = 0; i < most && (onlyNews() || !waitingFor(business)); i++) {
+    if (onlyNews()) {
+      business = seen(business);
+      continue;
+    }
     const day = advance(business, game.designs);
     business = day.business;
     happenings.push(...day.happenings);
@@ -50,8 +63,13 @@ export interface Style {
   units?: (middle: number, job: Job) => number;
 }
 /** Plays a phone from the bench to its closing page in one style. */
-export function playThrough(design: PhoneDesign, seed: number, style: Style = {}): Game {
-  let game = startGame(design, seed);
+export function playThrough(
+  design: PhoneDesign,
+  seed: number,
+  style: Style = {},
+  company: Business = opened(design.year, seed),
+): Game {
+  let game = benched(company, design);
   for (let i = 0; i < 40; i++) {
     game = untilStop(game);
     const waiting = waitingFor(game.business);

@@ -80,7 +80,7 @@ export function LogoPage({ design, edit, look }: StationProps) {
           label="How it is made"
           options={pricedIn(choices.logoFinish, year)}
           value={brand.finish}
-          year={year}
+          shelves={design}
           fill
           picture={(o) => (
             <LogoShot

@@ -1,33 +1,53 @@
 import { catalog, type ChoiceGroup, choices } from '../../design/catalog';
-import type { Lens, Material } from '../../design/catalog/types';
+import type { Amount, Lens, Material, Option } from '../../design/catalog/types';
+import { type Arriving, firstOut, isOut, type Shelves } from '../../design/days';
+import { parts } from '../../design/shelves';
 import type { PhoneDesign } from '../../design/types';
+import { FIRST_YEAR, LAST_YEAR } from '../../design/years';
 import type { Focus } from '../../three/phone/model';
 import { blankPhone } from './blank';
 
+interface EraWords {
+  title: string;
+  text: string;
+  /** The parts it speaks of, by their keys. It is true once they are all out. */
+  of?: string[];
+}
 /** What phones were like, as a headline and a sentence. */
 // prettier-ignore
-export const eras: Record<number, { title: string; text: string }> = {
+export const eras: Record<number, EraWords> = {
   2007: { title: 'Touch arrives', text: 'Small screens, thick bodies and one app at a time. Most people still type on keys.' },
-  2008: { title: 'Dressed in leather', text: 'Leather backs make a phone look like a diary, and the first OLED screens show what black is.' },
-  2009: { title: 'Fewer buttons', text: 'The screen takes over the front. You can charge without a cable, if you have all night.' },
-  2010: { title: 'Glass on both sides', text: 'Screens get so sharp that the dots vanish. So does the back, if you drop it.' },
-  2011: { title: 'Two brains', text: 'Chips gain a second core, and the phone replaces the camera in your drawer.' },
+  2008: { title: 'Dressed in leather', text: 'Leather backs make a phone look like a diary, and OLED screens show what black is.', of: ['backs/leather', 'panels/oledEarly'] },
+  2009: { title: 'Fewer buttons', text: 'The screen takes over the front. You can charge without a cable, if you have all night.', of: ['wireless/5'] },
+  2010: { title: 'Glass on both sides', text: 'Screens get so sharp that the dots vanish. So does the back, if you drop it.', of: ['resolutions/dense640', 'backs/glass'] },
+  2011: { title: 'Two brains', text: 'Chips gain a second core, and the phone replaces the camera in your drawer.', of: ['chips/flare2'] },
   2012: { title: 'Every size, every colour', text: 'Screens pass four inches, plastic goes bright and nobody agrees on what is too big.' },
-  2013: { title: 'Unlocked by a finger', text: 'Codes give way to fingerprints, and a few phones survive the sink.' },
-  2014: { title: 'Big is normal', text: 'Five inches stops being a joke. Some screens begin to bend at the sides.' },
-  2015: { title: 'A plug that fits first time', text: 'Cables work either way up, and metal bodies reach ordinary prices.' },
-  2016: { title: 'A second camera', text: 'One lens for the view, one for the zoom. Headphone sockets start to go.' },
-  2017: { title: 'The border disappears', text: 'Screens stretch to the edges, the home button retires and your face is the key.' },
-  2018: { title: 'Night turns to day', text: 'Cameras learn to see in the dark, and fingerprint readers hide under the glass.' },
+  2013: { title: 'Unlocked by a finger', text: 'Codes give way to fingerprints, and a few phones survive the sink.', of: ['unlock/home', 'water/ip67'] },
+  2014: { title: 'Big is normal', text: 'Five inches stops being a joke. Some screens begin to bend at the sides.', of: ['panels/oledCurved'] },
+  2015: { title: 'A plug that fits first time', text: 'Cables work either way up, and metal bodies reach ordinary prices.', of: ['port/reversible'] },
+  2016: { title: 'A second camera', text: 'One lens for the view, one for the zoom. Headphone sockets start to go.', of: ['lenses/tele12', 'boxItems/adapter'] },
+  2017: { title: 'The border disappears', text: 'Screens stretch to the edges, the home button retires and your face is the key.', of: ['unlock/face'] },
+  2018: { title: 'Night turns to day', text: 'Cameras learn to see in the dark, and fingerprint readers hide under the glass.', of: ['unlock/underScreen'] },
   2019: { title: 'More lenses, one hole', text: 'Dear phones carry three cameras on the back. The one on the front moves into the screen.' },
-  2020: { title: 'A 5G badge on every box', text: 'The networks get faster. Some boxes get thinner, because the charger has gone.' },
-  2021: { title: 'Smooth everywhere', text: 'Screens refresh twice as often and nobody can go back. Some backs change colour at the press of a button.' },
-  2022: { title: 'Cameras get serious', text: 'Sensors reach an inch across, and the bump grows to match.' },
-  2023: { title: 'Lighter and quicker', text: 'Titanium trims the weight, and the fastest chargers need ten minutes.' },
-  2024: { title: 'A button comes back', text: 'Camera keys return, and screens stay readable in full sun.' },
+  2020: { title: 'A 5G badge on every box', text: 'The networks get faster. Some boxes get thinner, because the charger has gone.', of: ['modems/5g'] },
+  2021: { title: 'Smooth everywhere', text: 'Screens refresh twice as often and nobody can go back. Some backs change colour at the press of a button.', of: ['backs/glassShifting'] },
+  2022: { title: 'Cameras get serious', text: 'Sensors reach an inch across, and the bump grows to match.', of: ['lenses/wide1inch'] },
+  2023: { title: 'Lighter and quicker', text: 'Titanium trims the weight, and the fastest chargers need ten minutes.', of: ['frames/titaniumClad', 'charge/240'] },
+  2024: { title: 'A button comes back', text: 'Camera keys return, and screens stay readable in full sun.', of: ['sideKey/both', 'glasses/clearCoat'] },
   2025: { title: 'Thin again', text: 'New batteries hold more in less space, so phones slim down. Their zooms do not.' },
-  2026: { title: 'The state of the art', text: 'Satellite calls, two-nanometre chips and screens brighter than the window behind you.' },
+  2026: { title: 'The state of the art', text: 'Satellite calls, two-nanometre chips and screens brighter than the window behind you.', of: ['modems/5gPlusSatellite', 'chips/anvil11'] },
 };
+
+/**
+ * The words for a day. Until everything they speak of is out, phones are still like last year's.
+ * A year from before the game is described like the first of it.
+ */
+export function eraOf(shelves: Shelves): EraWords {
+  const year = Math.min(Math.max(shelves.year, FIRST_YEAR), LAST_YEAR);
+  const now = eras[year]!;
+  const isTrue = (now.of ?? []).every((key) => isOut(parts.get(key)!, shelves));
+  return isTrue ? now : eras[year - 1]!;
+}
 
 /** Something new that year which can be seen, on a blank phone that has it. */
 export interface Arrival {
@@ -65,7 +85,7 @@ const lensOf =
         ...d.camera,
         lenses,
         arrangement: several ? 'column' : 'single',
-        housing: several ? 'pill' : 'circle',
+        housing: several ? firstOut(choices.housing, ['pill', 'bar', 'circle'], d) : 'circle',
         colour: '#17181a',
         bump: 1.6,
       },
@@ -150,15 +170,22 @@ const seen = [
   ...shown('sideKey', 'keys', (id) => details({ sideKey: id }), 'none'),
 ];
 
-/** New things to see in a year: one of each kind first, then more of the same. */
-export function arrivals(year: number): Arrival[] {
+const byKey = new Map(seen.map((o) => [o.key, o]));
+/** How a part that shows on the outside is put on a phone, and where to look then, by its key: "backs/leather". */
+export const onShow = (key: string): Pick<(typeof seen)[number], 'use' | 'part'> | undefined =>
+  byKey.get(key);
+
+/** New things to see in a year, up to a day of it: one of each kind first, then more of the same. */
+export function arrivals(shelves: Shelves): Arrival[] {
+  const { year, day } = shelves;
   const groups = new Map<string, (typeof seen)[number][]>();
   for (const o of seen)
-    if (o.year === year) groups.set(o.group, [...(groups.get(o.group) ?? []), o]);
+    if (o.year === year && isOut(o, shelves))
+      groups.set(o.group, [...(groups.get(o.group) ?? []), o]);
   const order = Array.from({ length: MOST }, (_, i) =>
     [...groups.values()].flatMap((g) => g[i] ?? []),
   ).flat();
-  const blank = blankPhone(year);
+  const blank = blankPhone(year, day);
   return order.slice(0, MOST).map(({ id, group, name, blurb, part, use }) => ({
     id: `${group}-${id}`,
     kind: KINDS[group]!,
@@ -169,20 +196,21 @@ export function arrivals(year: number): Arrival[] {
   }));
 }
 
-const top = (list: { value: number; year: number }[], year: number) =>
-  Math.max(0, ...list.filter((a) => a.year === year).map((a) => a.value));
+const newIn = <T extends Arriving>(list: T[], shelves: Shelves) =>
+  list.filter((o) => o.year === shelves.year && isOut(o, shelves));
+const top = (list: Amount[], shelves: Shelves) =>
+  Math.max(0, ...newIn(list, shelves).map((a) => a.value));
 const size = (gb: number) =>
   gb >= 1024 ? `${gb / 1024} TB` : gb < 1 ? `${gb * 1024} MB` : `${gb} GB`;
 
 /** New things inside, a line for each kind that had any. */
-export function insideNews(year: number): { label: string; text: string }[] {
-  const names = (list: { name: string; year: number }[]) =>
-    list
-      .filter((o) => o.year === year)
+export function insideNews(shelves: Shelves): { label: string; text: string }[] {
+  const names = (list: Option[]) =>
+    newIn(list, shelves)
       .map((o) => o.name)
       .join(', ');
-  const [ram, storage] = [top(catalog.ram, year), top(catalog.storage, year)];
-  const [cable, air] = [top(catalog.charge, year), top(catalog.wireless, year)];
+  const [ram, storage] = [top(catalog.ram, shelves), top(catalog.storage, shelves)];
+  const [cable, air] = [top(catalog.charge, shelves), top(catalog.wireless, shelves)];
   const both = (...parts: (string | false)[]) => parts.filter(Boolean).join(', ');
   return [
     { label: 'Chips', text: names(catalog.chips) },

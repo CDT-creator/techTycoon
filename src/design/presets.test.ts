@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { catalog, type ChoiceGroup, choices } from './catalog';
 import type { Amount, Option } from './catalog/types';
+import { isOut } from './days';
 import { figures, limits } from './engineering';
-import { ON_SALE } from './market';
 import { rivals, starters } from './presets';
+import { rivalsOn } from './shops';
 import type { PhoneDesign } from './types';
 import { YEARS } from './years';
 
@@ -73,22 +74,22 @@ const slidersOf = (d: PhoneDesign): [keyof typeof limits, number][] => [
 ];
 
 describe.each(all)('%s', (_, d) => {
-  it('uses real parts from its own year', () => {
+  it('uses real parts that were out on its day', () => {
     for (const [id, list] of partsOf(d)) {
       const part = list.find((o) => o.id === id);
       expect(part, id).toBeDefined();
-      expect(part!.year, id).toBeLessThanOrEqual(d.year);
+      expect(isOut(part!, d), id).toBe(true);
     }
     for (const [group, id] of Object.entries(choicesOf(d))) {
       const choice = choices[group as ChoiceGroup].find((o) => o.id === id);
       expect(choice, `${group} ${id}`).toBeDefined();
-      expect(choice!.year, `${group} ${id}`).toBeLessThanOrEqual(d.year);
+      expect(isOut(choice!, d), `${group} ${id}`).toBe(true);
     }
   });
 
   it('uses amounts that the menus offer', () => {
     const offered = (list: Amount[], value: number) =>
-      list.some((o) => o.value === value && o.year <= d.year);
+      list.some((o) => o.value === value && isOut(o, d));
     expect(offered(catalog.ram, d.inside.ram), 'ram').toBe(true);
     expect(offered(catalog.storage, d.inside.storage), 'storage').toBe(true);
     expect(offered(catalog.refresh, d.display.refresh), 'refresh').toBe(true);
@@ -180,13 +181,17 @@ describe('rivals', () => {
     }
   });
 
+  it('come out on a day, in that order', () => {
+    const days = rivals.map(({ design: { year, day } }) => `${year}-${day}`);
+    for (const day of days) expect(day).toMatch(/^20\d\d-\d\d-\d\d$/);
+    expect(days).toEqual(days.toSorted());
+  });
+
   it('leave no year without at least two of them on sale, from two makers', () => {
     for (const year of YEARS) {
-      const onSale = rivals.filter((r) => r.design.year <= year && r.design.year >= year - ON_SALE);
+      const onSale = rivalsOn({ year });
       expect(new Set(onSale.map((r) => r.company)).size, String(year)).toBeGreaterThanOrEqual(2);
     }
-    const years = rivals.map((r) => r.design.year);
-    expect(years).toEqual(years.toSorted((a, b) => a - b));
   });
 
   it('say something about each phone in a sentence or two', () => {
@@ -204,7 +209,7 @@ describe('all presets', () => {
     unique(all.map(([, d]) => d.id));
     unique(all.map(([name]) => name));
     for (const [, d] of all) {
-      expect(d.createdAt).toBe(Date.UTC(d.year, 8, 1));
+      expect(d.createdAt).toBe(Date.parse(`${d.year}-${d.day ?? '09-01'}`));
       expect(d.updatedAt).toBe(d.createdAt);
     }
   });

@@ -27,4 +27,4 @@ export type { Choice, Sort } from './arrange';
 export type { SheetStop } from './snap';
 export { wearAccent } from './accent';
 export { contrast, onColour, parseHex } from './colour';
-export { measure, money, signed } from './format';
+export { exact, measure, money, signed } from './format';

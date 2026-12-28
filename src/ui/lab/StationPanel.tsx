@@ -11,6 +11,7 @@ import { Icon } from '../kit';
 import { focusIfLost, groupKeys } from '../kit/shared';
 import { AimLine } from './AimLine';
 import { setDepth, setPage, useLeft } from './depths';
+import { LastTime } from './LastTime';
 import { objects } from './objects';
 import { Presets } from './Presets';
 import { ScoreSums } from './ScoreSums';
@@ -110,6 +111,7 @@ export function StationPanel({ id, design, edit, look, goTo }: StationPanelProps
         </div>
       )}
       <div ref={body} className="lab-side-body">
+        {depth !== 'simple' && <LastTime station={id} page={page.id} design={design} />}
         {troubles.length > 0 && <Advice problems={troubles} edit={edit} />}
         {depth === 'simple' ? (
           <Presets id={id} design={design} edit={edit} />

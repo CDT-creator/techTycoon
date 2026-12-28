@@ -1,9 +1,11 @@
+import { shopsOn } from './calendar';
 import { payFor } from './money';
 import { wordOf } from './outlook';
 import { appealOf, priceFactor, scoreOf } from './points';
 import { fairFor } from './price/fair';
 import { whole, within } from './rounding';
 import { newTally } from './sale/week';
+import { boxAtLaunch, oneLaunchLess } from './trials/claims';
 import type { Business, Job, Product } from './types';
 import { pointsOf, verdictOn } from './verdict';
 import { wearOf } from './work/bugCount';
@@ -20,9 +22,11 @@ export function launch(job: Job): Business | null {
   const bugs = [...project.bugs.open, ...project.bugs.hidden];
   const fault = shippedFault(project);
   const { rounds } = project;
+  const shop = shopsOn(project.year, business);
   const parts = pointsOf(
     verdictOn({
       design,
+      shop,
       group: design.aim,
       price,
       fair,
@@ -30,13 +34,16 @@ export function launch(job: Job): Business | null {
       rounds,
       fault,
       fans: order.fans,
+      mistrust: business.mistrust?.weight,
     }).parts,
   );
   const score = scoreOf(parts);
   const word = wordOf(business, design, design.aim);
+  const claims = boxAtLaunch(design, project, business.seed);
+  const doubted = claims?.doubted && { kind: 'claim' as const, design: design.id };
   const product: Product = {
     design: design.id,
-    year: project.year,
+    ...shop,
     launched: business.day,
     group: design.aim,
     price,
@@ -52,6 +59,8 @@ export function launch(job: Job): Business | null {
     bugs,
     fault,
     asked: project.asked === design.aim,
+    ...(claims && { claims }),
+    ...(business.mistrust && { mistrust: business.mistrust.weight }),
     order,
     tally: newTally(order.units),
     made: order.units,
@@ -61,11 +70,15 @@ export function launch(job: Job): Business | null {
     sums: project.sums,
   };
   return {
-    ...business,
+    ...oneLaunchLess(business),
     project: null,
     lastScore: score,
     products: [...business.products, product],
-    showing: [...business.showing, { kind: 'launch', design: design.id }],
+    showing: [
+      ...business.showing,
+      { kind: 'launch', design: design.id },
+      ...(doubted ? [doubted] : []),
+    ],
   };
 }
 

@@ -1,4 +1,4 @@
-import { Group } from 'three';
+import { Group, type Object3D } from 'three';
 import { calmMotion } from '../../app/motion';
 import { touch } from '../../app/touch';
 import { measure } from '../../design/engineering';
@@ -54,6 +54,11 @@ export class Interior {
 
   get lit() {
     return this.inside?.lit ?? null;
+  }
+  /** What has the light, if anything has: the mark on a part, or the fan where there is one. */
+  get mark(): Object3D | null {
+    const fan = this.spot === 'cooling' ? this.inside?.lit.layers.fan : null;
+    return fan ?? this.marks.children.at(-1) ?? null;
   }
   /** The furthest any layer travels towards the back, in millimetres. */
   get reach() {

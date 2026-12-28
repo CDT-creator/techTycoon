@@ -22,13 +22,13 @@ const resized = (design: PhoneDesign, { width, height }: Size) =>
 
 /** How large it is: pulled into shape on the sheet, set on a dial, or taken ready-made. */
 export function SizePage({ design, edit, look }: StationProps) {
-  const { name, year } = design;
+  const { name, year, day } = design;
   // The sheet and the dials follow a size that is only being tried.
   const shown = useTrying((s) => s.phone) ?? design;
   const { body } = shown;
   useEffect(() => () => tryOn(null), []);
   const { length, weight } = useUnits();
-  const sizes = useMemo(() => readySizes(year), [year]);
+  const sizes = useMemo(() => readySizes({ year, day }), [year, day]);
   const shared = { design: shown, edit, note: `Changed the size of ${name}`, format: length };
   const draw = (size: Size) => {
     edit(patch('body', size), 'body.size', `Drew ${name} a new outline`);

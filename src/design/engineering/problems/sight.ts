@@ -1,3 +1,4 @@
+import { isOut } from '../../days';
 import { round, up } from '../maths';
 import { measure } from '../measure';
 import { choice } from '../parts';
@@ -155,7 +156,7 @@ export const sightAdvice: Check[] = [
     if (f.d.camera.arrangement !== 'single' || f.lenses.length < 2) return false;
     const next = (['column', 'row'] as const).find(
       (arrangement) =>
-        choice('arrangement', arrangement).year <= f.year &&
+        isOut(choice('arrangement', arrangement), f.d) &&
         cameraFits(measure(set('camera', { arrangement })(f.d))),
     );
     return problem(

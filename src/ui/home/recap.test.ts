@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { newPhone } from '../../design/defaults';
 import type { DiaryEntry } from '../../state/store';
-import { greet, recap, summary, when } from './recap';
+import { greeting, lately, recap, summary, when } from './recap';
 
 const time = (day: number, hour: number, minute = 0) =>
   new Date(2026, 4, day, hour, minute).getTime();
@@ -89,24 +89,23 @@ describe('recap', () => {
   });
 });
 
-describe('greet', () => {
-  const visit = {
-    founder: 'Polly',
-    designs,
-    last: nightjar,
-    diary: [did(time(19, 9), 'Gave Nightjar a pen', 'a')],
-  };
+describe('coming home', () => {
+  const diary = [did(time(19, 9), 'Gave Nightjar a pen', 'a')];
 
-  it('welcomes a returning player with the recap', () => {
-    const { title, text } = greet({ ...visit, previousVisit: time(19, 10) }, now);
-    expect(title).toBe('Welcome back, Polly');
-    expect(text).toBe('Yesterday morning you gave Nightjar a pen.');
+  it('greets by the time of day', () => {
+    expect(greeting('Polly', now)).toBe('Good afternoon, Polly');
+    expect(greeting('Polly', time(20, 8))).toBe('Good morning, Polly');
   });
 
-  it('is short on a first visit, and once work has begun', () => {
-    expect(greet({ ...visit, previousVisit: 0 }, now).title).toBe('Good afternoon, Polly');
-    expect(greet({ ...visit, designs: [], last: undefined, previousVisit: 0 }, now).title).toBe(
-      'Hello, Polly',
-    );
+  it('tells what was done last, after a break', () => {
+    const last = lately(diary, designs, time(19, 10), now);
+    expect(last?.text).toBe('Yesterday morning you gave Nightjar a pen.');
+    expect(last?.groups).toHaveLength(1);
+  });
+
+  it('has nothing to tell a new player, or one who was away for a minute', () => {
+    expect(lately(diary, designs, 0, now)).toBeNull();
+    expect(lately(diary, designs, now - 60_000, now)).toBeNull();
+    expect(lately([], designs, time(19, 10), now)).toBeNull();
   });
 });

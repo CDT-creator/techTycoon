@@ -1,19 +1,28 @@
 import { catalog, pick } from '../../catalog';
+import { firstOut } from '../../days';
 import { gigabytes, limits, measure, minutesToFill, typical } from '../../engineering';
 import type { PhoneDesign } from '../../types';
-import { template } from '../build';
 import { largestBattery } from '../settle';
 import { type Klass, klasses } from '../usual';
-import { type Change, highest, type Idea, inYear, most, NAMES, newest, on } from './ideas';
+import {
+  type Change,
+  classOf,
+  highest,
+  type Idea,
+  most,
+  NAMES,
+  newest,
+  offered,
+  on,
+} from './ideas';
 
 /** Chip, memory, radio and cooling. */
 export function core(d: PhoneDesign): Idea[] {
-  const { year } = d;
   const build =
     (over: Partial<PhoneDesign['inside']>): Change =>
     (p) => ({ ...p, inside: { ...p.inside, ...over } });
   const classes = klasses.map((klass) => {
-    const { chip, ram, storage, modem, cooling } = template(year, klass).inside;
+    const { chip, ram, storage, modem, cooling } = classOf(d, klass).inside;
     const { name, blurb } = pick(catalog.chips, chip);
     return {
       id: klass,
@@ -22,26 +31,26 @@ export function core(d: PhoneDesign): Idea[] {
       change: build({ chip, ram, storage, modem, cooling }),
     };
   });
-  const middle = template(year, 'middle').inside;
-  const chips = inYear(catalog.chips, year);
-  const memory = (maxRam: number) => highest(catalog.ram, year, Math.min(maxRam, middle.ram));
+  const middle = classOf(d, 'middle').inside;
+  const chips = offered(catalog.chips, d);
+  const memory = (maxRam: number) => highest(catalog.ram, d, Math.min(maxRam, middle.ram));
   const cool = newest(
     chips.filter((c) => c.maker === 'Eastmere'),
-    year,
+    d,
   );
   // Lucerna sells good graphics for a fair price from 2014. Before that it takes a dear chip.
   const fair = newest(
     chips.filter((c) => c.maker === 'Lucerna' && c.tier === 'mid'),
-    year,
+    d,
   );
-  const { chip: best } = template(year, 'top').inside;
+  const { chip: best } = classOf(d, 'top').inside;
   const games =
     fair ??
     most(
       chips.filter((c) => c.id !== best),
       (c) => c.graphics,
     );
-  const library = highest(catalog.storage, year, middle.storage * 4);
+  const library = highest(catalog.storage, d, middle.storage * 4);
   return [
     ...classes,
     ...(cool
@@ -70,7 +79,7 @@ export function core(d: PhoneDesign): Idea[] {
               ram: memory(games.maxRam),
               storage: middle.storage,
               modem: middle.modem,
-              cooling: year >= 2018 ? 'vapour' : year >= 2011 ? 'graphite' : 'foil',
+              cooling: firstOut(catalog.coolings, ['vapour', 'graphite', 'foil'], d),
             }),
           },
         ]
@@ -100,7 +109,7 @@ const TWO_DAYS = 2.2;
 export function power(d: PhoneDesign): Idea[] {
   const { year } = d;
   const usual = typical(year);
-  const middle = template(year, 'middle');
+  const middle = classOf(d, 'middle');
   const charged =
     (battery: number, charge: number, wireless: number, grow: boolean): Change =>
     (p) => {
@@ -125,11 +134,11 @@ export function power(d: PhoneDesign): Idea[] {
     middle: `What most phones of ${year} have. It fills up by morning, and few people ask for more.`,
     top: 'A larger battery that fills quickly. It takes more room and costs more.',
   };
-  const fastest = highest(catalog.charge, year, 120);
+  const fastest = highest(catalog.charge, d, 120);
   const minutes = Math.round(minutesToFill(usual.battery, fastest) / 5) * 5;
   return [
     ...klasses.map((klass) => {
-      const { battery, charge, wireless } = template(year, klass).inside;
+      const { battery, charge, wireless } = classOf(d, klass).inside;
       return {
         id: klass,
         name: NAMES[klass],

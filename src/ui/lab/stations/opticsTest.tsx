@@ -28,7 +28,7 @@ import { paintViewfinder } from './opticsViewfinder';
 const zoomOf = (l: Lens, i: number) => (l.type === 'wide' ? '1' : shortName(l, i).replace('x', ''));
 
 /** The everyday cameras of the two phones its buyers would take instead, where they differ from this one. */
-const rivalViews = (buyers: Pick<PhoneDesign, 'aim' | 'year'>, lens: Lens) =>
+const rivalViews = (buyers: Pick<PhoneDesign, 'aim' | 'year' | 'day'>, lens: Lens) =>
   lens.type !== 'wide'
     ? []
     : rivalsFor(buyers).flatMap(({ company, design: d }) => {
@@ -47,7 +47,7 @@ const rivalViews = (buyers: Pick<PhoneDesign, 'aim' | 'year'>, lens: Lens) =>
 
 /** One picture of the harbour, taken with this phone and held up against another. */
 export function TestPage({ design }: StationProps) {
-  const { aim, camera, year } = design;
+  const { aim, camera, year, day } = design;
   const { at: wanted, night } = useOptics();
   const lenses = useMemo(
     () => camera.lenses.map((id) => pick(catalog.lenses, id)),
@@ -58,27 +58,28 @@ export function TestPage({ design }: StationProps) {
   const zooms = lenses.map((_, i) => i).toSorted((a, b) => lenses[a]!.zoom - lenses[b]!.zoom);
   const lens = lenses[at]!;
   const main = lenses.find((l) => l.type === 'wide');
-  const marks = marksOf(lens.quality, bestOfKind(lens.type, year));
-  const rivals = useMemo(() => rivalViews({ aim, year }, lens), [aim, year, lens]);
+  const marks = marksOf(lens.quality, bestOfKind(lens.type, design));
+  const rivals = useMemo(() => rivalViews({ aim, year, day }, lens), [aim, year, day, lens]);
   const sides = useMemo(() => {
+    const shelves = { year, day };
     const list: { id: string; label: string; lens: Seen | null; says: string }[] = [
       {
         id: 'usual',
         label: `Usual in ${year}`,
-        lens: rivalLens(lens, 'usual', year),
+        lens: rivalLens(lens, 'usual', shelves),
         says: 'What most people carry',
       },
       ...rivals,
       {
         id: 'best',
         label: 'The best',
-        lens: rivalLens(lens, 'best', year),
+        lens: rivalLens(lens, 'best', shelves),
         says: 'As good as it gets',
       },
       {
         id: 'past',
         label: 'Five years ago',
-        lens: rivalLens(lens, 'past', year),
+        lens: rivalLens(lens, 'past', shelves),
         says: `The best of ${year - 5}`,
       },
     ];
@@ -91,7 +92,7 @@ export function TestPage({ design }: StationProps) {
         says: 'The main camera, cropped in',
       });
     return list.filter((s) => s.lens);
-  }, [lens, main, year, rivals]);
+  }, [lens, main, year, day, rivals]);
   const [against, setAgainst] = useState('usual');
   const other = sides.find((s) => s.id === against) ?? sides[0]!;
   const finder: Show = {
@@ -148,7 +149,7 @@ export function TestPage({ design }: StationProps) {
         value={marks.day}
         max={1}
         text={`${inTenths(marks.day)} of 10`}
-        note={`10 is the best ${lens.type === 'wide' ? 'camera' : 'of its kind'} on sale in ${year}.`}
+        note={`10 is the best ${lens.type === 'wide' ? 'camera' : 'of its kind'} on sale.`}
       />
       <Meter
         label="After dark"

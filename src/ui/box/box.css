@@ -337,3 +337,21 @@
     bottom: 6px;
   }
 }
+
+/* A box that has been ordered */
+.box-kept {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 8px 0;
+  font-size: var(--text-m);
+  line-height: 1.4;
+}
+.box-kept img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+.box-kept p + p {
+  color: var(--muted);
+}

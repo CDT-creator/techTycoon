@@ -1,6 +1,7 @@
 import { useDeferredValue, useMemo } from 'react';
 import { sound } from '../../../audio';
 import { catalog, choices, pick, pricedIn } from '../../../design/catalog';
+import { isOut } from '../../../design/days';
 import { limits } from '../../../design/engineering';
 import type { PhoneDesign } from '../../../design/types';
 import { factsOf } from '../../design/figures';
@@ -23,7 +24,7 @@ const percent = (share: number) => `${Math.round(share * 100)}%`;
 
 /** Everything about the front that is not picture: borders, holes in it and how its edges fall away. */
 export function ShapePage({ design, edit, look }: StationProps) {
-  const { display, year } = design;
+  const { display } = design;
   const { usual } = factsOf(design);
   // While a dial moves, the small pictures catch up when there is time.
   const settled = useDeferredValue(design);
@@ -35,7 +36,7 @@ export function ShapePage({ design, edit, look }: StationProps) {
         tell={(d) => percent(factsOf(d).screen.front)}
       />
       <Borders design={design} edit={edit} look={look} />
-      {hasChoice(choices.cutout, year, display.cutout) && (
+      {hasChoice(choices.cutout, design, display.cutout) && (
         <>
           <h3>Room for the front camera</h3>
           <Cutouts design={settled} edit={edit} look={look} />
@@ -123,7 +124,7 @@ function Cutouts({ design, edit, look }: PartProps) {
       label="Cutout"
       options={pricedIn(choices.cutout, year)}
       value={display.cutout}
-      year={year}
+      shelves={design}
       disabled={(o) => rules(o).blocked}
       trouble={(o) => rules(o).tag}
       onPick={(o) => {
@@ -148,12 +149,12 @@ function Cutouts({ design, edit, look }: PartProps) {
 }
 
 function Edges({ design, edit, look }: PartProps) {
-  const { display, name, year } = design;
+  const { display, name } = design;
   const panel = pick(catalog.panels, display.panel);
   // Only the panel decides how far it goes, and asking engineering takes a while.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const most = useMemo(() => (panel.flexible ? limits.curve.max : mostCurve(design)), [panel]);
-  const bends = catalog.panels.some((p) => p.flexible && p.year <= year);
+  const bends = catalog.panels.some((p) => p.flexible && isOut(p, design));
   return (
     <div className="display-cut">
       <EdgeSection design={design} />

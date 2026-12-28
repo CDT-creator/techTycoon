@@ -1,4 +1,5 @@
 import { catalog } from '../../catalog';
+import { isOut } from '../../days';
 import { flatAt, minutesToFill } from '../day';
 import { along } from '../maths';
 import { CHARGES_THROUGH, type Facts } from '../measure';
@@ -34,8 +35,8 @@ function screenAppetite(f: Facts): string {
 }
 
 /** What the chip does to the battery, next to the others a maker could have bought that year. */
-function chipAppetite({ chip, year, drains, usual }: Facts): string {
-  const recent = catalog.chips.filter((c) => c.year <= year && c.year > year - 3);
+function chipAppetite({ d, chip, year, drains, usual }: Facts): string {
+  const recent = catalog.chips.filter((c) => isOut(c, d) && c.year > year - 3);
   const hungrier = recent.filter((c) => c.power > chip.power).length / recent.length;
   if (drains.chip > usual.chipDrain * 1.08)
     return hungrier < 0.34

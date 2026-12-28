@@ -46,3 +46,7 @@ export function hurried(stops: Project['stops'], today: number, days: number): P
     ]),
   ) as Project['stops'];
 }
+
+/** The dates as they would be after an answer that takes some days, or saves some. */
+export const moved = (stops: Project['stops'], today: number, days: number): Project['stops'] =>
+  days < 0 ? hurried(stops, today, -days) : delayed(stops, today, days);

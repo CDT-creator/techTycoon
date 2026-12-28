@@ -33,12 +33,7 @@ export function Family<T extends Choice>({
   const [resting, setResting] = useState<string | null>(null);
   const about = props.options.find((o) => o.id === (resting ?? props.value));
   const worry = about && trouble?.(about);
-  const { effects, differences } = useOutcomes(
-    props.options,
-    props.value,
-    props.year ?? Infinity,
-    onPick,
-  );
+  const { effects, differences } = useOutcomes(props.options, props.value, onPick);
   return (
     <div className="lab-family">
       {about && (

@@ -4,6 +4,7 @@ import { music } from './music';
 import { wake } from './rig';
 
 export type { SoundName } from './effects';
+export { playOnPhone, type PhoneSpeakers } from './phone';
 export type { TrackInfo } from './music';
 export type { Mood } from './score';
 export { music };
@@ -16,11 +17,13 @@ export function setSounds(enabled: boolean) {
   on = enabled;
 }
 
+const made = (): Effects | null => {
+  const rig = on ? wake() : null;
+  if (!rig) return null;
+  return (effects ??= new Effects(rig.ctx, rig.desk.sounds));
+};
+
 /** Plays a small interface sound. Call it from a tap or a key press. */
-export function sound(name: SoundName) {
-  if (!on) return;
-  const rig = wake();
-  if (!rig) return;
-  effects ??= new Effects(rig.ctx, rig.desk.sounds);
-  effects.play(name, music.tonic);
-}
+export const sound = (name: SoundName) => made()?.play(name, music.tonic);
+/** Makes a long sound while nothing moves, so that it comes at once when it is needed. */
+export const prepareSound = (name: SoundName) => void made()?.prepare(name);

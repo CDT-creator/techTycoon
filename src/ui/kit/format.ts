@@ -16,6 +16,15 @@ const amount = (n: number) => {
   });
 };
 
+/** Whole cents, written to the last one, for sums that add up in sight: $498,449.10. */
+export function exact(cents: number): string {
+  const text = (Math.abs(cents) / 100).toLocaleString('en-GB', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  return `${cents < 0 ? MINUS : ''}$${text}`;
+}
+
 /** A difference with its sign: +$4.20, −6 g. No sign when it rounds to nothing. */
 export function signed(n: number, format: (n: number) => string = String): string {
   const text = format(Math.abs(n));

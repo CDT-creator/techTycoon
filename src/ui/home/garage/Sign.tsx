@@ -18,9 +18,9 @@ export function Sign({ company }: { company: Company }) {
           setOpen(true);
         }}
       >
-        <Mark logo={company.logo} name={company.name} size={44} />
+        <Mark logo={company.logo} name={company.name} size={27} />
         <b dir="auto">{company.name}</b>
-        <span>Your companies</span>
+        <span className="visually-hidden">Your companies</span>
       </button>
       <SavesDialog open={open} onClose={() => setOpen(false)} />
     </>

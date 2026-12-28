@@ -1,7 +1,8 @@
 import { totalOf } from '../money';
 import type { Cents, PaymentKind, Product } from '../types';
 import { whole } from '../rounding';
-import { eachOf, type Ending, newTally, playOut, soldBy, STORAGE, weeksFor } from './week';
+import { type Ahead, aheadOf, tiedIn } from './ahead';
+import { eachOf, newTally, playOut, soldBy, STORAGE, weeksFor } from './week';
 
 /** One line of a phone's own page. */
 export interface PageLine {
@@ -28,12 +29,14 @@ const NAMES: Partial<Record<PaymentKind, string>> = {
   clearance: 'Sold off at the end',
   production: 'The first order',
   reorder: 'The second order',
-  tooling: 'Tools and papers for the factory',
+  tooling: 'Tools and papers',
   test: 'Test lab',
+  rig: 'Prototypes broken on the rig',
   market: 'Asking buyers',
   campaign: 'Campaign',
   cure: 'A part made to measure',
   fix: 'Setting the line up again',
+  sorry: 'Stickers over a claim',
   storage: 'Storage',
   returns: 'Phones brought back',
   repairs: 'Repairs under warranty',
@@ -56,6 +59,7 @@ export function pageOf(product: Product): ProductPage {
     sales: [sold, each.received],
     clearance: [product.cleared, each.cleared],
     production: [order.units, order.unitCost],
+    reorder: [-(sums.reorder ?? 0) / each.reordered, each.reordered],
     test: [rounds, -(sums.test ?? 0) / Math.max(1, rounds)],
     storage: [kept, STORAGE],
     returns: [tally.returned, each.returned],
@@ -102,20 +106,15 @@ export interface Prospect {
   /** Weeks left on the shelf. */
   weeks: number;
   /** How it ends if nothing more is done, with everything that was paid so far. */
-  end: Ending & { profit: Cents };
+  end: Ahead;
   /** What it would come to if the rest were cleared today. */
   clearedNow: Cents;
 }
 /** What is still to come for a phone on sale, now that its first weeks are known. */
 export function prospectOf(product: Product): Prospect {
-  const { tally, coming, sums } = product;
-  // Phones on their way arrive within three weeks and are counted as if they stood there already.
-  const stock = tally.stock + (coming?.units ?? 0);
-  const end = playOut(product, { ...tally, stock });
-  const so = totalOf(sums);
   return {
-    weeks: weeksFor(product.score) - tally.weeks.length,
-    end: { ...end, profit: so + end.earned },
-    clearedNow: so + stock * eachOf(product).cleared,
+    weeks: weeksFor(product.score) - product.tally.weeks.length,
+    end: aheadOf(product),
+    clearedNow: totalOf(product.sums) + tiedIn(product).cleared,
   };
 }

@@ -113,9 +113,9 @@ function Fault({ problem, name, edit, goTo }: FaultProps) {
         <RemedyButton {...{ problem, name, edit }} />
         {title === TOO_NEW && (
           <TryButton
-            label="Use parts of its year"
+            label="Use parts there were"
             run={() =>
-              edit((d) => backdate(d, d.year), 'backdate', `Gave ${name} the parts of its own year`)
+              edit((d) => backdate(d, d), 'backdate', `Gave ${name} parts that were on sale`)
             }
           />
         )}
@@ -140,10 +140,10 @@ function FirstOfTheirKind({ design, goTo }: Pick<SheetProps, 'design' | 'goTo'>)
   return (
     <div className="flight-says">
       <h3>
-        {parts.length === 1 ? 'One part' : `${parts.length} parts`} nobody has built with before
+        {parts.length === 1 ? 'One part' : `${parts.length} parts`} hardly anybody has built with
       </h3>
       <p>
-        New in {design.year}. Expect the first samples to come back with a fault or two, and a price
+        New within a year. Expect the first samples to come back with a fault or two, and a price
         that only new parts ask.
       </p>
       <ul className="flight-new">

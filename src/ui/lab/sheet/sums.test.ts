@@ -156,22 +156,23 @@ describe('new parts', () => {
     expect(newParts(early)).toContainEqual({ name: '5G', station: 'core' });
   });
   it('counts nothing as new when the game begins', () => {
-    expect(newParts(backdate(nightjar, 2007))).toEqual([]);
+    expect(newParts(backdate(nightjar, { year: 2007, day: '01-01' }))).toEqual([]);
   });
 });
 
 describe('swaps', () => {
   it('names every part that gives way to an older one', () => {
-    const swaps = swapsOf(nightjar, backdate(nightjar, 2010));
+    const swaps = swapsOf(nightjar, backdate(nightjar, { year: 2010 }));
     const labels = swaps.map((s) => s.label);
     expect(labels).toEqual(expect.arrayContaining(['Chip', 'Memory', 'Battery']));
     expect(swaps.every((s) => s.from !== s.to)).toBe(true);
     expect(swapsOf(nightjar, nightjar)).toEqual([]);
   });
   it('counts what arrives between two years', () => {
-    expect(arrivedBetween(2012, 2012)).toBe(0);
-    expect(arrivedBetween(2007, 2026)).toBe(
-      arrivedBetween(2007, 2015) + arrivedBetween(2015, 2026),
+    expect(arrivedBetween({ year: 2012 }, { year: 2012 })).toBe(0);
+    expect(arrivedBetween({ year: 2007 }, { year: 2026 })).toBe(
+      arrivedBetween({ year: 2007 }, { year: 2015 }) +
+        arrivedBetween({ year: 2015 }, { year: 2026 }),
     );
   });
 });

@@ -1,0 +1,117 @@
+/* Paper labels */
+.garage-tag {
+  position: relative;
+  display: grid;
+  padding: 5px 14px 6px 24px;
+  background: var(--paper);
+  color: var(--room);
+  font-size: clamp(13px, calc(2.7 * var(--vh)), 17px);
+  line-height: 1.2;
+  text-align: left;
+  white-space: nowrap;
+  clip-path: polygon(11px 0, 100% 0, 100% 100%, 11px 100%, 0 calc(100% - 11px), 0 11px);
+}
+/* The hole for the string. */
+.garage-tag::before {
+  content: '';
+  position: absolute;
+  top: calc(50% - 4px);
+  left: 9px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--room);
+}
+.garage-tag b {
+  max-width: 25ch;
+  overflow: hidden;
+  font-size: clamp(15px, calc(3.2 * var(--vh)), 22px);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+}
+.garage-tag svg {
+  margin-left: 2px;
+  vertical-align: -2px;
+}
+/* On the shelf they hang under the board. */
+.garage-tag[data-small] {
+  max-width: 100%;
+  margin-top: 9px;
+  padding: 3px 5px 4px;
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--paper), var(--room) 12%);
+  clip-path: none;
+  font-size: clamp(11.5px, calc(2.2 * var(--vh)), 15px);
+  line-height: 1.14;
+  text-align: center;
+}
+.garage-tag[data-small]::before {
+  top: -9px;
+  left: calc(50% - 0.5px);
+  width: 1px;
+  height: 9px;
+  border-radius: 0;
+  background: var(--paper);
+}
+.garage-tag[data-small] b {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: clamp(12px, calc(2.5 * var(--vh)), 17px);
+  font-stretch: 75%;
+  overflow-wrap: break-word;
+  white-space: normal;
+}
+.garage-label {
+  position: absolute;
+  top: calc(var(--foot-y) - 26px);
+  left: calc(var(--foot-x) + clamp(58px, calc(18.5 * var(--vh)), 130px));
+  filter: drop-shadow(2px 5px 4px rgb(0 0 0 / 0.55));
+  transform: rotate(-2.5deg);
+  animation: garage-label 0.5s 0.3s var(--ease) both;
+}
+/* A concept is only drawn yet: a blueprint for a label, and a pale phone behind it. */
+.garage-tag[data-standing='concept'] {
+  background: #35588f;
+  color: #eaf2ff;
+}
+.garage-tag[data-standing='concept']::before {
+  background: #eaf2ff;
+}
+[data-standing='concept'] .garage-standing :is(img, .home-outline) {
+  filter: grayscale(0.8) brightness(0.9) opacity(0.5) drop-shadow(0 0 1px #a9c6ff)
+    drop-shadow(0 0 2px #7aa5f5);
+}
+/* The day it can be built, the lamp over it goes on. */
+.garage-tag[data-small][data-lit] {
+  background: var(--glow);
+}
+[data-lit] .garage-standing::before {
+  content: '';
+  position: absolute;
+  inset: -8% -60% -6%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--glow), transparent 40%),
+    transparent
+  );
+  animation: garage-ready 2.4s ease-in-out infinite alternate;
+}
+[data-lit] .garage-standing > * {
+  position: relative;
+}
+@keyframes garage-ready {
+  from {
+    opacity: 0.45;
+  }
+}
+.garage-tag[data-standing='selling'] {
+  background: color-mix(in oklab, var(--good) 60%, var(--ink));
+}
+@keyframes garage-label {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) rotate(3deg);
+  }
+}

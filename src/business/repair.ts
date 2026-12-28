@@ -3,8 +3,10 @@
  * hand. What cannot be read gets a value that hurts nobody, and a phone or a project that makes no
  * sense any more is left out, so that nothing on the screen can ever be impossible.
  */
-import { FIRST_YEAR, LAST_YEAR } from '../design/years';
 import { buyers } from '../design/buyers';
+import { isDay } from '../design/days';
+import { parts } from '../design/shelves';
+import { FIRST_YEAR, LAST_YEAR } from '../design/years';
 import type { BuyerId, PhoneDesign } from '../design/types';
 import { isBug } from './bugs';
 import { campaigns } from './plan';
@@ -30,6 +32,7 @@ import type {
   Tally,
 } from './types';
 import { isFault } from './work/faults';
+import { claimsIn, mistrustIn, trialsIn } from './trials/repair';
 import { milestones } from './work/schedule';
 
 type Raw = Record<string, unknown>;
@@ -139,6 +142,7 @@ function projectOf(raw: unknown, day: number, designs: readonly PhoneDesign[]): 
     price:
       group && isNumber(price?.dollars) ? { group, dollars: whole(price.dollars, 1, 1) } : null,
     order,
+    ...trialsIn(raw.trials),
     sums: sumsOf(raw.sums),
   };
   return onTime(project, day);
@@ -169,7 +173,7 @@ function productOf(saved: unknown, day: number, designs: readonly PhoneDesign[])
   const order = isObject(raw) && orderOf(raw.order);
   if (!isObject(raw) || !design || !order || !isNumber(raw.launched) || !isNumber(raw.price))
     return null;
-  const parts = isObject(raw.parts) ? raw.parts : {};
+  const marks = isObject(raw.parts) ? raw.parts : {};
   const tally = isObject(raw.tally) ? raw.tally : {};
   const score = number(raw.score, 0, 0, 10);
   const weeks = list(tally.weeks)
@@ -178,10 +182,10 @@ function productOf(saved: unknown, day: number, designs: readonly PhoneDesign[])
     .slice(0, weeksFor(score));
   const coming = isObject(raw.coming) ? raw.coming : null;
   const scoreParts: ScoreParts = {
-    fit: number(parts.fit, 0, 0, 4),
-    value: number(parts.value, 0, 0, 3),
-    reliability: number(parts.reliability, 0, 0, 2),
-    design: number(parts.design, 0, 0, 1),
+    fit: number(marks.fit, 0, 0, 4),
+    value: number(marks.value, 0, 0, 3),
+    reliability: number(marks.reliability, 0, 0, 2),
+    design: number(marks.design, 0, 0, 1),
   };
   const sold: Tally = {
     weeks,
@@ -193,9 +197,15 @@ function productOf(saved: unknown, day: number, designs: readonly PhoneDesign[])
   };
   const all = weeks.reduce((sum, n) => sum + n, 0);
   const cleared = whole(raw.cleared);
+  const came = list(raw.came).flatMap((r) =>
+    isObject(r) && isNumber(r.units) && isNumber(r.arrives)
+      ? [{ units: whole(r.units, 1, 1), arrives: whole(r.arrives, day, 0, day) }]
+      : [],
+  );
   return {
     design: design.id,
     year: design.year,
+    ...(isDay(raw.day) && { day: raw.day }),
     launched: whole(raw.launched, day, 0, day),
     group: oneOf(raw.group, GROUPS) ?? design.aim,
     price: whole(raw.price, 1, 1),
@@ -211,6 +221,7 @@ function productOf(saved: unknown, day: number, designs: readonly PhoneDesign[])
     bugs: words(raw.bugs, isBug),
     fault: typeof raw.fault === 'string' && isFault(raw.fault) ? raw.fault : null,
     asked: raw.asked === true,
+    ...claimsIn(raw),
     order,
     tally: sold,
     // Phones are never sold or cleared that were not made.
@@ -219,6 +230,7 @@ function productOf(saved: unknown, day: number, designs: readonly PhoneDesign[])
       coming && isNumber(coming.units) && isNumber(coming.arrives)
         ? { units: whole(coming.units, 1, 1), arrives: Math.max(day + 1, whole(coming.arrives)) }
         : null,
+    ...(came.length > 0 && { came }),
     closed: isNumber(raw.closed) ? whole(raw.closed, day, 0, day) : null,
     cleared,
     sums: sumsOf(raw.sums),
@@ -241,9 +253,13 @@ export function repairBusiness(
   const showing = list(raw.showing).flatMap((s): Showing[] => {
     if (!isObject(s)) return [];
     if (s.kind === 'year' && isNumber(s.year)) return [{ kind: 'year', year: Math.round(s.year) }];
-    const kind = oneOf(s.kind, ['launch', 'closed'] as const);
+    if (s.kind === 'first' && typeof s.part === 'string' && parts.has(s.part))
+      return [{ kind: 'first', part: s.part }];
+    const kind = oneOf(s.kind, ['launch', 'closed', 'claim'] as const);
     const product = products.find((p) => p.design === s.design);
-    return kind && product ? [{ kind, design: product.design }] : [];
+    // A doubt that was answered, or that got lost, would hold the clock for ever.
+    if (!product || (kind === 'claim' && product.claims?.doubted?.reply !== null)) return [];
+    return kind ? [{ kind, design: product.design }] : [];
   });
   return {
     opened,
@@ -256,5 +272,6 @@ export function repairBusiness(
     project: project && products.some((p) => p.design === project.design) ? null : project,
     products,
     showing,
+    ...mistrustIn(raw.mistrust),
   };
 }

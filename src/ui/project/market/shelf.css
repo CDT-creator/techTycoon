@@ -1,0 +1,192 @@
+/* The price dial: a shelf in a shop, with the rivals of the day on it */
+.market-price-shelf {
+  --edge: 34px;
+  position: relative;
+  min-height: 0;
+  container-type: size;
+  touch-action: var(--pan-y);
+  cursor: pointer;
+}
+.market-price-wall {
+  position: absolute;
+  inset: 0 0 var(--edge);
+  overflow: hidden;
+  border-radius: 10px 10px 0 0;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--panel-2), transparent 30%));
+}
+.market-price-wall > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.market-price-wall path {
+  fill: none;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.market-price-wall .market-price-won {
+  fill: color-mix(in srgb, var(--glow), transparent 76%);
+}
+.market-price-wall .market-price-lost {
+  fill: color-mix(in srgb, var(--bad), transparent 62%);
+}
+.market-price-wall .market-price-unsure {
+  fill: color-mix(in srgb, var(--glow), transparent 82%);
+}
+.market-price-profit {
+  stroke: var(--glow);
+  stroke-width: 2.5;
+}
+.market-price-ground {
+  stroke: color-mix(in srgb, var(--ink), transparent 62%);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+.market-price-wanted {
+  stroke: color-mix(in srgb, var(--ink), transparent 42%);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+.market-price-word,
+.market-price-best {
+  position: absolute;
+  font-size: var(--text-xs);
+  line-height: 1.1;
+  white-space: nowrap;
+  text-shadow: 0 0 5px var(--panel);
+  pointer-events: none;
+}
+.market-price-word {
+  top: 3px;
+  left: 5px;
+  color: var(--muted);
+}
+.market-price-best {
+  /* A low hill lies behind the phones. Its words may not. */
+  z-index: 1;
+  transform: translate(13px, -14px);
+}
+.market-price-best > i {
+  position: absolute;
+  top: 9px;
+  left: -18px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--glow);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--panel), transparent 25%);
+}
+.market-price-best b {
+  font-size: var(--text-s);
+}
+
+/* The edge of the shelf is the ruler. Past the fair price it warms up, until no points for value are left. */
+.market-price-edge {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--edge);
+  border-radius: 4px 4px 9px 9px;
+  background:
+    linear-gradient(rgb(255 255 255 / 0.16) 0 1.5px, transparent 1.5px),
+    linear-gradient(
+      90deg,
+      transparent calc(var(--fair) * 100%),
+      color-mix(in srgb, var(--warn), transparent 40%) calc(var(--worthless) * 100%)
+    ),
+    var(--panel-3);
+}
+.market-price-ruler {
+  position: absolute;
+  inset: auto 0 0;
+  height: 7px;
+  background: repeating-linear-gradient(90deg, var(--muted) 0 1px, transparent 1px 4%);
+  opacity: 0.5;
+}
+.market-price-fair {
+  position: absolute;
+  inset: 0 auto 0 calc(var(--fair) * 100%);
+  margin-left: -1px;
+  border-left: 2px solid var(--glow);
+  color: var(--glow);
+  font-size: 11px;
+  font-style: normal;
+  line-height: 1;
+}
+/* Its word stands on the cheaper side, where the ruler is still dark. */
+.market-price-fair span {
+  position: absolute;
+  top: 11px;
+  right: 7px;
+}
+
+/* The phones, all to one scale. */
+.market-price-phone {
+  /* However tall phones are in that year, they leave the top of the hill in sight. */
+  --mm: min((100cqh - var(--edge)) * 0.6 / var(--tallest), 0.95px);
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--edge) - 1px);
+  width: 0;
+}
+.lab .market-price-rival {
+  position: absolute;
+  inset: 0 auto 0 calc(var(--place) * 100%);
+  width: calc(var(--ticket) * 100%);
+  margin-left: calc(var(--ticket) * -50%);
+  padding: 0;
+  text-align: center;
+}
+/* The ticket may have to step aside for the next one. The phone stands at its price. */
+.market-price-rival .market-price-phone {
+  left: calc(50% + var(--off) * 100%);
+}
+.market-price-ticket {
+  position: absolute;
+  inset: auto 0 4px;
+  display: grid;
+  overflow: hidden;
+  height: calc(var(--edge) - 7px);
+  align-content: center;
+  border-radius: 4px;
+  background: #ece3cd;
+  color: #26301c;
+  font-size: 11px;
+  font-stretch: 80%;
+  font-weight: 550;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+.market-price-ticket b {
+  font-size: var(--text-s);
+  font-weight: 700;
+}
+.market-price-own {
+  position: absolute;
+  inset: 0 auto 0 calc(var(--at) * 100%);
+  width: 0;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--panel), transparent 10%));
+  pointer-events: none;
+}
+.market-price-thumb {
+  position: absolute;
+  bottom: -4px;
+  left: calc(var(--at) * 100%);
+  width: 16px;
+  height: calc(var(--edge) + 7px);
+  margin-left: -8px;
+  border-radius: 8px;
+  background: var(--knob);
+  box-shadow: var(--shadow-knob);
+  transition: transform 0.18s var(--ease);
+}
+.market-price-thumb::after {
+  content: '';
+  position: absolute;
+  inset: 11px 7px;
+  border-radius: 1px;
+  background: rgb(0 0 0 / 0.28);
+}
+.market-price-shelf[data-held] .market-price-thumb {
+  transform: scale(1.14, 1.1);
+}

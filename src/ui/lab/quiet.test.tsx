@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import { catalog, choices } from '../../design/catalog';
+import { type Arriving, byArrival, isOut, type Shelves } from '../../design/days';
 import { stations } from '../../design/stations';
-import { klasses, template } from '../../design/templates';
+import { type Klass, klasses, template } from '../../design/templates';
 import type { PhoneDesign } from '../../design/types';
 import { useGame } from '../../state/store';
 import { PeekContext } from '../kit';
@@ -56,62 +57,130 @@ const promised = (text: string) =>
 const LATER =
   /\byet\b|not invented|\bto come\b(?! back)|\barrives? in\b|\bnext year\b|\bin future\b|\bcoming soon\b|later version|next step of|nobody expects more|nobody offers/i;
 
-const firstYear = (list: readonly { year: number }[]) => Math.min(...list.map((o) => o.year));
+/** The first of some parts to arrive. */
+const first = (list: readonly Arriving[]) => list.toSorted(byArrival)[0]!;
 const but = (group: keyof typeof choices, ...ids: string[]) =>
   choices[group].filter((o) => !ids.includes(o.id));
-/** Names of things nobody has seen before their year. */
-const FIRST: [word: RegExp, year: number][] = [
-  [/OLED/, firstYear(catalog.panels.filter((p) => p.kind === 'oled'))],
-  [/\bpads?\b|wireless|without a cable/i, firstYear(catalog.wireless.filter((a) => a.value > 0))],
-  [/\b4G/, firstYear(catalog.modems.filter((m) => m.generation === 4))],
-  [/\b5G/, firstYear(catalog.modems.filter((m) => m.generation >= 5))],
-  [/satellite/i, firstYear(catalog.modems.filter((m) => /atellite/.test(m.name)))],
-  [/fingerprint reader|reads? (your|a) fingerprint/i, firstYear(but('unlock', 'pin'))],
-  [/face scan/i, firstYear(choices.unlock.filter((o) => /face/i.test(o.id)))],
-  [/\bnotch\b|cutout/i, firstYear(but('cutout', 'none'))],
-  [/waterproof|splashproof|water seals?/i, firstYear(but('water', 'none'))],
-  [/ultrawide/i, firstYear(catalog.lenses.filter((l) => l.type === 'ultrawide'))],
-  [/second (lens|camera)|add a lens/i, firstYear(but('arrangement', 'single'))],
-  [/\b(75|90|120|144|165)\u00a0?Hz/, firstYear(catalog.refresh.filter((a) => a.value > 60))],
+/** Names of things nobody has seen before their day. */
+const FIRST: [word: RegExp, came: Arriving][] = [
+  [/OLED/, first(catalog.panels.filter((p) => p.kind === 'oled'))],
+  [/\bpads?\b|wireless|without a cable/i, first(catalog.wireless.filter((a) => a.value > 0))],
+  [/\b4G/, first(catalog.modems.filter((m) => m.generation === 4))],
+  [/\b5G/, first(catalog.modems.filter((m) => m.generation >= 5))],
+  [/satellite/i, first(catalog.modems.filter((m) => /atellite/.test(m.name)))],
+  [/fingerprint reader|reads? (your|a) fingerprint/i, first(but('unlock', 'pin'))],
+  [/face scan/i, first(choices.unlock.filter((o) => /face/i.test(o.id)))],
+  [/\bnotch\b|cutout/i, first(but('cutout', 'none'))],
+  [/waterproof|splashproof|water seals?/i, first(but('water', 'none'))],
+  [/ultrawide/i, first(catalog.lenses.filter((l) => l.type === 'ultrawide'))],
+  [/second (lens|camera)|add a lens/i, first(but('arrangement', 'single'))],
+  [/\b(75|90|120|144|165)\u00a0?Hz/, first(catalog.refresh.filter((a) => a.value > 60))],
 ];
 
+/** Names long enough to be nothing else: "Bonfire 2", "5 MP bright sensor", but not "Dots". */
+const NAMED = [
+  ...catalog.chips,
+  ...catalog.panels,
+  ...catalog.lenses,
+  ...catalog.selfies,
+  ...catalog.coolings,
+  ...catalog.backs,
+  ...catalog.frames,
+  ...catalog.glasses,
+].filter(({ name }) => name.length > 5 && /\d|\w \w/.test(name));
+/** The names of what is still to come, as far as nothing that is out has the same words in its own. */
+function stillToCome(shelves: Shelves): string[] {
+  const out = NAMED.filter((o) => isOut(o, shelves)).map((o) => o.name.toLowerCase());
+  return NAMED.filter((o) => !isOut(o, shelves))
+    .map((o) => o.name.toLowerCase())
+    .filter((name) => !out.some((known) => known.includes(name)));
+}
+const spoken = (text: string, name: string) =>
+  new RegExp(`(?<![\\w.])${name.replace(/[.+]/g, '\\$&')}(?![\\w.]*\\w)`, 'i').test(text);
+
+/** More of something than anybody sells: 240 watts in 2016. */
+const LADDERS: [unit: RegExp, steps: readonly (Arriving & { value: number })[]][] = [
+  [/([\d.,]+)\s?W\b/g, [...catalog.charge, ...catalog.wireless]],
+  [/([\d.,]+)\s?Hz\b/g, catalog.refresh],
+  [/([\d.,]+)\s?GB\b/g, [...catalog.ram, ...catalog.storage]],
+];
+const tooMuch = (text: string, shelves: Shelves) =>
+  LADDERS.some(([unit, steps]) => {
+    const most = Math.max(...steps.filter((s) => isOut(s, shelves)).map((s) => s.value));
+    return [...text.matchAll(unit)].some(([, n]) => Number(n!.replace(',', '')) > most);
+  });
+
 /** Speaks of what is not there: a year after the phone's own, words for waiting, or a name nobody knows. */
-const speaksOfLater = (text: string, year: number) =>
+const speaksOfLater = (text: string, shelves: Shelves, coming: string[]) =>
   LATER.test(text) ||
-  FIRST.some(([word, first]) => year < first && word.test(text)) ||
+  FIRST.some(([word, came]) => !isOut(came, shelves) && word.test(text)) ||
+  tooMuch(text, shelves) ||
+  coming.some((name) => spoken(text, name)) ||
   (!promised(text) &&
-    [...text.matchAll(/(?<![\d,.$])20[0-4]\d(?![\d,]|\u00a0)/g)].some(([n]) => Number(n) > year));
+    [...text.matchAll(/(?<![\d,.$])20[0-4]\d(?![\d,]|\u00a0)/g)].some(
+      ([n]) => Number(n) > shelves.year,
+    ));
+
+/** Whether a page has something to choose: a slider, a switch, or a question with several answers. */
+function offersSomething(): boolean {
+  // The switch for the depth and the tabs of the pages stand above every page.
+  const own = (e: Element) => !e.closest('.lab-side-top, .lab-pages');
+  const all = (what: string, within: ParentNode = document) => [...within.querySelectorAll(what)];
+  return (
+    all('.lab-side :is([role="slider"], [role="switch"], input)').some(own) ||
+    all('.lab-side :is([role="radiogroup"], [role="tablist"])').some(
+      (group) => own(group) && all('[role="radio"], [role="tab"]', group).length > 1,
+    )
+  );
+}
 
 /** Every bench, page and depth is opened, which takes a while on a busy machine. */
 const SLOW = 60_000;
-const phones = [
-  ...klasses.map((klass) => [2007, klass] as const),
-  ...[2008, 2010, 2012, 2016, 2020, 2026].map((year) => [year, 'middle'] as const),
+/** Whole years, and days within them, on which much is still to come. */
+const phones: [year: number, day: string | undefined, klass: Klass][] = [
+  ...klasses.map((klass): (typeof phones)[number] => [2007, undefined, klass]),
+  ...[2008, 2010, 2012, 2016, 2020, 2026].map((year): (typeof phones)[number] => [
+    year,
+    undefined,
+    'middle',
+  ]),
+  [2007, '01-01', 'middle'],
+  [2008, '01-01', 'middle'],
+  [2008, '06-30', 'middle'],
+  [2010, '06-23', 'top'],
+  [2013, '09-19', 'middle'],
+  [2016, '01-01', 'middle'],
+  [2016, '06-30', 'middle'],
+  [2019, '03-07', 'top'],
 ];
 
 describe('the lab', () => {
   it.each(phones)(
-    'of %i says nothing of what is not on sale: %s class',
-    (year, klass) => {
-      const { id: _, createdAt: _c, updatedAt: _u, ...phone } = template(year, klass);
+    'of %i, %s, says nothing of what is not on sale, and always asks something: %s class',
+    (year, day, klass) => {
+      const { id: _, createdAt: _c, updatedAt: _u, ...made } = template(year, klass, day);
+      const phone = { ...made, day };
+      const coming = stillToCome(phone);
       const id = useGame.getState().start(phone as PhoneDesign);
       const heard: string[] = [];
+      const empty: string[] = [];
       const listen = (where: string) => {
         wait(700);
         for (const text of said())
-          if (speaksOfLater(text, year)) heard.push(`${where}: ${text.slice(0, 160)}`);
+          if (speaksOfLater(text, phone, coming)) heard.push(`${where}: ${text.slice(0, 160)}`);
       };
       for (const station of stations) {
         for (const depth of ['simple', 'expert'] satisfies Depth[]) {
           setDepth(station.id, depth);
           for (const page of depth === 'simple'
             ? [undefined]
-            : pagesOf(station.id, template(year, klass))) {
+            : pagesOf(station.id, phone as PhoneDesign)) {
             if (page) setPage(station.id, page.id);
             show(<Place key={`${station.id} ${depth} ${page?.id}`} id={id} place={station.id} />);
             for (const more of document.querySelectorAll<HTMLElement>('.dial-compare'))
               more.click();
             listen(`${station.name}, ${page?.label ?? depth}`);
+            if (!offersSomething()) empty.push(`${station.name}, ${page?.label ?? depth}`);
           }
         }
       }
@@ -126,6 +195,7 @@ describe('the lab', () => {
         listen(`what makes up ${figure}`);
       }
       expect([...new Set(heard)]).toEqual([]);
+      expect(empty, 'pages without a choice').toEqual([]);
     },
     SLOW,
   );

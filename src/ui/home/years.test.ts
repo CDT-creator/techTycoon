@@ -4,7 +4,7 @@ import type { Amount, Option } from '../../design/catalog/types';
 import { figures, limits } from '../../design/engineering';
 import type { PhoneDesign } from '../../design/types';
 import { blankPhone, YEARS } from './blank';
-import { arrivals, eras, insideNews } from './years';
+import { arrivals, eraOf, eras, insideNews } from './years';
 
 const partsOf = (d: PhoneDesign): [string, Option[]][] => [
   [d.frame.material, catalog.frames],
@@ -35,6 +35,19 @@ const choicesOf = (d: PhoneDesign): Partial<Record<ChoiceGroup, string>> => ({
   haptics: d.inside.haptics,
   water: d.inside.water,
   boxStyle: d.box.style,
+});
+
+describe('the words for a day', () => {
+  it('wait for the parts they speak of, and say until then how phones were last year', () => {
+    expect(eraOf({ year: 2009, day: '06-05' })).toBe(eras[2008]);
+    expect(eraOf({ year: 2009, day: '06-06' })).toBe(eras[2009]);
+    expect(eraOf({ year: 2009 })).toBe(eras[2009]);
+    expect(eraOf({ year: 2007, day: '01-01' })).toBe(eras[2007]);
+    expect(eraOf({ year: 2006 })).toBe(eras[2007]);
+  });
+  it('are all true by the end of their year', () => {
+    for (const year of YEARS) expect(eraOf({ year, day: '12-31' }), `${year}`).toBe(eras[year]);
+  });
 });
 
 describe.each(YEARS)('%s', (year) => {
@@ -69,9 +82,9 @@ describe.each(YEARS)('%s', (year) => {
 
   it('says what it was like and shows what was new', () => {
     expect(eras[year]!.text.length).toBeLessThan(110);
-    const news = arrivals(year);
+    const news = arrivals({ year });
     expect(news.length).toBeGreaterThan(0);
     expect(new Set(news.map((n) => n.id)).size).toBe(news.length);
-    expect(insideNews(year).some((line) => line.label === 'Chips')).toBe(true);
+    expect(insideNews({ year }).some((line) => line.label === 'Chips')).toBe(true);
   });
 });

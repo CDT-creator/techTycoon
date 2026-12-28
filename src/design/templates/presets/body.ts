@@ -1,11 +1,11 @@
-import { catalog, pick } from '../../catalog';
+import { catalog, choices, pick } from '../../catalog';
 import type { Material } from '../../catalog/types';
 import { colourIn } from '../../colouring';
+import { firstOut, isOut } from '../../days';
 import { limits } from '../../engineering';
 import type { PhoneDesign } from '../../types';
-import { template } from '../build';
 import { type Klass, klasses } from '../usual';
-import { type Change, type Idea, NAMES, newest, on, small } from './ideas';
+import { type Change, classOf, type Idea, NAMES, newest, on, small } from './ideas';
 
 /** Shape. The insides stay as they are, so a smaller body has to be thicker. */
 export function drawing(d: PhoneDesign): Idea[] {
@@ -15,7 +15,7 @@ export function drawing(d: PhoneDesign): Idea[] {
     middle: `The usual size of ${year}. It suits most hands and stands out in none.`,
     top: 'A large, slim body with a large picture. Heavier, and harder to use with one hand.',
   };
-  const middle = template(year, 'middle').body;
+  const middle = classOf(d, 'middle').body;
   const shape =
     (over: Partial<PhoneDesign['body']>): Change =>
     (p) => ({ ...p, body: { ...p.body, ...over } });
@@ -29,7 +29,7 @@ export function drawing(d: PhoneDesign): Idea[] {
       id: klass,
       name: NAMES[klass],
       blurb: blurbs[klass],
-      change: shape(template(year, klass).body),
+      change: shape(classOf(d, klass).body),
     })),
     {
       id: 'pocketable',
@@ -53,7 +53,9 @@ function dressed(frameId: string, backId: string): Change {
     const wanted = pick(catalog.backs, backId);
     // Metal would stop the wireless charging this phone already has.
     const blocks = d.inside.wireless > 0 && wanted.radio < 0.5;
-    const back = blocks ? pick(catalog.backs, 'glass') : wanted;
+    const back = blocks
+      ? pick(catalog.backs, firstOut(catalog.backs, ['glass', 'polycarbonate'], d))
+      : wanted;
     const finish = (m: Material, now: PhoneDesign['frame']['finish']) =>
       m.finishes.includes(now) ? now : m.finishes[0]!;
     const rim = colourIn(frame, d.frame.colour);
@@ -88,14 +90,14 @@ export function materials(d: PhoneDesign): Idea[] {
     return { id, name, blurb: say ?? `${what} ${back.blurb}`, change };
   };
   const classes = klasses.map((klass) => {
-    const { frame, back } = template(year, klass);
+    const { frame, back } = classOf(d, klass);
     return idea(klass, NAMES[klass], frame.material, back.material);
   });
   const warm = newest(
     ['softTouch', 'leather', 'bamboo', 'walnut', 'leatherVegan', 'leatherCactus'].map((id) =>
       pick(catalog.backs, id),
     ),
-    year,
+    d,
   )!;
   return [
     ...classes,
@@ -103,8 +105,8 @@ export function materials(d: PhoneDesign): Idea[] {
     idea(
       'tough',
       'Takes a beating',
-      year < 2008 ? 'reinforcedNylon' : 'rubberised',
-      year < 2010 ? 'softTouch' : year < 2017 ? 'aramid' : 'linenResin',
+      firstOut(catalog.frames, ['rubberised', 'reinforcedNylon', 'polycarbonate'], d),
+      firstOut(catalog.backs, ['linenResin', 'aramid', 'softTouch'], d),
       'Bounces off a hard floor and comes up smiling. Thicker, and nobody will call it elegant.',
     ),
   ];
@@ -112,7 +114,6 @@ export function materials(d: PhoneDesign): Idea[] {
 
 /** Colour, pattern, logo and the picture on the screen. Free play, nearly free of charge. */
 export function brand(d: PhoneDesign): Idea[] {
-  const { year } = d;
   const painted =
     (
       from: PhoneDesign,
@@ -148,7 +149,7 @@ export function brand(d: PhoneDesign): Idea[] {
         brand: { ...p.brand, place, finish, colour, size, ...logo },
       };
     };
-  const [bright, pale, deep] = klasses.map((klass) => template(year, klass)) as [
+  const [bright, pale, deep] = klasses.map((klass) => classOf(d, klass)) as [
     PhoneDesign,
     PhoneDesign,
     PhoneDesign,
@@ -172,17 +173,21 @@ export function brand(d: PhoneDesign): Idea[] {
       blurb: 'A dark, rich colour with a mirror logo. It looks dear, and shows every fingerprint.',
       change: painted(deep, {}, {}),
     },
-    {
-      id: 'split',
-      name: 'Two-tone',
-      blurb:
-        'Two colours that meet across the back. Easy to remember, and a second coat to pay for.',
-      change: painted(
-        bright,
-        { pattern: 'twotone', patternStrength: 0.8, colour2: pale.back.colour },
-        {},
-      ),
-    },
+    ...(isOut(pick(choices.pattern, 'twotone'), d)
+      ? [
+          {
+            id: 'split',
+            name: 'Two-tone',
+            blurb:
+              'Two colours that meet across the back. Easy to remember, and a second coat to pay for.',
+            change: painted(
+              bright,
+              { pattern: 'twotone', patternStrength: 0.8, colour2: pale.back.colour },
+              {},
+            ),
+          },
+        ]
+      : []),
     {
       id: 'quiet',
       name: 'Hardly a word',

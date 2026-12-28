@@ -17,11 +17,14 @@ const VIEW = { back: 'back', frame: 'profile' } as const;
 
 /** A cupboard of samples for one part: a drawer for each kind, a label, and what lies in the drawer. */
 export function Shelf({ part, design, edit, look, expert }: StationProps & { part: Part }) {
-  const { name, year } = design;
+  const { name, year, day, own } = design;
   const inUse = design[part].material;
   const all = pricedIn(materialsOf(part), year);
   const used = all.find((m) => m.id === inUse) ?? all[0]!;
-  const drawers = useMemo(() => drawersOf(all, year, inUse), [all, year, inUse]);
+  const drawers = useMemo(
+    () => drawersOf(all, { year, day, own }, inUse),
+    [all, year, day, own, inUse],
+  );
   const [kind, setKind] = useState<KindId>(() => kindOf(used));
   const [resting, setResting] = useState<string | null>(null);
   const open = drawers.find((d) => d.id === kind) ?? drawers[0]!;
@@ -44,7 +47,7 @@ export function Shelf({ part, design, edit, look, expert }: StationProps & { par
     );
     look(VIEW[part]);
   };
-  const { differences } = useOutcomes(open.materials, inUse, year, pick);
+  const { differences } = useOutcomes(open.materials, inUse, pick);
   return (
     <div className="materials">
       <div

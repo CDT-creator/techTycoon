@@ -1,5 +1,5 @@
 import type { Locator } from '@playwright/test';
-import { button, expect, openCompany, test, toTheLab } from './play';
+import { button, expect, openDoors, test, toTheLab } from './play';
 
 async function apart(one: Locator, other: Locator) {
   const [a, b] = [(await one.boundingBox())!, (await other.boundingBox())!];
@@ -10,8 +10,7 @@ async function apart(one: Locator, other: Locator) {
 
 test('a message stands clear of the main button, and its own button works', async ({ page }) => {
   await page.goto('/');
-  await openCompany(page, { name: 'Tin Harbour' });
-  await button(page, 'Back home').tap();
+  await openDoors(page, { name: 'Tin Harbour' });
   await button(page, /Tin Harbour.*Your companies/).tap();
   const saves = page.getByRole('dialog', { name: 'Your companies' });
   await saves.getByRole('button', { name: /Slot 2/ }).tap();

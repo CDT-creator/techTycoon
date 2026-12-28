@@ -1,0 +1,365 @@
+/* The evening in the hall. The words stand on the curtain, beside the light. */
+.screen > .reveal {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  color: var(--ink);
+  pointer-events: none;
+  --side: max(24px, calc(3.4 * var(--vw)));
+}
+/* The room itself is dimmed behind the product, which has lamps of its own. */
+.app:has(.reveal) .backroom {
+  transition: opacity 0.9s var(--ease);
+}
+.app:has(.reveal[data-beat='dawn']) .backroom {
+  animation: reveal-dawn 5s linear both;
+}
+.app:has(.reveal:is([data-beat='first'], [data-beat='second'], [data-beat='third'])) .backroom {
+  opacity: 0.1;
+  transition-duration: 0.12s;
+}
+.app:has(.reveal[data-beat='box']) .backroom {
+  animation: reveal-room 1.3s ease-in both;
+}
+@keyframes reveal-room {
+  0%,
+  12% {
+    opacity: 0;
+  }
+}
+@keyframes reveal-dawn {
+  0% {
+    opacity: 1;
+  }
+  14%,
+  44% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* The whole picture is the button. */
+.reveal-tap {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.reveal-tap:focus-visible {
+  outline-offset: -6px;
+}
+
+.reveal-words {
+  position: absolute;
+  inset: 0;
+}
+.reveal-hall,
+.reveal-best {
+  position: absolute;
+  animation: reveal-word 0.8s var(--ease) both;
+}
+.reveal-hall {
+  top: calc(var(--safe-top) + calc(7 * var(--vh)));
+  left: calc(var(--side) + var(--safe-left));
+  width: calc(29 * var(--vw));
+}
+.reveal-hall small {
+  color: var(--glow);
+  font-size: var(--text-m);
+  font-weight: 550;
+}
+.reveal-hall h1 {
+  margin: 6px 0 10px;
+  font-size: clamp(26px, calc(3.5 * var(--vw)), 46px);
+  font-weight: 680;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.reveal-hall p {
+  max-width: 24ch;
+  color: var(--muted);
+  font-size: var(--text-m);
+  line-height: 1.35;
+}
+.reveal-presents {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  font-size: clamp(18px, calc(2.2 * var(--vw)), 30px);
+  font-weight: 550;
+  letter-spacing: 0.01em;
+  text-align: center;
+  transform: translateY(-50%);
+  animation: reveal-presents 1.5s 0.35s ease-in-out both;
+}
+@keyframes reveal-presents {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  30%,
+  65% {
+    opacity: 1;
+  }
+}
+
+/* Up close the product fills the picture, and may be as pale as the words on it. */
+.reveal:is([data-beat='first'], [data-beat='second'], [data-beat='third'])::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    270deg,
+    rgb(11 10 16 / 0.9) 22%,
+    rgb(11 10 16 / 0.62) 38%,
+    transparent 56%
+  );
+}
+.reveal[data-side='left']::before {
+  background: linear-gradient(
+    90deg,
+    rgb(11 10 16 / 0.9) 22%,
+    rgb(11 10 16 / 0.62) 38%,
+    transparent 56%
+  );
+}
+
+/* One thing it does best: a few words as large as they go, and one line. */
+.reveal-best {
+  top: 50%;
+  right: calc(var(--side) + var(--safe-right));
+  width: calc(38 * var(--vw));
+  transform: translateY(-50%);
+  animation-name: reveal-best;
+  animation-delay: 0.35s;
+}
+.reveal[data-side='left'] .reveal-best {
+  right: auto;
+  left: calc(var(--side) + var(--safe-left));
+}
+.reveal[data-beat='box'] .reveal-best {
+  top: 34%;
+  width: calc(29 * var(--vw));
+}
+.reveal-best b {
+  display: block;
+  font-size: calc(clamp(52px, calc(9.4 * var(--vw)), 128px) * var(--size));
+  font-weight: 680;
+  line-height: 0.94;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.reveal-best p {
+  margin-top: 12px;
+  color: var(--glow);
+  font-size: clamp(17px, calc(1.95 * var(--vw)), 26px);
+  font-weight: 550;
+  line-height: 1.22;
+  text-wrap: balance;
+}
+@keyframes reveal-best {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-50% + 16px));
+  }
+}
+@keyframes reveal-word {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* The name on one side of the light, the price and who drew it on the other */
+.reveal-name,
+.reveal-price {
+  position: absolute;
+}
+.reveal-name > *,
+.reveal-price > * {
+  animation: reveal-word 0.8s var(--ease) both;
+}
+.reveal-name {
+  --wide: calc(29 * var(--vw) - var(--safe-left));
+  top: calc(var(--safe-top) + calc(7 * var(--vh)));
+  left: calc(var(--side) + var(--safe-left));
+  width: var(--wide);
+}
+.reveal-name > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-m);
+  font-weight: 600;
+}
+.reveal-name svg {
+  width: 22px;
+  height: 22px;
+}
+.reveal-name h1 {
+  margin: 8px 0 0 -0.04em;
+  font-size: min(
+    calc(var(--wide) / var(--longest) / 0.53),
+    calc(58 * var(--vh) / var(--lines) / 0.94),
+    calc(30 * var(--vh))
+  );
+  font-weight: 720;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  animation-delay: 0.25s;
+}
+.reveal-name h1 span {
+  display: block;
+}
+.reveal-price {
+  top: calc(var(--safe-top) + calc(12 * var(--vh)));
+  right: calc(var(--side) + var(--safe-right));
+  text-align: right;
+}
+.reveal-price b {
+  display: block;
+  color: var(--glow);
+  font-size: clamp(44px, calc(6.4 * var(--vw)), 92px);
+  line-height: 0.95;
+  animation-delay: 0.9s;
+}
+.reveal-price p {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: clamp(15px, calc(1.8 * var(--vw)), 22px);
+  line-height: 1.25;
+  animation-delay: 1.4s;
+}
+.reveal-price strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.reveal-foot {
+  position: absolute;
+  right: calc(var(--side) + var(--safe-right));
+  bottom: calc(14px + var(--safe-bottom));
+}
+.reveal-foot .k-btn {
+  pointer-events: auto;
+  animation: reveal-word 0.7s 1.9s var(--ease) both;
+}
+.reveal-hint {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: var(--text-s);
+  font-weight: 550;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.8);
+  animation: reveal-hint 0.6s 2.7s both;
+}
+.reveal[data-beat='hall'] .reveal-hint {
+  animation-delay: 0.9s;
+}
+.reveal[data-beat='dawn'] .reveal-hint {
+  animation-delay: 5.4s;
+}
+@keyframes reveal-hint {
+  from {
+    opacity: 0;
+  }
+}
+/* A ring that closes while the finger stays. */
+.reveal-hint i {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-style: normal;
+}
+.reveal-hint u {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--muted);
+  border-radius: 50%;
+}
+.reveal-hint [data-on] u {
+  border-color: var(--glow);
+  background: var(--glow);
+  transform: scale(1.5);
+  transition:
+    transform 0.65s linear,
+    background-color 0.65s linear;
+}
+
+/* People take pictures of it, and so they should. */
+.reveal-flashes i {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 14px 7px rgb(232 240 255 / 0.85),
+    0 0 60px 34px rgb(214 226 255 / 0.3);
+  opacity: 0;
+  animation: reveal-flash 0.34s var(--wait) ease-out;
+}
+@keyframes reveal-flash {
+  12% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 0.25;
+  }
+  42% {
+    opacity: 0.9;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-flashes {
+    display: none;
+  }
+}
+
+/* Light behind the product up close, where the hall is out of the picture. It lies under the 3D view. */
+.reveal-haze {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+.reveal-haze i {
+  position: absolute;
+  top: 50%;
+  left: 27%;
+  width: calc(74 * var(--vw));
+  height: calc(74 * var(--vw));
+  background: radial-gradient(
+    closest-side,
+    rgb(255 219 160 / 0.2),
+    rgb(150 110 190 / 0.09) 52%,
+    transparent
+  );
+  translate: -50% -50%;
+  animation: reveal-haze 13s var(--ease) both;
+}
+.reveal-haze i[data-side='left'] {
+  left: 73%;
+  --from: -16%;
+}
+@keyframes reveal-haze {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from, 16%)) scale(0.8);
+  }
+  16% {
+    opacity: 1;
+  }
+}

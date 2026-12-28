@@ -15,7 +15,7 @@ export const rivalsNow: Rival[] = [
   {
     company: castellan,
     about: 'The first Castellan with a picture that bends. Lovely in the hand, less lovely on a pavement.',
-    design: phone('rival-oriel', 2017, early, {
+    design: phone('rival-oriel', '2017-09-18', early, {
       name: 'Oriel',
       aim: 'power',
       software: { support: 3 },
@@ -47,7 +47,7 @@ export const rivalsNow: Rival[] = [
   {
     company: lenswright,
     about: 'A camera company’s first good phone. The moving iris is real, and so is the bump.',
-    design: phone('rival-thirtyfive', 2018, early, {
+    design: phone('rival-thirtyfive', '2018-05-14', early, {
       name: 'Thirty-Five',
       aim: 'creators',
       software: { support: 2 },
@@ -80,7 +80,7 @@ export const rivalsNow: Rival[] = [
   {
     company: cinderblock,
     about: 'Built for building sites. It has survived a cement mixer, and it weighs about as much as one.',
-    design: phone('rival-bunker', 2019, {
+    design: phone('rival-bunker', '2019-11-11', {
       name: 'Bunker',
       aim: 'business',
       software: { support: 4 },
@@ -114,9 +114,41 @@ export const rivalsNow: Rival[] = [
     }),
   },
   {
+    company: castellan,
+    about: 'It reads a number plate across the river, and charges as if it had caught somebody.',
+    design: phone('rival-parapet', '2020-09-21', {
+      name: 'Parapet',
+      aim: 'power',
+      software: { support: 4 },
+      backdrop: '#d9bd90',
+      body: { width: 76, height: 163, thickness: 8.8, radius: 10, profile: 'bevel', backCurve: 0 },
+      frame: { material: 'steel', finish: 'polished', colour: '#50565e' },
+      back: { material: 'glassEtched', finish: 'matte', colour: '#182c52' },
+      display: {
+        panel: 'oled', resolution: 'qhd', refresh: 120, brightness: 1300, glass: 'tempered3', cutout: 'punchLeft',
+        curve: 0.3, bezelSide: 1.7, bezelTop: 2, bezelBottom: 2.4, wallpaper: 'orbit', wallpaperColour: '#2456dc',
+      },
+      front: { selfie: 'selfie32' },
+      camera: {
+        lenses: ['wide108', 'ultra12', 'peri8'], arrangement: 'column', housing: 'pill', place: 'right', bump: 2.2,
+        scale: 0.85, colour: '#0f172b', ring: '#888d94',
+      },
+      details: { sideKey: 'none', grille: 'slots' },
+      inside: {
+        chip: 'anvil8', ram: 12, storage: 512, battery: 4800, cooling: 'vapour', charge: 45, wireless: 15,
+        modem: '5gWide', unlock: 'underScreen', speakers: 'quad',
+      },
+      brand: { place: 'lower', finish: 'mirror', colour: '#d6d8db', size: 0.9 },
+      box: {
+        style: 'magnetic', colour: '#182c52', accent: '#d6d8db', inside: '#182c52', print: 'foil', art: 'logo',
+        message: 'See for miles.', contents: ['cableBraided', 'chargerFast', 'simPin', 'guide'],
+      },
+    }),
+  },
+  {
     company: kumquat,
     about: 'Green for once, because the orange had run out. Cheap, cheerful and awake for two days.',
-    design: phone('rival-quince', 2021, {
+    design: phone('rival-quince', '2021-03-08', {
       name: 'Quince',
       aim: 'students',
       software: { support: 2 },
@@ -148,7 +180,7 @@ export const rivalsNow: Rival[] = [
   {
     company: halvard,
     about: 'No camera bump, no shine and no hurry. The updates arrive on the day they were promised.',
-    design: phone('rival-stille', 2022, {
+    design: phone('rival-stille', '2022-02-28', {
       name: 'Stille',
       aim: 'business',
       software: { support: 5 },
@@ -181,7 +213,7 @@ export const rivalsNow: Rival[] = [
   {
     company: castellan,
     about: 'Every part is the best of its year, and so is the bill. Castellan calls the weight reassuring.',
-    design: phone('rival-bastion', 2023, {
+    design: phone('rival-bastion', '2023-09-18', {
       name: 'Bastion',
       aim: 'power',
       software: { support: 5 },
@@ -214,7 +246,7 @@ export const rivalsNow: Rival[] = [
   {
     company: ottoline,
     about: 'Walnut, gold and a letter from Ottoline herself. The phone inside is perfectly all right.',
-    design: phone('rival-encore', 2024, {
+    design: phone('rival-encore', '2024-12-09', {
       name: 'Encore',
       aim: 'everyday',
       software: { support: 4 },
@@ -248,7 +280,7 @@ export const rivalsNow: Rival[] = [
   {
     company: halvard,
     about: 'Frosted glass and five days of thought in every corner. It is not the fastest, and never gets hot.',
-    design: phone('rival-vinter', 2025, {
+    design: phone('rival-vinter', '2025-10-13', {
       name: 'Vinter',
       aim: 'business',
       software: { support: 7 },
@@ -282,7 +314,7 @@ export const rivalsNow: Rival[] = [
   {
     company: lenswright,
     about: 'Still a camera first. Nothing else sees as well in the dark, or rests as badly on a table.',
-    design: phone('rival-fifty', 2025, {
+    design: phone('rival-fifty', '2025-05-12', {
       name: 'Fifty',
       aim: 'creators',
       software: { support: 5 },
@@ -315,7 +347,7 @@ export const rivalsNow: Rival[] = [
   {
     company: cinderblock,
     about: 'A games console that takes calls. The fan is loud, the screen is quick and nothing slows down.',
-    design: phone('rival-furnace', 2025, {
+    design: phone('rival-furnace', '2025-11-10', {
       name: 'Furnace',
       aim: 'power',
       software: { support: 2 },
@@ -352,7 +384,7 @@ export const rivalsNow: Rival[] = [
   {
     company: castellan,
     about: 'The fastest chip, a long zoom and a titanium frame. It is large, heavy and the one to beat.',
-    design: phone('rival-spire', 2026, {
+    design: phone('rival-spire', '2026-09-21', {
       name: 'Spire',
       aim: 'business',
       software: { support: 7 },
@@ -384,7 +416,7 @@ export const rivalsNow: Rival[] = [
   {
     company: kumquat,
     about: 'The cheapest 5G phone in the shop. The battery is huge, and the camera is there if you need it.',
-    design: phone('rival-peel', 2026, {
+    design: phone('rival-peel', '2026-03-16', {
       name: 'Pith',
       aim: 'students',
       software: { support: 2 },
@@ -418,7 +450,7 @@ export const rivalsNow: Rival[] = [
   {
     company: ottoline,
     about: 'Emerald ceramic and a gold frame. It costs more to make than most phones cost to buy.',
-    design: phone('rival-salon', 2026, {
+    design: phone('rival-salon', '2026-12-07', {
       name: 'Salon',
       aim: 'business',
       software: { support: 5 },

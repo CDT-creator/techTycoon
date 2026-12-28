@@ -1,6 +1,7 @@
 import { buyers } from '../../design/buyers';
 import type { BuyerId } from '../../design/types';
 import { figuresOf } from '../../design/worked';
+import { shopsOn } from '../calendar';
 import { opennessOf, reachOf, whyOpen } from '../market';
 import { totalOf } from '../money';
 import { type Outlook, outlookOf } from '../outlook';
@@ -91,16 +92,17 @@ export interface GroupCard {
   fair: Fair;
   /** The answer at the fair price. */
   atFair: PriceAnswer;
-  /** The rivals on sale, and the two whose Fit lies nearest below and above. */
+  /** The rivals on sale today, and the two whose Fit lies nearest below and above. */
   rivals: Neighbour[];
   below: Neighbour | undefined;
   above: Neighbour | undefined;
 }
 export function groupCards(job: Job): GroupCard[] {
   const { business, design } = job;
+  const shop = shopsOn(design.year, business);
   return buyers.map(({ id }) => {
     const outlook = outlookOf(job, id);
-    const rivals = neighboursFor(id, design.year);
+    const rivals = neighboursFor(id, shop);
     return {
       id,
       people: reachOf(business, id, design.year, LIKELY).people,

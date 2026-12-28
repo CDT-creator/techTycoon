@@ -11,7 +11,7 @@ import type { Cutout, FrontButton, Hex, Unlock, Wallpaper } from '../../../desig
 import { paintWallpaper } from '../../../three/phone/screen';
 import { onColour } from '../../kit';
 import { Finger, LIT } from './finger';
-import { lockScreenUrl, useYearOnBench } from './lockScreen';
+import { lockScreenUrl, useDayOnBench } from './lockScreen';
 import { blank } from './painted';
 import { type Parts, REST, whole } from './whole';
 
@@ -54,7 +54,7 @@ export const FrontPicture = memo(function FrontPicture({
   ...p
 }: FrontProps) {
   const id = useId();
-  const year = useYearOnBench();
+  const day = useDayOnBench();
   const display = {
     ...p.display,
     cutout: p.cutout ?? p.display.cutout,
@@ -65,7 +65,7 @@ export const FrontPicture = memo(function FrontPicture({
     display,
     front: { ...front, button: p.button ?? front.button },
     inside: { ...REST.inside, unlock },
-    year,
+    ...day,
   });
   const layout = frontLayout(design);
   const { screen } = layout;

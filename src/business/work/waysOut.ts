@@ -1,4 +1,5 @@
 import { catalog, priceIn } from '../../design/catalog';
+import { isOut } from '../../design/days';
 import type { Facts } from '../../design/engineering';
 import { type BudgetId, thickestNeed, tightnessOf } from '../../design/engineering/budgets';
 import { coolingName, inline, mAh, mm } from '../../design/engineering/words';
@@ -77,10 +78,8 @@ const largerBody = (d: PhoneDesign, more = 0): (Way | null)[] =>
     if (width <= d.body.width && height <= d.body.height) return null;
     return {
       gives: 'size',
-      what: `A body ${mm(width - d.body.width)} wider and ${mm(height - d.body.height)} taller`,
-      keeps: more
-        ? `Its ${mm(d.body.thickness)}, with room for ${mAh(battery)}`
-        : 'Every part in it',
+      what: `${mm(width - d.body.width)} wider, ${mm(height - d.body.height)} taller`,
+      keeps: more ? `Its ${mm(d.body.thickness)}, and holds ${mAh(battery)}` : 'Every part in it',
       change: both(set('body', { width, height }), set('inside', { battery })),
     };
   });
@@ -109,7 +108,7 @@ function flatterPart(d: PhoneDesign, f: Facts): (Way | null)[] {
             : null;
         }),
         ...catalog.lenses
-          .filter((l) => l.type === deepest.type && l.year <= f.year && l.depth < deepest.depth)
+          .filter((l) => l.type === deepest.type && isOut(l, d) && l.depth < deepest.depth)
           .sort((a, b) => b.quality - a.quality)
           .map((l) =>
             part(
@@ -133,7 +132,7 @@ const details = (d: PhoneDesign, values: Partial<PhoneDesign['details']>): Phone
 
 function cooler(f: Facts): (Way | null)[] {
   return catalog.coolings
-    .filter((c) => c.year <= f.year && c.watts > f.cooling.watts && c.id !== 'fan')
+    .filter((c) => isOut(c, f.d) && c.watts > f.cooling.watts && c.id !== 'fan')
     .sort((a, b) => priceIn(a, f.year) - priceIn(b, f.year))
     .map((c) => ({
       gives: 'part',
@@ -146,8 +145,8 @@ function cooler(f: Facts): (Way | null)[] {
 const SAME_MONEY = 1.15;
 function slowerChip(d: PhoneDesign, { chip, year }: Facts): (Way | null)[] {
   return catalog.chips
-    .filter((c) => c.year <= year && c.year > year - 5 && c.power < chip.power)
-    .filter((c) => c.single <= chip.single && c.maxRam >= leastFor(year).ram)
+    .filter((c) => isOut(c, d) && c.year > year - 5 && c.power < chip.power)
+    .filter((c) => c.single <= chip.single && c.maxRam >= leastFor(d).ram)
     .filter((c) => priceIn(c, year) <= priceIn(chip, year) * SAME_MONEY)
     .sort((a, b) => b.single - a.single)
     .map((c) => ({

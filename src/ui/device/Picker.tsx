@@ -1,12 +1,13 @@
-import { ArrowLeft, Check, ChevronDown, X } from 'lucide-react';
+import { ArrowLeft, Check, X } from 'lucide-react';
 import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { sound } from '../../audio';
+import { shelvesToday } from '../../business';
 import { LAST_YEAR } from '../../design/years';
 import { useGame } from '../../state/store';
 import { Button, ChipRow, IconButton, SectionHeading } from '../kit';
 import { useStable } from '../kit/shared';
 import { ScalePhoto } from './Photo';
-import { allPhones, MOST, type Phone, shelvesIn } from './phones';
+import { allPhones, MOST, type Phone, shelvesFor } from './phones';
 import { Poster } from './Poster';
 
 interface PickerProps {
@@ -25,10 +26,9 @@ interface PickerProps {
 export function Picker({ phones, slot, onDone, onClose }: PickerProps) {
   const designs = useGame((s) => s.designs);
   const company = useGame((s) => s.company);
+  const business = useGame((s) => s.business);
   const [chosen, setChosen] = useState(() => phones.map((p) => p.id));
   const [maker, setMaker] = useState('all');
-  /** Phones from after this year are folded away, because nobody there has seen them yet. */
-  const [ahead, setAhead] = useState(false);
   const { own, rivals } = useMemo(() => allPhones(designs, company), [designs, company]);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
@@ -77,7 +77,11 @@ export function Picker({ phones, slot, onDone, onClose }: PickerProps) {
   const first = all.find((p) => p.id === chosen[0]) ?? own[0];
   const year = first?.design.year ?? LAST_YEAR;
   const from = maker === 'all' ? rivals : rivals.filter((p) => p.company!.name === maker);
-  const { onSale, earlier, later } = shelvesIn(year, maker === 'own' ? [] : from);
+  const { onSale, earlier, since } = shelvesFor(
+    first?.design ?? { year },
+    maker === 'own' ? [] : from,
+    business ? shelvesToday(business) : { year: Math.max(year, ...own.map((p) => p.design.year)) },
+  );
 
   return (
     <section
@@ -102,20 +106,7 @@ export function Picker({ phones, slot, onDone, onClose }: PickerProps) {
         {show(`On sale in ${year}`, onSale)}
         {(maker === 'all' || maker === 'own') && show('Yours', own)}
         {show('Earlier', earlier)}
-        {later.length > 0 && (
-          <Button
-            className="compare-ahead"
-            aria-expanded={ahead}
-            iconEnd={ChevronDown}
-            onClick={() => {
-              sound('tap');
-              setAhead(!ahead);
-            }}
-          >
-            {later.length === 1 ? 'One phone' : `${later.length} phones`} from after {year}
-          </Button>
-        )}
-        {ahead && show('Still to come', later)}
+        {show('Since then', since)}
       </div>
       {slot === null && (
         <Tray

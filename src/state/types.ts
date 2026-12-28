@@ -18,7 +18,13 @@ export type Screen =
   | { name: 'launch'; id: string }
   /** A phone that is on sale or was: its own page. */
   | { name: 'product'; id: string }
-  | { name: 'news'; year: number };
+  | { name: 'news'; year: number }
+  /** A phone in the player's own hand. While it is in the test lab, with the tests and the rig. */
+  | { name: 'hands'; id: string }
+  /** What stands on the box, beside what has been seen of the phone. */
+  | { name: 'claims'; id: string }
+  /** Somebody says that a line on the box of a phone is not true. */
+  | { name: 'doubt'; id: string };
 
 /** One line of the "here is what you did" recap. */
 export interface DiaryEntry {
@@ -141,8 +147,12 @@ export interface GameState extends SaveData, Decisions {
   found(company: Company): void;
   setCompany(change: Partial<Company>): void;
   setSettings(s: Partial<Settings>): void;
-  /** Make a new design, open it and return its id. */
-  start(design?: Partial<PhoneDesign>): string;
+  /**
+   * Make a new design, open it and return its id. One of this year is drawn from today's shelves,
+   * unless something in it is still to come or `wholeYear` asks for all of them: then it is a
+   * concept, like one of any later year.
+   */
+  start(design?: Partial<PhoneDesign>, wholeYear?: boolean): string;
   /**
    * Change a design. Calls with the same `group` share one undo step for as long as a
    * finger stays down, or within a second, so dragging a slider is undone in one go.

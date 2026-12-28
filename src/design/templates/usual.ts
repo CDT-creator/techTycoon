@@ -2,10 +2,13 @@
 export type Klass = 'entry' | 'middle' | 'top';
 export const klasses: Klass[] = ['entry', 'middle', 'top'];
 
-/** The value that applied from each year on, oldest first. */
+/**
+ * The value that applied from each year on, oldest first. A part that comes late in its year leaves
+ * its place to the one before it until then, which was in the shops all along.
+ */
 export type Since<T> = readonly (readonly [year: number, value: T])[];
-export const at = <T>(year: number, steps: Since<T>): T =>
-  (steps.findLast(([from]) => from <= year) ?? steps[0]!)[1];
+export const at = <T>(year: number, steps: Since<T>, there: (value: T) => boolean): T =>
+  (steps.findLast(([from, value]) => from <= year && there(value)) ?? steps[0]!)[1];
 
 /**
  * What each class of phone is made of. The entry class takes parts that have become cheap, the

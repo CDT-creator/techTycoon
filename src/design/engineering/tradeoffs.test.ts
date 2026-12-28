@@ -92,7 +92,7 @@ describe('memory and storage', () => {
         const stop = figures(d).problems.find((p) => p.level === 'stop');
         if (stop) d = stop.fix!.apply(d);
       }
-      expect(d.inside.ram).toBe(leastFor(year).ram);
+      expect(d.inside.ram).toBe(leastFor({ year }).ram);
       expect(figures(d).problems.filter((p) => p.level === 'stop')).toEqual([]);
     }
   });

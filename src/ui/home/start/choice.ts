@@ -1,9 +1,11 @@
+import { type Business, modernised, waitsFor } from '../../../business';
 import { buyerBy } from '../../../design/buyers';
 import { catalog } from '../../../design/catalog';
+import type { Day, Shelves } from '../../../design/days';
 import { starters } from '../../../design/presets';
 import { type Klass, template } from '../../../design/templates';
 import type { BuyerId, Company, PhoneDesign } from '../../../design/types';
-import { backdate } from '../../design/backdate';
+import { backdate, tooNewFor } from '../../design/backdate';
 import { betterFor } from '../../lab/sheet/people';
 import { modelName, sequelName } from '../../../state/naming';
 import { plainPhone } from './plain';
@@ -17,6 +19,8 @@ export type Start = Klass | 'blank';
 export interface Choice {
   way: Way;
   year: number;
+  /** Today, where the year is the one the company lives in. */
+  day?: Day;
   klass: Start;
   /** The phone of your own to copy. */
   yours?: PhoneDesign;
@@ -42,22 +46,34 @@ const AIMS: Record<Start, BuyerId> = {
   top: 'creators',
   blank: 'students',
 };
-/** The phone that a start stands for in a year. */
-export const startIn = (year: number, start: Start): PhoneDesign =>
-  start === 'blank' ? plainPhone(year) : template(year, start);
+/** The phone that a start stands for in a year, or on a day of it. */
+export const startIn = (shelves: Shelves, start: Start): PhoneDesign =>
+  start === 'blank' ? plainPhone(shelves) : template(shelves.year, start, shelves.day);
 
 /** The phone a choice leads to, before it has a name of its own. */
-export function phoneOf({ way, year, klass, yours, ready, aim }: Choice): PhoneDesign {
-  if (way === 'ready') return { ...ready, aim: aim ?? ready.aim };
-  if (way === 'yours' && yours) return { ...movedTo(yours, year), aim: aim ?? yours.aim };
-  const made = { ...startIn(year, klass), aim: aim ?? AIMS[klass] };
+export function phoneOf({ way, year, day, klass, yours, ready, aim }: Choice): PhoneDesign {
+  if (way === 'ready')
+    return { ...(day ? movedTo(ready, { year, day }) : ready), aim: aim ?? ready.aim };
+  if (way === 'yours' && yours) return { ...movedTo(yours, { year, day }), aim: aim ?? yours.aim };
+  const made = { ...startIn({ year, day }, klass), day, aim: aim ?? AIMS[klass] };
   // In some years the parts of a class suit others clearly better than the group it is made for.
   return aim ? made : { ...made, aim: betterFor(made) ?? made.aim };
 }
 
-/** A phone copied to another year. Going back, parts from the future make way for older ones. */
-export const movedTo = (design: PhoneDesign, year: number): PhoneDesign =>
-  year < design.year ? backdate(design, year) : { ...design, year };
+/**
+ * A phone copied to another day. Parts that were not out by then make way for older ones, and what no longer
+ * works for ones that do.
+ */
+export const movedTo = (design: PhoneDesign, { year, day }: Shelves): PhoneDesign =>
+  tooNewFor(design, { year, day }).length
+    ? backdate(design, { year, day })
+    : modernised(design, { year, day }).design;
+
+/** The finished designs that could be built today, brought to this day. */
+export const buildable = (
+  designs: readonly PhoneDesign[],
+  clock: Pick<Business, 'opened' | 'day'>,
+): PhoneDesign[] => designs.filter((d) => !waitsFor(d, clock).length);
 
 export function nameOf({ way, yours, ready }: Choice, designs: PhoneDesign[]): string {
   if (way === 'ready') return ready.name;

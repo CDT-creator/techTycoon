@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { touch, type Touch } from '../app/touch';
-import { freedomOf, mayScrap } from '../business/standing';
+import { drawnToday, freedomOf, mayScrap, productOf } from '../business/standing';
 import { newPhone } from '../design/defaults';
 import type { PhoneDesign } from '../design/types';
 import { decisionsOf } from './business';
@@ -106,8 +106,10 @@ export function openGame(drawer: Drawer, lastTouch: Touch = touch) {
       },
       setSettings: (settings) => set((s) => ({ settings: { ...s.settings, ...settings } })),
 
-      start: (over) => {
-        const design = asDraft(newPhone(over));
+      start: (over, wholeYear) => {
+        const { business } = get();
+        const fresh = asDraft(newPhone(over));
+        const design = business && !wholeYear ? drawnToday(fresh, business) : fresh;
         set((s) => ({ designs: [design, ...s.designs] }));
         get().note(`new:${design.id}`, `Started designing ${design.name}`, design.id);
         get().go({ name: 'design', id: design.id });
@@ -162,7 +164,11 @@ export function openGame(drawer: Drawer, lastTouch: Touch = touch) {
         if (!from) return null;
         const { id: newId, createdAt, updatedAt } = newPhone();
         const name = sequelName(from.name, get().designs);
-        const copy = asDraft({ ...structuredClone(from), id: newId, createdAt, updatedAt, name });
+        const same = asDraft({ ...structuredClone(from), id: newId, createdAt, updatedAt, name });
+        const { business } = get();
+        if (productOf(business, id)) same.after = id;
+        // The next model is drawn from today's shelves, but a concept stays a concept.
+        const copy = business && from.day ? drawnToday(same, business) : same;
         set((s) => ({ designs: [copy, ...s.designs] }));
         get().note(`new:${newId}`, `Made a copy of ${from.name}`, newId);
         return newId;

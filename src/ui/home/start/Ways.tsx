@@ -1,5 +1,5 @@
 import { type ReactNode, useLayoutEffect, useMemo, useRef } from 'react';
-import { starters } from '../../../design/presets';
+import type { Day } from '../../../design/days';
 import type { Company, PhoneDesign } from '../../../design/types';
 import { factsOf, figuresOf } from '../../design/figures';
 import { measure, money, SectionHeading } from '../../kit';
@@ -16,14 +16,16 @@ const pictureOf = (design: PhoneDesign, company: Company | null) => (
 interface FreshProps {
   /** The year once the dial has slowed down, because every picture takes a moment. */
   year: number;
+  /** Today, where it is the year the company lives in. */
+  day?: Day;
   klass: Start;
   company: Company | null;
   onPick(klass: Start): void;
 }
 
 /** A sound, ordinary phone of the year in one of three classes, or next to nothing, and what was new. */
-export function Fresh({ year, klass, company, onPick }: FreshProps) {
-  const phone = startIn(year, klass);
+export function Fresh({ year, day, klass, company, onPick }: FreshProps) {
+  const phone = startIn({ year, day }, klass);
   const { battery } = figuresOf(phone);
   const { screen } = factsOf(phone);
   return (
@@ -35,7 +37,7 @@ export function Fresh({ year, klass, company, onPick }: FreshProps) {
         onKeyDown={groupKeys}
       >
         {starts.map(({ id, name }) => {
-          const design = startIn(year, id);
+          const design = startIn({ year, day }, id);
           return (
             <OptionCard
               key={id}
@@ -62,7 +64,7 @@ export function Fresh({ year, klass, company, onPick }: FreshProps) {
           ].join(', ')}
         </p>
       </div>
-      <News year={year} />
+      <News year={year} day={day} />
     </>
   );
 }
@@ -126,13 +128,14 @@ function carriedOver({ name, year: made }: PhoneDesign, year: number): string {
 }
 
 interface ReadyProps {
+  phones: PhoneDesign[];
   chosen: PhoneDesign;
   company: Company | null;
   onPick(design: PhoneDesign): void;
 }
 
-/** Nineteen finished phones from 2007 to 2026, each on its own colour. */
-export function Ready({ chosen, company, onPick }: ReadyProps) {
+/** Finished phones, each on its own colour. */
+export function Ready({ phones, chosen, company, onPick }: ReadyProps) {
   const grid = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const on = grid.current!.querySelector<HTMLElement>('[aria-checked=true]');
@@ -151,7 +154,7 @@ export function Ready({ chosen, company, onPick }: ReadyProps) {
         aria-label="Finished designs"
         onKeyDown={groupKeys}
       >
-        {starters.map((d) => (
+        {phones.map((d) => (
           <OptionCard
             key={d.id}
             id={d.id}

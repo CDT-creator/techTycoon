@@ -1,5 +1,6 @@
 import { ArrowDownUp } from 'lucide-react';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import type { Shelves } from '../../design/days';
 import {
   type CardVariant,
   CENT,
@@ -35,8 +36,8 @@ export interface OptionGridProps<T extends Choice> {
   share?: number;
   /** Heading to group the card under. One group alone needs none. */
   section?(option: T): string;
-  /** The year of the shop. What comes later is not spoken of. */
-  year?: number;
+  /** The shelves to choose from: the design. What is not on them is not spoken of. */
+  shelves?: Shelves;
   /** A reason when the option does not fit this design. */
   disabled?(option: T): string | false | undefined;
   /** Extra ways to sort, after cheapest and newest. */
@@ -50,7 +51,7 @@ export interface OptionGridProps<T extends Choice> {
 }
 
 export function OptionGrid<T extends Choice>(props: OptionGridProps<T>) {
-  const { label, options, value, year = Infinity, variant = 'tall' } = props;
+  const { label, options, value, shelves, variant = 'tall' } = props;
   const [sortId, setSort] = useState('');
   const root = useRef<HTMLDivElement>(null);
   // After layout effects, so a Sheet around it has its size.
@@ -68,7 +69,7 @@ export function OptionGrid<T extends Choice>(props: OptionGridProps<T>) {
     [options, props.sorts, differences],
   );
   const sort = sorts.find((s) => s.id === sortId);
-  const sections = arrange(options, { year, sort, section: props.section, chosen });
+  const sections = arrange(options, { shelves, sort, section: props.section, chosen });
   const count = sections.reduce((sum, s) => sum + s.options.length, 0);
 
   const onPick = useStable((id: string) => {

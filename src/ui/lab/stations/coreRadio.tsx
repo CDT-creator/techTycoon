@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { catalog, pick, pricedIn } from '../../../design/catalog';
 import type { Modem } from '../../../design/catalog/types';
+import { newestFirst } from '../../../design/days';
 import { networkOf } from '../../../design/engineering/network';
 import type { PhoneDesign } from '../../../design/types';
 import { factsOf, figuresOf } from '../../design/figures';
@@ -33,10 +34,7 @@ export function RadioPage({ design, edit, look, expert }: StationProps) {
   const { inside, name, year } = design;
   const { usual, drains } = factsOf(design);
   const trial = useTrial(design, edit);
-  const options = useMemo(
-    () => pricedIn(catalog.modems, year).toSorted((a, b) => b.year - a.year),
-    [year],
-  );
+  const options = useMemo(() => pricedIn(catalog.modems, year).toSorted(newestFirst), [year]);
   const hours = useMemo(
     () => new Map(options.map((o) => [o.id, factsOf(fitted(o.id)(design)).hours])),
     [design, options],
@@ -50,7 +48,7 @@ export function RadioPage({ design, edit, look, expert }: StationProps) {
           label="Network"
           options={options}
           value={inside.modem}
-          year={year}
+          shelves={design}
           onPick={(o) => {
             trial.edit(fitted(o.id), 'inside.modem', `Put ${inline(o.name)} in ${name}`);
             look('radio');

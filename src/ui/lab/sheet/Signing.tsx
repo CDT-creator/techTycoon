@@ -85,7 +85,7 @@ function Unsigned({ design }: { design: PhoneDesign }) {
 }
 
 /** The phone put right, parts of a later year included, or null when no engineer could. */
-const mendable = (d: PhoneDesign) => mend(tooNewFor(d, d.year).length ? backdate(d, d.year) : d);
+const mendable = (d: PhoneDesign) => mend(tooNewFor(d, d).length ? backdate(d, d) : d);
 
 interface RefusedProps extends Pick<SheetProps, 'design' | 'edit'> {
   reasons: string[];

@@ -3,6 +3,10 @@ import { inline } from '../../design/engineering/words';
 import type { BugRow } from './bug';
 
 const oled = (f: Facts) => f.panel.kind === 'oled';
+/** A film that feels force, and not a finger. */
+const pressed = (f: Facts) => f.glass.id === 'pressFilm';
+/** Phones that are dialled on real keys. */
+const typed = (f: Facts) => ['keys', 'arrows', 'letters'].includes(f.d.front.button);
 const hasLens =
   (...types: Facts['lenses'][number]['type'][]) =>
   (f: Facts) =>
@@ -18,7 +22,9 @@ export const sight: BugRow[] = [
   ['proximity', 'display/panel', 2, 'Cheek hangs up', 'The screen stays on during a call, so a cheek can end it.'],
   ['rotate', 'display/shape', 1, 'Turns by itself', 'The picture turns sideways when the phone lies flat on a table.'],
   ['refreshDrop', 'display/sharpness', 1, 'Loses its pace', (f) => `The screen drops from ${f.d.display.refresh}\u00a0Hz to 60 while you scroll, and forgets to go back.`, (f) => f.d.display.refresh > 60],
-  ['rainTaps', 'display/glass', 1, 'Rain dials', 'Drops of rain on the glass press keys.', (f) => f.d.front.button !== 'keys'],
+  ['rainTaps', 'display/glass', 1, 'Rain dials', 'Drops of rain on the glass press keys.', (f) => !pressed(f) && !typed(f)],
+  ['filmDrift', 'display/glass', 2, 'Taps go astray', 'By the afternoon every tap lands a little to the left of the pen.', pressed],
+  ['filmCold', 'display/glass', 1, 'Stiff in the cold', 'On cold days the film has to be pressed twice, the second time in anger.', pressed],
   ['edgePalm', 'display/shape', 2, 'Palm opens apps', 'The palm of the hand that holds it opens apps at the edge of the screen.', (f) => f.d.display.bezelSide < 2.2],
   ['curveKeys', 'display/shape', 2, 'Curved edge types', 'Fingers that only hold the phone write letters on the curved edge.', (f) => f.d.display.curve > 0.05],
   ['ghostClock', 'display/panel', 1, 'Ghost of a clock', (f) => `A pale ghost of the clock stays on the ${inline(f.panel.name)} screen.`, oled],
@@ -39,7 +45,9 @@ export const sight: BugRow[] = [
   ['closeWrong', 'optics/lenses', 1, 'Wrong lens', 'Close to a flower it changes to the close-up lens, and back, and to it again.', hasLens('macro')],
   ['earsGone', 'optics/lenses', 1, 'Ears go missing', 'Portraits blur the background, and with it an ear.', hasLens('depth', 'tele')],
   ['greyMono', 'optics/lenses', 1, 'Grey pictures', 'Now and then a colour picture is saved from the black and white lens.', hasLens('mono')],
-  ['flashLate', 'optics/housing', 1, 'Late flash', 'The flash goes off just after the picture.', (f) => f.d.camera.flash !== 'none'],
+  ['flashLate', 'optics/front', 1, 'Late flash', 'The flash goes off just after the picture.', (f) => f.d.camera.flash !== 'none'],
+  ['xenonWhistle', 'optics/front', 1, 'Whistles', 'The flash charges itself with a whistle that only children and dogs can hear.', (f) => f.d.camera.flash === 'xenon'],
+  ['coverHangsUp', 'optics/housing', 2, 'Cover hangs up', 'Sliding the cover shut also ends the call.', (f) => f.d.camera.housing === 'slider'],
   ['slowSave', 'optics/lenses', 1, 'Slow to save', (f) => `A picture of ${f.lenses[0]!.megapixels}\u00a0MP takes four seconds to save, and the next one has to wait.`, (f) => f.lenses[0]!.megapixels >= 40],
   ['irisSticks', 'optics/lenses', 2, 'Iris sticks', 'The moving iris sticks half open in the cold.', (f) => named(f, 'iris')],
   ['steadyTick', 'optics/lenses', 1, 'Ticking films', 'Every film has a faint tick in it, from the lens that keeps itself steady.', (f) => named(f, 'steady')],

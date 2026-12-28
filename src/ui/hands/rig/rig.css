@@ -1,0 +1,77 @@
+/* The rig: a stage for one phone, and one or two dials. */
+.app:has(.rig) {
+  --rail: 0px;
+  --side: clamp(330px, calc(43 * var(--vw)), 520px);
+}
+.lab.rig::before {
+  width: 150px;
+}
+.rig .lab-bar {
+  left: calc(6px + var(--safe-left));
+  width: 210px;
+}
+.rig .lab-bar p {
+  color: var(--glow);
+  font-size: var(--text-s);
+}
+.rig > .lab-air {
+  position: absolute;
+  inset: calc(4px + var(--safe-top)) calc(var(--side) + var(--safe-right))
+    calc(4px + var(--safe-bottom)) calc(30px + var(--safe-left));
+  pointer-events: none;
+}
+.rig > .rig-air {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.lab .rig-body {
+  gap: 10px;
+  padding-top: 6px;
+}
+.rig-like {
+  margin-top: -8px;
+  color: var(--glow);
+  font-size: var(--text-s);
+}
+.rig-running {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  height: 100%;
+  min-height: 120px;
+}
+.rig-running b {
+  font-size: 56px;
+  font-weight: 650;
+  line-height: 1;
+}
+.rig-running span {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: var(--text-s);
+}
+.rig-limit {
+  color: var(--glow);
+  font-size: var(--text-l);
+}
+.rig-found {
+  padding: 9px 12px;
+  border-radius: var(--radius);
+  background: var(--panel-2);
+}
+.rig-found img {
+  width: 40px;
+  height: 40px;
+}
+.rig-found b {
+  font-size: var(--text-m);
+}
+.rig-found p {
+  font-size: var(--text-s);
+}
+.rig .tries-foot {
+  justify-content: flex-end;
+}

@@ -1,5 +1,6 @@
 import { catalog, pick, priceIn } from '../../../design/catalog';
 import type { Panel } from '../../../design/catalog/types';
+import { isOut, type Shelves } from '../../../design/days';
 import { limits } from '../../../design/engineering';
 import { borders } from '../../../design/engineering/problems/rules';
 import { frameLip } from '../../../design/layout';
@@ -9,19 +10,19 @@ import { patch } from '../../design/panel';
 
 type Display = PhoneDesign['display'];
 
-/** The fastest step a panel can run at in a year. */
-export const fastest = (panel: Panel, year: number) =>
+/** The fastest step a panel can run at by now. */
+export const fastest = (panel: Panel, shelves: Shelves) =>
   Math.max(
     ...catalog.refresh
-      .filter((r) => r.value <= panel.maxRefresh && r.year <= year)
+      .filter((r) => r.value <= panel.maxRefresh && isOut(r, shelves))
       .map((r) => r.value),
     60,
   );
 
 /** Fits another panel. Speed and brightness stay as they were, or at the limit if they were there. */
-export function withPanel(display: Display, panel: Panel, year: number): Display {
+export function withPanel(display: Display, panel: Panel, shelves: Shelves): Display {
   const old = pick(catalog.panels, display.panel);
-  const [was, most] = [fastest(old, year), fastest(panel, year)];
+  const [was, most] = [fastest(old, shelves), fastest(panel, shelves)];
   return {
     ...display,
     panel: panel.id,

@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { useBack } from '../../app/back';
 import { useSubject } from '../../app/studio';
+import { freedomOf, whyFrozen } from '../../business';
 import type { PhoneDesign } from '../../design/types';
 import { useGame } from '../../state/store';
 import { BoxBar } from '../box/BoxBar';
@@ -24,10 +25,13 @@ import { useBoxModel } from '../box/useBoxModel';
 import '../design/design.css';
 import '../box/box.css';
 import { patch } from '../design/panel';
+import { editOrSay } from '../design/refused';
 import { SHORT, useMedia, WIDE } from '../design/useMedia';
 import { useStage } from '../design/useStage';
+import { ClaimsCard } from '../hands';
 import { Button, Empty, Sheet } from '../kit';
 import { useRoom } from '../lab/Backroom';
+import { objects } from '../lab/objects';
 
 export function BoxScreen({ id }: { id: string }) {
   const design = useGame((s) => s.designs.find((d) => d.id === id));
@@ -42,6 +46,7 @@ const leftIn = new Map<string, BoxSectionId>();
 function PackagingStudio({ design }: { design: PhoneDesign }) {
   const { id } = design;
   const company = useGame((s) => s.company);
+  const business = useGame((s) => s.business);
   const wide = useMedia(WIDE);
   const short = useMedia(SHORT);
   const [open, setOpen] = useState(() => leftIn.get(id) ?? 'looks');
@@ -73,8 +78,7 @@ function PackagingStudio({ design }: { design: PhoneDesign }) {
   }, [wide, onHeight]);
 
   const edit: EditBox = useCallback(
-    (fields, group, note) =>
-      useGame.getState().edit(id, patch('box', fields), `box-${group}`, note),
+    (fields, group, note) => editOrSay(id, patch('box', fields), `box-${group}`, note),
     [id],
   );
   const show = useCallback(
@@ -109,7 +113,12 @@ function PackagingStudio({ design }: { design: PhoneDesign }) {
   const Content = section.panel;
   const panel = (
     <Panel key={open} label={section.label}>
-      <Content design={design} edit={edit} look={look} demonstrate={demonstrate} />
+      {open === 'print' && <ClaimsCard design={design} />}
+      {freedomOf(design, business) === 'none' ? (
+        <Kept why={whyFrozen(design, business)} />
+      ) : (
+        <Content design={design} edit={edit} look={look} demonstrate={demonstrate} />
+      )}
     </Panel>
   );
   return (
@@ -156,6 +165,17 @@ function Panel({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div ref={root} id="box-panel" className="design-panel" role="tabpanel" aria-label={label}>
       {children}
+    </div>
+  );
+}
+
+/** Once it is ordered, a box can be looked at from every side and opened, and that is all. */
+function Kept({ why }: { why: string }) {
+  return (
+    <div className="box-kept">
+      <img src={objects.carton} alt="" />
+      <p>{why}</p>
+      <p>The box can still be turned, opened and played with.</p>
     </div>
   );
 }

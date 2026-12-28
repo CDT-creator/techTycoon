@@ -15,7 +15,11 @@ const picture = {
   above: 0.119,
   /** The stretch of shelf that neither the lamp nor the phone hides. */
   free: { from: 0.555, to: 0.79 },
+  /** The plate of the trolley by the door, where cartons stand. */
+  trolley: { from: 0.81, to: 0.94, y: 0.61 },
 };
+/** Cartons beside each other, as they are stacked in Cartons.tsx: each hides a fifth of the next. */
+const ACROSS = 1 + 3 * 0.78;
 
 interface Size {
   width: number;
@@ -25,6 +29,8 @@ export interface Places {
   foot: { x: number; y: number };
   /** Where the other phones stand, and how tall a phone fits under the next shelf. */
   shelf: { left: number; width: number; y: number; room: number };
+  /** Where cartons stand by the door, and how large one is. */
+  trolley: { left: number; foot: number; size: number };
 }
 
 /** The same places in pixels. The picture always covers the screen, so some of it may be cut off. */
@@ -35,6 +41,10 @@ export function placesIn({ width, height }: Size): Places {
   const y = (share: number) => (height - tall) / 2 + share * tall;
   // On an upright tablet the shelf would be out of sight, so everything moves in.
   const left = Math.min(x(picture.free.from), width * 0.62);
+  // A squarer screen cuts the door off, so the trolley is thought to stand nearer.
+  const { from, to, y: plate } = picture.trolley;
+  const load = (to - from) * wide;
+  const right = Math.min(x(to), width - 12);
   return {
     foot: { x: Math.min(x(picture.foot.x), width * 0.48), y: y(picture.foot.y) },
     shelf: {
@@ -43,5 +53,6 @@ export function placesIn({ width, height }: Size): Places {
       y: y(picture.shelf),
       room: (picture.shelf - picture.above) * tall,
     },
+    trolley: { left: right - load, foot: y(plate), size: load / ACROSS },
   };
 }

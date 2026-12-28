@@ -90,7 +90,7 @@ describe('money', () => {
       company = day.business;
       told.push(...day.happenings.map((h) => h.kind));
     }
-    expect(told).toEqual(['month', 'bank']);
+    expect(told.filter((kind) => kind !== 'arrivals')).toEqual(['month', 'bank']);
     // $30,000 of pay out of $1,000, and then a hundredth of what is owed.
     expect(company.money.cash).toBe(-29_000_00 - 290_00);
     expect(owed(company)).toBe(29_290_00);
@@ -117,7 +117,7 @@ describe('what a design is to the company', () => {
     expect(why({ ...now, stage: 'draft' })).toMatch(/not signed yet/);
     const later = middle(2012);
     expect(standingOf(later, company)).toBe('concept');
-    expect(why(later)).toMatch(/parts of 2012.*waits on its shelf/);
+    expect(why(later)).toMatch(/waits for “.+” and \d+ more\. Nobody sells them yet\.$/);
     const older = middle(2007);
     expect(standingOf(older, company)).toBe('older');
     expect(mayDevelop(older, company)).toMatchObject({ ok: false, cure: 'bringUp' });
@@ -146,11 +146,11 @@ describe('what a design is to the company', () => {
 
   it('an older design is brought up to the year, and only changed where it no longer works', () => {
     const old = middle(2007);
-    const next = modernised(old, 2008);
+    const next = modernised(old, { year: 2008 });
     expect(next.changed).toBe(false);
     expect(next.design).toEqual({ ...old, year: 2008 });
     expect(figuresOf(next.design).cost.total).toBeLessThan(figuresOf(old).cost.total);
-    const ancient = modernised(signed(template(2007, 'entry')), 2022);
+    const ancient = modernised(signed(template(2007, 'entry')), { year: 2022 });
     expect(ancient.changed).toBe(true);
     expect(stopsOf(ancient.design)).toEqual([]);
     expect(ancient.design.year).toBe(2022);

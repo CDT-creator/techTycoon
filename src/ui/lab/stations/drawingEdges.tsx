@@ -25,7 +25,7 @@ export function EdgesPage({ design, edit, look }: StationProps) {
         label="Edges"
         options={pricedIn(choices.profile, year)}
         value={body.profile}
-        year={year}
+        shelves={design}
         fill
         facts={(o) => {
           const { space, scores } = figuresOf(withProfile(design, o.id));

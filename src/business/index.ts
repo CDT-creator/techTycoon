@@ -19,10 +19,15 @@
  * | Test lab       | `labSheetOf(job)`: figures, bugs, when is it ready?          | `answerLab`                  |
  * | Factory sample | `sampleOf(job)`: the fault and three answers                 | `answerSample`               |
  * | Price          | `groupCards(job)`, `answersFor(job)`, then its result(price) | `aimAt`, `setPrice`, …       |
+ * | Asking buyers  | `askingOf(job)`: the forecast without and with their answer  | `askMarket`                  |
  * | Launch plan    | `planOf(job)`, then `orderAt(plan, units, campaign)`         | `order`                      |
- * | Launch day     | `reviewOf(product, design)`                                  | `seen`                       |
- * | Product        | `pageOf`, `prospectOf`, `lessonsOf`                          | `reorder`, `clearStock`      |
- * | News           | `newsOf(year)`                                               | `seen`                       |
+ * | Launch day     | `bestOf`, `piecesFor`: what the papers write, `firstWeekOf`  | `seen`                       |
+ * | Product        | `pageOf`, `weeksOf`, `prospectOf`, `reorderPlan`, `lessonsOf` | `reorder`, `clearStock`      |
+ * | News           | `newsOf(year)`; `arrivalOf(key, year)` with `headlineOf(key)`  | `seen`                       |
+ * | Hold it        | `trialsLeft(project)`, `suspicions(job)`, `onTheRig`          | `tryOut`, `breakPrototype`   |
+ * | The box        | `claimCards(design, business)`: up to three lines and proofs | `edit` its `box.claims`      |
+ * | A doubt        | `doubtSheet(business, design)`: who says what, three answers | `answerDoubt`, then `seen`   |
+ * | New this year  | `newSoFar(shelvesToday(business))`, `cardsSoFar`              |                              |
  *
  * For a dial, make the function once and call it at every step:
  *
@@ -44,6 +49,9 @@ export {
   dateText,
   type GameDate,
   monthName,
+  shelvesIn,
+  shelvesToday,
+  shopsOn,
   shortDate,
   today,
   within as inDays,
@@ -71,10 +79,22 @@ export {
 export { levelIn, priceOf } from './level';
 export { newShare, type Reach, reachOf, shareOf } from './market';
 export { creditOf, INTEREST, owed, spendable, totalOf } from './money';
-export { arrivalsOf, KIND_NAME, moodsOf, newsOf, shiftsOf, type YearNews } from './news';
+export {
+  type Arrival,
+  type ArrivalKind,
+  arrivalOf,
+  type Bill,
+  type Card,
+  cardsSoFar,
+  type Headline,
+  headlineOf,
+  newsOf,
+  newSoFar,
+  type YearNews,
+} from './news';
 export { opened } from './open';
 export { packed } from './pack';
-export { type Outlook, outlookOf } from './outlook';
+export { askingOf, type Outlook, outlookOf, wordKnown } from './outlook';
 export {
   type CampaignCard,
   campaigns,
@@ -82,16 +102,18 @@ export {
   LEAST_ORDER,
   type OrderAnswer,
   orderAt,
+  type OrderEnd,
   orderStep,
   type Plan,
   planOf,
   suitingOrder,
 } from './plan';
-export { MOST as MOST_POINTS } from './points';
+export { MOST as MOST_POINTS, printed, printedParts } from './points';
 export {
   answersFor,
   type GroupCard,
   groupCards,
+  LIKELY,
   type PriceAnswer,
   priceDial,
   priceNow,
@@ -102,6 +124,9 @@ export { aislePrice, type Fair, fairFor, groupPrice } from './price/fair';
 export { type Neighbour, neighboursFor, type OnSale, rivalsOnSale } from './price/rivals';
 export { repairBusiness } from './repair';
 export { type Review, reviewOf } from './review';
+export { type Ahead, aheadOf, type SaleWeek, type Tied, tiedIn, weeksOf } from './sale/ahead';
+export { type ReorderAnswer, type ReorderPlan, reorderPlan } from './sale/again';
+export { type FirstWeek, firstWeekOf } from './sale/firstWeek';
 export { type Lesson, lessonsOf } from './sale/lessons';
 export {
   type CampaignResult,
@@ -112,22 +137,84 @@ export {
   type Prospect,
   prospectOf,
 } from './sale/page';
-export { eachOf, soldBy, weeksFor } from './sale/week';
+export { eachOf, soldBy, STORAGE, weeksFor } from './sale/week';
 export {
   type Answer,
+  drawnToday,
   freedomOf,
+  mayBringUp,
   mayDevelop,
   mayScrap,
   modernised,
   productOf,
   type Standing,
   standingOf,
+  waitsFor,
   whyFrozen,
 } from './standing';
+export { type Best, bestOf, type Shown } from './words/best';
+export type { Paper, PaperId } from './words/papers';
+export { type Piece, piecesFor } from './words/reviews';
+export { meaningOf, stockLine, titleOf } from './words/total';
+export type { BudgetId } from '../design/engineering/budgets';
+export {
+  type Limit,
+  allProved,
+  bendLimit,
+  breakOne,
+  type ClaimCard,
+  claimCards,
+  claimDial,
+  claimFigure,
+  claimLine,
+  type ClaimResult,
+  claimResult,
+  climateLimits,
+  doubtOf,
+  type DoubtSheet,
+  doubtSheet,
+  EACH_ROUND,
+  fallLimit,
+  firstValue,
+  type Found,
+  gainOf,
+  gainOfOne,
+  knownOf,
+  kinds as claimKinds,
+  mayClaim,
+  mayTry,
+  MOST_CLAIMS,
+  MOST_FINDS,
+  HAND as HAND_TRIALS,
+  onRig,
+  onTheRig,
+  prototypePrice,
+  type Repeat,
+  repeatOf,
+  type ReplyCard,
+  RIG as RIG_TRIALS,
+  rigOpen,
+  type RigResult,
+  type RigSetting,
+  type Side,
+  type Suspicion,
+  trialFor,
+  SIDES_DOWN,
+  suspicions,
+  trialsLeft,
+  trialsOf,
+  waterLimit,
+  type WeakPlace,
+  wearLimit,
+} from './trials';
+export { called } from './words';
+export type * from './trials/types';
 export type * from './types';
 export { type Cure, cureFor } from './verdict/cures';
 export type { PartVerdict, Verdict } from './verdict';
-export { factoryRisk, type FactoryRisk } from './work/faults';
+export { type Beginning, beginningOf, waitsUntil } from './work/begin';
+export { factoryRisk, type FactoryRisk, faultName } from './work/faults';
 export { type LabChoice, type LabSheet, labSheetOf, type Measured } from './work/lab';
 export { type Prototype, prototypeOf, type WayOut } from './work/prototype';
 export { type Sample, type SampleAnswer, sampleOf } from './work/sample';
+export { moved } from './work/schedule';

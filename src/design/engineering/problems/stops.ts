@@ -1,8 +1,9 @@
-import { catalog } from '../../catalog';
+import { catalog, choices } from '../../catalog';
+import { byArrival, firstOut, isOut } from '../../days';
 import { chipFor, leastFor, versionOf } from '../../selwick';
 import { round, up } from '../maths';
 import { CHARGES_THROUGH, PORT_HEIGHT, PORT_WATTS, STYLUS } from '../measure';
-import { choice } from '../parts';
+import { choice, find } from '../parts';
 import {
   article,
   gigabytes,
@@ -22,6 +23,7 @@ import {
   EDGE_PARTS,
   fitFix,
   LAST_CALL,
+  readerElsewhere,
   smallerCamera,
 } from './remedies';
 import {
@@ -46,17 +48,21 @@ import {
 /** Things that make a phone impossible to build. */
 export const stops: Check[] = [
   (f) => {
-    const late = partsOf(f).filter(([, , year]) => year > f.year);
+    const late = partsOf(f).filter(({ part }) => !isOut(part, f.d));
     if (!late.length) return false;
-    const [group, name, year] = late.reduce((last, p) => (p[2] > last[2] ? p : last));
+    const last = late.reduce((a, b) => (byArrival(b.part, a.part) > 0 ? b : a));
+    const { group, name } = last;
     const others = late.length - 1;
     const more = others ? `, nor ${others} other ${others > 1 ? 'parts' : 'part'} of it` : '';
     return problem(
       'stop',
       group,
       TOO_NEW,
-      `Nobody sells “${name}” in ${f.year}${more}.`,
-      fix('Move it to the year of its parts', (d) => ({ ...d, year })),
+      `Nobody sells “${name}” ${f.d.day ? 'on its day' : `in ${f.year}`}${more}.`,
+      fix('Move it to the year of its parts', ({ day: _day, ...d }) => ({
+        ...d,
+        year: last.part.year,
+      })),
     );
   },
   (f) => {
@@ -141,12 +147,14 @@ export const stops: Check[] = [
     const { charge, wireless } = f.d.inside;
     if ((port !== 'none' && charge > 0) || wireless > 0) return false;
     const fitting =
-      f.body.thickness < PORT_HEIGHT.micro ? 'magnetic' : f.year >= 2015 ? 'reversible' : 'micro';
+      f.body.thickness < PORT_HEIGHT.micro
+        ? 'magnetic'
+        : firstOut(choices.port, ['reversible', 'micro', 'mini'], f.d);
     const plug = port === 'none' ? fitting : port;
     const power = highest(
       catalog.charge,
       Math.min(PORT_WATTS[plug], charge || f.usual.charge),
-      f.year,
+      f.d,
     );
     return problem(
       'stop',
@@ -165,8 +173,9 @@ export const stops: Check[] = [
     const { charge } = f.d.inside;
     const most = PORT_WATTS[port];
     if (port === 'none' || charge <= most) return false;
-    const larger = f.year >= 2015 && f.body.thickness >= PORT_HEIGHT.reversible;
-    const less = highest(catalog.charge, most, f.year);
+    const larger =
+      isOut(choice('port', 'reversible'), f.d) && f.body.thickness >= PORT_HEIGHT.reversible;
+    const less = highest(catalog.charge, most, f.d);
     return problem(
       'stop',
       'details',
@@ -181,6 +190,7 @@ export const stops: Check[] = [
     const { charge, wireless } = f.d.inside;
     if (!wireless || f.back.radio >= CHARGES_THROUGH) return false;
     const wired = f.d.details.port !== 'none' && charge > 0;
+    const glass = isOut(find.back('glass'), f.d);
     return problem(
       'stop',
       'back',
@@ -188,13 +198,16 @@ export const stops: Check[] = [
       `${f.back.name} does not let the charging field through.`,
       wired
         ? fix('Turn off wireless charging', set('inside', { wireless: 0 }))
-        : fix('Use a glass back', remake('back', f.year >= 2010 ? 'glass' : 'polycarbonate')),
+        : fix(
+            `Use a ${glass ? 'glass' : 'plastic'} back`,
+            remake('back', glass ? 'glass' : 'polycarbonate'),
+          ),
     );
   },
   (f) => {
     const { refresh } = f.d.display;
     if (refresh <= f.panel.maxRefresh) return false;
-    const most = highest(catalog.refresh, f.panel.maxRefresh, f.year);
+    const most = highest(catalog.refresh, f.panel.maxRefresh, f.d);
     return problem(
       'stop',
       'display',
@@ -223,9 +236,9 @@ export const stops: Check[] = [
     const { ram } = f.d.inside;
     const { name, maxRam } = f.chip;
     if (ram <= maxRam) return false;
-    const least = leastFor(f.year).ram;
+    const least = leastFor(f.d).ram;
     // An old chip can be too small for the system. Then the chip has to go, not the memory.
-    const chip = maxRam < least ? chipFor(least, f.year) : null;
+    const chip = maxRam < least ? chipFor(least, f.d) : null;
     return problem(
       'stop',
       'inside',
@@ -241,14 +254,14 @@ export const stops: Check[] = [
   },
   (f) => {
     const { ram } = f.d.inside;
-    const least = leastFor(f.year).ram;
+    const least = leastFor(f.d).ram;
     if (ram >= least) return false;
-    const chip = f.chip.maxRam < least ? chipFor(least, f.year) : null;
+    const chip = f.chip.maxRam < least ? chipFor(least, f.d) : null;
     return problem(
       'stop',
       'inside',
       'Selwick needs more memory',
-      `Selwick ${versionOf(f.year)} does not start with less than ${gigabytes(least)}, and this phone has ${gigabytes(ram)}.`,
+      `Selwick ${versionOf(f.d)} does not start with less than ${gigabytes(least)}, and this phone has ${gigabytes(ram)}.`,
       fix(
         `Use ${gigabytes(least)}${chip ? ` and the ${chip.name}` : ''}`,
         set('inside', { ram: least, ...(chip ? { chip: chip.id } : {}) }),
@@ -257,13 +270,13 @@ export const stops: Check[] = [
   },
   (f) => {
     const { storage } = f.d.inside;
-    const least = leastFor(f.year).storage;
+    const least = leastFor(f.d).storage;
     if (storage >= least) return false;
     return problem(
       'stop',
       'inside',
       'Selwick needs more storage',
-      `Selwick ${versionOf(f.year)} fills ${gigabytes(least / 2)} by itself, and this phone has ${gigabytes(storage)}.`,
+      `Selwick ${versionOf(f.d)} fills ${gigabytes(least / 2)} by itself, and this phone has ${gigabytes(storage)}.`,
       fix(`Use ${gigabytes(least)}`, set('inside', { storage: least })),
     );
   },
@@ -316,25 +329,17 @@ export const stops: Check[] = [
       `A fingerprint reader looks up between the dots of an OLED. The light of the ${inline(f.panel.name)} is in its way.`,
       unlock === 'faceAndUnder'
         ? fix('Keep only the face scan', set('inside', { unlock: 'face' }))
-        : fix('Put the reader in the power key', set('inside', { unlock: 'side' })),
+        : readerElsewhere(f),
     );
   },
   (f) => {
     if (f.d.inside.unlock !== 'home' || ['round', 'pill'].includes(f.d.front.button)) return false;
-    const other = f.year >= 2015 ? 'side' : f.year >= 2014 ? 'rear' : 'pin';
     return problem(
       'stop',
       'inside',
       'The reader has no home button',
       'This fingerprint reader sits inside a round or pill button on the front.',
-      fix(
-        {
-          side: 'Put the reader in the power key',
-          rear: 'Put the reader on the back',
-          pin: 'Use a code',
-        }[other],
-        set('inside', { unlock: other }),
-      ),
+      readerElsewhere(f),
     );
   },
   (f) => {
@@ -342,7 +347,7 @@ export const stops: Check[] = [
     const { cutout, bezelTop } = f.d.display;
     if (!unlock.startsWith('face') || FACE_CUTOUTS.includes(cutout) || bezelTop >= FACE_BORDER)
       return false;
-    const wide = f.year >= 2022 && bends(f) ? 'pill' : 'notch';
+    const wide = bends(f) ? firstOut(choices.cutout, ['pill', 'notch'], f.d) : 'notch';
     return problem(
       'stop',
       'display',
@@ -361,7 +366,7 @@ export const stops: Check[] = [
       'display',
       'The front camera has no space',
       `Without a hole or a notch it needs a border of ${mm(need)}.`,
-      f.year >= 2019
+      isOut(choice('cutout', 'punchCentre'), f.d)
         ? fix('Cut a small hole for it', set('display', { cutout: 'punchCentre' }))
         : fix(`Make the top border ${mm(need)}`, set('display', { bezelTop: need })),
     );

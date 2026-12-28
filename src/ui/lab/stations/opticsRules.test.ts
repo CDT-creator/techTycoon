@@ -55,11 +55,11 @@ describe('a lens more', () => {
     expect(paired[0]).toBeGreaterThan(YEARS[0]!);
     expect(paired.at(-1)).toBe(YEARS.at(-1));
     for (const year of paired) {
-      const next = nextLens([lens('wide2')], 6, year);
+      const next = nextLens([lens('wide2')], 6, { year });
       expect(next.year, `${year}`).toBeLessThanOrEqual(year);
       expect(next.depth, `${year}`).toBeLessThanOrEqual(6);
     }
-    expect(nextLens([lens('wide50')], 8, 2022).type).toBe('ultrawide');
+    expect(nextLens([lens('wide50')], 8, { year: 2022 }).type).toBe('ultrawide');
   });
   it('makes a layout for one lens give way', () => {
     const one = patch('camera', { lenses: ['wide50'], arrangement: 'single' })(phone);
@@ -121,13 +121,13 @@ describe('the ways to lay lenses out', () => {
 
 describe('a comparison', () => {
   it('holds a lens up against others of its kind', () => {
-    const usual = rivalLens(lens('wide50'), 'usual', 2024)!;
-    const best = rivalLens(lens('wide50'), 'best', 2024)!;
-    const past = rivalLens(lens('wide50'), 'past', 2024)!;
+    const usual = rivalLens(lens('wide50'), 'usual', { year: 2024 })!;
+    const best = rivalLens(lens('wide50'), 'best', { year: 2024 })!;
+    const past = rivalLens(lens('wide50'), 'past', { year: 2024 })!;
     expect(best.id).toBe('wide50iris');
     expect(usual.quality).toBeLessThan(best.quality);
     expect(past.quality).toBeLessThan(best.quality);
-    expect(rivalLens(lens('peri10'), 'past', 2021)).toBeNull();
+    expect(rivalLens(lens('peri10'), 'past', { year: 2021 })).toBeNull();
   });
   it('looks at the same thing, cutting out the middle when it has to', () => {
     expect(asSeenBy(lens('wide50'), lens('tele10'))).toMatchObject({ zoom: 1, crop: 3 });
@@ -138,7 +138,7 @@ describe('a comparison', () => {
 describe('the marks', () => {
   const marks = (id: string, year: number) => {
     const { quality, type } = lens(id);
-    return marksOf(quality, bestOfKind(type, year));
+    return marksOf(quality, bestOfKind(type, { year }));
   };
   it('give ten to the best of the year and nobody more', () => {
     expect(marks('wide5', 2007)).toEqual({ day: 1, night: 1 });
@@ -150,6 +150,6 @@ describe('the marks', () => {
     expect(now.night).toBeLessThan(now.day);
   });
   it('judge both kinds of zoom together', () => {
-    expect(bestOfKind('tele', 2024)).toBe(bestOfKind('periscope', 2024));
+    expect(bestOfKind('tele', { year: 2024 })).toBe(bestOfKind('periscope', { year: 2024 }));
   });
 });

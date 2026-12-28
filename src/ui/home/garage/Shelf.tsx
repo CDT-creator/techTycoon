@@ -1,9 +1,11 @@
 import { type CSSProperties, useRef, useState } from 'react';
 import { sound } from '../../../audio';
+import { type Business, type Standing, standingOf } from '../../../business';
 import type { Company, PhoneDesign } from '../../../design/types';
 import { useEdges } from '../../kit/shared';
 import { Photo, standing } from '../Photo';
 import { AllPhones } from './AllPhones';
+import { isLit } from './going';
 import type { Places } from './place';
 import { Tag } from './Tag';
 
@@ -12,10 +14,24 @@ interface ShelfProps {
   designs: PhoneDesign[];
   onBench: PhoneDesign | undefined;
   company: Company | null;
+  business: Business;
   place: Places['shelf'];
   /** Puts a phone on the bench. */
   onTake(design: PhoneDesign): void;
 }
+
+/** What stands nearest to the bench: what earns money, then what can still become something. */
+const ORDER: Standing[] = [
+  'developing',
+  'selling',
+  'ready',
+  'draft',
+  'signed',
+  'concept',
+  'older',
+  'sold',
+];
+const rank = (d: PhoneDesign, business: Business) => ORDER.indexOf(standingOf(d, business));
 
 /** More than this and nobody finds one by sliding along the shelf. */
 const MANY = 8;
@@ -23,17 +39,18 @@ const MANY = 8;
 const TAG = 62;
 
 /**
- * The other phones, the newest first, standing on the shelf in the picture, all to one
- * scale. It scrolls sideways. A company with many of them keeps the rest behind a tag.
+ * The other phones, standing on the shelf in the picture, all to one scale. It scrolls sideways. Those that
+ * cannot be built yet are only a pale idea, until the day they can. A company with many phones keeps the rest
+ * behind a tag.
  */
-export function Shelf({ designs, onBench, company, place, onTake }: ShelfProps) {
+export function Shelf({ designs, onBench, company, business, place, onTake }: ShelfProps) {
   const row = useRef<HTMLUListElement>(null);
   useEdges(row);
   const [all, setAll] = useState(false);
   const many = designs.length > MANY;
   const others = designs
     .filter((d) => d !== onBench)
-    .toSorted((a, b) => b.createdAt - a.createdAt)
+    .toSorted((a, b) => rank(a, business) - rank(b, business) || b.createdAt - a.createdAt)
     .slice(0, many ? MANY : undefined);
   const style = {
     left: place.left,
@@ -51,14 +68,18 @@ export function Shelf({ designs, onBench, company, place, onTake }: ShelfProps) 
         style={style}
       >
         {others.map((design) => (
-          <li key={design.id}>
+          <li
+            key={design.id}
+            data-standing={standingOf(design, business)}
+            data-lit={isLit(design, business) || undefined}
+          >
             <button type="button" onClick={() => onTake(design)}>
               <span className="visually-hidden">Put on the bench: </span>
               <span className="garage-standing">
                 <i style={{ width: `${design.body.width * 0.8}%` }} />
                 <Photo design={design} company={company} {...standing(design)} />
               </span>
-              <Tag design={design} small />
+              <Tag design={design} business={business} small />
             </button>
           </li>
         ))}
@@ -84,6 +105,7 @@ export function Shelf({ designs, onBench, company, place, onTake }: ShelfProps) 
         <AllPhones
           designs={designs}
           company={company}
+          business={business}
           onTake={(design) => {
             setAll(false);
             onTake(design);

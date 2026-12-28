@@ -120,8 +120,9 @@ describe('ready-made looks', () => {
   });
 
   it('never asks for something from a later year', () => {
-    for (const { year, dress } of looksFor(phone(), company)) {
-      const d = phone(dress, { year: Math.max(year, 2022) });
+    for (const { parts, dress } of looksFor(phone(), company)) {
+      const year = Math.max(2022, ...parts.map((p) => p.year));
+      const d = phone(dress, { year });
       expect(figures(d).problems.filter((p) => p.group === 'box' && p.level === 'stop')).toEqual(
         [],
       );
@@ -130,7 +131,7 @@ describe('ready-made looks', () => {
     const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     for (let i = 0; i < 60; i++) {
       const year = 2007 + (i % 20);
-      const { style, stock, tray } = surprise(year, next);
+      const { style, stock, tray } = surprise({ year }, next);
       const late = figures({ ...phone({ style, stock, tray, contents: [] }), year }).problems;
       expect(late.find((p) => p.level === 'stop' && p.group === 'box')).toBeUndefined();
     }

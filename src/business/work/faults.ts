@@ -1,13 +1,14 @@
+import { isNew, isOut } from '../../design/days';
 import type { Facts } from '../../design/engineering';
 import { tightnessOf } from '../../design/engineering/budgets';
 import { along } from '../../design/engineering/maths';
-import { mm } from '../../design/engineering/words';
-import type { PhoneDesign } from '../../design/types';
+import { choice } from '../../design/engineering/parts';
+import { mAh, mm } from '../../design/engineering/words';
+import type { FrontButton, PhoneDesign } from '../../design/types';
 import { factsOf } from '../../design/worked';
-import { FIRST_YEAR } from '../../design/years';
 import type { Place, Project } from '../types';
 import { wearOf } from './bugCount';
-import { buildable, type Change, onDial, otherFinish, remake, set, sold } from './change';
+import { buildable, type Change, onDial, otherFinish, remake, set } from './change';
 
 /** Another way to make the phone that takes the cause away, and what goes with it. */
 interface WayRound {
@@ -31,7 +32,6 @@ const bench = (at: (Place & { at: 'lab' })['bench'], page: string): Place => ({
   bench: at,
   page,
 });
-const isNew = (year: number, f: Facts) => year === f.year && year > FIRST_YEAR;
 const spentOf = (f: Facts, id: 'space' | 'thickness') =>
   tightnessOf(f).find((t) => t.id === id)!.used;
 const dull = (d: PhoneDesign, part: 'frame' | 'back'): WayRound | null => {
@@ -45,6 +45,8 @@ const plainBack = (d: PhoneDesign): WayRound | null =>
     ? null
     : { what: 'A back of matte plastic instead', change: remake('back', 'polycarbonate') };
 const lens = ({ d }: Facts) => d.camera.lenses.length;
+/** How often a key stays down: the more of them, the likelier. */
+const STICKS: Partial<Record<FrontButton, number>> = { keys: 0.05, letters: 0.08 };
 
 /** What can go wrong in a factory. Each belongs to something a design chose. */
 const rows: FaultRow[] = [
@@ -65,7 +67,7 @@ const rows: FaultRow[] = [
     round: (d) => {
       const battery = onDial('battery', d.inside.battery * 0.94, 'down');
       return battery < d.inside.battery
-        ? { what: `A battery of ${battery}\u00a0mAh`, change: set('inside', { battery }) }
+        ? { what: `A battery of ${mAh(battery)}`, change: set('inside', { battery }) }
         : null;
     },
   },
@@ -92,9 +94,9 @@ const rows: FaultRow[] = [
   {
     id: 'line',
     name: 'a faint line down one side of the screen',
-    why: 'Nobody has built with this screen before.',
+    why: 'Hardly anybody has built with this screen.',
     place: bench('display', 'panel'),
-    chance: (f) => (isNew(f.panel.year, f) ? 0.12 : 0),
+    chance: (f) => (isNew(f.panel, f.d) ? 0.12 : 0),
     round: (d, f) => ({
       what: 'A dimmer setting, which hides it',
       change: set('display', {
@@ -108,7 +110,7 @@ const rows: FaultRow[] = [
     why: 'The back is hard and brittle.',
     place: bench('materials', 'back'),
     chance: (f) =>
-      ['glass', 'ceramic'].includes(f.back.look) ? (isNew(f.back.year, f) ? 0.14 : 0.05) : 0,
+      ['glass', 'ceramic'].includes(f.back.look) ? (isNew(f.back, f.d) ? 0.14 : 0.05) : 0,
     round: plainBack,
   },
   {
@@ -141,11 +143,27 @@ const rows: FaultRow[] = [
     name: 'a key that stays down',
     why: 'Every key is one more thing that can stick.',
     place: bench('features', 'keys'),
-    chance: (f) => (f.d.front.button === 'keys' ? 0.05 : 0),
+    chance: (f) => STICKS[f.d.front.button] ?? 0,
     round: (d) =>
-      sold('frontButton', 'pill', d.year)
+      isOut(choice('frontButton', 'pill'), d)
         ? { what: 'One wide button instead of keys', change: set('front', { button: 'pill' }) }
         : null,
+  },
+  {
+    id: 'rail',
+    name: 'a camera cover that sticks half open',
+    why: 'The cover runs on a rail, and a rail has to be straight.',
+    place: bench('optics', 'housing'),
+    chance: (f) => (f.d.camera.housing === 'slider' ? 0.08 : 0),
+    round: () => ({ what: 'A lens without a cover', change: set('camera', { housing: 'none' }) }),
+  },
+  {
+    id: 'creak',
+    name: 'a back that creaks',
+    why: 'A back that comes off is held by clips, and clips move.',
+    place: bench('power', 'battery'),
+    chance: (f) => (f.d.details.openBack ? 0.05 : 0),
+    round: () => ({ what: 'A back that is glued on', change: set('details', { openBack: false }) }),
   },
   {
     id: 'ball',
@@ -160,7 +178,7 @@ const rows: FaultRow[] = [
   },
   {
     id: 'leak',
-    name: 'one seal in forty that lets water in',
+    name: 'a seal that lets water in',
     why: 'Seals have to be perfect, and there are many of them.',
     place: bench('features', 'water'),
     chance: (f) =>

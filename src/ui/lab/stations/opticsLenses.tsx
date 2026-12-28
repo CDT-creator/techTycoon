@@ -4,6 +4,8 @@ import { boxOf } from '../../../app/turn';
 import { sound } from '../../../audio';
 import { catalog, pick, pricedIn } from '../../../design/catalog';
 import type { Lens } from '../../../design/catalog/types';
+import { newestFirst } from '../../../design/days';
+import type { PhoneDesign } from '../../../design/types';
 import { factsOf } from '../../design/figures';
 import { SamplePicture } from '../../design/pictures/parts';
 import { useUnits } from '../../design/units';
@@ -11,6 +13,7 @@ import { ChipRow } from '../../kit';
 import { calmMotion } from '../../kit/shared';
 import { Family } from '../Family';
 import type { StationProps } from '../station';
+import { offered } from './offers';
 import {
   bestOfKind,
   inTenths,
@@ -31,7 +34,7 @@ import { TimeOfDay, Tool } from './opticsTools';
 
 /** The lenses of the phone, and every lens there is with a picture taken through it. */
 export function LensesPage({ design, edit, look }: StationProps) {
-  const { back, camera, name, year } = design;
+  const { back, camera, name } = design;
   const { night } = useOptics();
   const lenses = useMemo(
     () => camera.lenses.map((id) => pick(catalog.lenses, id)),
@@ -87,7 +90,7 @@ export function LensesPage({ design, edit, look }: StationProps) {
         at={at}
         room={room}
         night={night}
-        year={year}
+        design={design}
         pair={mayHavePair(design)}
         onRemove={lenses.length > 1 ? remove : undefined}
         onUse={(next) =>
@@ -107,31 +110,29 @@ interface CatalogueProps {
   at: number;
   room: number;
   night: boolean;
-  year: number;
+  design: PhoneDesign;
   /** Whether there can be another lens at all. */
   pair: boolean;
   onRemove?(): void;
   onUse(lens: Lens): void;
 }
 
-function Catalogue({ lens, room, night, year, pair, onRemove, onUse }: CatalogueProps) {
+function Catalogue({ lens, room, night, design, pair, onRemove, onUse }: CatalogueProps) {
+  const { year } = design;
   const { thick } = useUnits();
   const list = useRef<HTMLDivElement>(null);
   const options = useMemo(
     () =>
       pricedIn(catalog.lenses, year).toSorted(
-        (a, b) => kindsInOrder.indexOf(a.type) - kindsInOrder.indexOf(b.type) || b.year - a.year,
+        (a, b) => kindsInOrder.indexOf(a.type) - kindsInOrder.indexOf(b.type) || newestFirst(a, b),
       ),
     [year],
   );
   /** Kinds with something to choose, in the order they stand in the list. */
-  const kinds = useMemo(
-    () =>
-      kindsInOrder.filter((k) =>
-        options.some((o) => o.type === k && (o.year <= year || o.id === lens.id)),
-      ),
-    [options, year, lens.id],
-  );
+  const kinds = useMemo(() => {
+    const sold = offered(options, design, lens.id);
+    return kindsInOrder.filter((k) => sold.some((o) => o.type === k));
+  }, [options, design, lens.id]);
   const jump = (kind: Kind) => {
     sound('tick');
     const section = list.current!.querySelectorAll('.k-options-section')[kinds.indexOf(kind)]!;
@@ -161,14 +162,14 @@ function Catalogue({ lens, room, night, year, pair, onRemove, onUse }: Catalogue
         label="Lens"
         options={options}
         value={lens.id}
-        year={year}
+        shelves={design}
         section={(l) => KINDS[l.type].plural}
         facts={(l) => {
-          const { day, night } = marksOf(l.quality, bestOfKind(l.type, Math.max(year, l.year)));
+          const { day, night } = marksOf(l.quality, bestOfKind(l.type, design));
           return [
             `By day ${inTenths(day)}`,
             `At night ${inTenths(night)}`,
-            `10 is the best of ${year}`,
+            '10 is the best on sale',
             `${thick(l.depth)} deep`,
           ];
         }}

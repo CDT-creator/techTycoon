@@ -1,5 +1,6 @@
 import { catalog, type ChoiceGroup, choices, pick } from '../../design/catalog';
 import type { Lens } from '../../design/catalog/types';
+import { type Arriving, isOut, type Shelves } from '../../design/days';
 import { gigabytes } from '../../design/engineering';
 import type { Hex, PhoneDesign } from '../../design/types';
 import { measure as amountOf, money } from '../kit/format';
@@ -83,23 +84,24 @@ function lensRow(id: string, label: string, lenses: Lens[], ...types: Lens['type
   };
 }
 
-const firstYear = (list: readonly { year: number }[]) => Math.min(...list.map((o) => o.year));
-const lensesFrom = (...types: Lens['type'][]) =>
-  firstYear(catalog.lenses.filter((l) => types.includes(l.type)));
-/** The year in which a phone could first have what a row is about. The rest was always there. */
-const SINCE: Record<string, number> = {
-  cutout: firstYear(choices.cutout.filter((o) => o.id !== 'none')),
-  ultrawide: lensesFrom('ultrawide'),
-  zoom: lensesFrom('tele', 'periscope'),
-  others: lensesFrom('macro', 'mono', 'depth'),
-  wireless: firstYear(catalog.wireless.filter((a) => a.value > 0)),
-  water: firstYear(choices.water.filter((o) => o.id !== 'none')),
+const lensesOf = (...types: Lens['type'][]) => catalog.lenses.filter((l) => types.includes(l.type));
+/** What a phone could have where a row says it goes without. The rest was always there. */
+const COULD_HAVE: Record<string, readonly Arriving[]> = {
+  cutout: choices.cutout.filter((o) => o.id !== 'none'),
+  ultrawide: lensesOf('ultrawide'),
+  zoom: lensesOf('tele', 'periscope'),
+  others: lensesOf('macro', 'mono', 'depth'),
+  wireless: catalog.wireless.filter((a) => a.value > 0),
+  water: choices.water.filter((o) => o.id !== 'none'),
 };
+/** Whether nobody had it by then, so that nobody misses it. */
+const isUnheard = (id: string, shelves: Shelves) =>
+  id in COULD_HAVE && !COULD_HAVE[id]!.some((o) => isOut(o, shelves));
 /** Marks what a phone goes without because nobody had it. */
-const unheardIn = (year: number, groups: SpecGroup[]): SpecGroup[] =>
+const unheardIn = (shelves: Shelves, groups: SpecGroup[]): SpecGroup[] =>
   groups.map((g) => ({
     ...g,
-    rows: g.rows.map((r) => (r.absent && year < (SINCE[r.id] ?? 0) ? { ...r, unheard: true } : r)),
+    rows: g.rows.map((r) => (r.absent && isUnheard(r.id, shelves) ? { ...r, unheard: true } : r)),
   }));
 
 /** What a material looks like: "Frosted glass, matte". */
@@ -116,7 +118,7 @@ export function specSheet(d: PhoneDesign, units: Units = 'metric'): SpecGroup[] 
   const inches = `${screen.diagonal.toFixed(1)}${NBSP}inch`;
   const patterned = d.back.pattern !== 'solid';
 
-  return unheardIn(d.year, [
+  return unheardIn(d, [
     {
       id: 'screen',
       title: 'Screen',
@@ -169,7 +171,7 @@ export function specSheet(d: PhoneDesign, units: Units = 'metric'): SpecGroup[] 
           id: 'cutout',
           label: 'Camera cutout',
           value: nameOf('cutout', display.cutout),
-          absent: display.cutout === 'none' && d.year < SINCE.cutout!,
+          absent: display.cutout === 'none' && isUnheard('cutout', d),
         },
       ],
     },

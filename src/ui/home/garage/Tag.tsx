@@ -1,23 +1,29 @@
-import { Check } from 'lucide-react';
+import type { Business } from '../../../business';
+import { standingOf } from '../../../business';
 import type { PhoneDesign } from '../../../design/types';
-import { Icon } from '../../kit';
+import { isLit } from './going';
+import { stateOf, storyOf } from './words';
 
 interface TagProps {
   design: PhoneDesign;
-  /** For the shelf, where there is no room for the year. */
+  business: Business;
+  /** For the shelf, where there is only room for a word. */
   small?: boolean;
 }
 
-/** A paper label with what a phone is called and how far it has got. */
-export function Tag({ design, small }: TagProps) {
-  const signed = design.stage === 'locked';
+/** A paper label with what a phone is called and what it is to the company. A concept has a blue one. */
+export function Tag({ design, business, small }: TagProps) {
+  const lit = isLit(design, business);
   return (
-    <span className="garage-tag" data-small={small || undefined}>
+    <span
+      className="garage-tag"
+      data-small={small || undefined}
+      data-standing={standingOf(design, business)}
+      data-lit={lit || undefined}
+    >
       <b dir="auto">{design.name}</b>
       <span className="figure">
-        {!small && `${design.year}, `}
-        {signed ? 'signed off' : 'draft'}
-        {signed && !small && <Icon of={Check} size={14} />}
+        {small && lit ? 'can be built' : (small ? stateOf : storyOf)(design, business)}
       </span>
     </span>
   );

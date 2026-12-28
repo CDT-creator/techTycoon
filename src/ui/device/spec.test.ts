@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { isOut } from '../../design/days';
 import { newPhone } from '../../design/defaults';
-import { ON_SALE } from '../../design/market';
 import { rivals, starters } from '../../design/presets';
-import { YEARS } from '../../design/years';
+import { isOnSale } from '../../design/shops';
+import { LAST_YEAR, YEARS } from '../../design/years';
 import { whenWas } from './dates';
 import { edgePath } from './outlines';
-import { allPhones, colourName, findPhones, shelvesIn } from './phones';
+import { allPhones, colourName, findPhones, shelvesFor } from './phones';
 import { dimensions, leaders, lineUp, paletteOf, type SpecGroup, specSheet } from './spec';
 
 const designs = [...starters, ...rivals.map((r) => r.design)];
@@ -140,17 +141,24 @@ describe('dates', () => {
 describe('the shelves of a year', () => {
   const everyone = allPhones([], null).rivals;
   it.each([2007, 2016, 2026])('put every rival on one of them, the nearest to %s first', (year) => {
-    const { onSale, earlier, later } = shelvesIn(year, everyone);
-    expect([...onSale, ...earlier, ...later]).toHaveLength(everyone.length);
-    expect(onSale.every((p) => p.design.year <= year && p.design.year >= year - ON_SALE)).toBe(
-      true,
-    );
+    const { onSale, earlier, since } = shelvesFor({ year }, everyone, { year: LAST_YEAR });
+    expect([...onSale, ...earlier, ...since]).toHaveLength(everyone.length);
+    expect(onSale.every((p) => isOnSale(p.design, { year }))).toBe(true);
     const years = (list: typeof onSale) => list.map((p) => p.design.year);
     expect(years(earlier)).toEqual(years(earlier).toSorted((a, b) => b - a));
-    expect(years(later)).toEqual(years(later).toSorted((a, b) => a - b));
+    expect(years(since)).toEqual(years(since).toSorted((a, b) => a - b));
+  });
+  it('say nothing of a phone that has not come out by today', () => {
+    const today = { year: 2016, day: '10-01' };
+    const { onSale, earlier, since } = shelvesFor({ year: 2013, day: '11-01' }, everyone, today);
+    const seen = [...onSale, ...earlier, ...since].map((p) => p.design);
+    expect(seen.length).toBeLessThan(everyone.length);
+    for (const { year, day, name } of seen)
+      expect(isOut({ year, on: day }, today), name).toBe(true);
+    expect(since.map((p) => p.design.year)).toContain(2015);
   });
   it.each(YEARS)('hold phones of two makers or more that are on sale in %i', (year) => {
-    const { onSale } = shelvesIn(year, everyone);
+    const { onSale } = shelvesFor({ year }, everyone, { year });
     expect(new Set(onSale.map((p) => p.company!.name)).size).toBeGreaterThan(1);
   });
 });

@@ -2,6 +2,7 @@ import { useCallback, useEffect } from 'react';
 import type { PhoneDesign } from '../../design/types';
 import { useGame } from '../../state/store';
 import type { EditPhone } from '../design/panel';
+import { editOrSay } from '../design/refused';
 import type { Peek } from '../kit';
 import { showOutcome, takeOutcome, trialNow, tryOn, useTrying } from './trying';
 
@@ -17,7 +18,7 @@ export function useLab(design: PhoneDesign) {
     (change, group, note) => {
       if (!trialNow()) {
         tryOn(null);
-        useGame.getState().edit(id, change, group, note);
+        editOrSay(id, change, group, note);
         return;
       }
       const now = useGame.getState().designs.find((d) => d.id === id);
