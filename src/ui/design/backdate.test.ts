@@ -8,6 +8,14 @@ const phones = [newPhone(), ...starters.filter((s) => s.year >= 2017)];
 const YEARS = [2007, 2009, 2012, 2015, 2018, 2021, 2024];
 
 describe('backdate', () => {
+  it('leaves one speaker of a pair, and keeps a loud one that was there already', () => {
+    const speaking = (speakers: 'stereo' | 'loud') => {
+      const d = newPhone();
+      return backdate({ ...d, inside: { ...d.inside, speakers } }, 2009).inside.speakers;
+    };
+    expect(speaking('stereo')).toBe('mono');
+    expect(speaking('loud')).toBe('loud');
+  });
   it.each(phones.map((d) => [d.name, d] as const))('makes %s out of older parts', (_, d) => {
     for (const year of YEARS.filter((y) => y < d.year)) {
       const old = backdate(d, year);

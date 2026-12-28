@@ -8,7 +8,10 @@ import { gigabytes, mm, NBSP, watts } from '../words';
 import { type Fix, fix, set } from './change';
 
 /** Least lower border for each front button, in mm. */
-export const BUTTON_BORDER = { none: 0, round: 12, pill: 7, touch: 6.5, trackball: 10.5, keys: 10 };
+// prettier-ignore
+export const BUTTON_BORDER = {
+  none: 0, round: 12, pill: 7, touch: 6.5, trackball: 10.5, keys: 10, arrows: 15, letters: 31,
+};
 /** Cutouts wide enough for a face scanner, or the top border it needs instead. */
 export const FACE_CUTOUTS = ['notch', 'smallNotch', 'pill'];
 export const FACE_BORDER = 6;
@@ -22,6 +25,12 @@ export const BULKY = [
   'toteBag',
   'caseLeather',
 ];
+
+/**
+ * What a phone is told whose parts come from a later year. Only an old save can hold one: a phone
+ * that is moved back takes the parts of its new year, by `backdate` in the interface.
+ */
+export const TOO_NEW = 'Too new for its year';
 
 export const bends = (f: Facts) => f.panel.flexible;
 export const isThin = (list: number[], thickness: number) => Math.max(...list) > thickness + 1e-6;

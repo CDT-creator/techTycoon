@@ -8,7 +8,8 @@ no server. The game is drawn for a phone held sideways; a computer gets the same
 ```
 src/
   design/     what a phone is and what follows from it. Pure functions: no page, no 3D
-  state/      the running game, undo, and the saves
+  business/   the calendar, money, development, prices, launches and sales. Pure functions as well
+  state/      the running game, its decisions, undo, and the saves
   three/      turns a design into a 3D phone, a 3D box and photographs of them
   audio/      music and sounds, made in code
   ui/
@@ -26,8 +27,8 @@ scripts/rooms/   makes those pictures, with Blender
 tests/e2e/       plays the game by touch in a real browser
 ```
 
-`design/` knows none of the others, `three/` and `state/` know only `design/`, and `ui/` may use them
-all. There are two small exceptions: `design/` and `state/` borrow types from `three/`, and three small files in
+`design/` knows none of the others, `business/` and `three/` know only `design/`, `state/` knows
+`design/` and `business/`, and `ui/` may use them all. There are two small exceptions: `design/` and `state/` borrow types from `three/`, and three small files in
 `app/` may be asked by anybody: `turn.ts` for the room there is and where a finger is, `touch.ts` for how long it
 has been down, and `motion.ts` for whether the player wants less movement. Tests of logic lie beside the file
 they test.
@@ -44,8 +45,13 @@ the same way:
 | What is it like? Cost, weight, hours, heat, room, seven scores with reasons, problems with remedies | `figures(design)` in `design/engineering/`                                               |
 | What is ordinary in a year?                                                                         | `template(year, class)` in `design/templates/`, `typical(year)` in `design/engineering/` |
 | Where do this year's phones and rivals stand on a dial?                                             | `bandOf(dial, year)` in `design/market.ts`                                               |
-| Who wants it, and how much?                                                                         | `fitFor(design, group)` in `ui/lab/sheet/people.ts`, by the rules of `design/buyers.ts`  |
+| Who wants it, and how much?                                                                         | `fitFor(design, group)` in `design/suits.ts`, by the rules of `design/buyers.ts`         |
+| How close is it to its limits?                                                                      | `tightnessOf(facts)` in `design/engineering/budgets.ts`                                  |
 | Which bench solves a problem?                                                                       | `stationOf` in `design/stations.ts`                                                      |
+
+`design/worked.ts` remembers the figures of a design, so that everybody may ask as often as they like.
+The interface asks through `ui/design/figures.ts` and `ui/lab/sheet/people.ts`, which also turn sentences
+into inches and ounces.
 
 `measure` turns a design into plain numbers once, and cost, scores and problems all read those, so
 they cannot disagree. A problem's level is `stop` (cannot be built), `warn` or `tip`.
@@ -87,6 +93,65 @@ belong to one phone: they wait while the player is in the garage, and opening an
 signing and "Reopen the design" do. A change that breaks a signature is a step like any other, so undoing it
 brings the signature back, and a message offers that at once.
 
+## The business
+
+A company is a `Business` (`business/types.ts`): the year it opened, the days since then, its money, one
+project on the bench and everything it has put on sale. It is plain data and holds no sentence. The top of
+`business/index.ts` shows which function answers which screen. Screens import from there and from nowhere
+deeper.
+
+### How a decision travels
+
+1. **The question.** `waitingFor(business)` says what the clock stands still for: an answer at a stop, or
+   something to be seen. `jobOf(business, designs)` is the phone on the bench. Each stop has one function that
+   says everything there is to show: `prototypeOf`, `labSheetOf`, `sampleOf`, `groupCards` and `answersFor`,
+   `planOf` and `orderAt`.
+2. **The answer.** The screen calls an action of the store (`state/decisions.ts`), such as
+   `answerLab('round')`. The rules in `business/decide.ts` take the company as it is and return it as it is
+   afterwards, or `null` where that is not allowed. The action then writes it down, with a line for the diary.
+3. **The day.** `tick()` lets one day pass and returns what happened. Whoever runs the clock stops it when a
+   happening `stops`. What happens within a day, and in which order, stands at the top of `business/advance.ts`.
+
+A decision cannot be undone, and undo never reaches back across one. `freedomOf(design, business)` says what may
+still be changed in a phone, and the store refuses the rest: everything on the shelf, only the box and the
+buyers on the bench, nothing once it is ordered. What a design is to the company (draft, signed, a concept of a
+later year, on the bench, on sale, sold) is worked out by `standingOf` and never saved, so it cannot be wrong.
+
+### Rules worth knowing
+
+- **Money** is in whole cents, and `book` in `money.ts` is the only way cash changes. Every payment has a kind,
+  and the kinds of all periods add up to the cash. A price in the shop is in whole dollars.
+- **One year for each project.** `project.year` is the year the phone is drawn for. Its cost, its buyers, its
+  rivals and its reviewers are of that year, also when the launch falls after New Year. `yearToday` is the year
+  of the catalogue: it stops at `LAST_YEAR`, while the calendar runs on.
+- **Level.** `levelIn(year)` is the cost of the middle phone over that of 2007. Start money, pay and every bill
+  grow with it, so that the first launch is as large a bet in any year.
+- **Luck** (`luck.ts`) follows from the company, the phone and the question. Going back to a copy meets the same
+  luck.
+- **Two things are unknown before a launch,** and every range is made of them: how many bugs still hide, and what
+  buyers will say about the phone beside the reviewers (`word`, up to 0.3 either way). Test rounds narrow the
+  first, asking buyers the second. What really happens lies inside the range, always. A test holds that.
+- **The fair price** is what a group pays for a Fit, but never more than phones as good as this one sell for,
+  whoever buys them (`aislePrice`). It never depends on what the phone cost. Without that rule a plain phone that
+  happens to suit an office would have sold for four times its cost.
+- **Reach** (`market.ts`) is the share of the shops, the campaign and the fans. Four things keep it honest: every
+  day later than planned costs 0.8% of the shops, whoever bought a phone within half a year is not looking for
+  another, buyers of an older phone of yours are not there for the new one, and nobody reaches more than two in
+  five of a group. Take one away and `balance.test.ts` finds the trick it was there for.
+- **Whole phones.** A week sells whole phones, and what comes back or has to be mended is counted on everything
+  sold so far, less what was counted before. So the end is right to the last phone and the last cent.
+
+The worked launch of the design is a test (`worked.test.ts`), played through the same functions as the game.
+`balance.test.ts` tries the tricks that would spoil the game, and `player.test.ts` presses every button in any
+order and plays a company to 2031.
+
+### Changing the balance
+
+Prices of 2007 stand in `level.ts`, points of the score in `points.ts`, reach in `market.ts`, the weekly curve and
+the cost of returns in `sale/week.ts`, bugs in `work/bugCount.ts`. Change one there and run
+`npx vitest run src/business`: the tests say whether the worked launch still holds, whether a first launch still
+earns in every year, and whether a trick has begun to pay.
+
 ## The one 3D view
 
 `app/studio.tsx` holds a single WebGL view behind every screen. A screen puts something in it with
@@ -119,6 +184,10 @@ warmth. The board is turned over when its chips lie on the side of the screen.
   python scripts/rooms/render.py object power
   python scripts/rooms/check.py                             # readable text, dark side, size
   ```
+
+  A new picture goes into the `rooms_*.py` or `objects_*.py` it belongs to. The stage and the newsroom have no flat
+  side: they run on across the whole width and say in `ui/lab/rooms.ts` where a product and words belong, and
+  `partIn` there turns that into pixels.
 
 - **Samples** of frames and backs are photographs from the game's own 3D, taken beforehand so that the
   materials bench opens at once. They are grey, and the menus lay them over the colour the phone would wear.
@@ -176,12 +245,21 @@ slides the game up and does not reshape it.
 
 The store saves itself. There are five slots, one company each.
 
-- `state/keeper.ts` decides when: 0.6 seconds after a change, and whenever the page is hidden.
+- `state/keeper.ts` decides when: 0.6 seconds after a change, and whenever the page is hidden. A day that goes
+  by is not a change worth a save. It is kept with the next thing that happens, at the end of a month, when the
+  clock is stopped, or when the page is hidden.
 - `state/shelf.ts` stores, in the browser. A slot has two records and a save goes over the older one, so
   there is always a whole game to fall back on. Beside them lie three automatic copies and three named.
+  One is made before every stock order and after every launch, and the last one from before an order stays,
+  however many come after it: it is the way back when the money is gone.
 - `state/record.ts` writes a checksum and a short history with each record. The history tells whether one
   version grew out of another or both were changed; then the player is asked.
 - `state/save.ts` reads anything back, however old or damaged: what is missing gets its usual value.
+  `business/repair.ts` does the same for the company. It leaves out what makes no sense any more, and what the
+  labels of a damaged ledger have lost goes to its first line, so they still add up to the cash.
+- A phone whose sale is over is written as a row of values without their names (`business/pack.ts`), because a
+  company keeps all of them. A new field of a product goes at the end of that row, and under a new `FORM` if the
+  others move.
 - `state/sync.ts` keeps the slots alike between devices where the page has a private store. Without one
   the game runs just the same, and a save code carries a company across.
 
@@ -209,6 +287,17 @@ sites, sound only after a tap, and storage that may refuse.
 Add its word to the type in `design/types.ts`, its card to `design/catalog/choices.ts`, its effects in
 `design/engineering/`, and its shape in `three/phone/`. `npm run typecheck` points at many of the places, and
 a search for the id of its neighbour finds the rest.
+
+**A bug**
+
+Add a row to one of the files in `business/bugs/`: an id for ever, the bench and page it belongs to, how bad it is,
+a name of at most 22 letters for its tag, one dry sentence, and which phones can have it.
+
+**A fault of the factory**
+
+Add a row to `business/work/faults.ts`: its name in the middle of a sentence, what in a design brings it, how likely
+that makes it, and the change of design that takes the cause away. A fault that a phone could not be designed
+around is never drawn for it, because the question needs three answers.
 
 **A page of a bench**
 

@@ -6,7 +6,7 @@ import { materialsOf, type Part, remake } from '../../design/paint';
 import { ShelfSample } from '../../design/pictures/Photo';
 import { verdict, verdicts } from '../../design/pictures/verdicts';
 import { inline, withArticle } from '../../design/words';
-import { NotYet, OptionGrid, RestingContext } from '../../kit';
+import { OptionGrid, RestingContext } from '../../kit';
 import { groupKeys } from '../../kit/shared';
 import type { StationProps } from '../station';
 import { useOutcomes } from '../useOutcomes';
@@ -99,7 +99,6 @@ export function Shelf({ part, design, edit, look, expert }: StationProps & { par
           onChange={(_, m) => pick(m)}
         />
       </RestingContext>
-      <NotYet items={all.filter((m) => m.year > year && m.id !== inUse)} />
     </div>
   );
 }

@@ -3,6 +3,9 @@ import { edgeLayout } from '../../../design/layout';
 import type { Hex, PhoneDesign } from '../../../design/types';
 import { type Parts, whole } from './whole';
 
+/** Room for the sound on either side, in millimetres. */
+const AROUND = 38;
+
 /** Where the sound comes out of this phone, lying on its side. */
 export const SpeakerPicture = memo(function SpeakerPicture({
   body,
@@ -23,7 +26,7 @@ export const SpeakerPicture = memo(function SpeakerPicture({
   if (speakers === 'stereo') from.push({ end: -1, y: 0 });
   return (
     <svg
-      viewBox={`${-long - 26} ${-(long + 26) * 0.75} ${(long + 26) * 2} ${(long + 26) * 1.5}`}
+      viewBox={`${-long - AROUND} ${-(long + AROUND) * 0.75} ${(long + AROUND) * 2} ${(long + AROUND) * 1.5}`}
       aria-hidden
     >
       <rect
@@ -43,7 +46,12 @@ export const SpeakerPicture = memo(function SpeakerPicture({
         rx={Math.max(1, body.radius - 3)}
         fill="#17181c"
       />
-      <g fill="none" stroke="var(--accent-line)" strokeWidth="4" strokeLinecap="round">
+      <g
+        fill="none"
+        stroke="var(--accent-line)"
+        strokeWidth={speakers === 'loud' ? 7 : 4}
+        strokeLinecap="round"
+      >
         {from.map(({ end, y }) =>
           [10, 19, 28].map((r, i) => (
             <path

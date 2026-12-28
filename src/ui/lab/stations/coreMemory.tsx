@@ -1,41 +1,33 @@
 import { useMemo } from 'react';
+import { sound } from '../../../audio';
 import { catalog, pick, priceIn } from '../../../design/catalog';
 import type { Amount } from '../../../design/catalog/types';
 import { gigabytes } from '../../../design/engineering';
 import { bandOf, type DialId, withValue } from '../../../design/market';
 import { leastFor, versionOf } from '../../../design/selwick';
 import { figuresOf } from '../../design/figures';
-import { MemoryPicture } from '../../design/pictures/parts';
-import { measure, money, NotYet } from '../../kit';
+import { patch } from '../../design/panel';
+import { EdgePicture, MemoryPicture } from '../../design/pictures/parts';
+import { measure, money } from '../../kit';
 import { Dial } from '../Dial';
 import { Meter } from '../Meter';
 import type { StationProps } from '../station';
 import { PartTag } from './coreTag';
 import { standingOf, whatFits } from './coreSums';
+import { edgeOf } from './featuresParts';
+import { drawOf } from './featuresSums';
+import { Feature } from './featuresSwitch';
 
 const stopsOf = (list: Amount[], year: number) =>
   list
     .filter((a) => a.year <= year)
     .toSorted((a, b) => a.value - b.value)
     .map(({ value }) => ({ value, label: gigabytes(value) }));
-const laterOf = (list: Amount[], year: number, what: string) =>
-  list
-    .filter((a) => a.year > year)
-    .map((a) => ({
-      id: `${what}${a.value}`,
-      name: `${gigabytes(a.value)} of ${what}`,
-      year: a.year,
-      blurb: a.blurb,
-    }));
 
 export function MemoryPage(props: StationProps) {
   const { design, expert } = props;
   const { year, inside, name } = design;
   const chip = pick(catalog.chips, inside.chip);
-  const later = useMemo(
-    () => [...laterOf(catalog.ram, year, 'memory'), ...laterOf(catalog.storage, year, 'storage')],
-    [year],
-  );
   const fits = whatFits(design);
   const least = leastFor(year);
   const needs = (gb: number) => ({
@@ -71,13 +63,44 @@ export function MemoryPage(props: StationProps) {
         <b className="figure">{measure(fits.songs)}</b> songs, or{' '}
         <b className="figure">{measure(fits.films)}</b> film{fits.films === 1 ? '' : 's'}.
       </Amounts>
+      <Card {...props} />
       {expert && <Prices design={design} />}
-      <NotYet items={later} />
       <p className="core-note">
-        Neither can be changed once {name} is sold, so people buy for the phone they will have in
-        three years.
+        {design.details.cardSlot
+          ? `A card adds room for songs, and never for apps. Memory stays as it is once ${name} is sold.`
+          : `Neither can be changed once ${name} is sold, so people buy for the phone they will have in three years.`}
       </p>
     </>
+  );
+}
+
+const slotted = (cardSlot: boolean) => patch('details', { cardSlot });
+
+/** Room that the owner buys, when the phone is full. */
+function Card({ design, edit, look }: StationProps) {
+  const { cardSlot } = design.details;
+  const draw = useMemo(() => drawOf(slotted(false)(design), slotted(true)(design)), [design]);
+  return (
+    <Feature
+      id="cardSlot"
+      name="Memory card slot"
+      blurb="Songs and photos on a card, and the card in the next phone. One more opening in the side."
+      who="Mina keeps every record she owns on one."
+      on={cardSlot}
+      draw={draw}
+      picture={<EdgePicture {...edgeOf(design)} side="right" at="card" span={26} tall cardSlot />}
+      onFlip={() => {
+        sound('pick');
+        edit(
+          slotted(!cardSlot),
+          'details.cardSlot',
+          cardSlot
+            ? `Took the card slot out of ${design.name}`
+            : `Gave ${design.name} a slot for memory cards`,
+        );
+        look('memory');
+      }}
+    />
   );
 }
 
@@ -143,8 +166,8 @@ function Prices({ design }: Pick<StationProps, 'design'>) {
             text={money(cost)}
             note={
               next
-                ? `${gigabytes(next.value)} costs ${money(costWith(next.value) - costWith(value))} more. Next year this size is ${money(priceIn(here, year + 1))}.`
-                : `The most there is in ${year}. Next year it is ${money(priceIn(here, year + 1))}.`
+                ? `${gigabytes(next.value)} costs ${money(costWith(next.value) - costWith(value))} more.`
+                : `The most there is in ${year}.`
             }
           />
         );

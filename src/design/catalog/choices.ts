@@ -99,6 +99,8 @@ const entries: { [G in ChoiceGroup]: Record<Values[G], Entry> } = {
   frontButton: {
     round: ['Round button', 2007, 0.9, 'One press always takes you home. Needs a tall lower border.'],
     keys: ['Call keys', 2007, 1.2, 'Real buttons for calls and menus. Takes space from the screen.'],
+    arrows: ['Arrow ring', 2007, 1.5, 'Up, down, left, right and press, gloves on. One step at a time, however long the list.'],
+    letters: ['Full keyboard', 2007, 3.4, 'A key for every letter, for people who write all day. A third of the front is gone.'],
     trackball: ['Trackball', 2007, 1.8, 'Precise pointing on a small screen. Collects dirt and stops rolling.'],
     pill: ['Pill button', 2010, 0.9, 'A slim home button that saves some height. Easy to miss without looking.'],
     touch: ['Touch keys', 2009, 0.6, 'Flat, lit symbols with nothing to wear out. Easy to press by accident.'],
@@ -117,6 +119,7 @@ const entries: { [G in ChoiceGroup]: Record<Values[G], Entry> } = {
   },
   housing: {
     none: ['No housing', 2007, 0, 'Lenses sit straight in the back. Clean, but nothing protects them.'],
+    slider: ['Sliding cover', 2007, 1.6, 'Slide it open and the camera is ready, the lens still clean. Grit finds its way into the rail.'],
     circle: ['Circle', 2007, 0.9, 'A round plate, like a proper camera. Large ones dominate the back.'],
     squircle: ['Rounded square', 2010, 0.8, 'Protects up to four lenses. A familiar shape.'],
     pill: ['Pill', 2014, 0.7, 'A slim capsule for two or three lenses. Little room for a large sensor.'],
@@ -131,6 +134,7 @@ const entries: { [G in ChoiceGroup]: Record<Values[G], Entry> } = {
   },
   flash: {
     none: ['No flash', 2007, 0, 'Saves a little. No torch, and dark photos stay dark.'],
+    xenon: ['Xenon', 2007, 2.4, 'A real flash, as on a camera: it stops a dance across the room. Bulky, and no use as a torch.'],
     single: ['Single', 2007, 0.3, 'Lights a face across a table. Makes skin look pale.'],
     dual: ['Two-tone', 2013, 0.7, 'Mixes warm and cool light for natural skin. Slightly more to fit.'],
     ring: ['Ring light', 2018, 1.8, 'Soft, even light around the lens. Uses space and battery.'],
@@ -167,6 +171,7 @@ const entries: { [G in ChoiceGroup]: Record<Values[G], Entry> } = {
   },
   speakers: {
     mono: ['One speaker', 2007, 1.5, 'Fine for ringing and calls. Easy to cover with a hand.'],
+    loud: ['Loud ringer', 2007, 2.1, 'Heard across a building site. Takes twice the room, and music comes out shouting.'],
     stereo: ['Stereo pair', 2012, 3, 'Sound from both ends for films and games. Takes space at the top.'],
     quad: ['Four speakers', 2019, 6, 'Full sound with some bass. Eats into the battery.'],
   },

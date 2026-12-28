@@ -19,7 +19,7 @@ import {
   seal,
   unseal,
 } from './record';
-import { cleanSettings, gameOf, parseSave, repairGame } from './save';
+import { cleanSettings, gameOf, parseSave, repairGame, written } from './save';
 import type { CopyInfo, Game, Settings, SlotInfo } from './types';
 
 export const SLOTS = [1, 2, 3, 4, 5] as const;
@@ -36,6 +36,19 @@ const LAST_OPEN = `${ROOT}open`;
 const SIDES = ['a', 'b'] as const;
 const recordKey = (slot: number, side: (typeof SIDES)[number]) => `${ROOT}slot${slot}/${side}`;
 const copyKey = (slot: number, id: string) => `${ROOT}slot${slot}/copy/${id}`;
+
+/** How the copy made before a stock order is called. When money runs out, it is the way back. */
+export const BEFORE_ORDER = 'Before ordering';
+
+/**
+ * The automatic copies that stay, out of all there are, newest first. The latest one from before an
+ * order is among them, however many came after it: without it a bad order could not be taken back.
+ */
+export function lastingCopies<T extends Pick<CopyInfo, 'name'>>(autos: T[]): T[] {
+  const newest = autos.slice(0, AUTO_COPIES);
+  const order = autos.find((c) => c.name.startsWith(BEFORE_ORDER));
+  return !order || newest.includes(order) ? newest : [...newest.slice(0, AUTO_COPIES - 1), order];
+}
 
 /** A short word nobody else will think of. */
 export const newId = () =>
@@ -124,7 +137,7 @@ export class Shelf {
   /** Writes a record exactly as it is, history and all. */
   put(slot: number, head: Head, game: Game | null): boolean {
     const { spare, lost } = this.latest(slot);
-    const kept = this.fit(slot, recordKey(slot, spare), seal(head, game));
+    const kept = this.fit(slot, recordKey(slot, spare), seal(head, written(game)));
     // With a good record in place, a damaged one beside it is of no more use.
     if (kept && lost && this.latest(slot).lost)
       this.drawer.remove(recordKey(slot, spare === 'a' ? 'b' : 'a'));
@@ -153,11 +166,23 @@ export class Shelf {
     return result === 'kept' && this.drawer.get(key) !== text ? 'refused' : result;
   }
 
-  /** Automatic copies in the order they may go: this slot's first, oldest first. */
+  /**
+   * Automatic copies in the order they may go: this slot's first, oldest first. The way back from
+   * the last order of a company goes only when nothing else is left.
+   */
   private expendable(slot: number) {
-    return SLOTS.flatMap((s) => this.copies(s).map((c) => ({ ...c, slot: s })))
-      .filter((c) => c.kind === 'auto')
-      .sort((a, b) => Number(b.slot === slot) - Number(a.slot === slot) || a.at - b.at)
+    const autos = SLOTS.flatMap((s) => {
+      const own = this.copies(s).filter((c) => c.kind === 'auto');
+      const wayBack = own.find((c) => c.name.startsWith(BEFORE_ORDER));
+      return own.map((c) => ({ ...c, slot: s, wayBack: c === wayBack }));
+    });
+    return autos
+      .sort(
+        (a, b) =>
+          Number(a.wayBack) - Number(b.wayBack) ||
+          Number(b.slot === slot) - Number(a.slot === slot) ||
+          a.at - b.at,
+      )
       .map((c) => {
         const key = copyKey(c.slot, c.id);
         return { key, size: this.drawer.get(key)?.length ?? 0 };
@@ -203,12 +228,13 @@ export class Shelf {
       order: 1 + Math.max(cleared, copy.of.cleared, ...others.map((c) => c.order)),
     };
     const key = copyKey(slot, head.id);
-    const text = seal(head, game);
+    const text = seal(head, written(game));
     let result = this.place(key, text);
     const autos = others.filter((c) => c.kind === 'auto');
     if (result === 'full' && head.kind === 'auto' && autos.length >= AUTO_COPIES) {
-      // The oldest was about to make way in any case.
-      this.drawer.remove(copyKey(slot, autos.at(-1)!.id));
+      // One of them was about to make way in any case.
+      const stays = lastingCopies([head, ...autos]);
+      for (const c of autos) if (!stays.includes(c)) this.dropCopy(slot, c.id);
       result = this.place(key, text);
     }
     if (result !== 'kept') return null;
@@ -227,14 +253,15 @@ export class Shelf {
 
   /** Puts back a copy exactly as it was on another device or in another slot. */
   putCopy(slot: number, head: CopyHead, game: Game): boolean {
-    return this.place(copyKey(slot, head.id), seal(head, game)) === 'kept';
+    return this.place(copyKey(slot, head.id), seal(head, written(game))) === 'kept';
   }
   dropCopy(slot: number, id: string) {
     this.drawer.remove(copyKey(slot, id));
   }
   private trim(slot: number) {
     const autos = this.copies(slot).filter((c) => c.kind === 'auto');
-    for (const c of autos.slice(AUTO_COPIES)) this.dropCopy(slot, c.id);
+    const stays = lastingCopies(autos);
+    for (const c of autos) if (!stays.includes(c)) this.dropCopy(slot, c.id);
   }
 
   /** Removes a company and its copies, and leaves a note so other devices remove it too. */

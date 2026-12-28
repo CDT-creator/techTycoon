@@ -37,6 +37,10 @@ export type MoveKind =
   | 'water'
   | 'unlock'
   | 'speakers'
+  | 'card'
+  | 'openBack'
+  | 'radio'
+  | 'flash'
   | 'support';
 
 export interface Move {
@@ -68,6 +72,13 @@ const to = (value: number, { min, max, step }: { min: number; max: number; step:
   Number(Math.min(max, Math.max(min, Math.round(value / step) * step)).toFixed(2));
 
 type Inside = PhoneDesign['inside'];
+type Flash = PhoneDesign['camera']['flash'];
+const FLASHES: Record<Exclude<Flash, 'none'>, string> = {
+  single: 'A flash',
+  xenon: 'A xenon flash',
+  dual: 'A two-tone flash',
+  ring: 'A ring light',
+};
 /** What it means to change to each member of a small family. */
 const FEATURES: { [K in 'water' | 'unlock' | 'speakers']: Record<Inside[K], string> } = {
   water: {
@@ -87,6 +98,7 @@ const FEATURES: { [K in 'water' | 'unlock' | 'speakers']: Record<Inside[K], stri
   },
   speakers: {
     mono: 'A single speaker',
+    loud: 'A loud ringer',
     stereo: 'A pair of speakers',
     quad: 'Four speakers',
   },
@@ -338,6 +350,37 @@ const makers: Record<MoveKind, [StationId, Maker]> = {
   water: ['features', feature('water')],
   unlock: ['features', feature('unlock')],
   speakers: ['features', feature('speakers')],
+  card: [
+    'core',
+    ({ details }) =>
+      details.cardSlot
+        ? []
+        : [{ what: 'A memory card slot', apply: patch('details', { cardSlot: true }) }],
+  ],
+  openBack: [
+    'power',
+    ({ details }) =>
+      details.openBack
+        ? []
+        : [{ what: 'A back that comes off', apply: patch('details', { openBack: true }) }],
+  ],
+  radio: [
+    'features',
+    ({ details, inside }) =>
+      inside.fmRadio || !details.headphone
+        ? []
+        : [{ what: 'An FM radio', apply: patch('inside', { fmRadio: true }) }],
+  ],
+  flash: [
+    'optics',
+    ({ camera, year }) =>
+      choices.flash
+        .filter((o) => o.year <= year && o.id !== 'none' && o.id !== camera.flash)
+        .map((o) => ({
+          what: FLASHES[o.id as Exclude<Flash, 'none'>],
+          apply: patch('camera', { flash: o.id as Flash }),
+        })),
+  ],
   support: [
     'software',
     ({ software }) =>

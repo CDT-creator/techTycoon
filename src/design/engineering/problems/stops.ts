@@ -40,6 +40,7 @@ import {
   selfieBorder,
   SOFT_EDGE,
   thicker,
+  TOO_NEW,
 } from './rules';
 
 /** Things that make a phone impossible to build. */
@@ -49,15 +50,13 @@ export const stops: Check[] = [
     if (!late.length) return false;
     const [group, name, year] = late.reduce((last, p) => (p[2] > last[2] ? p : last));
     const others = late.length - 1;
-    const more = others
-      ? ` ${others} other ${others > 1 ? 'parts are' : 'part is'} also too new for ${f.year}.`
-      : '';
+    const more = others ? `, nor ${others} other ${others > 1 ? 'parts' : 'part'} of it` : '';
     return problem(
       'stop',
       group,
-      'Not invented yet',
-      `Nobody makes “${name}” before ${year}, and this phone is from ${f.year}.${more}`,
-      fix(`Move to ${year}`, (d) => ({ ...d, year })),
+      TOO_NEW,
+      `Nobody sells “${name}” in ${f.year}${more}.`,
+      fix('Move it to the year of its parts', (d) => ({ ...d, year })),
     );
   },
   (f) => {
@@ -430,6 +429,36 @@ export const stops: Check[] = [
       'A fan lets water in',
       'The fan needs open vents, so the phone cannot be waterproof.',
       fix('Make it splashproof', set('inside', { water: 'splash' })),
+    ),
+  (f) =>
+    f.d.details.openBack &&
+    ['ip67', 'ip68'].includes(f.d.inside.water) &&
+    problem(
+      'stop',
+      'details',
+      'A back that comes off lets water in',
+      'Clips are not a seal, so a waterproof phone has to be glued shut.',
+      fix('Glue the back on', set('details', { openBack: false })),
+    ),
+  (f) =>
+    f.d.details.openBack &&
+    ['glass', 'ceramic'].includes(f.back.look) &&
+    problem(
+      'stop',
+      'back',
+      'This back cannot be clipped on',
+      `${f.back.name} would snap before its clips do.`,
+      fix('Glue the back on', set('details', { openBack: false })),
+    ),
+  (f) =>
+    f.d.camera.housing === 'slider' &&
+    f.lenses.length > 1 &&
+    problem(
+      'stop',
+      'camera',
+      'The sliding cover hides only one lens',
+      `There are ${f.lenses.length} lenses, and it would have to slide off the phone to clear them.`,
+      fix('Leave out the cover', set('camera', { housing: 'none' })),
     ),
   (f) =>
     f.year < 2018 &&

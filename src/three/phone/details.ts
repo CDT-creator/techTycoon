@@ -1,34 +1,23 @@
 import {
   type BufferGeometry,
-  CanvasTexture,
   Color,
   Float32BufferAttribute,
   Group,
   Matrix4,
   Mesh,
-  MeshBasicMaterial,
-  SRGBColorSpace,
   Vector3,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { catalog, pick } from '../../design/catalog';
-import {
-  type Box,
-  type EdgePart,
-  edgeLayout,
-  type FrontKey,
-  frontLayout,
-  type Side,
-} from '../../design/layout';
-import type { Hex, PhoneDesign, Port } from '../../design/types';
+import { type Box, type EdgePart, edgeLayout, frontLayout, type Side } from '../../design/layout';
+import type { PhoneDesign, Port } from '../../design/types';
 import {
   assemble,
   box,
   circle,
-  dish,
+  DARK,
   dome,
   eye,
-  fade,
   glassParts,
   loft,
   moved,
@@ -36,13 +25,15 @@ import {
   part,
   type PartLook,
   type Ring,
+  shaft,
   solidParts,
 } from './camera';
+import { frontKey } from './frontKeys';
+import { glyphMaterial, glyphOn } from './keyPrint';
 import { type BodyShape, insetAt } from './shape';
 
 const STEEL: PartLook = { colour: 0xc9cbd0, rough: 0.3, metal: 1 };
 const GOLD: PartLook = { colour: 0xe2b866, rough: 0.28, metal: 1 };
-const DARK: PartLook = { colour: 0x070708, rough: 0.7, light: 0.5 };
 
 // ---------------------------------------------------------------------------
 // Edges. Each side is built flat: +X along the edge, +Y towards the front of
@@ -130,39 +121,6 @@ function cutEdge(w: Wall, x: number, ring: Ring, width: number, look: PartLook) 
     },
   );
   w.pieces.push(part(g.translate(x, 0, 0), look));
-}
-
-/** Walls and floor of a hole. The light runs out quickly on the way down. */
-function shaft(
-  ring: Ring,
-  depth: number,
-  look: PartLook,
-  hole: Opening,
-  floor: PartLook = DARK,
-): BufferGeometry[] {
-  const dim = Math.min(depth, 0.9);
-  const sides = part(
-    loft(ring, [
-      { inset: 0, z: 0 },
-      { inset: 0, z: -dim },
-      { inset: 0, z: -depth },
-    ]),
-    look,
-    hole,
-  );
-  const base = part(
-    loft(
-      ring,
-      [
-        { inset: 0, z: -depth },
-        { inset: 0.001, z: -depth },
-      ],
-      { cap: true },
-    ),
-    floor,
-    hole,
-  );
-  return [fade(sides, 0x040405, (_x, _y, z) => (z < 0 ? 1 : 0.3)), base];
 }
 
 /** A key that stands a little proud of the frame, with rounded edges. */
@@ -277,6 +235,13 @@ function tray(w: Wall, p: EdgePart, look: PartLook) {
   const x = w.along(p);
   gap(w, x, box(p.length, p.width, p.width / 2, 7), 0.11);
   pinHole(w, x + p.length / 2 - p.width / 2, 0.42, look);
+}
+
+/** A little door over the memory card, with a groove for a fingernail. */
+function cardSlot(w: Wall, p: EdgePart) {
+  const x = w.along(p);
+  gap(w, x, box(p.length, p.width, p.width * 0.35, 5), 0.13);
+  gap(w, x + p.length / 2 - 1.6, box(1.5, p.width * 0.5, p.width * 0.25, 4), 0.16);
 }
 
 /** A small drilled hole: microphones and the eject pin. */
@@ -555,6 +520,7 @@ function buildFrameParts(design: PhoneDesign, shape: BodyShape): Group {
     const w = wall(side, shape);
     for (const p of parts.filter((q) => q.side === side)) {
       if (p.kind === 'tray') tray(w, p, frameLook);
+      else if (p.kind === 'card') cardSlot(w, p);
       else if (p.kind === 'port') port(w, p, details.port, frameLook);
       else if (p.kind === 'headphone') headphone(w, p, frameLook);
       else if (p.kind === 'grille') grille(w, p, details.grille, frameLook);
@@ -583,95 +549,6 @@ function infrared(w: Wall, p: EdgePart): BufferGeometry[] {
 // ---------------------------------------------------------------------------
 // Front
 // ---------------------------------------------------------------------------
-
-const GLYPHS = ['touchBack', 'touchHome', 'touchMenu', 'call', 'end', 'menu', 'back'] as const;
-type Glyph = (typeof GLYPHS)[number];
-const CELL = 96;
-
-/** Simple line symbols, one per cell. */
-function drawGlyph(c: CanvasRenderingContext2D, glyph: Glyph) {
-  const line = (...points: [number, number][]) => {
-    c.beginPath();
-    points.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
-    c.stroke();
-  };
-  if (glyph === 'touchBack') line([58, 24], [32, 48], [58, 72]);
-  if (glyph === 'touchHome') {
-    line([24, 48], [48, 26], [72, 48]);
-    line([32, 44], [32, 72], [64, 72], [64, 44]);
-  }
-  if (glyph === 'touchMenu') for (const y of [32, 48, 64]) line([26, y], [70, y]);
-  if (glyph === 'menu') for (const x of [30, 48, 66]) c.fillRect(x - 5, 43, 10, 10);
-  if (glyph === 'back') {
-    line([64, 64], [64, 42], [34, 42]);
-    line([46, 28], [32, 42], [46, 56]);
-  }
-  if (glyph === 'call' || glyph === 'end') {
-    c.save();
-    c.translate(48, 48);
-    c.rotate(glyph === 'call' ? -Math.PI / 4 : Math.PI);
-    c.translate(-48, -48);
-    // A handset: a bent grip with an earpiece and a mouthpiece hanging from it.
-    c.lineWidth = 11;
-    c.beginPath();
-    c.arc(48, 78, 38, Math.PI * 1.22, Math.PI * 1.78);
-    c.stroke();
-    c.lineWidth = 7;
-    for (const x of [14, 62]) {
-      c.beginPath();
-      c.roundRect(x, 46, 20, 18, 6);
-      c.fill();
-    }
-    c.restore();
-  }
-}
-
-const glyphMaterials = new Map<string, MeshBasicMaterial>();
-function glyphMaterial(dark: boolean): MeshBasicMaterial {
-  const name = dark ? 'dark' : 'light';
-  let m = glyphMaterials.get(name);
-  if (m) return m;
-  const canvas = document.createElement('canvas');
-  canvas.width = CELL * GLYPHS.length;
-  canvas.height = CELL;
-  const c = canvas.getContext('2d')!;
-  c.lineWidth = 7;
-  c.lineCap = 'round';
-  c.lineJoin = 'round';
-  GLYPHS.forEach((glyph) => {
-    const colour =
-      glyph === 'call' ? '#3fbf5f' : glyph === 'end' ? '#e8483f' : dark ? '#3a3b40' : '#d9dade';
-    c.strokeStyle = colour;
-    c.fillStyle = colour;
-    drawGlyph(c, glyph);
-    c.translate(CELL, 0);
-  });
-  const map = new CanvasTexture(canvas);
-  map.colorSpace = SRGBColorSpace;
-  map.anisotropy = 4;
-  m = new MeshBasicMaterial({ map, transparent: true, depthWrite: false });
-  m.userData.shared = true;
-  glyphMaterials.set(name, m);
-  return m;
-}
-
-function glyphFace(glyph: Glyph, x: number, y: number, z: number, size: number): BufferGeometry {
-  const g = loft(
-    box(size, size, 0.01, 1),
-    [
-      { inset: 0, z },
-      { inset: 0.001, z },
-    ],
-    { cap: true },
-  );
-  const at = g.getAttribute('position');
-  const cell = GLYPHS.indexOf(glyph);
-  const uv: number[] = [];
-  for (let i = 0; i < at.count; i++)
-    uv.push((cell + at.getX(i) / size + 0.5) / GLYPHS.length, at.getY(i) / size + 0.5);
-  g.setAttribute('uv', new Float32BufferAttribute(uv, 2));
-  return g.translate(x, y, 0);
-}
 
 function buildFrontParts(design: PhoneDesign, shape: BodyShape): Group {
   const group = new Group();
@@ -713,10 +590,7 @@ function buildFrontParts(design: PhoneDesign, shape: BodyShape): Group {
   for (const k of front.keys) {
     const z = surfaceAt(k.x, k.y);
     solids.push(...frontKey(k, z, design, colour, dark));
-    const raised = k.kind === 'call' || k.kind === 'end' || k.kind === 'menu' || k.kind === 'back';
-    const size = raised ? Math.min(k.height, k.width) * 1.02 : k.height * 1.4;
-    if (k.kind !== 'home' && k.kind !== 'pill' && k.kind !== 'ball')
-      glyphs.push(glyphFace(k.kind, k.x, k.y, z + (raised ? KEY_RAISE + 0.03 : 0.02), size));
+    glyphs.push(...glyphOn(k, z));
   }
 
   const parts = assemble(solids, solidParts);
@@ -834,88 +708,6 @@ function earpiece(e: Box, z: number, colour: Color): BufferGeometry[] {
   );
   pieces.push(part(rim, { colour: colour.clone().lerp(new Color(0x808088), 0.25), rough: 0.25 }));
   return pieces.map((g) => moved(g, e.x, e.y, z));
-}
-
-const KEY_RAISE = 0.55;
-
-function frontKey(
-  k: FrontKey,
-  z: number,
-  design: PhoneDesign,
-  colour: Color,
-  dark: boolean,
-): BufferGeometry[] {
-  const shade = (amount: number) =>
-    colour.clone().lerp(new Color(dark ? 0x000000 : 0xffffff), amount);
-  if (k.kind === 'home') {
-    const reads = design.inside.unlock === 'home';
-    const ring: Hex | Color = reads ? design.frame.colour : shade(0.22);
-    return dish(k.width / 2, 0, ring, shade(0.05), reads).map((g) => moved(g, k.x, k.y, z));
-  }
-  if (k.kind === 'ball') {
-    const r = k.width / 2;
-    const well = r * 0.74;
-    const hole: Opening = {
-      x: 0,
-      y: 0,
-      width: 2 * well,
-      height: 2 * well,
-      radius: well,
-      level: 0.03,
-      depth: 1,
-    };
-    const rim = loft(circle(r, 48), [
-      { inset: 0, z: -0.1 },
-      { inset: 0.18, z: 0.3 },
-      { inset: r * 0.16, z: 0.34 },
-      { inset: r - well, z: 0.02 },
-    ]);
-    return [
-      part(rim, { colour: design.frame.colour, rough: 0.2, metal: 1 }),
-      ...shaft(circle(well, 40), 1, { colour: 0x1a1a1d, rough: 0.5, light: 0.6 }, hole),
-      part(dome(well * 0.86, well * 0.62, 0.05 + well * 0.62, 40), {
-        colour: 0xf3f3f6,
-        rough: 0.16,
-      }),
-    ].map((g) => moved(g, k.x, k.y, z));
-  }
-  if (k.kind.startsWith('touch')) return [];
-  const pill = k.kind === 'pill';
-  const ring = box(k.width, k.height, k.radius, 8);
-  const seam = loft(
-    ring,
-    [
-      { inset: -0.16, z: 0 },
-      { inset: 0.05, z: 0 },
-    ],
-    { bend: () => 0.015 },
-  );
-  // A home button sits inside its metal rim; the other keys go right to their edge.
-  const from = pill ? 0.42 : 0;
-  const cap = loft(
-    ring,
-    [
-      { inset: from, z: -0.2 },
-      { inset: from, z: KEY_RAISE - 0.28 },
-      { inset: from + 0.12, z: KEY_RAISE - 0.08 },
-      { inset: from + 0.42, z: KEY_RAISE },
-    ],
-    { cap: true },
-  );
-  const pieces = [
-    part(seam, { colour: 0x050506, rough: 0.8, light: 0.5 }),
-    part(cap, { colour: shade(pill ? 0.06 : 0.12), rough: 0.22 }),
-  ];
-  if (pill) {
-    const rim = loft(ring, [
-      { inset: 0, z: 0 },
-      { inset: 0, z: 0.16, sharp: true },
-      { inset: 0.26, z: 0.38, sharp: true },
-      { inset: 0.44, z: 0.3 },
-    ]);
-    pieces.push(part(rim, { colour: design.frame.colour, rough: 0.16, metal: 1 }));
-  }
-  return pieces.map((g) => moved(g, k.x, k.y, z));
 }
 
 /**

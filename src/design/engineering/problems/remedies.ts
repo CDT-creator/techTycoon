@@ -17,6 +17,7 @@ export const EDGE_PARTS: Partial<Record<EdgeKind, [name: string, leaveOut: Chang
   headphone: ['headphone socket', set('details', { headphone: false })],
   stylus: ['stylus', set('details', { stylus: false })],
   tray: ['SIM tray', set('body', { height: 140 })],
+  card: ['card slot', set('details', { cardSlot: false })],
   mute: ['mute switch', set('details', { sideKey: 'none' })],
   action: ['action key', set('details', { sideKey: 'none' })],
   camera: ['camera key', set('details', { sideKey: 'none' })],
@@ -114,7 +115,12 @@ export function coolerChip(f: Facts, goal: number): Chip | undefined {
     .reduce<Chip | undefined>((top, c) => (top && top.single >= c.single ? top : c), undefined);
 }
 /** The last year in which the masts of an old network still answered. */
-export const LAST_CALL: Record<string, number> = { '2g': 2019, '3g': 2023, '3gFast': 2023 };
+export const LAST_CALL: Record<string, number> = {
+  '2g': 2019,
+  '2gFast': 2019,
+  '3g': 2023,
+  '3gFast': 2023,
+};
 /** The cheapest radio that nobody would call old. */
 export const currentModem = (f: Facts): Modem =>
   catalog.modems
@@ -143,7 +149,7 @@ export function logoCrowded(f: Facts): boolean {
 
 /** Things in the box that this phone cannot use. */
 export function useless(f: Facts): string[] {
-  const { port, headphone, simTray } = f.d.details;
+  const { port, headphone, simTray, cardSlot } = f.d.details;
   const { charge, wireless } = f.d.inside;
   const wired = port !== 'none' && charge > 0;
   const pad = wireless > 0 && inBox(f.d, 'chargerDesk');
@@ -156,7 +162,7 @@ export function useless(f: Facts): string[] {
     earphones: !headphone && (f.year < 2016 || port === 'none') && !inBox(f.d, 'adapter'),
     adapter: headphone,
     simPin: !simTray,
-    memoryCard: !simTray,
+    memoryCard: !simTray && !cardSlot,
   };
   return f.d.box.contents.filter((id) => misfits[id]);
 }
@@ -196,7 +202,7 @@ export function largerBattery(f: Facts): number {
 /** A lighter frame, a lighter back or a battery that is not so large, if one of them is enough. */
 export function lighter(f: Facts, most: number): Fix | false {
   const frame = f.year >= 2015 ? 'titanium' : 'aluminium';
-  const back = f.year >= 2010 ? 'glass' : 'polycarbonate';
+  const back = f.year >= 2010 && !f.d.details.openBack ? 'glass' : 'polycarbonate';
   const grams = (f.space.lines[0]!.volume / f.battery) * BATTERY_WEIGHT;
   const battery = Math.max(limits.battery.min, roundDown(f.battery - (f.weight - most) / grams));
   const lasts = (f.hours * battery) / f.battery >= f.usual.hours;

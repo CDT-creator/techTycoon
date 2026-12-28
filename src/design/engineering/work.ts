@@ -18,6 +18,7 @@ const UNLOCK: Record<Inside['unlock'], Row> = {
 };
 const SPEAKERS: Record<Inside['speakers'], Row> = {
   mono: NOTHING,
+  loud: [1, 0.1],
   stereo: [2, 0.1],
   quad: [5, 0.3],
 };
@@ -40,6 +41,8 @@ const BUTTON: Record<PhoneDesign['front']['button'], Row> = {
   pill: [2, 0.4],
   keys: [4, 0.5],
   trackball: [4, 1.5],
+  arrows: [3, 0.5],
+  letters: [6, 0.9],
 };
 const KEY: Record<PhoneDesign['details']['sideKey'], Row> = {
   none: NOTHING,
@@ -63,7 +66,12 @@ export function workOf({ d, cooling }: Facts): Work {
     details.stylus ? [8, 0.8] : NOTHING,
     details.simTray ? [1, 0.1] : NOTHING,
     inside.nfc ? [5, 0.1] : NOTHING,
+    details.cardSlot ? [2, 0.3] : NOTHING,
+    details.openBack ? [2, 0.2] : NOTHING,
     inside.infrared ? [2, 0] : NOTHING,
+    inside.fmRadio ? [2, 0.1] : NOTHING,
+    d.camera.flash === 'xenon' ? [2, 0.2] : NOTHING,
+    d.camera.housing === 'slider' ? [2, 0.4] : NOTHING,
     inside.wireless ? [5, 0.3] : NOTHING,
     cooling.id === 'fan' ? [8, 2] : NOTHING,
   ];

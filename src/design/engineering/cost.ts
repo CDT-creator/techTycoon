@@ -1,7 +1,7 @@
 import { catalog, type ChoiceGroup, priceIn, shortageOf } from '../catalog';
 import type { Amount } from '../catalog/types';
 import type { PhoneDesign } from '../types';
-import { along, round, total } from './maths';
+import { along, type Curve, round, total } from './maths';
 import type { Facts } from './measure';
 import { amount, choice, find } from './parts';
 import type { Figures } from './types';
@@ -13,6 +13,12 @@ const LICENCE = 8;
 const SMALL_LICENCE = 4;
 /** Seals are glued, pressed and then tested in a tank, one phone at a time. */
 const SEALING = { none: 0, splash: 0.5, ip67: 1.6, ip68: 2.2 };
+/** What a screen saves that is pressed: the chip that feels a finger through glass. */
+const TOUCH_CHIP: Curve = [
+  [2007, 2.6],
+  [2011, 1],
+  [2016, 0.4],
+];
 /** Every further year of support that is promised on the box. */
 const SUPPORT_YEAR = 1;
 
@@ -54,7 +60,8 @@ export function costOf(f: Facts): Figures['cost'] {
         pay('cutout', display.cutout) +
         borders +
         light +
-        display.curve * 6,
+        display.curve * 6 -
+        (f.glass.id === 'pressFilm' ? along(year, ...TOUCH_CHIP) : 0),
     ],
     ['Memory', step(catalog.ram, inside.ram)],
     ['Storage', step(catalog.storage, inside.storage)],
@@ -86,7 +93,9 @@ export function costOf(f: Facts): Figures['cost'] {
         pay('sideKey', details.sideKey) +
         pay('grille', details.grille) +
         d.body.backCurve * 2 +
-        (details.simTray ? 0.35 : 0),
+        (details.simTray ? 0.35 : 0) +
+        (details.cardSlot ? 0.9 : 0) +
+        (details.openBack ? 0.6 : 0),
     ],
     [
       'Speaker',
@@ -99,9 +108,13 @@ export function costOf(f: Facts): Figures['cost'] {
       pay('unlock', inside.unlock) +
         (inside.nfc ? 0.9 : 0) +
         (inside.infrared ? 0.4 : 0) +
+        (inside.fmRadio ? 0.5 : 0) +
         (details.stylus ? 5.5 : 0),
     ],
-    ['Cooling and water seals', priceIn(f.cooling, year) + pay('water', inside.water)],
+    [
+      inside.water === 'none' ? 'Cooling' : 'Cooling and water seals',
+      priceIn(f.cooling, year) + pay('water', inside.water),
+    ],
     ['Selwick system licence', inside.ram <= usual.ram / 2 ? SMALL_LICENCE : LICENCE],
     ['Longer support', (f.support - 1) * SUPPORT_YEAR],
     [

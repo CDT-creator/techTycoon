@@ -10,6 +10,7 @@ import { useCamera } from '../design/useCamera';
 import { usePhoneActions } from '../design/usePhoneActions';
 import { useWarnings } from '../design/useWarnings';
 import { Button, Empty, PeekContext } from '../kit';
+import { useStable } from '../kit/shared';
 import { useRoom } from '../lab/Backroom';
 import { Breakdown } from '../lab/Breakdown';
 import '../lab/lab.css';
@@ -32,7 +33,8 @@ export function LabScreen({ id }: { id: string }) {
 /** The place each phone was left in, for coming back to it. */
 const leftIn = new Map<string, PlaceId>();
 
-const viewFor = (place: PlaceId) => (place === 'sheet' ? 'whole' : focusOf(place));
+const viewFor = (place: PlaceId, design: PhoneDesign) =>
+  place === 'sheet' ? 'whole' : focusOf(place, design);
 
 function Lab({ design }: { design: PhoneDesign }) {
   const { id } = design;
@@ -48,19 +50,16 @@ function Lab({ design }: { design: PhoneDesign }) {
   useRoom(open);
   const model = usePhoneModel(peeked ?? design);
   useSubject(model);
-  const { focus, look, turnTo } = useCamera(model, peeked ?? design, viewFor(open));
+  const { focus, look, turnTo } = useCamera(model, peeked ?? design, viewFor(open, design));
   useStageRoom(open === 'sheet');
 
-  const goTo = useCallback(
-    (to: PlaceId) => {
-      sound('open');
-      leftIn.set(id, to);
-      setBreakdown(null);
-      setOpen(to);
-      turnTo(viewFor(to));
-    },
-    [id, turnTo],
-  );
+  const goTo = useStable((to: PlaceId) => {
+    sound('open');
+    leftIn.set(id, to);
+    setBreakdown(null);
+    setOpen(to);
+    turnTo(viewFor(to, design));
+  });
   useWarnings(design, edit, open);
   const actions = usePhoneActions(design, edit, () => turnTo('back'));
   const figures = figuresOf(design);

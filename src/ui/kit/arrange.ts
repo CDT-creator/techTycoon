@@ -42,26 +42,25 @@ interface Arrangement<T> {
   sort?: Sort<T>;
   section?(option: T): string;
   chosen: ReadonlySet<string>;
-  showLocked: boolean;
 }
 
+/** Whether a year has something to offer. What is in use always counts, or it could not be put back. */
+export const onSale = (o: Choice, year: number, chosen: ReadonlySet<string>) =>
+  (o.year ?? 0) <= year || chosen.has(o.id);
+
 /**
- * Splits options into sections. Locked ones come last, soonest first, and one
- * that is in use always shows. Sorting puts everything in a single list.
+ * Splits what is on sale into sections. Nothing speaks of a later year: new things come as
+ * news, in their own year. Sorting puts everything in a single list.
  */
 export function arrange<T extends Choice>(options: readonly T[], a: Arrangement<T>): Section<T>[] {
-  const isLater = (o: T) => (o.year ?? 0) > a.year && !a.chosen.has(o.id);
-  const open = options.filter((o) => !isLater(o));
-  const later = a.showLocked
-    ? options.filter(isLater).sort((x, y) => (x.year ?? 0) - (y.year ?? 0))
-    : [];
+  const open = options.filter((o) => onSale(o, a.year, a.chosen));
   const { sort } = a;
   if (sort) {
     const way = sort.descending ? -1 : 1;
     open.sort((x, y) => (sort.by(x) - sort.by(y)) * way);
   }
   const groups = new Map<string, T[]>();
-  for (const o of [...open, ...later]) {
+  for (const o of open) {
     const title = (!sort && a.section?.(o)) || '';
     groups.set(title, [...(groups.get(title) ?? []), o]);
   }

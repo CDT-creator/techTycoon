@@ -453,6 +453,52 @@
     padding: 0 5px;
   }
 }
+/* A phone held sideways has no height to give away. The rail says which bench it is, so the
+   line about the buyers takes the place of its name. */
+@container app (height < 400px) {
+  .lab-side-top:has(.lab-aim) h2 {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .lab-side-top > .lab-depth {
+    order: 1;
+  }
+  .lab .lab-aim {
+    grid-column: 1;
+  }
+  /* What a trial makes them say stands beside the score, no taller than the switch, or the
+     cards would slide from under the finger. */
+  .lab-aim > span:has(.aim-news) {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+  }
+  .lab-aim .aim-news {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    margin-left: 0;
+    line-height: 1.2;
+    white-space: normal;
+  }
+  .lab-pages button {
+    min-height: 34px;
+  }
+  .lab-side-body {
+    --pad: 8px;
+    gap: 10px;
+  }
+  .lab-side-body .stack {
+    aspect-ratio: 300 / 122;
+  }
+}
+@container app (height < 400px) and (width < 900px) {
+  .lab .lab-aim {
+    font-stretch: 80%;
+  }
+}
 .lab-pages {
   display: flex;
   gap: 2px;
@@ -482,12 +528,13 @@
   background: var(--glow);
 }
 .lab-side-body {
+  --pad: 13px;
   flex: 1;
   display: grid;
   align-content: start;
   gap: 14px;
   min-height: 0;
-  padding: 13px 16px calc(12px + var(--safe-bottom));
+  padding: var(--pad) 16px calc(12px + var(--safe-bottom));
   overflow: var(--one-way) auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;

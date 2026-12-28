@@ -16,7 +16,7 @@ import {
 } from './index';
 import { networkOf } from './network';
 
-type Part = 'body' | 'display' | 'front' | 'camera' | 'details' | 'inside';
+type Part = 'body' | 'back' | 'display' | 'front' | 'camera' | 'details' | 'inside';
 const change =
   <K extends Part>(part: K, over: Partial<PhoneDesign[K]>) =>
   (d: PhoneDesign): PhoneDesign => ({ ...d, [part]: { ...d[part], ...over } });
@@ -159,6 +159,63 @@ describe('a button on the front', () => {
     expect(extras(2009, 'keys')).toBeGreaterThan(extras(2009, 'round'));
     expect(extras(2009, 'round')).toBeGreaterThan(extras(2009, 'none'));
     expect(extras(2016, 'keys')).toBeLessThan(extras(2016, 'none'));
+  });
+});
+
+describe('the parts of the first years', () => {
+  const middle = (year: number) => template(year, 'middle');
+  const lettered = (d: PhoneDesign) =>
+    change('display', { bezelBottom: 31 })(change('front', { button: 'letters' })(d));
+
+  it('leave the first phone of the game as it was', () => {
+    const { cost, heat } = figures(middle(2007));
+    expect(cost.total).toBe(120.13);
+    expect(Math.round(heat.skin)).toBe(39);
+  });
+  it('give the people who write a keyboard, and take the screen for it', () => {
+    const [plain, letters] = [figures(middle(2008)), figures(lettered(middle(2008)))];
+    const likes = (f: Figures) => f.tastes.business.map((t) => t.effect).reduce((a, b) => a + b, 0);
+    expect(likes(letters)).toBeGreaterThan(likes(plain) + 0.1);
+    expect(letters.scores.screen.value).toBeLessThan(plain.scores.screen.value);
+    expect(letters.cost.total).toBeGreaterThan(plain.cost.total);
+    const late = change('front', { button: 'none' })(middle(2017));
+    expect(figures(lettered(late)).scores.extras.value).toBeLessThan(
+      figures(late).scores.extras.value,
+    );
+  });
+  it('rule out what no factory could join, with a way out that works', () => {
+    const open = change('details', { openBack: true })(middle(2016));
+    const cases: [PhoneDesign, string][] = [
+      [change('inside', { water: 'ip68' })(open), 'A back that comes off lets water in'],
+      [
+        change('back', { material: 'glass', finish: 'gloss' })(open),
+        'This back cannot be clipped on',
+      ],
+      [
+        change('camera', { housing: 'slider', lenses: ['wide50', 'ultra12'] })(middle(2021)),
+        'The sliding cover hides only one lens',
+      ],
+    ];
+    for (const [phone, title] of cases) {
+      const stop = figures(phone).problems.find((p) => p.title === title)!;
+      expect(stop?.level, title).toBe('stop');
+      expect(titles(figures(stop.fix!.apply(phone)))).not.toContain(title);
+    }
+  });
+  it('need the cord of the headphones to hear the radio', () => {
+    const radio = change('inside', { fmRadio: true })(middle(2007));
+    const deaf = change('details', { headphone: false })(radio);
+    expect(textOf(figures(radio), 'extras')).toContain('plays the radio');
+    expect(textOf(figures(deaf), 'extras')).not.toContain('plays the radio');
+    expect(titles(figures(deaf))).toContain('The FM radio has no aerial');
+  });
+  it('write best with a pen on a film that is pressed', () => {
+    const pen = change('details', { stylus: true })(middle(2007));
+    const film = change('display', { glass: 'pressFilm' })(pen);
+    const [glass, pressed] = [figures(pen), figures(film)];
+    expect(textOf(pressed, 'extras')).toContain('fine as a pencil');
+    expect(pressed.cost.total).toBeLessThan(glass.cost.total);
+    expect(pressed.scores.screen.value).toBeLessThan(glass.scores.screen.value);
   });
 });
 

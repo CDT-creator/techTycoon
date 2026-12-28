@@ -47,6 +47,10 @@ const students = (f: Facts): Likes => {
       'It is loud enough for a kitchen with six people in it.',
     ],
     [
+      d.details.cardSlot ? along(year, [2007, 0.07], [2014, 0.05], [2020, 0]) : 0,
+      'Mina keeps every record she owns on one card.',
+    ],
+    [
       0.12 * share((dropsOf(f).level - f.usual.toughness) / 0.2),
       'It will fall down the stairs, and it will still work.',
     ],
@@ -59,13 +63,14 @@ const students = (f: Facts): Likes => {
 
 const everyday = (f: Facts): Likes => {
   const { year, weight } = f;
-  const { water, nfc } = f.d.inside;
+  const { water, nfc, fmRadio } = f.d.inside;
   return [
     [
       water === 'ip67' || water === 'ip68' ? along(year, [2013, 0.12], [2026, 0.08]) : 0,
       'It has been in the washing-up, and nobody said a word.',
     ],
     [nfc ? along(year, [2013, 0], [2016, 0.06]) : 0, 'It pays for the shopping.'],
+    [fmRadio ? along(year, [2007, 0.04], [2014, 0]) : 0, 'It has the football on, for nothing.'],
     [-0.4 * share((weight - 200) / 60), `At ${grams(weight)}, Tom feels it in his shirt pocket.`],
   ];
 };
@@ -78,7 +83,7 @@ const creators = (f: Facts): Likes => {
   return [
     [d.details.stylus ? 0.18 : 0, 'Ayo draws on it, and not only on trains.'],
     [
-      { mono: 0, stereo: 0.04, quad: 0.08 }[d.inside.speakers],
+      { mono: 0, loud: 0, stereo: 0.04, quad: 0.08 }[d.inside.speakers],
       'A film can be cut to music without headphones.',
     ],
     [0.14 * share((fine - 0.05) / 0.12), 'People ask what it is made of.'],
@@ -108,8 +113,12 @@ const power = (f: Facts): Likes => {
       `It slows to ${percent(heat.held)} when it is warm, and Rhys measures that.`,
     ],
     [
-      { mono: 0, stereo: 0.05, quad: 0.1 }[d.inside.speakers],
+      { mono: 0, loud: 0, stereo: 0.05, quad: 0.1 }[d.inside.speakers],
       'You can hear where the footsteps come from.',
+    ],
+    [
+      d.details.openBack ? along(year, [2007, 0.08], [2014, 0.05], [2018, 0]) : 0,
+      'Rhys charges one battery while he empties the other.',
     ],
     [sideKey === 'action' || sideKey === 'both' ? 0.05 : 0, 'The spare key becomes a trigger.'],
   ];
@@ -129,6 +138,14 @@ const business = (f: Facts): Likes => {
     [
       d.front.button === 'keys' ? along(year, [2007, 0.16], [2011, 0.12], [2014, 0]) : 0,
       'Farah answers mail on real keys, under the table.',
+    ],
+    [
+      d.front.button === 'letters' ? along(year, [2007, 0.36], [2011, 0.28], [2014, 0]) : 0,
+      'Farah writes whole contracts on it, under the table.',
+    ],
+    [
+      d.details.openBack ? along(year, [2007, 0.08], [2014, 0.05], [2018, 0]) : 0,
+      'Farah changes the battery in the lift, and nobody notices.',
     ],
     unlock === 'pin'
       ? [

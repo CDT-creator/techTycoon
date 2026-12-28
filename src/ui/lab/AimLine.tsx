@@ -1,4 +1,5 @@
 import { ChevronDown } from 'lucide-react';
+import { useAppSize } from '../../app/turn';
 import type { Fit } from '../../design/buyers';
 import type { StationId } from '../../design/stations';
 import type { PhoneDesign } from '../../design/types';
@@ -17,6 +18,9 @@ interface AimLineProps {
   design: PhoneDesign;
 }
 
+/** On a phone held sideways the line shares its row with the switch beside it, so it is shorter. */
+const LOW = 400;
+const NARROW = 900;
 /** Points of Fit from which something they mind has a line of its own, whatever the bench. */
 const WEIGHTY = 0.1;
 const mindedMost = ({ tastes }: Fit) => tastes.find((t) => t.effect <= -WEIGHTY);
@@ -30,6 +34,8 @@ export function AimLine({ station, design }: AimLineProps) {
   const { ask, dialog } = useAim(design);
   const tried = useTrying((s) => s.phone);
   const { aim } = design;
+  const { width, height } = useAppSize();
+  const low = height < LOW;
   // Looks have no score of their own, so there it is the phone as a whole.
   const score = MADE_HERE[station];
   const read = ({ value, lines }: Fit) => {
@@ -67,20 +73,22 @@ export function AimLine({ station, design }: AimLineProps) {
           {news ? (
             <span className={cx('aim-news', news.effect < 0 && 'aim-off')}>{news.text}</span>
           ) : shown.wanted === null ? (
-            ` of ${MOST_FIT} for ${called(aim)}.`
+            ` of ${MOST_FIT}${low ? '' : ` for ${called(aim)}`}.`
+          ) : low && width < NARROW ? (
+            `, wish ${shown.wanted}`
           ) : (
-            `. ${moved ? 'They' : group} want ${shown.wanted}.`
+            `. ${moved || low ? 'They' : group} want ${shown.wanted}.`
           )}
           <span className="visually-hidden"> Choose who it is for</span>
         </span>
         {/* While a finger rests there is more to say, and nothing to open. */}
         {!news && <Icon of={ChevronDown} size={13} />}
-        {minded && (
-          <span className="aim-off" data-cured={!still || undefined}>
-            {(still ?? minded).text}
-          </span>
-        )}
       </button>
+      {minded && (
+        <p className="lab-minded aim-off" data-cured={!still || undefined}>
+          {(still ?? minded).text}
+        </p>
+      )}
       {dialog}
     </>
   );

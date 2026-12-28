@@ -1,9 +1,11 @@
 import { type ReactNode, useMemo } from 'react';
+import { choices, pick } from '../../../design/catalog';
 import type { PhoneDesign } from '../../../design/types';
 import type { Focus } from '../../../three/phone/model';
 import { patch } from '../../design/panel';
-import { EdgePicture, StylusPicture, verdict } from '../../design/pictures/parts';
+import { EdgePicture, StylusPicture, verdict, WaterPicture } from '../../design/pictures/parts';
 import { PeekContext } from '../../kit';
+import { Plain } from '../Plain';
 import type { StationProps } from '../station';
 import { useTrial } from './coreTrial';
 import { Buyers } from './featuresBuyers';
@@ -11,6 +13,8 @@ import { edgeOf } from './featuresParts';
 import { Notepad, TillPicture } from './featuresPen';
 import { drawOf } from './featuresSums';
 import { Feature } from './featuresSwitch';
+import { opensManyWays, UnlockPicture } from './featuresUnlock';
+import { canBeSealed } from './featuresWater';
 
 interface Extra {
   id: string;
@@ -47,7 +51,7 @@ const extras: Extra[] = [
     blurb: 'Pay in shops and open doors with a touch.',
     who: (year) =>
       year < 2014
-        ? 'Few shops have a till that understands it yet.'
+        ? `In ${year} few shops have a till that understands it.`
         : 'Tom leaves his wallet at home.',
     focus: 'back',
     has: (d) => d.inside.nfc,
@@ -132,6 +136,33 @@ export function ExtrasPage({ design, edit, look }: StationProps) {
         );
       })}
       <Buyers against="none of them" before={bare(design)} after={trial.shown} />
+      <AsItIs design={design} />
     </PeekContext>
+  );
+}
+
+/** How it opens and what water does to it, where a year sells one answer and there is no page for it. */
+function AsItIs({ design }: { design: PhoneDesign }) {
+  const { body, back, inside } = design;
+  const [lock, water] = [
+    pick(choices.unlock, inside.unlock),
+    pick(choices.water, inside.water),
+  ] as const;
+  return (
+    <>
+      {!opensManyWays(design) && (
+        <Plain name={lock.name} picture={<UnlockPicture design={design} unlock={inside.unlock} />}>
+          {lock.blurb}
+        </Plain>
+      )}
+      {!canBeSealed(design) && (
+        <Plain
+          name={water.name}
+          picture={<WaterPicture kind={inside.water} body={body} back={back.colour} />}
+        >
+          {water.blurb}
+        </Plain>
+      )}
+    </>
   );
 }

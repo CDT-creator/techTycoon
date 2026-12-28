@@ -2,8 +2,8 @@
 
     python scripts/rooms/check.py
 
-Text must be readable on every panel, the dark side of each room must be dark and even, and the
-pictures must stay small enough to load at once.
+Text must be readable on every panel, the parts of each room where words lie must be dark, and the
+pictures must stay small, as the preview carries all of them in one file.
 """
 
 import re
@@ -16,6 +16,10 @@ from render import SOURCE
 
 TEXT = '#f5f1ea'
 WEIGHTS = np.array([0.2126, 0.7152, 0.0722])
+# Where the controls lie in a room that does not say so itself: left, top, right, bottom.
+DARK_SIDE = (0.58, 0, 1, 1)
+# In kilobytes.
+ROOMS_LIMIT, OBJECTS_LIMIT = 600, 260
 
 
 def contrast(one, other):
@@ -31,13 +35,34 @@ def luminance(path):
     return light @ WEIGHTS
 
 
-def main():
+def entries():
+    """Name, panel, glow and the parts for words of each room, as the game knows them."""
     table = (SOURCE / 'ui/lab/rooms.ts').read_text()
-    colours = re.findall(r"^  (\w+): \{.*?panel: '(#\w{6})'.*?glow: '(#\w{6})'", table, re.M | re.S)
+    pattern = r"^  (\w+): \{(.*?panel: '(#\w{6})'.*?glow: '(#\w{6})'.*?)\},$"
+    for name, entry, panel, glow in re.findall(pattern, table, re.M | re.S):
+        words = entry.partition('words:')[2]
+        parts = [
+            [float(n) for n in part.split(',')] for part in re.findall(r'\[([\d., ]+)\]', words)
+        ]
+        yield name, panel, glow, parts or [DARK_SIDE]
+
+
+def brightest(light, parts):
+    """The brightest spot in the parts where words lie, leaving out a stray grain."""
+    height, width = light.shape
+    spots = []
+    for left, top, right, bottom in parts:
+        rows = slice(round(top * height), round(bottom * height))
+        cut = light[rows, round(left * width) : round(right * width)]
+        spots.append(float(np.percentile(cut, 99.9)))
+    return max(spots)
+
+
+def main():
     failed = False
     total = 0
-    print(f'{"room":10}{"KB":>6}{"text":>7}{"glow":>7}{"brightest in the dark side":>29}')
-    for name, panel, glow in colours:
+    print(f'{"room":10}{"KB":>6}{"text":>7}{"glow":>7}{"brightest under words":>24}')
+    for name, panel, glow, parts in entries():
         path = SOURCE / f'assets/rooms/{name}.webp'
         size = path.stat().st_size / 1024
         total += size
@@ -45,17 +70,17 @@ def main():
         good = text_ratio >= 7 and glow_ratio >= 4.5
         dark = ''
         if name != 'garage':  # The home screen has no dark side.
-            light = luminance(path)
-            brightest = float(np.percentile(light[:, int(light.shape[1] * 0.58) :], 99.9))
-            good = good and brightest < 0.12
-            dark = f'{brightest:.1%}'
+            spot = brightest(luminance(path), parts)
+            good = good and spot < 0.12
+            dark = f'{spot:.1%}'
         failed = failed or not good
         verdict = '' if good else '  FAILS'
         ratios = f'{text_ratio:7.1f}{glow_ratio:7.1f}'
-        print(f'{name:10}{size:6.1f}{ratios}{dark:>29}{verdict}')
+        print(f'{name:10}{size:6.1f}{ratios}{dark:>24}{verdict}')
     objects = sum(p.stat().st_size for p in (SOURCE / 'assets/objects').glob('*.webp')) / 1024
-    print(f'All rooms {total:.0f} KB (limit 450), all objects {objects:.0f} KB')
-    sys.exit(failed or total > 450)
+    print(f'All rooms {total:.0f} KB (limit {ROOMS_LIMIT}), all objects {objects:.0f} KB ', end='')
+    print(f'(limit {OBJECTS_LIMIT})')
+    sys.exit(failed or total > ROOMS_LIMIT or objects > OBJECTS_LIMIT)
 
 
 main()

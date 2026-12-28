@@ -4,6 +4,7 @@ import { catalog, pick } from '../../design/catalog';
 import { newPhone } from '../../design/defaults';
 import { figures } from '../../design/engineering';
 import { contrastIn, FULL_SUN } from '../../design/engineering/glare';
+import { TOO_NEW } from '../../design/engineering/problems/rules';
 import type { PhoneDesign } from '../../design/types';
 import { patch } from './panel';
 import { PLACES, rangeIn } from './pictures/daylight';
@@ -123,8 +124,8 @@ describe('what stands in the way', () => {
     expect(mini.blocked).toBeUndefined();
     expect(mini.tag).toBeDefined();
   });
-  it('leaves arrival dates to the cards', () => {
-    expect(titles({ ...phone, year: 2010 })).toContain('Not invented yet');
-    expect(newStop(phone, (d) => ({ ...d, year: 2010 }))?.title).not.toBe('Not invented yet');
+  it('leaves out what the menus do not offer in the first place', () => {
+    expect(titles({ ...phone, year: 2010 })).toContain(TOO_NEW);
+    expect(newStop(phone, (d) => ({ ...d, year: 2010 }))?.title).not.toBe(TOO_NEW);
   });
 });

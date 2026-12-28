@@ -7,19 +7,28 @@ const walks = [
   { year: 'last', depth: 'Expert' },
 ] as const;
 
+/** The lab speaks of what is on sale. What is not comes as news, in its own year. */
+const LATER =
+  /\byet\b|not invented|\bto come\b(?! back)|\barrives? in\b|nobody expects more|nobody offers/i;
+
 for (const { year, depth } of walks)
-  test(`every bench and page opens in the ${year} year`, async ({ page }) => {
+  test(`every bench and page of the ${year} year opens, and none speaks of a later one`, async ({
+    page,
+  }) => {
     await toTheLab(page, { year });
     for (const { name, short } of stations) {
       await goTo(page, short);
       const bench = page.getByRole('tabpanel', { name });
       await expect(bench.getByRole('heading', { name, level: 2 })).toBeVisible();
       await bench.getByRole('radio', { name: depth, exact: true }).tap();
+      // Only the pages that have something to choose in this year. One alone needs no tab.
       const pages = bench.getByRole('tablist', { name: /^Pages of/ }).getByRole('tab');
       for (const one of await pages.all()) {
         await one.tap();
         await expect(one).toHaveAttribute('aria-selected', 'true');
+        await expect(bench).not.toContainText(LATER);
       }
+      await expect(bench).not.toContainText(LATER);
       await bench.getByRole('radio', { name: 'Simple', exact: true }).tap();
       const answers = bench.getByRole('radiogroup', { name: 'Ready-made answers' });
       await expect(answers.getByRole('radio').first()).toBeVisible();
@@ -27,6 +36,31 @@ for (const { year, depth } of walks)
     await goTo(page, 'Sign off');
     await expect(page.getByRole('tabpanel', { name: 'Pre-flight sheet' })).toBeVisible();
   });
+
+test('a page that is not there in 2007 hands what matters to its neighbour', async ({ page }) => {
+  await toTheLab(page);
+  await goTo(page, 'Features');
+  await expect(panel(page).getByRole('tab')).toHaveText(['Sound', 'Keys', 'Extras']);
+  await goTo(page, 'Features', 'Extras');
+  await expect(panel(page)).toContainText('Code only');
+  await expect(panel(page)).toContainText('No protection');
+  await goTo(page, 'Cameras', 'Housing');
+  await expect(panel(page).getByRole('radiogroup', { name: 'Place' })).toBeVisible();
+});
+
+test('a phone of the first year takes a full keyboard and a back that comes off', async ({
+  page,
+}) => {
+  await toTheLab(page);
+  await goTo(page, 'Features', 'Keys');
+  const keyboard = panel(page).getByRole('radio', { name: /^Full keyboard/ });
+  await keyboard.tap();
+  await expect(keyboard).toHaveAttribute('aria-checked', 'true');
+  await goTo(page, 'Battery', 'Battery');
+  const lid = panel(page).getByRole('switch', { name: /^Back that comes off/ });
+  await lid.tap();
+  await expect(lid).toHaveAttribute('aria-checked', 'true');
+});
 
 test('the simple depth has a view of its own, and Full goes back to the one of its page', async ({
   page,

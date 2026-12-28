@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { sound } from '../../../audio';
 import type { PhoneDesign } from '../../../design/types';
 import { useGame } from '../../../state/store';
+import { backdate, tooNewFor } from '../../design/backdate';
 import { figuresOf } from '../../design/figures';
 import { mend } from '../../design/mend';
 import { Button } from '../../kit';
@@ -77,12 +78,14 @@ function Unsigned({ design }: { design: PhoneDesign }) {
       </div>
       <NotSaved />
       <p className="flight-note">
-        Your name locks the design. Development, testing and the launch arrive with the next step of
-        the game. Until then you can reopen it whenever you like.
+        Your name locks the design, and the first prototype is made from this sheet.
       </p>
     </>
   );
 }
+
+/** The phone put right, parts of a later year included, or null when no engineer could. */
+const mendable = (d: PhoneDesign) => mend(tooNewFor(d, d.year).length ? backdate(d, d.year) : d);
 
 interface RefusedProps extends Pick<SheetProps, 'design' | 'edit'> {
   reasons: string[];
@@ -90,7 +93,7 @@ interface RefusedProps extends Pick<SheetProps, 'design' | 'edit'> {
 
 /** Nobody signs for a phone that cannot be built. */
 function Refused({ design, edit, reasons }: RefusedProps) {
-  const mended = useMemo(() => mend(design), [design]);
+  const mended = useMemo(() => mendable(design), [design]);
   return (
     <>
       <div className="flight-says">
@@ -107,7 +110,7 @@ function Refused({ design, edit, reasons }: RefusedProps) {
             icon={Wrench}
             onClick={() => {
               sound('success');
-              edit((d) => mend(d) ?? d, 'mend', `Let the engineers put ${design.name} right`);
+              edit((d) => mendable(d) ?? d, 'mend', `Let the engineers put ${design.name} right`);
             }}
           >
             Let the engineers fix it

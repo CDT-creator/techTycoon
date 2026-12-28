@@ -10,7 +10,7 @@ export function features(d: PhoneDesign): Idea[] {
   const { year } = d;
   type Inside = Pick<
     PhoneDesign['inside'],
-    'unlock' | 'speakers' | 'haptics' | 'water' | 'nfc' | 'infrared'
+    'unlock' | 'speakers' | 'haptics' | 'water' | 'nfc' | 'infrared' | 'fmRadio'
   >;
   type Details = Pick<PhoneDesign['details'], 'headphone' | 'sideKey' | 'stylus' | 'grille'>;
   const equipped =
@@ -24,7 +24,7 @@ export function features(d: PhoneDesign): Idea[] {
     const { unlock, speakers, haptics, water, nfc } = template(year, klass).inside;
     const { headphone, sideKey, grille } = template(year, klass).details;
     return [
-      { unlock, speakers, haptics, water, nfc, infrared: false },
+      { unlock, speakers, haptics, water, nfc, infrared: false, fmRadio: false },
       { headphone, sideKey, grille, stylus: false },
     ];
   };
@@ -76,7 +76,18 @@ export function features(d: PhoneDesign): Idea[] {
           ),
         },
     ...(loud === 'mono'
-      ? []
+      ? [
+          {
+            id: 'jukebox',
+            name: 'Pocket jukebox',
+            blurb:
+              'A loud speaker, a headphone socket and a radio that costs nothing to listen to. Music first, and no quiet corner anywhere.',
+            change: equipped(
+              { ...inside, speakers: 'loud', fmRadio: true },
+              { ...details, headphone: true, grille: 'mesh' },
+            ),
+          },
+        ]
       : [
           {
             id: 'concert',

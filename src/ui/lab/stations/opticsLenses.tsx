@@ -13,13 +13,13 @@ import { Family } from '../Family';
 import type { StationProps } from '../station';
 import {
   bestOfKind,
-  FIRST_PAIR,
   inTenths,
   type Kind,
   KINDS,
   kindsInOrder,
   lensRoom,
   marksOf,
+  mayHavePair,
   moved,
   oneMore,
   tooDeep,
@@ -65,28 +65,30 @@ export function LensesPage({ design, edit, look }: StationProps) {
   };
   return (
     <div className="optics-lenses">
-      <LensSlots
-        lenses={lenses}
-        at={at}
-        plate={
-          camera.housing === 'none' || camera.housing === 'islands' ? back.colour : camera.colour
-        }
-        ring={camera.ring}
-        full={year < FIRST_PAIR ? `In ${FIRST_PAIR}` : undefined}
-        onOpen={(i) => {
-          sound('tap');
-          useOptics.setState({ at: i });
-          look('camera');
-        }}
-        onAdd={add}
-        onMove={move}
-      />
+      {mayHavePair(design) && (
+        <LensSlots
+          lenses={lenses}
+          at={at}
+          plate={
+            camera.housing === 'none' || camera.housing === 'islands' ? back.colour : camera.colour
+          }
+          ring={camera.ring}
+          onOpen={(i) => {
+            sound('tap');
+            useOptics.setState({ at: i });
+            look('camera');
+          }}
+          onAdd={add}
+          onMove={move}
+        />
+      )}
       <Catalogue
         lens={lens}
         at={at}
         room={room}
         night={night}
         year={year}
+        pair={mayHavePair(design)}
         onRemove={lenses.length > 1 ? remove : undefined}
         onUse={(next) =>
           change(
@@ -106,11 +108,13 @@ interface CatalogueProps {
   room: number;
   night: boolean;
   year: number;
+  /** Whether there can be another lens at all. */
+  pair: boolean;
   onRemove?(): void;
   onUse(lens: Lens): void;
 }
 
-function Catalogue({ lens, room, night, year, onRemove, onUse }: CatalogueProps) {
+function Catalogue({ lens, room, night, year, pair, onRemove, onUse }: CatalogueProps) {
   const { thick } = useUnits();
   const list = useRef<HTMLDivElement>(null);
   const options = useMemo(
@@ -139,8 +143,8 @@ function Catalogue({ lens, room, night, year, onRemove, onUse }: CatalogueProps)
   };
   return (
     <div ref={list} className="optics-catalogue">
-      <div className="optics-tools">
-        {kinds.length > 1 ? (
+      <div className="optics-tools" data-alone={!pair || undefined}>
+        {!pair ? null : kinds.length > 1 ? (
           <ChipRow
             label="Jump to a kind of lens"
             options={kinds.map((id) => ({ id, label: KINDS[id].plural }))}
@@ -151,7 +155,7 @@ function Catalogue({ lens, room, night, year, onRemove, onUse }: CatalogueProps)
           <h3>What each one sees</h3>
         )}
         <TimeOfDay />
-        <Tool label="Remove this lens" word="Remove" icon={Trash2} onClick={onRemove} />
+        {pair && <Tool label="Remove this lens" word="Remove" icon={Trash2} onClick={onRemove} />}
       </div>
       <Family
         label="Lens"

@@ -3,7 +3,7 @@ import { factsOf } from '../../design/figures';
 import { patch } from '../../design/panel';
 import { LoupePicture, MotionLane, SLOWER } from '../../design/pictures/parts';
 import { inline } from '../../design/words';
-import { measure, NotYet } from '../../kit';
+import { measure } from '../../kit';
 import { Dial } from '../Dial';
 import type { StationProps } from '../station';
 import { fastest } from './displayRules';
@@ -83,16 +83,6 @@ export function SharpnessPage({ design, edit }: StationProps) {
           </p>
         </>
       )}
-      <NotYet
-        items={[
-          ...resolutions
-            .filter((r) => r.year > year)
-            .map((r) => ({ ...r, name: `${lines(r.across)}` })),
-          ...speeds
-            .filter((r) => r.year > year)
-            .map((r) => ({ ...r, id: `hz${r.value}`, name: `${r.value} Hz` })),
-        ]}
-      />
     </>
   );
 }

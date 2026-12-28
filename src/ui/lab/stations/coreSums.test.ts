@@ -29,11 +29,6 @@ describe('the shelf of chips', () => {
     expect(current.length).toBeGreaterThan(0);
     expect(current.every((c) => c.maker === 'Halden' && c.tier === 'flagship')).toBe(true);
   });
-  it('tells of the next three years and no further', () => {
-    const { later } = chipShelf(all);
-    expect(later.length).toBeGreaterThan(0);
-    expect(later.every((c) => c.year > 2015 && c.year <= 2018)).toBe(true);
-  });
   it('knows every maker', () => {
     expect(new Set(catalog.chips.map((c) => c.maker))).toEqual(new Set(Object.keys(MAKERS)));
   });

@@ -12,6 +12,16 @@ export const coolings: Cooling[] = [
     weight: 0,
   },
   {
+    id: 'castTray',
+    name: 'Magnesium tray',
+    blurb: 'The board is bolted into a light metal tray, and the heat goes with it. Dear to cast.',
+    year: 2007,
+    cost: 2.2,
+    watts: 3,
+    thickness: 0.2,
+    weight: 4,
+  },
+  {
     id: 'foil',
     name: 'Copper foil',
     blurb: 'A thin sheet that takes the edge off a hot spot. Helps only a little.',

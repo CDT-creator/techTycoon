@@ -24,3 +24,10 @@ export function tally(points: (Points | false)[]): Score {
 /** Share of the points for a part against the year's best. Each halving loses `loss`. */
 export const against = (value: number, top: number, loss: number) =>
   value <= 0 ? 0 : share(1 + Math.log2(Math.min(1, value / Math.max(top, 1e-6))) * loss);
+
+/** Several small things in one line. Null where nobody would notice any of them. */
+export function together(list: Points[]): Points | null {
+  const felt = list.filter(([points]) => Math.round(points));
+  if (!felt.length) return null;
+  return [felt.reduce((sum, [n]) => sum + n, 0), felt.map(([, text]) => text).join(' ')];
+}

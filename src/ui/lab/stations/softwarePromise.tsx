@@ -6,6 +6,7 @@ import { Dial } from '../Dial';
 import { Meter } from '../Meter';
 import type { StationProps } from '../station';
 import { Buyers } from './featuresBuyers';
+import { hasPast, Selwick, SelwickNow } from './softwareSystem';
 import { APPS_REACH_BACK, DAYS, stillInUse, upkeepOf, usualPromise } from './softwareVersions';
 
 const upTo = (most: number) => Array.from({ length: most }, (_, i) => i + 1);
@@ -21,8 +22,10 @@ export function PromisePage({ design, edit, expert }: StationProps) {
   const upkeep = upkeepOf(support, SOLD);
   // A phone brought back to an earlier year keeps its promise until the player changes it.
   const most = Math.max(mostSupport(year), support);
+  const alone = !hasPast(design);
   return (
     <>
+      {alone && <Selwick design={design} />}
       <Dial
         label="Support"
         dial="support"
@@ -53,6 +56,7 @@ export function PromisePage({ design, edit, expert }: StationProps) {
           note={`About 3 in 100 move on every month. People are used to ${usualPromise(factsOf(design).usual.support)} in ${year}.`}
         />
       )}
+      {alone && <SelwickNow design={design} />}
     </>
   );
 }

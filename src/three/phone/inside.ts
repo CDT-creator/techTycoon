@@ -937,8 +937,10 @@ function buildFrontParts(out: Batch, p: Plan, front: ReturnType<typeof frontLayo
     const size = Math.min(Math.max(s.r * 2.3, 3), 5.4);
     face(lowered({ x: -s.x, y: s.y, w: size, h: size }), 'lens', '#ffffff');
   }
-  const loud = p.design.inside.speakers !== 'mono';
-  const ear = { x: 0, y: topOf(cavity), w: loud ? 17 : 11, h: loud ? 4.6 : 3 };
+  const { speakers } = p.design.inside;
+  // It plays music too, where there is a pair of them or more.
+  const plays = speakers === 'stereo' || speakers === 'quad';
+  const ear = { x: 0, y: topOf(cavity), w: plays ? 17 : 11, h: plays ? 4.6 : 3 };
   const clear = [front.selfie, ...front.sensors].every(
     (s) => !s || Math.abs(s.x) > ear.w / 2 + 3 || s.y < topOf(cavity) - 6,
   );
@@ -1013,6 +1015,7 @@ function buildCooling(out: Batch, p: Plan) {
   };
   const build: Record<string, () => void> = {
     foil: () => flat(sheet(0.84, 0.3), copper, low, deck - 0.02, 0.6),
+    castTray: () => flat(sheet(0.88, 0.48), skin('brushed', '#c3c8ce'), low, deck - 0.02, 2),
     plate: () => flat(sheet(0.84, 0.36), skin('brushed', '#a9adb3'), low, deck - 0.02, 1.5),
     graphite: () => flat(sheet(0.82, 0.55), black),
     graphiteStack: () => {

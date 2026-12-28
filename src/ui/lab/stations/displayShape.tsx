@@ -9,11 +9,13 @@ import { EdgeSection } from '../../design/pictures/EdgeSection';
 import { FrontPicture, useVerdicts } from '../../design/pictures/parts';
 import { useUnits } from '../../design/units';
 import { inline } from '../../design/words';
-import { NotYet, Slider } from '../../kit';
+import { Slider } from '../../kit';
+import { Beside } from '../Beside';
 import { Dial } from '../Dial';
 import { Family } from '../Family';
 import type { StationProps } from '../station';
 import { borderLimits, mostCurve } from './displayRules';
+import { hasChoice } from './offers';
 
 type Display = PhoneDesign['display'];
 type PartProps = Omit<StationProps, 'expert'>;
@@ -21,29 +23,24 @@ const percent = (share: number) => `${Math.round(share * 100)}%`;
 
 /** Everything about the front that is not picture: borders, holes in it and how its edges fall away. */
 export function ShapePage({ design, edit, look }: StationProps) {
-  const { body, display, front, frame, inside, year } = design;
-  const { screen, usual } = factsOf(design);
+  const { display, year } = design;
+  const { usual } = factsOf(design);
   // While a dial moves, the small pictures catch up when there is time.
   const settled = useDeferredValue(design);
   return (
     <>
-      <figure className="display-top">
-        <FrontPicture
-          body={body}
-          display={display}
-          front={front}
-          frame={frame.colour}
-          unlock={inside.unlock}
-          aspect={3.6}
-        />
-        <figcaption>
-          <b className="figure">{percent(screen.front)}</b> of the front is screen. The usual phone
-          of {year} has {percent(usual.front)}.
-        </figcaption>
-      </figure>
+      <Beside
+        design={design}
+        title={`How much of the front is screen. Usual: ${percent(usual.front)}.`}
+        tell={(d) => percent(factsOf(d).screen.front)}
+      />
       <Borders design={design} edit={edit} look={look} />
-      <h3>Room for the front camera</h3>
-      <Cutouts design={settled} edit={edit} look={look} />
+      {hasChoice(choices.cutout, year, display.cutout) && (
+        <>
+          <h3>Room for the front camera</h3>
+          <Cutouts design={settled} edit={edit} look={look} />
+        </>
+      )}
       <Ends design={design} edit={edit} look={look} />
       <h3>Edges</h3>
       <Edges design={design} edit={edit} look={look} />
@@ -121,9 +118,6 @@ function Cutouts({ design, edit, look }: PartProps) {
   const { body, display, front, frame, inside, name, year } = design;
   const change = (id: string) => patch('display', { cutout: id as Display['cutout'] });
   const rules = useVerdicts(design, choices.cutout, change, (d) => d.display.cutout);
-  // Until 2017 a screen was simply whole, and the camera sat above it.
-  if (!choices.cutout.some((o) => o.id !== display.cutout && o.year <= year))
-    return <NotYet items={choices.cutout.filter((o) => o.year > year)} />;
   return (
     <Family
       label="Cutout"
@@ -159,14 +153,14 @@ function Edges({ design, edit, look }: PartProps) {
   // Only the panel decides how far it goes, and asking engineering takes a while.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const most = useMemo(() => (panel.flexible ? limits.curve.max : mostCurve(design)), [panel]);
-  const first = Math.min(...catalog.panels.filter((p) => p.flexible).map((p) => p.year));
+  const bends = catalog.panels.some((p) => p.flexible && p.year <= year);
   return (
     <div className="display-cut">
       <EdgeSection design={design} />
       <p className="display-note">
         {panel.flexible
           ? 'The picture bends with the glass. The phone looks thinner, cracks sooner and is easily touched by mistake.'
-          : `The ${inline(panel.name)} is stiff, so only the edge of the glass can be rounded. A picture that bends needs an OLED that bends${year < first ? `, and there is none before ${first}` : ''}.`}
+          : `The ${inline(panel.name)} is stiff, so only the edge of the glass can be rounded.${bends ? ' A picture that bends needs an OLED that bends.' : ''}`}
       </p>
       <Slider
         label={panel.flexible ? 'Curve' : 'Softened edge'}

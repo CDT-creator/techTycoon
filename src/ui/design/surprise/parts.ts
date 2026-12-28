@@ -122,6 +122,7 @@ type Layout = readonly [CameraArrangement, CameraHousing, PhoneDesign['camera'][
 const LAYOUTS: Record<number, Layout[]> = {
   1: [
     ['single', 'none', 'centre', 2007], ['single', 'none', 'left', 2007], ['single', 'circle', 'centre', 2007],
+    ['single', 'slider', 'centre', 2007],
     ['single', 'squircle', 'centre', 2010], ['single', 'circle', 'left', 2012], ['bar', 'bar', 'centre', 2015],
   ],
   2: [
@@ -155,6 +156,8 @@ export function freshCamera(
     bump: 0.6,
     scale: step(dice.between(0.85, 1.05), 0.05),
     flash:
-      year < 2013 ? dice.one(['none', 'single'] as const) : dice.one(['single', 'dual'] as const),
+      year < 2013
+        ? dice.one(['none', 'single', 'xenon'] as const)
+        : dice.one(['single', 'dual'] as const),
   };
 }

@@ -52,6 +52,8 @@ export interface CameraLayout {
   /** Band of light around the main lens. */
   ringLight: { x: number; y: number; inner: number; outer: number } | null;
   plates: Plate[];
+  /** The cover that slides over the lens, standing open beside it. */
+  lid: Circle | null;
   /** Dark glass set into a bar, with the lenses behind it. */
   window: Box | null;
   /** Small hole beside the flash. */
@@ -65,7 +67,8 @@ export interface CameraLayout {
 
 /** Size of the ring around a lens whose `ring` is 1. */
 const LENS_RADIUS = 6.7;
-const FLASH_RADIUS = 2;
+/** A xenon tube lies behind a window as wide as two of the little lamps. */
+const FLASH_RADIUS = { single: 2, dual: 2, xenon: 3 };
 const RING_LIGHT = { gap: 0.35, width: 1.5 };
 /** Clear space left between the camera and the edge of the back. */
 const EDGE = 1.4;
@@ -251,6 +254,15 @@ const plate = (box: Box): Plate => ({
   joins: { left: false, right: false, top: false },
 });
 
+/** How much further than the lens its cover reaches. */
+const LID = 0.7;
+/** The cover at the far end of its rail. */
+const lidOf = ({ x, y, width, radius }: Plate): Circle => ({
+  x: x + width / 2 - radius,
+  y,
+  r: radius - 0.8,
+});
+
 /** Housings that sit on the back by themselves. `bar` and `step` depend on the body. */
 function freePlates(
   housing: CameraHousing,
@@ -259,6 +271,13 @@ function freePlates(
   gap: number,
 ): Plate[] {
   if (housing === 'pill') return [plate(boxHolding(items, 1.7, (w, h) => Math.min(w, h) / 2))];
+  if (housing === 'slider') {
+    // The rail is as long as the lens, its flash and the cover that has slid off them.
+    const right = boxAround(items);
+    const r = items[0]!.r + LID;
+    const lid = { x: right.x + right.width / 2 + gap + r, y: items[0]!.y, r };
+    return [plate(boxHolding([...items, lid], 0.8, (w, h) => Math.min(w, h) / 2))];
+  }
   if (housing === 'squircle')
     return [plate(boxHolding(items, 2.1, (w, h) => Math.min(w, h) * 0.3))];
   if (housing === 'circle') {
@@ -501,7 +520,7 @@ export function cameraLayout(design: PhoneDesign): CameraLayout {
   if (!lenses.length) lenses.push(catalog.lenses[0]!);
   const scale = clamp(camera.scale || 1, 0.5, 1.6);
   const ringLight = camera.flash === 'ring';
-  const flash = camera.flash === 'none' || ringLight ? 0 : FLASH_RADIUS;
+  const flash = camera.flash === 'none' || camera.flash === 'ring' ? 0 : FLASH_RADIUS[camera.flash];
   const spacing = { none: 1.8, islands: 3.8, bar: 1.8 }[camera.housing as 'none'] ?? 1.5;
   // `single` keeps one star; the others shrink to go around it.
   const supporting = camera.arrangement === 'single' ? 0.72 : 1;
@@ -532,9 +551,13 @@ export function cameraLayout(design: PhoneDesign): CameraLayout {
         ? { x: main.x, y: main.y, inner: main.r + RING_LIGHT.gap * size, outer: main.r + halo }
         : null,
       plates: cluster.plates,
+      lid: camera.housing === 'slider' ? lidOf(cluster.plates[0]!) : null,
       window: camera.housing === 'bar' ? barWindow(cluster) : null,
       microphone,
-      mark: findMark(cluster.plates, microphone ? [...cluster.items, microphone] : cluster.items),
+      mark:
+        camera.housing === 'slider'
+          ? null
+          : findMark(cluster.plates, microphone ? [...cluster.items, microphone] : cluster.items),
       reader: placeReader(design, bounds),
       bounds,
     };
@@ -546,6 +569,7 @@ export function cameraLayout(design: PhoneDesign): CameraLayout {
     flash: null,
     ringLight: null,
     plates: [],
+    lid: null,
     window: null,
     microphone: null,
     mark: null,
@@ -569,7 +593,11 @@ export interface FrontKey extends Box {
     | 'end'
     | 'touchBack'
     | 'touchHome'
-    | 'touchMenu';
+    | 'touchMenu'
+    | 'arrows'
+    | 'letter';
+  /** The letter on it, or what a wider key does. */
+  cap?: string;
 }
 export interface FrontLayout {
   /** The lit area. */
@@ -737,6 +765,47 @@ export function cutoutPath(design: PhoneDesign): string {
   return c ? boxPath(c) : '';
 }
 
+/** The rows of letters on a full keyboard, from the screen down. */
+const ROWS = ['QWERTYUIOP', 'ASDFGHJKL⌫', '⇧ZXCVBNM.↵'];
+/** Between two keys, in mm. Thumbs find the edges by themselves. */
+const APART = 0.7;
+
+/** Call keys, three rows of letters and a space bar, each row as wide as the phone is there. */
+function keyboard(glass: Box, room: number): FrontKey[] {
+  const tall = (room - 4 * APART) / 5;
+  if (tall < 2) return [];
+  const top = -glass.height / 2 + 0.9 + room;
+  const lineOf = (line: number) => {
+    const y = top - tall / 2 - line * (tall + APART);
+    // Below, the round corners leave less than a whole row.
+    const across = 2 * (halfWidthAt(glass, y - tall / 2) - 1.4);
+    return { y, across };
+  };
+  const keyAt = (line: number, x: number, width: number, over: Partial<FrontKey>): FrontKey => ({
+    kind: 'letter',
+    x,
+    y: lineOf(line).y,
+    width,
+    height: tall,
+    radius: Math.min(1.1, tall * 0.28),
+    ...over,
+  });
+  const calls = (lineOf(0).across - 3 * APART) / 4;
+  // The last row of letters is the nearest to the corners, and the others stand in line with it.
+  const widest = lineOf(ROWS.length).across;
+  const letters = ROWS.flatMap((caps, i) => {
+    const width = (widest - 9 * APART) / 10;
+    return [...caps].map((cap, at) => keyAt(i + 1, (at - 4.5) * (width + APART), width, { cap }));
+  });
+  return [
+    ...(['call', 'menu', 'back', 'end'] as const).map((kind, i) =>
+      keyAt(0, (i - 1.5) * (calls + APART), calls, { kind }),
+    ),
+    ...letters,
+    keyAt(4, 0, Math.min(lineOf(4).across, widest * 0.52), {}),
+  ];
+}
+
 function frontKeys(design: PhoneDesign, glass: Box): FrontKey[] {
   const { bottom, lip } = borders(design);
   const deep = bottom - lip;
@@ -792,6 +861,20 @@ function frontKeys(design: PhoneDesign, glass: Box): FrontKey[] {
         key('end', outer, small, tall, 1.2),
       ];
     }
+    case 'arrows': {
+      const size = Math.min(12.4, room, row / 3);
+      const wide = (row - size) / 2 - 1.4;
+      const tall = Math.min(5.2, room);
+      const x = (size + wide) / 2 + 1.4;
+      if (wide < 4) return [key('arrows', 0, size, size)];
+      return [
+        key('call', -x, wide, tall, 1.4),
+        key('arrows', 0, size, size),
+        key('end', x, wide, tall, 1.4),
+      ];
+    }
+    case 'letters':
+      return keyboard(glass, room);
     case 'keys': {
       const width = (row - 3 * 1.1) / 4;
       if (width < 2) return [];
@@ -929,6 +1012,7 @@ export type EdgeKind =
   | 'action'
   | 'camera'
   | 'tray'
+  | 'card'
   | 'port'
   | 'headphone'
   | 'grille'
@@ -1052,7 +1136,9 @@ export function edgeLayout(design: PhoneDesign): EdgeLayout {
     );
   }
   const grille = GRILLES[details.grille];
-  bottom.push(ask('grille', 0.62, grille.length, grille.width));
+  // A loud one needs a wider mouth.
+  const mouth = grille.length * (inside.speakers === 'loud' ? 1.25 : 1);
+  bottom.push(ask('grille', 0.62, mouth, grille.width));
   if (details.headphone)
     bottom.push({ kind: 'headphone', want: -0.5, length: socket, width: socket });
   if (details.stylus) bottom.push(ask('stylus', -0.94, 6.4, 5));
@@ -1072,6 +1158,7 @@ export function edgeLayout(design: PhoneDesign): EdgeLayout {
   if (sideKey === 'mute') left.push(ask('mute', 0.66, 5.4, 2.5));
   if (sideKey === 'action' || sideKey === 'both') left.push(ask('action', 0.66, 5.6, 2.5));
   if (details.simTray) left.push(ask('tray', -0.25, 15, 2.6));
+  if (details.cardSlot) right.push(ask('card', -0.12, 12.5, 2));
 
   const sides = [
     fill(design, 'bottom', bottom),

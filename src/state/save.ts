@@ -7,6 +7,8 @@ import { newPhone } from '../design/defaults';
 import { limits } from '../design/engineering';
 import { mostSupport } from '../design/selwick';
 import type { BuyerId, Company, PhoneDesign } from '../design/types';
+import { packed } from '../business/pack';
+import { repairBusiness } from '../business/repair';
 import type { DiaryEntry, Game, SaveData, Settings } from './types';
 
 export const defaultSettings: Settings = {
@@ -160,7 +162,14 @@ export function repairGame(raw: unknown): Game | null {
   const lost: Company = { founder: '', name: 'My company', logo: 'monogram', colour: '#f2663c' };
   const company = repairCompany(raw.company) ?? (designs.length ? lost : null);
   if (!company) return null;
-  return { company, designs, diary: repairDiary(raw.diary), lastSeen: time(raw.lastSeen) };
+  const business = repairBusiness(raw.business, designs);
+  return {
+    company,
+    designs,
+    diary: repairDiary(raw.diary),
+    ...(business && { business }),
+    lastSeen: time(raw.lastSeen),
+  };
 }
 
 /** Keeps settings that make sense and fills in the rest. Settings we no longer have are dropped. */
@@ -191,6 +200,16 @@ export function parseSave(text: string | null): SaveData | null {
   }
 }
 
+/** A game as it is written down, with the long history of the company in few letters. */
+export const written = (game: Game | null) =>
+  game?.business ? { ...game, business: packed(game.business) } : game;
+
 /** Only what belongs to the company, and only the fields we keep. */
 export const gameOf = (s: SaveData, lastSeen = s.lastSeen): Game | null =>
-  s.company && { company: s.company, designs: s.designs, diary: s.diary, lastSeen };
+  s.company && {
+    company: s.company,
+    designs: s.designs,
+    diary: s.diary,
+    ...(s.business && { business: s.business }),
+    lastSeen,
+  };

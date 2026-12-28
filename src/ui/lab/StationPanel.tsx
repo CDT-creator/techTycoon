@@ -16,7 +16,7 @@ import { Presets } from './Presets';
 import { ScoreSums } from './ScoreSums';
 import type { Depth } from './station';
 import type { PlaceId } from './StationRail';
-import { focusOf, pageOf, stationViews } from './stations';
+import { focusOf, pageOf, pagesOf } from './stations';
 
 const DEPTHS: { id: Depth; label: string }[] = [
   { id: 'simple', label: 'Simple' },
@@ -35,9 +35,9 @@ interface StationPanelProps {
 /** The controls of one bench: its name, how deep to go, its pages and the way to the next bench. */
 export function StationPanel({ id, design, edit, look, goTo }: StationPanelProps) {
   const { name } = stationBy(id);
-  const { pages } = stationViews[id];
+  const pages = pagesOf(id, design);
   const depth = useLeft((s) => s.depth[id] ?? 'detailed');
-  const page = useLeft((left) => pageOf(id, left));
+  const page = useLeft((left) => pageOf(id, design, left));
   const heading = useRef<HTMLHeadingElement>(null);
   const body = useRef<HTMLDivElement>(null);
   // A page opens at its top, wherever the last one was scrolled to.
@@ -74,7 +74,7 @@ export function StationPanel({ id, design, edit, look, goTo }: StationPanelProps
                 sound('tick');
                 setDepth(id, d.id);
                 // Expert shows the pages of Full, so there the player's own view may stay.
-                if ((d.id === 'simple') !== (depth === 'simple')) look(focusOf(id));
+                if ((d.id === 'simple') !== (depth === 'simple')) look(focusOf(id, design));
               }}
             >
               {d.label}

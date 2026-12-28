@@ -43,7 +43,7 @@ export const stationBy = (id: StationId) => stations.find((s) => s.id === id)!;
 
 /** What the features wall decides about the insides, in the words of parts and problems. */
 const FEATURES =
-  /water|unlock|finger|face|code|reader|speaker|stereo|buzz|taps|pay in|stylus|splash/i;
+  /water|unlock|finger|face|code|reader|speaker|ringer|stereo|buzz|taps|pay in|stylus|splash|FM radio/i;
 
 /**
  * Where a problem is solved. A few depend on what the problem is about, so the

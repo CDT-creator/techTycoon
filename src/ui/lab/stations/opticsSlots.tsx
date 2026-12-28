@@ -20,8 +20,6 @@ interface LensSlotsProps {
   /** What the lenses are set in, and their rings. */
   plate: Hex;
   ring: Hex;
-  /** Why no more can be added, in a word or two. */
-  full?: string;
   onOpen(i: number): void;
   onAdd(): void;
   onMove(from: number, to: number): void;
@@ -31,16 +29,7 @@ interface LensSlotsProps {
  * Five places in a row, set in the same colour as on the phone. Tap a lens to change
  * it, or drag it to put it somewhere else.
  */
-export function LensSlots({
-  lenses,
-  at,
-  plate,
-  ring,
-  full,
-  onOpen,
-  onAdd,
-  onMove,
-}: LensSlotsProps) {
+export function LensSlots({ lenses, at, plate, ring, onOpen, onAdd, onMove }: LensSlotsProps) {
   const { row, drag, handlers } = useReorder(lenses, onMove);
   const keys = (e: KeyboardEvent, i: number) => {
     const to = i + ({ ArrowLeft: -1, ArrowRight: 1 }[e.key] ?? 0);
@@ -61,7 +50,7 @@ export function LensSlots({
       {Array.from({ length: MOST }, (_, i) => {
         const lens = lenses[i];
         const next = i === lenses.length;
-        const label = lens ? shortName(lens, i) : next ? (full ?? 'Add') : '';
+        const label = lens ? shortName(lens, i) : next ? 'Add' : '';
         return (
           <button
             key={i}
@@ -70,7 +59,7 @@ export function LensSlots({
             aria-label={
               lens ? `Lens ${i + 1}: ${lens.name}` : next ? 'Add a lens' : `Place ${i + 1}, empty`
             }
-            disabled={!lens && (!next || !!full)}
+            disabled={!lens && !next}
             onKeyDown={(e) => lens && keys(e, i)}
             onClick={() => {
               // The end of a drag also counts as a click.
@@ -82,7 +71,7 @@ export function LensSlots({
               {lens ? (
                 <LensPicture type={lens.type} size={lens.ring} ring={ring} />
               ) : (
-                <i>{next && !full && <Icon of={Plus} size={18} />}</i>
+                <i>{next && <Icon of={Plus} size={18} />}</i>
               )}
             </span>
             <small>{label || '\u00a0'}</small>

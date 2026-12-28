@@ -4,13 +4,14 @@ import { newPhone } from '../../../design/defaults';
 import { figures, measure } from '../../../design/engineering';
 import { cameraLayout } from '../../../design/layout';
 import type { CameraArrangement, CameraHousing, PhoneDesign } from '../../../design/types';
+import { YEARS } from '../../../design/years';
 import { patch } from '../../design/panel';
 import {
   asSeenBy,
   bestOfKind,
-  FIRST_PAIR,
   lensRoom,
   marksOf,
+  mayHavePair,
   missingKind,
   moved,
   nextLens,
@@ -49,7 +50,11 @@ describe('a lens more', () => {
     expect(of('wide', 'ultrawide', 'periscope')).toBe('macro');
   });
   it('is on sale and fits, in every year there can be one', () => {
-    for (let year = FIRST_PAIR; year <= 2026; year++) {
+    const one = patch('camera', { lenses: ['wide2'] })(phone);
+    const paired = YEARS.filter((year) => mayHavePair({ ...one, year }));
+    expect(paired[0]).toBeGreaterThan(YEARS[0]!);
+    expect(paired.at(-1)).toBe(YEARS.at(-1));
+    for (const year of paired) {
       const next = nextLens([lens('wide2')], 6, year);
       expect(next.year, `${year}`).toBeLessThanOrEqual(year);
       expect(next.depth, `${year}`).toBeLessThanOrEqual(6);

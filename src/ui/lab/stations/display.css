@@ -23,15 +23,13 @@
   border-radius: 12px;
   background: #0b0c0e;
 }
-.display-loupe figcaption,
-.display-top figcaption {
+.display-loupe figcaption {
   margin-top: 7px;
   color: var(--muted);
   font-size: 13px;
   line-height: 1.35;
 }
-.display-loupe figcaption b,
-.display-top figcaption b {
+.display-loupe figcaption b {
   color: var(--glow);
   font-size: 17px;
   font-weight: 650;
@@ -123,15 +121,6 @@
   mix-blend-mode: screen;
   transition: opacity 0.3s;
   pointer-events: none;
-}
-
-/* The front, along its upper edge */
-.display-top svg {
-  display: block;
-  width: 100%;
-  aspect-ratio: 3.6;
-  border-radius: 12px;
-  background: var(--photo);
 }
 
 /* The edge cut through */

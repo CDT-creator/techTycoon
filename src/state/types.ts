@@ -1,5 +1,7 @@
+import type { Business, StopId } from '../business/types';
 import type { Company, PhoneDesign } from '../design/types';
 import type { Quality } from '../three/studio';
+import type { Decisions } from './decisions';
 import type { Step } from './steps';
 
 export type Screen =
@@ -10,7 +12,13 @@ export type Screen =
   | { name: 'unbox'; id: string }
   | { name: 'device'; id: string }
   | { name: 'compare'; ids: string[] }
-  | { name: 'settings' };
+  | { name: 'settings' }
+  /** The question of a stop, about the phone on the bench. */
+  | { name: StopId }
+  | { name: 'launch'; id: string }
+  /** A phone that is on sale or was: its own page. */
+  | { name: 'product'; id: string }
+  | { name: 'news'; year: number };
 
 /** One line of the "here is what you did" recap. */
 export interface DiaryEntry {
@@ -36,6 +44,8 @@ export interface Game {
   company: Company;
   designs: PhoneDesign[];
   diary: DiaryEntry[];
+  /** Its calendar, its money and its products. A company of step 1 has none until it opens. */
+  business?: Business;
   lastSeen: number;
 }
 
@@ -45,6 +55,7 @@ export interface SaveData {
   company: Company | null;
   designs: PhoneDesign[];
   diary: DiaryEntry[];
+  business?: Business;
   settings: Settings;
   lastSeen: number;
 }
@@ -108,7 +119,7 @@ export interface SaveNews {
 /** Whether saves also reach the private store that follows the player between devices. */
 export type Cloud = 'looking' | 'on' | 'trouble' | 'off';
 
-export interface GameState extends SaveData {
+export interface GameState extends SaveData, Decisions {
   stack: Screen[];
   past: Step[];
   future: Step[];
@@ -136,16 +147,19 @@ export interface GameState extends SaveData {
    * Change a design. Calls with the same `group` share one undo step for as long as a
    * finger stays down, or within a second, so dragging a slider is undone in one go.
    * `note` goes in the diary, and undo takes it out again. A locked design becomes a
-   * draft, unless only its box, its buyers or the wall behind it changed.
+   * draft, unless only its box, its buyers or the wall behind it changed. Of a phone in
+   * development only those three can change, and only until the order. After that nothing
+   * can: `freedomOf` says how free a design is, and `whyFrozen` says why it is not.
    */
   edit(id: string, change: (d: PhoneDesign) => PhoneDesign, group?: string, note?: string): void;
   undo(): void;
   redo(): void;
   /** Sign the design off, with the line that was drawn or with the name written out. */
   lock(id: string, signature?: string): void;
-  /** Make it a draft again without changing anything else. */
+  /** Make it a draft again without changing anything else. Not once it is in development. */
   unlock(id: string): void;
   duplicate(id: string): string | null;
+  /** Scrap a design. One that is on the bench or was sold stays: see `mayScrap`. */
   remove(id: string): void;
   restore(design: PhoneDesign): void;
   note(key: string, text: string, designId?: string): void;
@@ -168,8 +182,11 @@ export interface GameState extends SaveData {
   addGame(save: SaveData): number | null;
   /** Keep a named copy of the game being played. With three already, say which one it replaces. */
   keepCopy(name: string, replaces?: string): boolean;
-  /** Keep an automatic copy after something big. Skipped within five minutes of the last. */
-  keepAuto(why: string): void;
+  /**
+   * Keep an automatic copy after something big. Skipped within five minutes of the last, unless
+   * it is one that has to be there, such as the one before an order.
+   */
+  keepAuto(why: string, must?: boolean): void;
   /** Go back to a copy. The game as it was becomes an automatic copy. */
   restoreCopy(slot: number, id: string): boolean;
   /** Delete a copy. Ask first. */

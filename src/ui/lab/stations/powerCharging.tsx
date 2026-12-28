@@ -2,25 +2,17 @@ import { catalog, choices, pick } from '../../../design/catalog';
 import type { Amount } from '../../../design/catalog/types';
 import { duration, minutesToFill, PORT_WATTS } from '../../../design/engineering';
 import type { DialId } from '../../../design/market';
-import { NotYet } from '../../kit';
 import { Dial } from '../Dial';
 import { Meter } from '../Meter';
 import type { StationProps } from '../station';
 import './power.css';
+import { mayGoWithoutCable } from './offers';
+import { PortFamily } from './powerPort';
 import { halfAnHour } from './powerSums';
 
-const laterOf = (list: Amount[], year: number, what: string) =>
-  list
-    .filter((a) => a.year > year)
-    .map((a) => ({
-      id: `${what}${a.value}`,
-      name: `${a.value} W ${what}`,
-      year: a.year,
-      blurb: a.blurb,
-    }));
-
 export function ChargingPage(props: StationProps) {
-  const { name, year, details } = props.design;
+  const { name, details } = props.design;
+  const pads = mayGoWithoutCable(props.design);
   return (
     <>
       <Way
@@ -41,22 +33,23 @@ export function ChargingPage(props: StationProps) {
               }
         }
       />
-      <Way
-        {...props}
-        dial="wireless"
-        label="Without a cable"
-        note={`Changed the wireless charging of ${name}`}
-        list={catalog.wireless}
-        none="None"
-        half="Half an hour on a pad"
-        plugged
-      />
-      <NotYet
-        items={[
-          ...laterOf(catalog.charge, year, 'cable'),
-          ...laterOf(catalog.wireless, year, 'pad'),
-        ]}
-      />
+      {pads ? (
+        <Way
+          {...props}
+          dial="wireless"
+          label="Without a cable"
+          note={`Changed the wireless charging of ${name}`}
+          list={catalog.wireless}
+          none="None"
+          half="Half an hour on a pad"
+          plugged
+        />
+      ) : (
+        <>
+          <h3>The plug</h3>
+          <PortFamily {...props} />
+        </>
+      )}
     </>
   );
 }
@@ -85,14 +78,6 @@ function Way({ design, edit, dial, label, note, list, none, half, plugged, most 
     .toSorted((a, b) => a.value - b.value)
     .map(({ value }) => ({ value, label: value ? `${value} W` : none }));
   const blurb = list.find((a) => a.value === watts)?.blurb;
-  // A year that offers one answer has nothing to turn.
-  if (stops.length < 2)
-    return (
-      <section>
-        <h3>{label}</h3>
-        <p className="power-note">Nobody offers it in {year}, and nobody asks.</p>
-      </section>
-    );
   const share = plugged ? halfAnHour(inside.battery, watts) : 0;
   return (
     <>

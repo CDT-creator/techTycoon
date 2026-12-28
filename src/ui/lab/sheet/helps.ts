@@ -93,11 +93,11 @@ const goals: Record<ReadoutId, Goal> = {
 const RAISES: Record<ScoreId, MoveKind[]> = {
   speed: ['chip', 'cooling', 'ram', 'resolution'],
   screen: ['panel', 'resolution', 'refresh', 'brightness', 'glass'],
-  camera: ['lens', 'lenses', 'bump'],
+  camera: ['lens', 'lenses', 'bump', 'flash'],
   battery: ['battery', 'charge', 'refresh', 'brightness', 'chip', 'panel'],
   build: ['frame', 'back', 'water', 'glass', 'thickness'],
   comfort: ['thickness', 'width', 'corners', 'battery', 'back', 'frame'],
-  extras: ['unlock', 'speakers', 'support', 'modem'],
+  extras: ['unlock', 'speakers', 'support', 'modem', 'card', 'openBack', 'radio'],
 };
 const scoreGoal = (score: ScoreId): Goal => ({
   value: (d) => figuresOf(d).scores[score].value,

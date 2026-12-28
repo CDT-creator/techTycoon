@@ -30,7 +30,6 @@ export function Looks({ design }: { design: PhoneDesign }) {
     },
   };
   useShow(look === now ? null : show);
-  const next = looks.find(({ from }) => from > design.year);
   return (
     <>
       <div className="looks" role="radiogroup" aria-label="How the lock screen has looked">
@@ -53,12 +52,6 @@ export function Looks({ design }: { design: PhoneDesign }) {
               <span className="figure">{l.from}</span>
             </button>
           ))}
-        {next && (
-          <p className="looks-next">
-            <b>Not yet</b>
-            <span className="figure">{next.from}</span>
-          </p>
-        )}
       </div>
       <p className="software-say">{look.about}</p>
       {look !== now && (
@@ -71,7 +64,7 @@ export function Looks({ design }: { design: PhoneDesign }) {
 }
 
 /** The look of a year on an ordinary phone of that year. */
-function Miniature({ year, design }: { year: number; design: PhoneDesign }) {
+export function Miniature({ year, design }: { year: number; design: PhoneDesign }) {
   const { wallpaper, wallpaperColour } = design.display;
   const phone = ordinary(year, wallpaper, wallpaperColour);
   const { width, height, radius } = screenBox(phone);

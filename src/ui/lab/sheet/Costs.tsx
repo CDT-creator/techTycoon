@@ -1,7 +1,6 @@
 import { type CSSProperties, useMemo } from 'react';
 import type { StationId } from '../../../design/stations';
 import type { PhoneDesign } from '../../../design/types';
-import { LAST_YEAR } from '../../../design/years';
 import { figuresOf } from '../../design/figures';
 import { useUnits } from '../../design/units';
 import { money } from '../../kit';
@@ -22,6 +21,7 @@ const DECIDED_AT: Record<string, StationId> = {
   'Body, buttons and antenna': 'materials',
   Speaker: 'features',
   'Unlocking and other extras': 'features',
+  Cooling: 'core',
   'Cooling and water seals': 'core',
   'Selwick system licence': 'software',
   'Longer support': 'software',
@@ -38,7 +38,6 @@ export function Costs({ design, edit, goTo }: SheetProps) {
     () => (dear ? helpsFor('cost', design, units, 1) : []),
     [dear, design, units],
   );
-  const later = useMemo(() => nextYear(design), [design]);
   return (
     <>
       <div className="flight-says">
@@ -80,21 +79,9 @@ export function Costs({ design, edit, goTo }: SheetProps) {
             </p>
           ),
       )}
-      {later >= 0.5 && (
-        <p className="flight-note">
-          Parts get cheaper as they age. The same phone would cost {money(later)} less to make in{' '}
-          {design.year + 1}, when everybody else can have them too.
-        </p>
-      )}
     </>
   );
 }
-
-/** What waiting a year would save on the same parts. */
-const nextYear = (design: PhoneDesign) =>
-  design.year >= LAST_YEAR
-    ? 0
-    : figuresOf(design).cost.total - figuresOf({ ...design, year: design.year + 1 }).cost.total;
 
 /** Two ranges on one ruler: what it should sell for, and what its buyers pay. */
 function PriceRuler({ pricing, design }: { pricing: Pricing; design: PhoneDesign }) {

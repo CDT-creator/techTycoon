@@ -7,9 +7,6 @@ import { factsOf } from './figures';
 import { mend } from './mend';
 import { remake } from './paint';
 
-/** What engineering calls a part from the future. */
-export const TOO_NEW = 'Not invented yet';
-
 /** The parts of a phone that arrive after a year, so nobody could build it then. */
 export const tooNewFor = (design: PhoneDesign, year: number): string[] =>
   partsOf(factsOf(design))
@@ -72,7 +69,7 @@ export function olderBox(box: BoxDesign, year: number): BoxDesign {
   };
 }
 
-/** Moves a phone to an earlier year, swapping whatever had not been invented for what was in use. */
+/** Moves a phone to an earlier year, with what was in use then for whatever came later. */
 export function backdate(design: PhoneDesign, year: number): PhoneDesign {
   let d: PhoneDesign = { ...design, year };
   d = remake('frame', knownMaterial(catalog.frames, d.frame.material, year))(d);
@@ -125,7 +122,11 @@ export function backdate(design: PhoneDesign, year: number): PhoneDesign {
       charge: upTo(catalog.charge, inside.charge, year),
       wireless: upTo(catalog.wireless, inside.wireless, year),
       unlock: choose(choices.unlock, inside.unlock, year),
-      speakers: choose(choices.speakers, inside.speakers, year),
+      // A pair becomes one of its two, and not the ringer that happens to stand beside it in the list.
+      speakers:
+        pick(choices.speakers, inside.speakers).year > year && year < 2012
+          ? 'mono'
+          : choose(choices.speakers, inside.speakers, year),
       haptics: choose(choices.haptics, inside.haptics, year),
       water: choose(choices.water, inside.water, year),
     },

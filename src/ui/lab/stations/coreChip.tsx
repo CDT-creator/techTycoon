@@ -5,7 +5,7 @@ import { catalog, pick } from '../../../design/catalog';
 import type { Chip as ChipPart } from '../../../design/catalog/types';
 import { MakerMark } from '../../design/pictures/parts';
 import { factsOf } from '../../design/figures';
-import { Chip, Icon, NotYet, OptionCard, PeekContext } from '../../kit';
+import { Chip, Icon, OptionCard, PeekContext } from '../../kit';
 import { type Differences, DifferencesContext } from '../../kit/OptionCard';
 import { centreIn, groupKeys, useEdges } from '../../kit/shared';
 import { ChipLid } from '../pictures/coreLid';
@@ -28,7 +28,7 @@ export function ChipPage({ design, edit, look, expert }: StationProps) {
   const [maker, setMaker] = useState<string | null>(null);
   const [old, setOld] = useState(false);
   const everything = chipShelf({ year, klass: null, maker: null, chosen: inside.chip });
-  const { current, older, later } = useMemo(
+  const { current, older } = useMemo(
     () => chipShelf({ year, klass, maker, chosen: inside.chip }),
     [year, klass, maker, inside.chip],
   );
@@ -53,7 +53,7 @@ export function ChipPage({ design, edit, look, expert }: StationProps) {
   };
   const { differences } = useOutcomes(shown, inside.chip, year, choose);
   const filter = everything.current.length > FEW && (
-    <Filter {...{ klass, setKlass, maker, setMaker }} />
+    <Filter {...{ year, klass, setKlass, maker, setMaker }} />
   );
   return (
     <PeekContext value={trial.peek}>
@@ -94,13 +94,12 @@ export function ChipPage({ design, edit, look, expert }: StationProps) {
           )}
           {!shown.length && (
             <p className="core-none">
-              {maker} {klass ? 'makes nothing in this class' : 'has made nothing yet'}.
+              {maker} {klass ? 'makes nothing in this class' : 'has nothing newer'}.
             </p>
           )}
         </Strip>
       </div>
       <ChipSheet design={trial.shown} inUse={design} expert={expert} />
-      <NotYet items={later} />
     </PeekContext>
   );
 }
@@ -139,6 +138,7 @@ function Strip({ chosen, differences, name, children }: StripProps) {
 }
 
 interface FilterProps {
+  year: number;
   klass: Klass | null;
   setKlass(klass: Klass | null): void;
   maker: string | null;
@@ -146,9 +146,16 @@ interface FilterProps {
 }
 
 /** By class and by maker. Each one again puts everything back. */
-function Filter({ klass, setKlass, maker, setMaker }: FilterProps) {
+function Filter({ year, klass, setKlass, maker, setMaker }: FilterProps) {
   const row = useRef<HTMLDivElement>(null);
   useEdges(row);
+  const makers = useMemo(
+    () =>
+      Object.keys(MAKERS).filter((id) =>
+        catalog.chips.some((c) => c.maker === id && c.year <= year),
+      ),
+    [year],
+  );
   const flip = <T,>(on: T | null, id: T, set: (id: T | null) => void) => {
     sound('tick');
     set(on === id ? null : id);
@@ -161,7 +168,7 @@ function Filter({ klass, setKlass, maker, setMaker }: FilterProps) {
         </Chip>
       ))}
       <i />
-      {Object.keys(MAKERS).map((id) => (
+      {makers.map((id) => (
         <Chip key={id} selected={maker === id} onClick={() => flip(maker, id, setMaker)}>
           <MakerMark maker={id} size={15} />
           {id}

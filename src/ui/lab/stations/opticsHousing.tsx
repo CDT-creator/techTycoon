@@ -9,8 +9,8 @@ import { useUnits } from '../../design/units';
 import { SwatchGrid } from '../../kit';
 import { Dial } from '../Dial';
 import type { StationProps } from '../station';
-import { WayFamily } from './opticsLayout';
-import { waysToHold } from './opticsRules';
+import { PlaceFamily, RingSize, WayFamily } from './opticsLayout';
+import { mayHavePair, waysToHold } from './opticsRules';
 
 /** What holds the lenses, how far it stands out and what colour it is. */
 export function HousingPage(props: StationProps) {
@@ -28,6 +28,14 @@ export function HousingPage(props: StationProps) {
         options={ways}
         note={(way) => `Chose the camera housing of ${name}: ${way}`}
       />
+      {/* With one lens the ways to lay it out are no page of their own. */}
+      {!mayHavePair(props.design) && (
+        <>
+          <h3>Place on the back</h3>
+          <PlaceFamily {...props} />
+          <RingSize {...props} />
+        </>
+      )}
       <Bump {...props} />
       <Colours {...props} />
     </div>

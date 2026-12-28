@@ -10,10 +10,11 @@ import { useUnits } from '../../design/units';
 import { inline } from '../../design/words';
 import { PeekContext } from '../../kit';
 import { Family } from '../Family';
+import { RadioPicture } from '../pictures/early';
 import type { StationProps } from '../station';
 import { useTrial } from './coreTrial';
 import { Buyers } from './featuresBuyers';
-import { edgeOf, type Fitting, Only, useGroup } from './featuresParts';
+import { edgeOf, type Fitting, useGroup } from './featuresParts';
 import { drawOf } from './featuresSums';
 import { Feature } from './featuresSwitch';
 
@@ -23,8 +24,11 @@ const buzzing: Fitting = (id) => patch('inside', { haptics: id as Inside['haptic
 const opened: Fitting = (id) => patch('details', { grille: id as Grille });
 const socket = (headphone: boolean) => patch('details', { headphone });
 
-/** The phone with one speaker, no buzz and nowhere to plug anything in. */
-const silent = (d: PhoneDesign) => speaking('mono')(buzzing('none')(socket(false)(d)));
+const tuned = (fmRadio: boolean) => patch('inside', { fmRadio });
+
+/** The phone with one speaker, no buzz, no radio and nowhere to plug anything in. */
+const silent = (d: PhoneDesign) =>
+  speaking('mono')(buzzing('none')(tuned(false)(socket(false)(d))));
 
 export function SoundPage({ design, edit, look }: StationProps) {
   const { name } = design;
@@ -58,6 +62,7 @@ export function SoundPage({ design, edit, look }: StationProps) {
         )}
       />
       <Socket design={design} onPick={pick} />
+      <Radio design={design} onPick={pick} />
       <Group
         label="Vibration"
         group="haptics"
@@ -112,14 +117,7 @@ interface GroupProps {
 
 /** One question of the page, with its answers side by side. */
 export function Group({ ref, label, group, design, fitting, kept, onPick, picture }: GroupProps) {
-  const { options, settled, only, blocked, trouble, bill } = useGroup(group, design, fitting, kept);
-  if (only)
-    return (
-      <section className="features-group">
-        <h3 ref={ref}>{label}</h3>
-        <Only option={only} group={group} year={design.year} />
-      </section>
-    );
+  const { options, settled, blocked, trouble, bill } = useGroup(group, design, fitting, kept);
   return (
     <section className="features-group">
       <h3 ref={ref}>{label}</h3>
@@ -180,6 +178,31 @@ function Socket({ design, onPick }: SocketProps) {
             ? `Took the headphone socket off ${design.name}`
             : `Gave ${design.name} a headphone socket`,
           side,
+        )
+      }
+    />
+  );
+}
+
+function Radio({ design, onPick }: SocketProps) {
+  const { fmRadio } = design.inside;
+  const draw = useMemo(() => drawOf(tuned(false)(design), tuned(true)(design)), [design]);
+  return (
+    <Feature
+      id="fmRadio"
+      name="FM radio"
+      blurb="Stations for nothing, and no network needed. The cord of the headphones is its aerial."
+      who="Tom has the football on at work."
+      on={fmRadio}
+      draw={draw}
+      blocked={design.details.headphone ? undefined : 'Needs the headphone socket'}
+      picture={<RadioPicture />}
+      onFlip={() =>
+        onPick(
+          tuned(!fmRadio),
+          'inside.fmRadio',
+          fmRadio ? `Took the radio out of ${design.name}` : `Gave ${design.name} an FM radio`,
+          'bottom',
         )
       }
     />

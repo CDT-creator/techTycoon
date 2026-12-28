@@ -32,7 +32,9 @@ export const GlassPicture = memo(function GlassPicture({
     return path;
   });
   const paper = glass.id === 'paperGlass';
-  const shine = { clearCoat: 0.07, paperGlass: 0 }[glass.id] ?? 0.34;
+  /** Pressed, not touched: it gives way under a nail, and rings run out from there. */
+  const pressed = glass.id === 'pressFilm';
+  const shine = { clearCoat: 0.07, paperGlass: 0, pressFilm: 0.12 }[glass.id] ?? 0.34;
   return (
     <svg viewBox="0 0 100 75" preserveAspectRatio="xMidYMid slice" aria-hidden>
       <defs>
@@ -47,6 +49,24 @@ export const GlassPicture = memo(function GlassPicture({
         <circle cx="84" cy="66" r="24" fill="#fff" opacity="0.2" />
         <path d="M30 0H62L22 95H-10ZM70 0H78L38 95H30Z" fill="#fff" opacity={shine} />
         {paper && <rect width="120" height="95" fill="#fff" opacity="0.26" />}
+        {pressed && (
+          <>
+            <rect width="120" height="95" fill="#8d8f92" opacity="0.3" />
+            <g fill="none" stroke="#fff" strokeWidth="1.2">
+              {[6, 12, 19].map((r, i) => (
+                <ellipse
+                  key={r}
+                  cx="60"
+                  cy="44"
+                  rx={r}
+                  ry={r * 0.72}
+                  strokeOpacity={0.7 - i * 0.2}
+                />
+              ))}
+            </g>
+            <ellipse cx="60" cy="44" rx="4" ry="2.9" fill="#000" opacity="0.35" />
+          </>
+        )}
         <path
           d={scratches.join('')}
           fill="none"

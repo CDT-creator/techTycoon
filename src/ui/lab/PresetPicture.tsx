@@ -95,7 +95,7 @@ function Cell({ mAh, watts }: { mAh: number; watts: number }) {
 /** The last September in which the phone is still looked after. */
 function Until({ year }: { year: number }) {
   return (
-    <svg viewBox="0 0 80 80" aria-hidden>
+    <svg className="lab-preset-until" viewBox="0 0 80 80" aria-hidden>
       <rect x="13" y="17" width="54" height="50" rx="6" fill="#f6f1e7" />
       <path d="M13 32V23a6 6 0 0 1 6-6H61a6 6 0 0 1 6 6V32Z" fill="var(--glow)" />
       <path d="M27 12V22M53 12V22" stroke="#d9d2c4" strokeWidth="4" strokeLinecap="round" />

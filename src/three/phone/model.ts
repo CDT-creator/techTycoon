@@ -6,7 +6,7 @@ import { fontReady, loadFont } from '../logo';
 import { solid } from '../solid';
 import type { View } from '../view';
 import { coverGlass, dome, surface } from '../surface';
-import { backPanel } from './back';
+import { backPanel, lidMarks } from './back';
 import { buildBrand, flatFrom, isLight, taken } from './brand';
 import { buildCameras } from './camera';
 import { buildDetails } from './details';
@@ -184,6 +184,9 @@ export class PhoneModel {
       () => buildDetails(design, shape),
     );
     sections.make('panel', this.rear, [outer], () => new Mesh(backPanel(shape)));
+    sections.make('lid', this.rear, [outer, details.openBack], () =>
+      details.openBack ? lidMarks(shape) : new Group(),
+    );
     this.buildCamera();
     const outline = [body.width, body.height, body.radius, flatFrom(shape)];
     const brandKey = [outline, brand, taken(design), isLight(design), company, fontReady()];

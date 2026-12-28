@@ -1,13 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { versionOf } from '../../../design/selwick';
 import { YEARS } from '../../../design/years';
-import { isWritten, stillInUse, upkeepOf, versionIn } from './softwareVersions';
+import { stillInUse, upkeepOf, versionIn } from './softwareVersions';
 
 describe('Selwick', () => {
   it('has a new version with its own news in every year of the game', () => {
     expect(versionOf(2007)).toBe(1);
-    expect(YEARS.every(isWritten)).toBe(true);
-    expect(isWritten(YEARS.at(-1)! + 1)).toBe(false);
     expect(new Set(YEARS.map((y) => versionIn(y).title)).size).toBe(YEARS.length);
   });
 });

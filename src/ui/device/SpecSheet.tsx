@@ -49,7 +49,7 @@ interface GroupProps {
 
 function Group({ group, picture, children }: GroupProps) {
   const rows = group.rows.filter((r) => !r.absent && !r.told);
-  const without = group.rows.filter((r) => r.absent);
+  const without = group.rows.filter((r) => r.absent && !r.unheard);
   return (
     <section className="device-section">
       <SectionHeading title={group.title} />

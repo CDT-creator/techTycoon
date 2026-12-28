@@ -1,6 +1,5 @@
 import { ArrowDownUp } from 'lucide-react';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
-import { NotYet } from './NotYet';
 import {
   type CardVariant,
   CENT,
@@ -34,9 +33,9 @@ export interface OptionGridProps<T extends Choice> {
   differences?: Differences;
   /** What the one in use makes up of the cost, where that is not its price. */
   share?: number;
-  /** Heading to group the card under. */
+  /** Heading to group the card under. One group alone needs none. */
   section?(option: T): string;
-  /** Technology year. Anything later goes in the "not yet" drawer. */
+  /** The year of the shop. What comes later is not spoken of. */
   year?: number;
   /** A reason when the option does not fit this design. */
   disabled?(option: T): string | false | undefined;
@@ -69,14 +68,8 @@ export function OptionGrid<T extends Choice>(props: OptionGridProps<T>) {
     [options, props.sorts, differences],
   );
   const sort = sorts.find((s) => s.id === sortId);
-  const later = options.filter((o) => (o.year ?? 0) > year && !chosen.has(o.id));
-  const sections = arrange(options, {
-    year,
-    sort,
-    section: props.section,
-    chosen,
-    showLocked: false,
-  });
+  const sections = arrange(options, { year, sort, section: props.section, chosen });
+  const count = sections.reduce((sum, s) => sum + s.options.length, 0);
 
   const onPick = useStable((id: string) => {
     const option = options.find((o) => o.id === id);
@@ -96,7 +89,7 @@ export function OptionGrid<T extends Choice>(props: OptionGridProps<T>) {
 
   return (
     <div ref={root} className="k-options">
-      {options.length - later.length > 6 && sorts.length > 0 && (
+      {count > 6 && sorts.length > 0 && (
         <div className="k-options-tools">
           <SortPicker sorts={sorts} value={sortId} onChange={setSort} />
         </div>
@@ -112,7 +105,7 @@ export function OptionGrid<T extends Choice>(props: OptionGridProps<T>) {
           )}
           {sections.map((s) => (
             <div key={s.title} className="k-options-section">
-              {s.title && <SectionHeading title={s.title} small />}
+              {s.title && sections.length > 1 && <SectionHeading title={s.title} small />}
               <div className={cx('k-grid', `k-grid-${variant}`)}>
                 {s.options.map((o) => (
                   <OptionCard
@@ -139,7 +132,6 @@ export function OptionGrid<T extends Choice>(props: OptionGridProps<T>) {
           ))}
         </DifferencesContext>
       </div>
-      <NotYet items={later.map((o) => ({ ...o, year: o.year ?? 0 }))} />
     </div>
   );
 }

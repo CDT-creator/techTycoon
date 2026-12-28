@@ -1,12 +1,11 @@
-import { type Facts, figures, type Figures, imperial, measure } from '../../design/engineering';
+import { type Figures, imperial } from '../../design/engineering';
 import type { PhoneDesign } from '../../design/types';
-import { type Settings, useGame } from '../../state/store';
+import { figuresOf as plainFigures } from '../../design/worked';
+import { useGame } from '../../state/store';
 
-const worked: Record<Settings['units'], WeakMap<PhoneDesign, Figures>> = {
-  metric: new WeakMap(),
-  imperial: new WeakMap(),
-};
-const measured = new WeakMap<PhoneDesign, Facts>();
+export { factsOf } from '../../design/worked';
+
+const translated = new WeakMap<PhoneDesign, Figures>();
 
 /** The same figures, with every sentence in inches and ounces. */
 function inInches(f: Figures): Figures {
@@ -28,19 +27,8 @@ function inInches(f: Figures): Figures {
 
 /** The figures of a design as the player reads them, worked out once however many places ask. */
 export function figuresOf(design: PhoneDesign): Figures {
-  const { units } = useGame.getState().settings;
-  let f = worked[units].get(design);
-  if (!f)
-    worked[units].set(
-      design,
-      (f = units === 'metric' ? figures(design) : inInches(figures(design))),
-    );
-  return f;
-}
-
-/** The plain measurements behind the figures, also worked out once. */
-export function factsOf(design: PhoneDesign): Facts {
-  let f = measured.get(design);
-  if (!f) measured.set(design, (f = measure(design)));
+  if (useGame.getState().settings.units === 'metric') return plainFigures(design);
+  let f = translated.get(design);
+  if (!f) translated.set(design, (f = inInches(plainFigures(design))));
   return f;
 }

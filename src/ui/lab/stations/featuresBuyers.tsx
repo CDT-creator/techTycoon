@@ -29,7 +29,7 @@ export function Buyers({ against, before, after }: BuyersProps) {
       {gains.every(({ gain }) => Math.abs(gain) < NOTHING) ? (
         <p className="features-note">
           {JSON.stringify(before) === JSON.stringify(after)
-            ? 'Nothing is added yet. Choose more, and this says who likes it.'
+            ? 'Nothing is added so far. Choose more, and this says who likes it.'
             : `Nobody chooses a phone of ${after.year} for this.`}
         </p>
       ) : (

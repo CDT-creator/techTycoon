@@ -9,6 +9,7 @@ import { useVerdicts } from '../../design/pictures/parts';
 import { useUnits } from '../../design/units';
 import { inline } from '../../design/words';
 import { measure, PeekContext, signed } from '../../kit';
+import { Beside } from '../Beside';
 import { Family } from '../Family';
 import { Meter } from '../Meter';
 import { HeatPicture } from '../pictures/coreHeat';
@@ -69,6 +70,12 @@ export function CoolingPage({ design, edit, look, expert }: StationProps) {
           picture={(o) => <HeatPicture cooling={o} skin={heat.get(o.id)!.skin} body={body} />}
         />
       </div>
+      <Beside
+        design={trial.shown}
+        title="Degrees in a long game, beside what else is on sale"
+        tell={(d) => degrees(factsOf(d).heat.skin)}
+        small
+      />
       {expert && <Help design={design} />}
     </PeekContext>
   );
@@ -86,7 +93,7 @@ function Balance({ design }: { design: PhoneDesign }) {
           Makes <b className="figure">{measure(load, 0.1, 'W')}</b>
         </span>
         <span>
-          Sheds <b className="figure">{measure(carry, 0.1, 'W')}</b>
+          Sheds up to <b className="figure">{measure(carry, 0.1, 'W')}</b>
         </span>
       </div>
       <i>
@@ -94,19 +101,13 @@ function Balance({ design }: { design: PhoneDesign }) {
         <i className="core-spill" style={{ width: percent(Math.max(0, load - carry) / most) }} />
         <b style={{ left: percent(carry / most) }} />
       </i>
-      <figcaption>
-        {over ? (
-          <>
-            In a long game it settles at <strong>{percent(heat.held)} of its speed</strong>, with
-            the back at {degrees(heat.skin)}.
-          </>
-        ) : (
-          <>
-            It sheds all it makes: <strong>full speed</strong> for as long as you play, with the
-            back at {degrees(heat.skin)}.
-          </>
-        )}
-      </figcaption>
+      {/* As long as it sheds all it makes, the figures beside the phone say so already. */}
+      {over && (
+        <figcaption>
+          A long game settles at <strong>{percent(heat.held)} of its speed</strong>, and{' '}
+          {degrees(heat.skin)}.
+        </figcaption>
+      )}
     </figure>
   );
 }

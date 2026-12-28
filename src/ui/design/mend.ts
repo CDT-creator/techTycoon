@@ -5,8 +5,8 @@ const TRIES = 16;
 
 /**
  * Applies the engineers' own remedies until nothing stops the phone from being
- * built. Null when that never happens. The one remedy it leaves alone is to wait
- * for a part to be invented, because the year belongs to the player.
+ * built. Null when that never happens. The one remedy it leaves alone is to move
+ * the phone to another year, because the year belongs to the player.
  */
 export function mend(start: PhoneDesign, least: 'stop' | 'warn' = 'stop'): PhoneDesign | null {
   let d = start;

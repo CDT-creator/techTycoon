@@ -11,6 +11,16 @@ export const glasses: Glass[] = [
     scratch: 0.08,
   },
   {
+    id: 'pressFilm',
+    name: 'Press film',
+    blurb:
+      'It is pressed, so a nail, a pen or a glove will do. Dull, and a light touch does nothing.',
+    year: 2007,
+    cost: 0.3,
+    toughness: 0.86,
+    scratch: 0.05,
+  },
+  {
     id: 'plainGlass',
     name: 'Plain glass',
     blurb: 'Smooth and clear. Shatters easily when dropped.',

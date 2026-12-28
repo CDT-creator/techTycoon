@@ -3,21 +3,8 @@ import { bodyPath, boxPath, cameraLayout, type LensSpot, platePath } from '../..
 import type { PhoneDesign, Unlock } from '../../../design/types';
 import { Finger } from './finger';
 import { Eye } from './lenses';
+import { FlashMark, Lid } from './rails';
 import { type Parts, REST, whole } from './whole';
-
-function Flash({ x, y, r, two }: { x: number; y: number; r: number; two: boolean }) {
-  return (
-    <g>
-      <circle cx={x} cy={-y} r={r} fill="#fff6da" stroke="#00000040" strokeWidth="0.3" />
-      {two && (
-        <path
-          d={`M${x} ${-y - r * 0.8}A${r * 0.8} ${r * 0.8} 0 0 1 ${x} ${-y + r * 0.8}Z`}
-          fill="#ffcf7a"
-        />
-      )}
-    </g>
-  );
-}
 
 interface BackProps extends Parts<'body' | 'back' | 'camera'> {
   unlock?: Unlock;
@@ -118,10 +105,11 @@ export const BackPicture = memo(function BackPicture({
             strokeWidth={layout.ringLight.outer - layout.ringLight.inner}
           />
         )}
+        <Lid {...layout} colour={camera.colour} ring={camera.ring} />
         {layout.lenses.map((l, i) => (
           <Eye key={i} x={l.x} y={-l.y} r={l.r} type={l.type} ring={camera.ring} />
         ))}
-        {layout.flash && <Flash {...layout.flash} two={camera.flash === 'dual'} />}
+        {layout.flash && <FlashMark {...layout.flash} kind={camera.flash} />}
         {layout.microphone && (
           <circle cx={layout.microphone.x} cy={-layout.microphone.y} r="0.5" fill="#050507" />
         )}

@@ -99,6 +99,7 @@ const beam = (
 /** What sets each radio apart: how far it carries, how much, and what it asks for. */
 const SCENES: Record<string, ReactNode> = {
   '2g': [land(HILLS), <Mast />, <Waves radii={[13]} />],
+  '2gFast': [land(HILLS), <Mast />, <Waves radii={[10, 16]} />],
   '3g': [land(HOUSE), <Mast />, <Waves radii={[10, 18]} />],
   '3gFast': [land(HOUSE), <Mast />, <Waves radii={[9, 14.5, 20]} />],
   '4gFirst': [<Mast x={50} />, <Waves from={[50, TOP - 4]} radii={[9, 15]} />, oven],

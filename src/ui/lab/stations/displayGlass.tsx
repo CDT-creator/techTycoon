@@ -21,26 +21,13 @@ const worn: Show = {
 export function GlassPage({ design, edit, look }: StationProps) {
   const { display, name, year } = design;
   const options = useMemo(
-    () => pricedIn(catalog.glasses, year).toSorted((a, b) => b.year - a.year),
+    () => pricedIn(catalog.glasses, year).toSorted((a, b) => b.year - a.year || b.cost - a.cost),
     [year],
   );
   const [age, setAge] = useState<'new' | 'year'>('year');
   useShow(age === 'year' ? worn : null);
   return (
     <>
-      <SegmentedControl
-        label="Show the phone"
-        options={[
-          { id: 'new', label: 'Brand new' },
-          { id: 'year', label: 'After a year' },
-        ]}
-        value={age}
-        onChange={(id) => {
-          sound('tick');
-          setAge(id);
-          look('screen');
-        }}
-      />
       <Family
         label="Glass"
         options={options}
@@ -65,6 +52,19 @@ export function GlassPage({ design, edit, look }: StationProps) {
         }}
         fill
         picture={(g) => <GlassPicture glass={g} colour={display.wallpaperColour} />}
+      />
+      <SegmentedControl
+        label="Show the phone"
+        options={[
+          { id: 'new', label: 'Brand new' },
+          { id: 'year', label: 'After a year' },
+        ]}
+        value={age}
+        onChange={(id) => {
+          sound('tick');
+          setAge(id);
+          look('screen');
+        }}
       />
       <p className="display-note">
         Each sample has had a year in a pocket with keys, and one fall onto a pavement.

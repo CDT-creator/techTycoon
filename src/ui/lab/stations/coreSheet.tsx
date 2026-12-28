@@ -160,11 +160,15 @@ function Fine({ chip, design }: { chip: Chip; design: PhoneDesign }) {
         text={(chip.multi / chip.power).toFixed(1)}
       />
       <Meter
-        label="Price next year"
-        value={priceIn(chip, year + 1)}
+        label="Price against its first year"
+        value={priceIn(chip, year)}
         max={priceIn(chip, chip.year)}
-        text={money(priceIn(chip, year + 1))}
-        note="Chips get cheaper every year they are on sale."
+        text={percent(priceIn(chip, year) / priceIn(chip, chip.year))}
+        note={
+          chip.year === year
+            ? 'It is new, and nobody gives a discount on that.'
+            : `It cost ${money(priceIn(chip, chip.year))} in ${chip.year}. Chips get cheaper every year they are on sale.`
+        }
       />
     </div>
   );

@@ -6,6 +6,7 @@ import { type Part, remake } from '../../design/paint';
 import { useUnits } from '../../design/units';
 import { measure, signed } from '../../kit';
 import { touchOf } from './materialsKinds';
+import { mayGoWithoutCable } from './offers';
 
 interface Fact {
   label: string;
@@ -44,7 +45,9 @@ export function MaterialFacts(p: MaterialFactsProps) {
     { label: 'Toughness', text: `${Math.round(m.toughness * 100)}`, at: m.toughness },
     { label: 'Touch', text: touch.word, at: touch.warmth },
     part === 'back'
-      ? { label: 'Pad charging', text: passes ? 'Works' : 'Blocked', bad: !passes }
+      ? mayGoWithoutCable(design)
+        ? { label: 'Pad charging', text: passes ? 'Works' : 'Blocked', bad: !passes }
+        : { label: 'Signal', text: passes ? 'Clear' : 'Weaker', bad: !passes }
       : {
           label: 'Signal',
           text: passes ? 'Clear' : design.details.antennaLines ? 'Has lines' : 'Needs lines',

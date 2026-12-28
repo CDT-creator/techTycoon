@@ -88,7 +88,7 @@ function Water({ kind }: { kind: PhoneDesign['inside']['water'] }) {
 
 /** One wave for the speaker at the foot, a second one for a pair, and doubled for four. */
 function Sound({ speakers, at }: { speakers: PhoneDesign['inside']['speakers']; at: number }) {
-  const rings = speakers === 'quad' ? [5, 9, 13] : [5, 9];
+  const rings = speakers === 'quad' || speakers === 'loud' ? [5, 9, 13] : [5, 9];
   return (
     <>
       {rings.map((r) => (
@@ -97,7 +97,7 @@ function Sound({ speakers, at }: { speakers: PhoneDesign['inside']['speakers']; 
           d={`M${at - r * 0.8} ${FOOT + r * 0.6}A${r} ${r} 0 0 0 ${at + r * 0.8} ${FOOT + r * 0.6}`}
         />
       ))}
-      {speakers !== 'mono' &&
+      {(speakers === 'stereo' || speakers === 'quad') &&
         rings.map((r) => (
           <path
             key={r}

@@ -80,6 +80,8 @@ export function newPhone(over: Partial<PhoneDesign> = {}): PhoneDesign {
       antennaLines: true,
       simTray: true,
       stylus: false,
+      cardSlot: false,
+      openBack: false,
     },
     inside: {
       chip: 'vela8',
@@ -96,6 +98,7 @@ export function newPhone(over: Partial<PhoneDesign> = {}): PhoneDesign {
       water: 'ip68',
       nfc: true,
       infrared: false,
+      fmRadio: false,
     },
     brand: {
       place: 'centre',

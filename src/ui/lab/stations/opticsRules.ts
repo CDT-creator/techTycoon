@@ -105,7 +105,10 @@ export function withLenses(design: PhoneDesign, lenses: string[]): PhoneDesign {
 const arrivalOf = (id: CameraArrangement) => choices.arrangement.find((a) => a.id === id)!.year;
 
 /** The first year in which a phone can have a second lens. */
-export const FIRST_PAIR = Math.min(...LAYOUTS.map(arrivalOf));
+const FIRST_PAIR = Math.min(...LAYOUTS.map(arrivalOf));
+/** Until then there is one lens, and nothing to add or to lay out. */
+export const mayHavePair = ({ year, camera }: PhoneDesign) =>
+  year >= FIRST_PAIR || camera.lenses.length > 1;
 
 /** With two lenses a ring, a triangle and a square are all a stack, and nothing reaches across. */
 const OF_TWO: CameraArrangement[] = ['row', 'column', 'diagonal'];
@@ -119,10 +122,12 @@ export const waysToLay = ({ lenses, arrangement }: PhoneDesign['camera']) =>
       id === arrangement ||
       (lenses.length === 2 ? (OF_TWO as string[]).includes(id) : id !== 'single'),
   );
-/** What can hold them, without the pill where it would only be a dearer or cheaper circle. */
-export const waysToHold = ({ arrangement, housing }: PhoneDesign['camera']) =>
+/** What can hold them. A cover slides over one lens, and a pill round any others than a line is a circle. */
+export const waysToHold = ({ arrangement, housing, lenses }: PhoneDesign['camera']) =>
   choices.housing.filter(
-    ({ id }) => id !== 'pill' || housing === 'pill' || IN_LINE.includes(arrangement),
+    ({ id }) =>
+      id === housing ||
+      (id === 'slider' ? lenses.length < 2 : id !== 'pill' || IN_LINE.includes(arrangement)),
   );
 
 const ZOOMS: Kind[] = ['tele', 'periscope'];

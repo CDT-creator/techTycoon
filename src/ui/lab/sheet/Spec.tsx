@@ -77,7 +77,7 @@ function Heading({
 
 function Group({ group, goTo }: { group: SpecGroup; goTo: SheetProps['goTo'] }) {
   const { id, title, headline, rows } = group;
-  const without = rows.filter((r) => r.absent);
+  const without = rows.filter((r) => r.absent && !r.unheard);
   return (
     <section>
       <Heading title={TITLES[id] ?? title} station={DECIDED_AT[id]} goTo={goTo} />

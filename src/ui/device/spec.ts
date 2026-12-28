@@ -22,6 +22,8 @@ export interface SpecRow {
   better?: 'more' | 'less';
   /** The phone does without it. */
   absent?: boolean;
+  /** So does every other phone of its year, because nobody sells one: not worth a word on a sheet. */
+  unheard?: boolean;
   /** The headline of the group says all of it already. */
   told?: boolean;
 }
@@ -81,6 +83,25 @@ function lensRow(id: string, label: string, lenses: Lens[], ...types: Lens['type
   };
 }
 
+const firstYear = (list: readonly { year: number }[]) => Math.min(...list.map((o) => o.year));
+const lensesFrom = (...types: Lens['type'][]) =>
+  firstYear(catalog.lenses.filter((l) => types.includes(l.type)));
+/** The year in which a phone could first have what a row is about. The rest was always there. */
+const SINCE: Record<string, number> = {
+  cutout: firstYear(choices.cutout.filter((o) => o.id !== 'none')),
+  ultrawide: lensesFrom('ultrawide'),
+  zoom: lensesFrom('tele', 'periscope'),
+  others: lensesFrom('macro', 'mono', 'depth'),
+  wireless: firstYear(catalog.wireless.filter((a) => a.value > 0)),
+  water: firstYear(choices.water.filter((o) => o.id !== 'none')),
+};
+/** Marks what a phone goes without because nobody had it. */
+const unheardIn = (year: number, groups: SpecGroup[]): SpecGroup[] =>
+  groups.map((g) => ({
+    ...g,
+    rows: g.rows.map((r) => (r.absent && year < (SINCE[r.id] ?? 0) ? { ...r, unheard: true } : r)),
+  }));
+
 /** What a material looks like: "Frosted glass, matte". */
 const made = (name: string, finish: string) => `${name}, ${nameOf('finish', finish).toLowerCase()}`;
 
@@ -95,7 +116,7 @@ export function specSheet(d: PhoneDesign, units: Units = 'metric'): SpecGroup[] 
   const inches = `${screen.diagonal.toFixed(1)}${NBSP}inch`;
   const patterned = d.back.pattern !== 'solid';
 
-  return [
+  return unheardIn(d.year, [
     {
       id: 'screen',
       title: 'Screen',
@@ -148,6 +169,7 @@ export function specSheet(d: PhoneDesign, units: Units = 'metric'): SpecGroup[] 
           id: 'cutout',
           label: 'Camera cutout',
           value: nameOf('cutout', display.cutout),
+          absent: display.cutout === 'none' && d.year < SINCE.cutout!,
         },
       ],
     },
@@ -405,6 +427,9 @@ export function specSheet(d: PhoneDesign, units: Units = 'metric'): SpecGroup[] 
         has('infrared', 'Remote control', inside.infrared),
         has('stylus', 'Stylus', details.stylus),
         has('sim', 'SIM tray', details.simTray),
+        has('card', 'Memory card slot', details.cardSlot),
+        has('openBack', 'Back that comes off', details.openBack),
+        has('fmRadio', 'FM radio', inside.fmRadio),
       ],
     },
     {
@@ -444,7 +469,7 @@ export function specSheet(d: PhoneDesign, units: Units = 'metric'): SpecGroup[] 
         },
       ],
     },
-  ];
+  ]);
 }
 
 /** The colours a phone is made in, and the parts that wear each. */

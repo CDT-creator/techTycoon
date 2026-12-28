@@ -107,6 +107,8 @@ function randomPhone(seed: number): PhoneDesign {
       antennaLines: coin(),
       simTray: coin(),
       stylus: roll() < 0.3,
+      cardSlot: coin(),
+      openBack: roll() < 0.3,
     },
     inside: {
       chip: part(catalog.chips),
@@ -123,6 +125,7 @@ function randomPhone(seed: number): PhoneDesign {
       water: choice('water'),
       nfc: coin(),
       infrared: coin(),
+      fmRadio: coin(),
     },
     brand: { place: choice('logoPlace'), finish: choice('logoFinish'), size: slide('logoSize') },
     box: {
@@ -169,7 +172,7 @@ function expectSound(f: Figures, name: string) {
     ).toBe(true);
     expect(reasons.length, where).toBeGreaterThanOrEqual(3);
     // Extras has the longest list: a line for each kind of extra, the support promise among them.
-    expect(reasons.length, where).toBeLessThanOrEqual(id === 'extras' ? 12 : 8);
+    expect(reasons.length, where).toBeLessThanOrEqual(id === 'extras' ? 13 : 8);
     expect(new Set(reasons.map((r) => r.text)).size, where).toBe(reasons.length);
   }
   expect(new Set(titles(f)).size, `${name} repeats a problem`).toBe(f.problems.length);
@@ -432,6 +435,22 @@ describe('problems', () => {
     },
     SLOW,
   );
+
+  it('speak of no year that has not come, and nor do the scores', () => {
+    for (let seed = 0; seed < COUNT; seed++) {
+      const d = randomPhone(seed);
+      const { problems, scores, tastes, overall } = figures(d);
+      const said = [
+        ...problems.flatMap((p) => [p.title, p.detail, p.fix?.label ?? '']),
+        ...[overall, ...Object.values(scores)].flatMap((s) => s.reasons.map((r) => r.text)),
+        ...Object.values(tastes).flatMap((list) => list.map((t) => t.text)),
+      ];
+      for (const text of said) {
+        const years = [...text.matchAll(/(?<![\d,.$])20[0-4]\d(?![\d,]|\u00a0)/g)].map(Number);
+        expect(Math.max(0, ...years), `seed ${seed}: ${text}`).toBeLessThanOrEqual(d.year);
+      }
+    }
+  });
 
   it('come in many kinds, with stops first', () => {
     const kinds = new Set<string>();

@@ -58,6 +58,8 @@ const SPREAD: Curve = [[2007, 0.45], [2012, 0.5], [2014, 0.56], [2016, 0.72], [2
 /** How much more light an early screen threw away than one from 2013. */
 // prettier-ignore
 const BACKLIGHT: Curve = [[2007, 1.55], [2013, 1]];
+/** Fronts that are not glass: thicker, and half its weight. */
+export const PLASTIC_FRONTS = ['acrylic', 'pressFilm'];
 /** Metals this heavy are cut thinner: a steel back is a sheet, not a slab. */
 const HEAVY_METAL = 4;
 /** Body thickness each opening needs, in mm. */
@@ -83,9 +85,19 @@ export const PORT_WATTS = {
 
 // prettier-ignore
 const PORT_SPACE = { barrel: 0.6, mini: 0.8, micro: 0.45, reversible: 0.5, magnetic: 0.4, none: 0 };
-const SPEAKER_SPACE = { mono: 0.9, stereo: 2, quad: 3.6 };
+const SPEAKER_SPACE = { mono: 0.9, loud: 1.7, stereo: 2, quad: 3.6 };
+/** A xenon tube brings a capacitor as large as a pill. */
+const FLASH_SPACE: Partial<Record<PhoneDesign['camera']['flash'], number>> = {
+  ring: 0.2,
+  xenon: 0.6,
+};
 const HAPTIC_SPACE = { none: 0, basic: 0.3, precise: 0.8 };
-const BUTTON_SPACE = { none: 0, round: 0.8, pill: 0.5, touch: 0.1, trackball: 1.2, keys: 2.2 };
+// prettier-ignore
+const BUTTON_SPACE = {
+  none: 0, round: 0.8, pill: 0.5, touch: 0.1, trackball: 1.2, keys: 2.2, arrows: 1.4, letters: 3.5,
+};
+/** A back that comes off has an edge of its own, in mm, and the battery behind it a case, in cm3. */
+const OPEN_BACK = { edge: 0.3, casing: 0.5 };
 const KEY_SPACE = { none: 0.2, mute: 0.3, action: 0.3, camera: 0.4, both: 0.5 };
 // prettier-ignore
 const READER_SPACE = { pin: 0, home: 0.15, rear: 0.15, side: 0.1, underScreen: 0.35, face: 0.9, faceAndUnder: 1.25 };
@@ -199,8 +211,9 @@ export function measure(d: PhoneDesign): Facts {
   // Shell
   const older = along(year, [2007, 1.2], [2016, 1]);
   const wall = WALL[frame.look] * older;
-  const cover = COVER[back.look] * older;
-  const pane = glass.id === 'acrylic' ? 1.1 : along(year, [2007, 1], [2012, 0.8], [2018, 0.65]);
+  const cover = COVER[back.look] * older + (details.openBack ? OPEN_BACK.edge : 0);
+  const plastic = PLASTIC_FRONTS.includes(glass.id);
+  const pane = plastic ? 1.1 : along(year, [2007, 1], [2012, 0.8], [2018, 0.65]);
   // Armour stands proud of the screen, to keep it off the ground.
   const lip = frame.look === 'rubber' ? 1.4 : 0;
   const front = lip + pane + panel.thickness + along(year, [2007, 0.5], [2014, 0.25], [2020, 0.12]);
@@ -230,14 +243,15 @@ export function measure(d: PhoneDesign): Facts {
     Math.max(0, modem.generation - 4) * 0.6 +
     Math.max(0, modem.power - 1.2) * 1.2 +
     (inside.nfc ? 0.15 : 0) +
-    (inside.infrared ? 0.1 : 0);
+    (inside.infrared ? 0.1 : 0) +
+    (inside.fmRadio ? 0.1 : 0);
   const spaceLines = [
     { id: 'battery', label: 'Battery', volume: battery * perMah },
     { id: 'board', label: 'Board, chip and radio', volume: board },
     {
       id: 'cameras',
       label: 'Cameras',
-      volume: cameraSpace + (d.camera.flash === 'ring' ? 0.2 : 0),
+      volume: cameraSpace + (FLASH_SPACE[d.camera.flash] ?? 0),
     },
     { id: 'cooling', label: 'Cooling', volume: (cooling.thickness * inner) / 20 },
     {
@@ -260,6 +274,8 @@ export function measure(d: PhoneDesign): Facts {
       volume: BUTTON_SPACE[d.front.button] + KEY_SPACE[details.sideKey],
     },
     { id: 'tray', label: 'SIM tray', volume: details.simTray ? 0.45 : 0 },
+    { id: 'card', label: 'Card slot', volume: details.cardSlot ? 0.35 : 0 },
+    { id: 'casing', label: 'Battery case', volume: details.openBack ? OPEN_BACK.casing : 0 },
     { id: 'seals', label: 'Water seals', volume: SEAL_SPACE[inside.water] },
     {
       id: 'logo',
@@ -291,7 +307,7 @@ export function measure(d: PhoneDesign): Facts {
     rim * frame.density +
     ((area * plate) / 10) * 2.7 +
     ((area * cover) / 10) * back.density * (back.density > HEAVY_METAL ? 0.7 : 1) +
-    ((area * pane) / 10) * (glass.id === 'acrylic' ? 1.2 : 2.5) +
+    ((area * pane) / 10) * (plastic ? 1.2 : 2.5) +
     ((area * panel.thickness) / 10) * 1.35 +
     bulk('battery') * BATTERY_WEIGHT +
     board * along(year, [2007, 1.2], [2016, 1.8], [2026, 2.1]) +
@@ -368,7 +384,13 @@ export function measure(d: PhoneDesign): Facts {
     fits: Math.max(...Object.values(needs)) <= thickness + 1e-6,
     camera: once(() => cameraLayout(d)),
     weight,
-    strength: frame.toughness * STIFF[frame.look] * (thickness / 7.5) ** 2 * (150 / height),
+    // A back that comes off holds nothing together.
+    strength:
+      frame.toughness *
+      STIFF[frame.look] *
+      (thickness / 7.5) ** 2 *
+      (150 / height) *
+      (details.openBack ? 0.92 : 1),
     load,
     carry,
     coolerShare,

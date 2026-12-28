@@ -9,6 +9,7 @@ import {
   viewBoxOf,
 } from '../../../design/layout';
 import type { PhoneDesign } from '../../../design/types';
+import { FlashMark, Lid } from './rails';
 
 /**
  * Flat drawings of the two faces, from the same layout as the 3D model. They
@@ -65,7 +66,7 @@ export const BackFace = memo(
 
 /** The camera as laid out on the back. */
 export function Lenses({ design }: { design: PhoneDesign }) {
-  const { lenses, plates, flash, window: pane, reader, ringLight } = cameraLayout(design);
+  const { lenses, plates, lid, flash, window: pane, reader, ringLight } = cameraLayout(design);
   const { colour, ring } = design.camera;
   return (
     <>
@@ -76,6 +77,7 @@ export function Lenses({ design }: { design: PhoneDesign }) {
       {ringLight && (
         <circle cx={ringLight.x} cy={-ringLight.y} r={ringLight.outer} fill="#f6f2e2" />
       )}
+      <Lid {...{ lid, plates, colour, ring }} />
       {lenses.map((l, i) => (
         <g key={i} transform={`translate(${l.x} ${-l.y})`}>
           <circle r={l.r} fill={ring} />
@@ -84,7 +86,7 @@ export function Lenses({ design }: { design: PhoneDesign }) {
           <circle cx={-l.r * 0.16} cy={-l.r * 0.18} r={l.r * 0.13} fill="#9fb4e6" />
         </g>
       ))}
-      {flash && <circle cx={flash.x} cy={-flash.y} r={flash.r} fill="#f6f2e2" />}
+      {flash && <FlashMark {...flash} kind={design.camera.flash} />}
       {reader && <circle cx={reader.x} cy={-reader.y} r={reader.r} fill="#0003" />}
     </>
   );

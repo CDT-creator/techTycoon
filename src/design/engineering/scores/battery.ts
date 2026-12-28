@@ -101,7 +101,12 @@ export function batteryScore(f: Facts): Score {
           along(wireless, [5, 2], [15, 4], [30, 6], [50, 7], [80, 9]),
           `It also charges without a cable, at ${watts(wireless)}.`,
         ]
-      : [along(year, [2019, 0], [2024, -2]), 'There is no charging without a cable.'],
+      : [
+          along(year, [2019, 0], [2024, -2]),
+          year < 2015
+            ? `It fills up over a cable, like nearly every phone of ${year}.`
+            : 'There is no charging without a cable.',
+        ],
     charge >= 120 && [-3, `Charging at ${watts(charge)} wears the battery out sooner.`],
   ]);
 }

@@ -11,6 +11,15 @@ export const modems: Modem[] = [
     power: 0.6,
   },
   {
+    id: '2gFast',
+    name: 'Fast 2G',
+    blurb: 'A web page while the kettle boils, and the battery hardly notices. No good for video.',
+    year: 2007,
+    cost: 2.6,
+    generation: 2.4,
+    power: 0.8,
+  },
+  {
     id: '3g',
     name: '3G',
     blurb: 'Real web browsing on the move. Drains an early battery fast.',

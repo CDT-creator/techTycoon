@@ -67,8 +67,8 @@ export function Buyers({ design, edit, goTo }: SheetProps) {
       <Beyond tastes={fit.tastes} />
       <WeakSpot fit={fit} {...{ design, edit, goTo }} />
       <p className="flight-note">
-        This is not a review score, and there cannot be one yet. Fit is only one part of it. The
-        rest needs a tested phone and a price, and {design.name} has neither.
+        This is not a review score. Fit is only one part of that: the rest is how well a phone is
+        made, how it looks and what it costs.
       </p>
     </>
   );

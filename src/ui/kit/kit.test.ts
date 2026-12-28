@@ -95,21 +95,20 @@ describe('option cards', () => {
     { id: 'near', name: 'Near', year: 2019, cost: 9 },
     { id: 'new', name: 'New', year: 2015, cost: 2 },
   ];
-  const base = { year: 2016, chosen: new Set(['old']), showLocked: true };
+  const base = { year: 2016, chosen: new Set(['old']) };
   const ids = (a: Partial<typeof base> & { sort?: ReturnType<typeof sortsFor>[number] }) =>
     arrange(list, { ...base, ...a }).flatMap((s) => s.options.map((o) => o.id));
 
-  it('puts locked cards last, soonest first', () => {
-    expect(ids({})).toEqual(['old', 'new', 'near', 'far']);
-    expect(ids({ showLocked: false })).toEqual(['old', 'new']);
+  it('leaves out what a later year brings', () => {
+    expect(ids({})).toEqual(['old', 'new']);
   });
   it('never hides the one in use', () => {
-    expect(ids({ showLocked: false, chosen: new Set(['far']) })).toEqual(['old', 'far', 'new']);
+    expect(ids({ chosen: new Set(['far']) })).toEqual(['old', 'far', 'new']);
   });
   it('sorts by cost and by year', () => {
     const [cost, year] = sortsFor(list);
-    expect(ids({ sort: cost })).toEqual(['new', 'old', 'near', 'far']);
-    expect(ids({ sort: year })).toEqual(['new', 'old', 'near', 'far']);
+    expect(ids({ sort: cost })).toEqual(['new', 'old']);
+    expect(ids({ sort: year, year: 2026 })).toEqual(['far', 'near', 'new', 'old']);
     expect(sortsFor([list[0]!])).toEqual([]);
   });
   it('drops the sections once sorted', () => {

@@ -41,8 +41,6 @@ export function versionIn(year: number): Version {
   const [title, about] = NEWS[number - 1] ?? NEWS.at(-1)!;
   return { number, year, title, about };
 }
-/** Whether the list of news reaches a year. */
-export const isWritten = (year: number) => versionOf(year) <= NEWS.length;
 
 /** App makers support the current version and the two before it. */
 export const APPS_REACH_BACK = 2;

@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { choices } from '../../../design/catalog';
 import { edgeLayout } from '../../../design/layout';
 import type { PhoneDesign } from '../../../design/types';
 import { patch } from '../../design/panel';
@@ -9,9 +10,10 @@ import { Family } from '../Family';
 import type { StationProps } from '../station';
 import { useTrial } from './coreTrial';
 import { Buyers } from './featuresBuyers';
-import { Only, useGroup } from './featuresParts';
+import { useGroup } from './featuresParts';
 import { drawOf } from './featuresSums';
 import { Tank } from './featuresTank';
+import { hasChoice } from './offers';
 
 type Water = PhoneDesign['inside']['water'];
 const sealed = (id: string) => patch('inside', { water: id as Water });
@@ -24,6 +26,10 @@ const OPENINGS: Record<string, string> = {
   stylus: 'the stylus hole',
 };
 
+/** Once anybody sells seals. */
+export const canBeSealed = ({ year, inside }: PhoneDesign) =>
+  hasChoice(choices.water, year, inside.water);
+
 export function WaterPage({ design, edit, look }: StationProps) {
   const { back, body, inside, name, year } = design;
   const trial = useTrial(design, edit);
@@ -32,35 +38,29 @@ export function WaterPage({ design, edit, look }: StationProps) {
   return (
     <PeekContext value={trial.peek}>
       <Tank design={trial.shown} />
-      {group.only ? (
-        <Only option={group.only} group="water" year={year} />
-      ) : (
-        <>
-          <Family
-            label="Water resistance"
-            options={group.options.toReversed()}
-            value={inside.water}
-            // Gluing and testing the seals costs more than the seals do.
-            share={drawOf(dry, design).cost}
-            year={year}
-            disabled={group.blocked}
-            trouble={group.trouble}
-            facts={group.bill}
-            onPick={(o) => {
-              trial.edit(
-                sealed(o.id),
-                'inside.water',
-                `Chose how ${name} copes with water: ${inline(o.name)}`,
-              );
-              look('bottom');
-            }}
-            fill
-            picture={(o) => <WaterPicture kind={o.id as Water} body={body} back={back.colour} />}
-          />
-          <Buyers against="no seals" before={dry} after={trial.shown} />
-          <Ways design={design} />
-        </>
-      )}
+      <Family
+        label="Water resistance"
+        options={group.options.toReversed()}
+        value={inside.water}
+        // Gluing and testing the seals costs more than the seals do.
+        share={drawOf(dry, design).cost}
+        year={year}
+        disabled={group.blocked}
+        trouble={group.trouble}
+        facts={group.bill}
+        onPick={(o) => {
+          trial.edit(
+            sealed(o.id),
+            'inside.water',
+            `Chose how ${name} copes with water: ${inline(o.name)}`,
+          );
+          look('bottom');
+        }}
+        fill
+        picture={(o) => <WaterPicture kind={o.id as Water} body={body} back={back.colour} />}
+      />
+      <Buyers against="no seals" before={dry} after={trial.shown} />
+      <Ways design={design} />
     </PeekContext>
   );
 }

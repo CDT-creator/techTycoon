@@ -10,7 +10,7 @@ import { YearDial } from '../home/start/YearDial';
 import { eras } from '../home/years';
 import '../lab/sheet/dialogs.css';
 import { arrivedBetween, swapsOf } from '../lab/sheet/swaps';
-import { Button, Dialog, Icon, money, TextField, Toggle } from '../kit';
+import { Button, Dialog, Icon, money, TextField } from '../kit';
 import { backdate, tooNewFor } from './backdate';
 import { figuresOf } from './figures';
 import type { EditPhone } from './panel';
@@ -26,13 +26,11 @@ export function AboutDialog({ design, edit, onClose }: AboutDialogProps) {
   const [name, setName] = useState(design.name);
   const [tagline, setTagline] = useState(design.tagline);
   const [year, setYear] = useState(design.year);
-  const [swap, setSwap] = useState(true);
   const called = name.trim();
   const marks = useMemo(() => new Set([design.year]), [design.year]);
   // The dial can pass many years a second. The sums and the picture wait for it to slow down.
   const settled = useSettled(year, 140);
-  const late = useMemo(() => lateIn(design, settled), [design, settled]);
-  const moved = useMemo(() => moveTo(design, settled, swap), [design, settled, swap]);
+  const moved = useMemo(() => moveTo(design, settled), [design, settled]);
 
   const save = () => {
     if (!called) return;
@@ -47,7 +45,7 @@ export function AboutDialog({ design, edit, onClose }: AboutDialogProps) {
     if (renamed || year !== design.year || tagline !== design.tagline)
       edit(
         (d) => ({
-          ...moveTo(d, year, swap),
+          ...moveTo(d, year),
           name: called,
           tagline: tagline.trim(),
         }),
@@ -98,32 +96,18 @@ export function AboutDialog({ design, edit, onClose }: AboutDialogProps) {
           <YearDial value={year} marks={marks} onChange={setYear} />
         </div>
         <div className="about-change" aria-live="polite">
-          {late.length > 0 && (
-            <Toggle
-              label="Swap what is too new"
-              hint={
-                swap
-                  ? 'Older parts take over, and it can still be built.'
-                  : 'It keeps parts that no factory has yet.'
-              }
-              checked={swap}
-              onChange={setSwap}
-            />
-          )}
-          <Changes {...{ design, moved, late, swap }} />
+          <Changes {...{ design, moved }} />
         </div>
       </div>
     </Dialog>
   );
 }
 
-/** What a move to another year leaves without a maker. A new name alone changes no parts. */
-const lateIn = (design: PhoneDesign, year: number) =>
-  year === design.year ? [] : tooNewFor(design, year);
-
-/** The phone in another year, with or without older parts for what had not been invented. */
-const moveTo = (design: PhoneDesign, year: number, swap: boolean): PhoneDesign =>
-  swap && lateIn(design, year).length ? backdate(design, year) : { ...design, year };
+/** The phone in another year, made of what there was. A new name alone changes no parts. */
+const moveTo = (design: PhoneDesign, year: number): PhoneDesign =>
+  year !== design.year && tooNewFor(design, year).length
+    ? backdate(design, year)
+    : { ...design, year };
 
 /** The phone as that year would have made it. */
 function Then({ design }: { design: PhoneDesign }) {
@@ -144,14 +128,10 @@ function Then({ design }: { design: PhoneDesign }) {
 interface ChangesProps {
   design: PhoneDesign;
   moved: PhoneDesign;
-  /** The parts in it that nobody could have made then. */
-  late: string[];
-  /** They make way for older ones. */
-  swap: boolean;
 }
 
 /** What phones were like then, and what the move does to this one. */
-function Changes({ design, moved, late, swap }: ChangesProps) {
+function Changes({ design, moved }: ChangesProps) {
   const swaps = useMemo(() => swapsOf(design, moved), [design, moved]);
   const { title, text } = eras[moved.year] ?? eras[LAST_YEAR]!;
   const era = (
@@ -160,16 +140,6 @@ function Changes({ design, moved, late, swap }: ChangesProps) {
     </p>
   );
   if (moved.year === design.year) return era;
-  // Nobody can sell those parts, so there is no price to give.
-  if (late.length && !swap)
-    return (
-      <p>
-        <strong>{title}.</strong>{' '}
-        {late.length === 1
-          ? `${late[0]} will not exist yet in ${moved.year}, so it cannot be built.`
-          : `${late.length} parts will not exist yet in ${moved.year}, so it cannot be built. ${late[0]} is one of them.`}
-      </p>
-    );
   const by = figuresOf(moved).cost.total - figuresOf(design).cost.total;
   const cost = `It would cost ${money(Math.abs(by))} ${by > 0 ? 'more' : 'less'} to make`;
   if (!swaps.length)
@@ -179,7 +149,7 @@ function Changes({ design, moved, late, swap }: ChangesProps) {
         <p>
           {moved.year > design.year
             ? `Nothing has to change, and ${arrivedBetween(design.year, moved.year)} new parts and options open up. ${cost}, because its parts are older.`
-            : `${late.length ? 'Only its looks and its box have to change' : 'Everything in it was already on sale'}. ${cost}, because its parts were newer.`}
+            : `${tooNewFor(design, moved.year).length ? 'Only its looks and its box have to change' : 'Everything in it was already on sale'}. ${cost}, because its parts were newer.`}
         </p>
       </>
     );

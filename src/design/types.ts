@@ -32,10 +32,12 @@ export type Cutout =
   | 'punchRight'
   | 'pill'
   | 'under';
-export type FrontButton = 'none' | 'round' | 'pill' | 'touch' | 'trackball' | 'keys';
+export type FrontButton =
+  'none' | 'round' | 'pill' | 'touch' | 'trackball' | 'keys' | 'arrows' | 'letters';
 export type CameraArrangement =
   'single' | 'row' | 'column' | 'square' | 'triangle' | 'diagonal' | 'ring' | 'bar' | 'scattered';
-export type CameraHousing = 'none' | 'pill' | 'squircle' | 'circle' | 'bar' | 'step' | 'islands';
+export type CameraHousing =
+  'none' | 'pill' | 'squircle' | 'circle' | 'bar' | 'step' | 'islands' | 'slider';
 export type CameraPlace = 'left' | 'centre' | 'right';
 export type LogoPlace = 'none' | 'centre' | 'upper' | 'lower' | 'side';
 export type LogoFinish = 'print' | 'mirror' | 'engraved' | 'foil' | 'glow';
@@ -131,7 +133,7 @@ export interface PhoneDesign {
     scale: number;
     colour: Hex;
     ring: Hex;
-    flash: 'none' | 'single' | 'dual' | 'ring';
+    flash: 'none' | 'single' | 'xenon' | 'dual' | 'ring';
   };
   details: {
     port: Port;
@@ -142,6 +144,10 @@ export interface PhoneDesign {
     antennaLines: boolean;
     simTray: boolean;
     stylus: boolean;
+    /** A slot for a memory card. */
+    cardSlot: boolean;
+    /** The back clips off, and the owner can change the battery. */
+    openBack: boolean;
   };
   inside: {
     chip: string;
@@ -155,11 +161,13 @@ export interface PhoneDesign {
     wireless: number;
     modem: string;
     unlock: Unlock;
-    speakers: 'mono' | 'stereo' | 'quad';
+    speakers: 'mono' | 'loud' | 'stereo' | 'quad';
     haptics: 'none' | 'basic' | 'precise';
     water: 'none' | 'splash' | 'ip67' | 'ip68';
     nfc: boolean;
     infrared: boolean;
+    /** Listens to the radio stations. The cord of the headphones is its aerial. */
+    fmRadio: boolean;
   };
   brand: {
     place: LogoPlace;

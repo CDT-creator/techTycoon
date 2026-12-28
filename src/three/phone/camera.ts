@@ -20,6 +20,7 @@ import type { CameraHousing, Hex, PhoneDesign } from '../../design/types';
 import { fontReady, loadFont } from '../logo';
 import { outline, type OutlinePoint, type ProfilePoint } from '../solid';
 import { grainFlat, type Look, materialFor, surface } from '../surface';
+import { slidingCover, xenonFlash } from './cameraExtras';
 import { type BodyShape, insetAt } from './shape';
 
 // ---------------------------------------------------------------------------
@@ -312,6 +313,41 @@ export function dome(radius: number, rise: number, top: number, segments: number
     return { inset: radius - Math.max(r, radius * 0.004), z };
   });
   return loft(circle(radius, segments), profile, { cap: true });
+}
+
+export const DARK: PartLook = { colour: 0x070708, rough: 0.7, light: 0.5 };
+
+/** Walls and floor of a hole. The light runs out quickly on the way down. */
+export function shaft(
+  ring: Ring,
+  depth: number,
+  look: PartLook,
+  hole: Opening,
+  floor: PartLook = DARK,
+): BufferGeometry[] {
+  const dim = Math.min(depth, 0.9);
+  const sides = part(
+    loft(ring, [
+      { inset: 0, z: 0 },
+      { inset: 0, z: -dim },
+      { inset: 0, z: -depth },
+    ]),
+    look,
+    hole,
+  );
+  const base = part(
+    loft(
+      ring,
+      [
+        { inset: 0, z: -depth },
+        { inset: 0.001, z: -depth },
+      ],
+      { cap: true },
+    ),
+    floor,
+    hole,
+  );
+  return [fade(sides, 0x040405, (_x, _y, z) => (z < 0 ? 1 : 0.3)), base];
 }
 
 // ---------------------------------------------------------------------------
@@ -869,6 +905,7 @@ const EDGES: Record<Exclude<CameraHousing, 'none'>, { foot: number; lip: number 
   bar: { foot: 0.5, lip: 0.8 },
   step: { foot: 1, lip: 1 },
   islands: { foot: 0.7, lip: 0.5 },
+  slider: { foot: 0, lip: 0.4 },
 };
 
 /** A housing always stands a little proud: a height of nothing has no edge to shape. */
@@ -1292,6 +1329,8 @@ export function buildCameras(design: PhoneDesign, shape: BodyShape): Group {
     solids.push(moved(part(hole, { colour: 0x030304, rough: 0.8, light: 0.4 }), x, y, base));
   }
 
+  if (layout.lid) solids.push(...slidingCover(layout.plates[0]!, layout.lid, base, colour, ring));
+
   for (const spot of layout.lenses) {
     const lens = lensAt(spot, base, ring);
     solids.push(lens.solid);
@@ -1312,7 +1351,11 @@ export function buildCameras(design: PhoneDesign, shape: BodyShape): Group {
     const { x, y, inner, outer } = layout.ringLight;
     ringLightParts(inner, outer, base).forEach((g) => solids.push(moved(g, x, y, 0)));
   }
-  if (layout.flash) {
+  if (layout.flash && flash === 'xenon') {
+    const { rim, pane } = xenonFlash(layout.flash, base, ring);
+    solids.push(rim);
+    group.add(pane);
+  } else if (layout.flash) {
     const { x, y, r } = layout.flash;
     const surround = loft(circle(r, 48), [
       { inset: 0, z: base - 2 },

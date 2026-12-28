@@ -16,7 +16,7 @@ import {
   unseal,
 } from './record';
 import { cleanSettings, isObject, repairGame } from './save';
-import { AUTO_COPIES, type Shelf, SLOTS } from './shelf';
+import { lastingCopies, type Shelf, SLOTS } from './shelf';
 import type { Cloud, Game, Settings } from './types';
 
 export interface Theirs {
@@ -221,7 +221,7 @@ export class Sync {
     const all: CopyHead[] = [...here(), ...[...arrived.values()].map((c) => c.head)]
       .filter((c) => c.order > cleared && !dropped.includes(c.id))
       .sort((a, b) => b.order - a.order || b.at - a.at);
-    const autos = all.filter((c) => c.kind === 'auto').slice(0, AUTO_COPIES);
+    const autos = lastingCopies(all.filter((c) => c.kind === 'auto'));
     const wanted = [...all.filter((c) => c.kind === 'named'), ...autos];
     const ids = new Set(wanted.map((c) => c.id));
     for (const id of known) if (!ids.has(id)) this.shelf.dropCopy(slot, id);

@@ -1,17 +1,17 @@
 import type { Facts } from '../../../design/engineering';
+import { type BudgetId, thickestNeed, tightnessOf } from '../../../design/engineering/budgets';
 import { sidesOf } from '../../../design/engineering/rounding';
 import type { PhoneDesign } from '../../../design/types';
 import { factsOf, figuresOf } from '../../design/figures';
 import type { unitsFor } from '../../design/units';
 import { inline } from '../../design/words';
 import { measure } from '../../kit';
-import type { ReadoutId } from '../Readouts';
 
 type Units = ReturnType<typeof unitsFor>;
 
 /** Four things every phone runs out of, and how close this one is. */
 export interface Budget {
-  id: Extract<ReadoutId, 'space' | 'thickness' | 'heat' | 'hours'>;
+  id: BudgetId;
   name: string;
   /** Share that is used up. Past 1 the budget is broken. */
   used: number;
@@ -38,14 +38,15 @@ const LAYERS: Record<keyof Facts['needs'], (f: Facts) => string> = {
   stylus: () => 'the stylus',
 };
 
-function spaceOf({ space }: Facts): Budget {
+type Told = Omit<Budget, 'used'>;
+
+function spaceOf({ space }: Facts): Told {
   const [used, total] = sidesOf(space.used, space.total, TENTH);
   const cm = (n: number) => measure(n, TENTH, 'cm³');
   const left = total - used;
   return {
     id: 'space',
     name: 'Space',
-    used: space.used / Math.max(space.total, TENTH),
     text: `${measure(used, TENTH)} / ${cm(total)}`,
     says:
       left < 0
@@ -56,16 +57,14 @@ function spaceOf({ space }: Facts): Budget {
   };
 }
 
-function thicknessOf(f: Facts, least: number, u: Units): Budget {
-  const { needs, body } = f;
-  const [part] = Object.entries(needs).reduce((a, b) => (b[1] > a[1] ? b : a));
-  const what = LAYERS[part as keyof Facts['needs']](f);
+function thicknessOf(f: Facts, least: number, u: Units): Told {
+  const { body } = f;
+  const what = LAYERS[thickestNeed(f)](f);
   const [need, have] = sidesOf(least, body.thickness, finest(u).thick);
   const left = have - need;
   return {
     id: 'thickness',
     name: 'Thickness',
-    used: least / body.thickness,
     text: `${u.thick(need).split(NBSP)[0]} / ${u.thick(have)}`,
     says:
       left < 0
@@ -76,7 +75,7 @@ function thicknessOf(f: Facts, least: number, u: Units): Budget {
   };
 }
 
-function heatOf({ load, carry, heat }: Facts): Budget {
+function heatOf({ load, carry, heat }: Facts): Told {
   const watts = (n: number) => measure(n, TENTH, 'W');
   const held = Math.round(heat.held * 100);
   // A hair too much heat slows nothing down.
@@ -84,7 +83,6 @@ function heatOf({ load, carry, heat }: Facts): Budget {
   return {
     id: 'heat',
     name: 'Heat',
-    used: made / Math.max(shed, TENTH),
     text: `${measure(made, TENTH)} / ${watts(shed)}`,
     says:
       made > shed
@@ -94,13 +92,12 @@ function heatOf({ load, carry, heat }: Facts): Budget {
 }
 
 /** The shortest day is the one engineering counts with, so both complain at the same moment. */
-function hoursOf({ hours, usual, year }: Facts): Budget {
+function hoursOf({ hours, usual, year }: Facts): Told {
   const time = (n: number) => measure(n, TENTH, 'hours');
   const [least, ours] = sidesOf(usual.day, hours, TENTH);
   return {
     id: 'hours',
     name: 'Battery',
-    used: usual.day / Math.max(hours, TENTH),
     text: `${measure(least, TENTH)} / ${measure(ours, TENTH, 'h')}`,
     says:
       least > ours
@@ -113,7 +110,11 @@ function hoursOf({ hours, usual, year }: Facts): Budget {
 export function budgetsOf(design: PhoneDesign, u: Units): Budget[] {
   const f = factsOf(design);
   const { thinnest } = figuresOf(design);
-  return [spaceOf(f), thicknessOf(f, thinnest, u), heatOf(f), hoursOf(f)].sort(
-    (a, b) => b.used - a.used,
-  );
+  const told: Record<BudgetId, Told> = {
+    space: spaceOf(f),
+    thickness: thicknessOf(f, thinnest, u),
+    heat: heatOf(f),
+    hours: hoursOf(f),
+  };
+  return tightnessOf(f).map(({ id, used }) => ({ ...told[id], used }));
 }

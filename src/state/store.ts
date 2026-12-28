@@ -1,7 +1,9 @@
 import { create } from 'zustand';
 import { touch, type Touch } from '../app/touch';
+import { freedomOf, mayScrap } from '../business/standing';
 import { newPhone } from '../design/defaults';
 import type { PhoneDesign } from '../design/types';
+import { decisionsOf } from './business';
 import { browserDrawer, type Drawer } from './drawer';
 import { Keeper } from './keeper';
 import { sequelName } from './naming';
@@ -11,7 +13,7 @@ import { asDraft, breaksSeal, inkBetween, joinInk, type Step, withoutInk } from 
 import type { GameState, Screen } from './types';
 
 export { defaultSettings } from './save';
-export { NAMED_COPIES } from './shelf';
+export { BEFORE_ORDER, NAMED_COPIES } from './shelf';
 export type {
   Clash,
   Cloud,
@@ -78,7 +80,6 @@ export function openGame(drawer: Drawer, lastTouch: Touch = touch) {
       saveFailed: false,
       clash: null,
       cloud: 'off',
-      ...keeper.begin(),
 
       go: (screen) =>
         set((s) => ({ stack: [...s.stack, screen], ...freshHistory(s.past, s.future, screen) })),
@@ -118,6 +119,8 @@ export function openGame(drawer: Drawer, lastTouch: Touch = touch) {
         if (!before) return;
         const changed = change(before);
         if (changed === before) return;
+        const freedom = freedomOf(before, get().business);
+        if (freedom === 'none' || (freedom === 'box' && breaksSeal(before, changed))) return;
         const now = Date.now();
         const joined = carriesOn(group, now);
         lastGroup = group ?? '';
@@ -150,7 +153,8 @@ export function openGame(drawer: Drawer, lastTouch: Touch = touch) {
       },
       unlock: (id) => {
         const d = find(id);
-        if (d?.stage === 'locked') turnPage(asDraft(d), `Reopened the design of ${d.name}`);
+        if (d?.stage !== 'locked' || freedomOf(d, get().business) !== 'all') return;
+        turnPage(asDraft(d), `Reopened the design of ${d.name}`);
       },
 
       duplicate: (id) => {
@@ -165,7 +169,7 @@ export function openGame(drawer: Drawer, lastTouch: Touch = touch) {
       },
       remove: (id) => {
         const d = find(id);
-        if (!d) return;
+        if (!d || !mayScrap(d, get().business)) return;
         keeper.keepAuto(`Before scrapping ${d.name}`);
         set((s) => ({
           designs: s.designs.filter((x) => x.id !== id),
@@ -175,8 +179,12 @@ export function openGame(drawer: Drawer, lastTouch: Touch = touch) {
         }));
         get().note(`gone:${id}`, `Scrapped ${d.name}`);
       },
-      restore: (design) =>
-        set((s) => ({ designs: [design, ...s.designs.filter((d) => d.id !== design.id)] })),
+      restore: (design) => {
+        // Nothing takes the place of a phone that is on the bench or was sold.
+        const now = find(design.id);
+        if (now && !mayScrap(now, get().business)) return;
+        set((s) => ({ designs: [design, ...s.designs.filter((d) => d.id !== design.id)] }));
+      },
 
       note: (key, text, designId) =>
         set((s) => ({
@@ -186,6 +194,10 @@ export function openGame(drawer: Drawer, lastTouch: Touch = touch) {
           ].slice(0, DIARY),
         })),
 
+      ...decisionsOf(set, get, keeper),
+      // Last, so that what was saved goes over what a new game begins with.
+      ...keeper.begin(),
+
       saveNow: () => keeper.saveNow(),
       openSlot: (slot) => keeper.openSlot(slot),
       newSlot: () => keeper.newSlot(),
@@ -194,7 +206,7 @@ export function openGame(drawer: Drawer, lastTouch: Touch = touch) {
       saveOf: (slot) => keeper.saveOf(slot),
       addGame: (save) => keeper.addGame(save),
       keepCopy: (name, replaces) => keeper.keepCopy(name, replaces),
-      keepAuto: (why) => keeper.keepAuto(why),
+      keepAuto: (why, must) => keeper.keepAuto(why, must),
       restoreCopy: (slot, id) => keeper.restoreCopy(slot, id),
       removeCopy: (slot, id) => keeper.removeCopy(slot, id),
       settleClash: (keep) => keeper.settleClash(keep),

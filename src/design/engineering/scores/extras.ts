@@ -4,7 +4,7 @@ import type { Facts } from '../measure';
 import { networkOf, satellite } from '../network';
 import type { Score } from '../types';
 import { say } from '../words';
-import { keysOf, portOf } from './habits';
+import { addedOf, keysOf, portOf } from './habits';
 import { type Points, tally } from './tally';
 
 const UNLOCK: Record<PhoneDesign['inside']['unlock'], Points> = {
@@ -107,12 +107,16 @@ export function extrasScore(f: Facts): Score {
     : along(year, [2015, -7], [2019, 0]);
   const loud = {
     mono: along(year, [2007, 11], [2012, 11], [2018, 6], [2026, 2]),
+    loud: along(year, [2007, 13], [2012, 12.5], [2018, 7.5], [2026, 3]),
     stereo: along(year, [2012, 19], [2020, 13], [2026, 11]),
     quad: 18,
   }[speakers];
-  const voices = { mono: 'One speaker', stereo: 'Stereo speakers', quad: 'Four speakers' }[
-    speakers
-  ];
+  const voices = {
+    mono: 'One speaker',
+    loud: 'One loud speaker',
+    stereo: 'Stereo speakers',
+    quad: 'Four speakers',
+  }[speakers];
   const signal = signalOf(f);
   // A remote control was a party trick until every television had an app.
   const remote = infrared ? along(year, [2018, 3], [2021, 1]) : 0;
@@ -125,7 +129,7 @@ export function extrasScore(f: Facts): Score {
         ? `${voices} and a headphone socket cover music well.`
         : year < 2017
           ? `${voices}, but no headphone socket.`
-          : speakers === 'mono'
+          : speakers === 'mono' || speakers === 'loud'
             ? 'One speaker sounds thin, and a hand covers it.'
             : `${voices} fill a small room.`,
     ],
@@ -152,7 +156,10 @@ export function extrasScore(f: Facts): Score {
     stylus &&
       (f.glass.id === 'paperGlass'
         ? [14, 'The stylus writes on glass that feels like paper.']
-        : [9, 'The stylus is there for notes and drawing.']),
+        : f.glass.id === 'pressFilm'
+          ? [14, 'The stylus writes on the press film as fine as a pencil.']
+          : [9, 'The stylus is there for notes and drawing.']),
+    addedOf(f),
     portOf(f),
     year >= 2018 &&
       simTray && [

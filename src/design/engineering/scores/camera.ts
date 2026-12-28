@@ -3,7 +3,7 @@ import { along } from '../maths';
 import type { Facts } from '../measure';
 import type { Score } from '../types';
 import { lensName, NBSP, say } from '../words';
-import { against, type Points, tally } from './tally';
+import { against, type Points, tally, together } from './tally';
 
 type LensType = Lens['type'];
 const HELPER: Partial<Record<LensType, string>> = {
@@ -149,12 +149,25 @@ export function cameraScore(f: Facts): Score {
     {
       none: [along(year, [2008, 0], [2011, -3]), 'With no flash, dark rooms stay dark.'],
       single: [1, 'The flash lights a face across a table.'],
+      xenon: [
+        along(year, [2007, 3], [2012, 3], [2018, 1.5]),
+        'The xenon flash freezes a whole party, not only the front row.',
+      ],
       dual: [2, 'The two-tone flash keeps skin looking natural.'],
       ring: [3, 'The ring light is soft and even up close.'],
     }[d.camera.flash] as Points,
-    (d.details.sideKey === 'camera' || d.details.sideKey === 'both') && [
-      2,
-      'The camera key makes it quick to catch a moment.',
-    ],
+    together([
+      ...(/camera|both/.test(d.details.sideKey)
+        ? [[2, 'The camera key makes it quick to catch a moment.'] as Points]
+        : []),
+      ...(d.camera.housing === 'slider'
+        ? [
+            [
+              along(year, [2007, 2], [2014, 1]),
+              'Sliding the cover open starts the camera, and the lens is clean when it does.',
+            ] as Points,
+          ]
+        : []),
+    ]) ?? false,
   ]);
 }

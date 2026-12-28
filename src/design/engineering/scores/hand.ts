@@ -1,6 +1,6 @@
 import type { PhoneDesign } from '../../types';
 import { along, type Curve } from '../maths';
-import { BENDS, type Facts, type Look } from '../measure';
+import { BENDS, type Facts, type Look, PLASTIC_FRONTS } from '../measure';
 import { choice, THIRSTY } from '../parts';
 import type { Score } from '../types';
 import { article, capital, grams, inline, mm, NBSP, say } from '../words';
@@ -13,7 +13,7 @@ export function dropsOf(f: Facts): { level: number; weakest: string } {
   const guard = f.frame.look === 'rubber' ? 0.25 : 0;
   const front = f.glass.toughness - bent * 0.18 + guard;
   const parts: [number, string][] = [
-    [front, f.glass.id === 'acrylic' ? 'front' : 'front glass'],
+    [front, PLASTIC_FRONTS.includes(f.glass.id) ? 'front' : 'front glass'],
     [f.back.toughness, 'back'],
     [f.frame.toughness, 'frame'],
   ];
@@ -40,7 +40,11 @@ const AGES: Record<string, string> = {
 };
 
 /** A front of plastic gives itself away at the first touch, whatever is around it. */
-const FRONT_FEEL: Record<string, number> = { acrylic: -0.08, shatterproof: -0.03 };
+const FRONT_FEEL: Record<string, number> = {
+  acrylic: -0.08,
+  pressFilm: -0.08,
+  shatterproof: -0.03,
+};
 /** Every opening in a waterproof phone is one more way in for the water. */
 const LEAK = 2;
 
@@ -111,6 +115,7 @@ export function buildScore(f: Facts): Score {
         ],
       ),
     ],
+    d.details.openBack && [-2, 'The back creaks a little when it is squeezed.'],
     !!AGES[back.id] && [-6, `The ${inline(back.name)} back ${AGES[back.id]}.`],
     shiny
       ? [-2, 'The shiny back shows every fingerprint.']

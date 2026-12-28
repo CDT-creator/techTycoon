@@ -1,0 +1,69 @@
+/* Three phones on one shelf: ours, and the two its buyers would take instead */
+.beside {
+  --shelf: 96px;
+}
+.beside[data-small] {
+  --shelf: 62px;
+}
+.beside figcaption {
+  margin-bottom: 7px;
+  color: var(--muted);
+  font-size: var(--text-s);
+  line-height: 1.35;
+}
+.beside ul {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  align-items: end;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.beside li {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+  height: var(--shelf);
+  min-width: 0;
+}
+.beside li > span:first-child {
+  flex: none;
+  height: calc(100% * var(--tall));
+}
+.beside svg {
+  display: block;
+  width: auto;
+  height: 100%;
+}
+.beside li > span:last-child {
+  min-width: 0;
+  padding-bottom: 2px;
+}
+.beside b {
+  display: block;
+  font-size: var(--text-l);
+  font-weight: 650;
+  line-height: 1.1;
+}
+.beside small {
+  display: block;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-stretch: 75%;
+  line-height: 1.2;
+}
+.beside small i {
+  font-style: normal;
+}
+/* The phone has a name of its own, and its maker is known by the look of it. */
+@container app (width < 800px) {
+  .beside small i {
+    display: none;
+  }
+}
+.beside-ours b {
+  color: var(--glow);
+}

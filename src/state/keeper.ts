@@ -4,6 +4,7 @@
  * copies. The shelf does the storing.
  */
 import type { StoreApi } from 'zustand';
+import type { StopId } from '../business/types';
 import type { PrivateStore } from './privateStore';
 import { compare, type Head, includes } from './record';
 import { defaultSettings, gameOf } from './save';
@@ -20,6 +21,9 @@ import type {
   Settings,
   Side,
 } from './types';
+
+/** Screens that ask about the phone on the bench, so they need one. */
+const STOPS: StopId[] = ['prototype', 'lab', 'sample', 'price', 'plan'];
 
 /** Long enough to gather up a burst of changes. */
 const PAUSE = 600;
@@ -38,7 +42,15 @@ const side = (game: Game): Side => ({
   at: game.lastSeen,
   did: game.diary[0]?.text,
 });
-const NOTHING = { company: null, designs: [], diary: [], past: [], future: [] };
+const NOTHING = {
+  company: null,
+  designs: [],
+  diary: [],
+  business: undefined,
+  running: false,
+  past: [],
+  future: [],
+};
 
 export class Keeper implements Host {
   private store!: StoreApi<GameState>;
@@ -98,7 +110,11 @@ export class Keeper implements Host {
     this.dirty = !!this.state.company && !this.state.slot;
     store.subscribe((s, p) => {
       if (this.quiet) return;
-      const game = s.company !== p.company || s.designs !== p.designs || s.diary !== p.diary;
+      const game =
+        s.company !== p.company ||
+        s.designs !== p.designs ||
+        s.diary !== p.diary ||
+        s.business !== p.business;
       this.dirty ||= game;
       this.settingsDirty ||= s.settings !== p.settings;
       if (game || s.settings !== p.settings) this.timer ??= setTimeout(() => this.saveNow(), PAUSE);
@@ -129,6 +145,14 @@ export class Keeper implements Host {
   /** What is on screen, as it would be saved now. */
   private get game() {
     return gameOf(this.state, Date.now());
+  }
+  /**
+   * A day has gone by. It is kept together with the next thing that happens, or when the page is
+   * put away: days are quicker than saves, and writing down every one would cost a phone its breath.
+   */
+  drift(change: Partial<GameState>) {
+    this.set(change);
+    this.dirty = true;
   }
   private set(change: Partial<GameState>) {
     this.quiet = true;
@@ -241,13 +265,19 @@ export class Keeper implements Host {
   // Opening
 
   private look(slot: number, game: Game, stack: Screen[] = [{ name: 'home' }]) {
-    const { company, designs, diary, lastSeen } = game;
-    const known = (s: Screen) => !('id' in s) || designs.some((d) => d.id === s.id);
+    const { company, designs, diary, business, lastSeen } = game;
+    const known = (s: Screen) =>
+      'id' in s
+        ? designs.some((d) => d.id === s.id)
+        : !STOPS.some((stop) => stop === s.name) || !!business?.project;
     const left = stack.filter((s) => s.name !== 'welcome' && known(s));
     return {
       company,
       designs,
       diary,
+      business,
+      // Nobody is looking yet, so no day passes.
+      running: false,
       slot,
       previousVisit: lastSeen,
       past: [],
@@ -409,10 +439,15 @@ export class Keeper implements Host {
     return true;
   }
 
-  keepAuto(why: string) {
+  keepAuto(why: string, must = false) {
     const { slot } = this.state;
     const now = this.savedNow();
-    if (now && this.shelf.autoCopy(slot, why, now.head, now.game)) this.copiesChanged(slot);
+    if (!now) return;
+    const { head, game } = now;
+    const made = must
+      ? this.shelf.addCopy(slot, { kind: 'auto', name: why, of: head }, game) !== null
+      : this.shelf.autoCopy(slot, why, head, game);
+    if (made) this.copiesChanged(slot);
   }
 
   /** What is on screen, once that is what the slot holds. A copy is always a copy of a save. */

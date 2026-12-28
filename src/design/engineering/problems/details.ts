@@ -72,7 +72,7 @@ export const detailAdvice: Check[] = [
     ),
   (f) =>
     f.year >= 2020 &&
-    f.d.inside.speakers === 'mono' &&
+    ['mono', 'loud'].includes(f.d.inside.speakers) &&
     problem(
       'tip',
       'inside',
@@ -115,6 +115,16 @@ export const detailAdvice: Check[] = [
       'back',
       'The back does not like water',
       `The seals hold, but ${inline(f.back.name)} stains and dries slowly.`,
+    ),
+  (f) =>
+    f.d.inside.fmRadio &&
+    !f.d.details.headphone &&
+    problem(
+      'warn',
+      'inside',
+      'The FM radio has no aerial',
+      'It listens through the cord of the headphones, and there is nowhere to plug one in.',
+      fix('Leave out the radio', set('inside', { fmRadio: false })),
     ),
   (f) => {
     const wrong = (['frame', 'back'] as const).filter(

@@ -134,7 +134,13 @@ export const FrontPicture = memo(function FrontPicture({
         <circle cx={layout.light.x} cy={-layout.light.y} r={layout.light.r} fill="#58cf90" />
       )}
       {layout.keys.map((k) => (
-        <Key key={k.kind} k={k} ink={ink} colour={front.colour} finger={mark === 'finger'} />
+        <Key
+          key={`${k.kind}${k.cap ?? ''}`}
+          k={k}
+          ink={ink}
+          colour={front.colour}
+          finger={mark === 'finger'}
+        />
       ))}
       {mark && (
         <FrontMark
@@ -209,7 +215,51 @@ function FrontMark({
   );
 }
 
+/** A key with its letter. The space bar has none. */
+function LetterKey({ k, ink, colour }: { k: FrontKey; ink: Hex; colour: Hex }) {
+  return (
+    <g>
+      <path d={boxPath(k)} fill={colour} stroke={ink} strokeOpacity="0.45" strokeWidth="0.25" />
+      <text
+        x={k.x}
+        y={-k.y + k.height * 0.24}
+        textAnchor="middle"
+        fontSize={Math.min(k.height, k.width) * 0.66}
+        fontWeight="600"
+        fill={ink}
+      >
+        {k.cap}
+      </text>
+    </g>
+  );
+}
+
+/** A ring that rocks four ways, round a key of bare metal. */
+function ArrowRing({ k, ink, colour }: { k: FrontKey; ink: Hex; colour: Hex }) {
+  const r = k.width / 2;
+  return (
+    <g transform={`translate(${k.x} ${-k.y})`}>
+      <circle r={r} fill={colour} stroke={ink} strokeOpacity="0.45" strokeWidth="0.35" />
+      <circle r={r * 0.44} fill="#c9ccd2" stroke={ink} strokeOpacity="0.4" strokeWidth="0.3" />
+      {[0, 90, 180, 270].map((turn) => (
+        <path
+          key={turn}
+          transform={`rotate(${turn})`}
+          d={`M${-r * 0.13} ${-r * 0.68}L0 ${-r * 0.8}L${r * 0.13} ${-r * 0.68}`}
+          fill="none"
+          stroke={ink}
+          strokeWidth="0.45"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      ))}
+    </g>
+  );
+}
+
 function Key({ k, ink, colour, finger }: { k: FrontKey; ink: Hex; colour: Hex; finger: boolean }) {
+  if (k.kind === 'letter') return <LetterKey {...{ k, ink, colour }} />;
+  if (k.kind === 'arrows') return <ArrowRing {...{ k, ink, colour }} />;
   const [x, y, s] = [k.x, -k.y, Math.min(k.width, k.height)];
   const line = {
     fill: 'none',

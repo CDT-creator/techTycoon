@@ -1,14 +1,23 @@
+import { useMemo } from 'react';
+import { sound } from '../../../audio';
 import { drinkersOf, limits } from '../../../design/engineering';
 import { factsOf } from '../../design/figures';
-import { ShareBar } from '../../design/pictures/parts';
+import { patch } from '../../design/panel';
+import { ShareBar, verdict } from '../../design/pictures/parts';
 import { measure } from '../../kit';
+import { Beside } from '../Beside';
 import { Dial } from '../Dial';
 import { Meter } from '../Meter';
+import { OpenBackPicture } from '../pictures/early';
 import type { StationProps } from '../station';
+import { drawOf } from './featuresSums';
+import { Feature } from './featuresSwitch';
 import { Days } from './powerDays';
 import { largestBattery } from './powerSums';
 
-export function BatteryPage({ design, edit, expert }: StationProps) {
+const opening = (openBack: boolean) => patch('details', { openBack });
+
+export function BatteryPage({ design, edit, look, expert }: StationProps) {
   const { name } = design;
   const facts = factsOf(design);
   const { space } = facts;
@@ -35,6 +44,13 @@ export function BatteryPage({ design, edit, expert }: StationProps) {
         format={(n) => measure(n, 1, 'mAh')}
       />
       <Days facts={facts} year={design.year} />
+      <Beside
+        design={design}
+        title="Hours of use, beside what else is on sale"
+        tell={(d) => measure(factsOf(d).hours, 0.1)}
+        small
+      />
+      <OpenBack design={design} edit={edit} look={look} />
       <h3>What drinks it</h3>
       <ShareBar
         label="What drinks the battery"
@@ -65,5 +81,44 @@ export function BatteryPage({ design, edit, expert }: StationProps) {
         </>
       )}
     </>
+  );
+}
+
+/** Whether the owner can get at it. */
+function OpenBack({ design, edit, look }: Omit<StationProps, 'expert'>) {
+  const { openBack } = design.details;
+  const { draw, blocked } = useMemo(() => {
+    const open = opening(true)(design);
+    return {
+      draw: drawOf(opening(false)(design), open),
+      ...verdict(
+        design,
+        () => open,
+        (d) => d.details.openBack,
+      ),
+    };
+  }, [design]);
+  return (
+    <Feature
+      id="openBack"
+      name="Back that comes off"
+      blurb="A spare battery goes in anywhere, and a tired one is replaced at home. It creaks a little, and rain finds the gap."
+      who="Farah carries a full one in her bag."
+      on={openBack}
+      draw={draw}
+      blocked={blocked}
+      picture={<OpenBackPicture back={design.back.colour} frame={design.frame.colour} />}
+      onFlip={() => {
+        sound('pick');
+        edit(
+          opening(!openBack),
+          'details.openBack',
+          openBack
+            ? `Glued the back on ${design.name}`
+            : `Gave ${design.name} a back that comes off`,
+        );
+        look('back');
+      }}
+    />
   );
 }

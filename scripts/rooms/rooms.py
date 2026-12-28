@@ -49,17 +49,28 @@ class Room:
     exposure: float
     size: tuple
     dark_side: bool
+    # Runs on to the right edge, with no shadow darker than the panel, so that words lie on it too.
+    lift: bool
     camera: dict
 
 
 ROOMS = {}
 
 
-def room(name, ambient, fill=0.12, exposure=0.0, size=(1600, 740), dark_side=True, **camera):
+def room(
+    name,
+    ambient,
+    fill=0.12,
+    exposure=0.0,
+    size=(1600, 740),
+    dark_side=True,
+    lift=False,
+    **camera,
+):
     """Puts a set on the list of rooms."""
 
     def add(build):
-        ROOMS[name] = Room(build, ambient, fill, exposure, size, dark_side, camera)
+        ROOMS[name] = Room(build, ambient, fill, exposure, size, dark_side, lift, camera)
         return build
 
     return add
@@ -938,6 +949,39 @@ def sign_off(cam):
     area((-8, -6, 7), (-3, 1, 1), 3, 160, '#c8dcea')
 
 
+def bicycle(frame, spokes):
+    """A plain bicycle seen from its side, front wheel to the right."""
+    for x in (-1.15, 1.15):
+        ring(0.78, 0.06, frame, (x, 0, 0.84), (90, 0, 0))
+        for i in range(6):
+            rod(0.012, 1.5, spokes, (x, 0, 0.84), (0, i * 30, 0)).location += Vector(
+                (
+                    -0.75 * math.sin(math.radians(i * 30)),
+                    0,
+                    -0.75 * math.cos(math.radians(i * 30)),
+                )
+            )
+    joints = {
+        'rear': (-1.15, 0, 0.84),
+        'front': (1.15, 0, 0.84),
+        'crank': (-0.2, 0, 0.75),
+        'seat': (-0.5, 0, 1.75),
+        'head': (0.8, 0, 1.72),
+    }
+    for a, b in (
+        ('rear', 'crank'),
+        ('rear', 'seat'),
+        ('crank', 'seat'),
+        ('crank', 'head'),
+        ('seat', 'head'),
+        ('head', 'front'),
+    ):
+        wire([joints[a], joints[b]], 0.055, frame, smooth=False)
+    wire([(-0.5, 0, 1.75), (-0.56, 0, 2.0)], 0.05, frame, smooth=False)
+    box((0.6, 0.2, 0.1), frame, (-0.58, 0, 2.0), bevel=0.04)
+    wire([(0.8, 0, 1.72), (0.76, 0, 2.1), (1.05, 0, 2.15), (1.1, 0, 1.95)], 0.045, frame)
+
+
 def garage_shell(wall, floor, ceiling, back_y, left, right, high):
     """Block walls, a concrete floor and a ceiling with beams. The floor is at -3."""
     if wall:
@@ -1001,35 +1045,7 @@ def start(cam):
     # A bicycle against the light, and a ladder and boxes in the gap.
     black = paint('#1a100b', 0.4, coat=0.3)
     with made() as cycle:
-        for x in (-1.15, 1.15):
-            ring(0.78, 0.06, black, (x, 0, 0.84), (90, 0, 0))
-            for i in range(6):
-                rod(0.012, 1.5, metal, (x, 0, 0.84), (0, i * 30, 0)).location += Vector(
-                    (
-                        -0.75 * math.sin(math.radians(i * 30)),
-                        0,
-                        -0.75 * math.cos(math.radians(i * 30)),
-                    )
-                )
-        joints = {
-            'rear': (-1.15, 0, 0.84),
-            'front': (1.15, 0, 0.84),
-            'crank': (-0.2, 0, 0.75),
-            'seat': (-0.5, 0, 1.75),
-            'head': (0.8, 0, 1.72),
-        }
-        for a, b in (
-            ('rear', 'crank'),
-            ('rear', 'seat'),
-            ('crank', 'seat'),
-            ('crank', 'head'),
-            ('seat', 'head'),
-            ('head', 'front'),
-        ):
-            wire([joints[a], joints[b]], 0.055, black, smooth=False)
-        wire([(-0.5, 0, 1.75), (-0.56, 0, 2.0)], 0.05, black, smooth=False)
-        box((0.6, 0.2, 0.1), black, (-0.58, 0, 2.0), bevel=0.04)
-        wire([(0.8, 0, 1.72), (0.76, 0, 2.1), (1.05, 0, 2.15), (1.1, 0, 1.95)], 0.045, black)
+        bicycle(black, metal)
     cycle.place((cam.x(0.235, 12), 12, -3), (-6, 0, 4), 1.5)
     card = paint('#8f653c', 0.8, wear=0.1)
     for w, h, u, y, z in (
@@ -1083,7 +1099,7 @@ def start(cam):
     shift=-0.13,
 )
 def garage(cam):
-    """The home screen: the same garage at night. The bench stands ready, the shelves are empty."""
+    """The home screen: the same garage at night. The game fills bench, shelves and trolley."""
     wall = paint('#5a4334', 0.85, wear=0.25, scale=0.4, bump=0.35)
     garage_shell(
         wall, paint('#4a3a2e', 0.3, wear=0.4, scale=0.35), paint('#33241a', 0.8), 9, -12, 12, 10.2
@@ -1108,42 +1124,43 @@ def garage(cam):
             box((0.1, 0.9, 0.1), black, (x, 8.5, z - 0.1), bevel=0.01)
             box((0.1, 0.1, 0.8), black, (x, 8.9, z - 0.8), bevel=0.01)
 
-    # Tools on a board to the left, the bicycle, boxes and the door to the right.
-    peg = box((4.4, 0.12, 3.4), paint('#7a4a2a', 0.7), (-8.4, 8.8, 0.8), bevel=0.02)
-    peg.name = 'peg board'
-    for i in range(5):
-        x = -10.0 + i * 0.8
-        box((0.16, 0.12, 1.1 - i * 0.12), (top, black)[i % 2], (x, 8.6, 2.1), bevel=0.05)
-        box((0.4 if i % 2 else 0.22, 0.12, 0.4), metal, (x, 8.6, 3.2 - i * 0.12), bevel=0.05)
-    for i in range(4):
-        ring(0.16 + i * 0.05, 0.035, metal, (-9.9 + i * 0.85, 8.6, 1.45), (90, 0, 0))
-    card = paint('#a87a4a', 0.8, wear=0.1)
-    for w, h, x, y, z in (
-        (2.4, 1.8, -9.4, 6.8, -3),
-        (2.0, 1.4, -9.2, 6.8, -1.2),
-        (1.7, 1.3, -7.3, 7.2, -3),
-    ):
-        box((w, 1.8, h), card, (x, y, z), (0, 0, 7), bevel=0.03)
-        box((0.24, 1.82, h + 0.01), paint('#c9a472', 0.5), (x, y - 0.01, z), (0, 0, 7), bevel=0.0)
-    # A window on the right with the night outside.
+    # The wall on the left stays bare, for the list of what is going on, over a bicycle in the dark.
+    with made() as cycle:
+        bicycle(black, metal)
+    cycle.place((-8.6, 7.6, -3), (-6, 0, 4), 1.35)
+
+    # The garage door on the right: timber panels, and a row of panes with the night behind them.
+    door_x, door_wide = 8.9, 6.4
+    planks = wood('#5f3b20', '#935f34', (7, 7, 0.5), rough=0.5)
+    rails = wood('#4d2f1a', '#7c5230', rough=0.5)
+    box((door_wide, 0.2, 7.2), planks, (door_x, 8.95, -3), bevel=0)
     night = glow_fade([(0, '#3a6a86'), (1, '#122a44')], 0.7)
-    box((3.4, 0.1, 2.6), night, (8.1, 8.9, 1.8), bevel=0)
-    for dx in (-1.7, 0, 1.7):
-        box((0.14, 0.3, 2.8), dark, (8.1 + dx, 8.8, 1.7), bevel=0.02)
-    for z in (1.7, 3.05, 4.4):
-        box((3.5, 0.3, 0.14), dark, (8.1, 8.8, z), bevel=0.02)
-    for x, z in ((7.0, 2.2), (7.7, 2.4), (8.8, 2.15), (9.5, 2.5)):
-        ball(0.05, glow('#ffd9a0', 40), (x, 8.8, z), steps=16)
-    # Stool.
-    rod(0.75, 0.2, top, (6.4, 3.0, -1.0), bevel=0.06)
-    for a in range(4):
-        dx, dy = math.cos(a * math.pi / 2 + 0.7), math.sin(a * math.pi / 2 + 0.7)
-        wire(
-            [(6.4 + dx * 0.4, 3.0 + dy * 0.4, -0.95), (6.4 + dx * 0.75, 3.0 + dy * 0.75, -3)],
-            0.06,
-            black,
-            smooth=False,
-        )
+    for i in range(4):
+        x = door_x + (i - 1.5) * 1.6
+        box((1.3, 0.06, 1.25), night, (x, 8.83, 2.7), bevel=0)
+        for z in (-2.7, -0.9, 0.9):
+            box((1.3, 0.16, 1.5), planks, (x, 8.8, z), bevel=0.06)
+        box((0.07, 0.12, 1.25), rails, (x, 8.76, 2.7), bevel=0)
+    for i in range(5):
+        box((0.3, 0.3, 7.2), rails, (door_x + (i - 2) * 1.6, 8.75, -3), bevel=0.03)
+    for z in (2.45, 3.95):
+        box((door_wide, 0.3, 0.26), rails, (door_x, 8.75, z), bevel=0.03)
+    for x, z in ((6.3, 3.0), (6.75, 3.2), (8.35, 3.05), (9.4, 3.3), (9.8, 3.0)):
+        ball(0.05, glow('#ffd9a0', 40), (x, 8.76, z), steps=16)
+
+    # A trolley by the door. Its deck stays empty: the game stacks the cartons of an order there.
+    for z in (-0.7, -2.45):
+        box((2.8, 1.5, 0.12), metal, (6.65, 6.6, z - 0.12), bevel=0.04)
+    for x in (5.35, 7.95):
+        for y in (5.95, 7.25):
+            box((0.1, 0.1, 2.0), black, (x, y, -2.75), bevel=0.01)
+            rod(0.2, 0.12, black, (x, y + 0.06, -2.8), (90, 0, 0), bevel=0.03)
+    wire(
+        [(7.97, 5.95, -0.7), (8.2, 5.95, 0.4), (8.2, 7.25, 0.4), (7.97, 7.25, -0.7)],
+        0.05,
+        black,
+        smooth=False,
+    )
 
     # A clamp lamp at the end of the bench, and a pendant above the picture that lights the middle.
     with made() as lamp:
@@ -1164,6 +1181,8 @@ def garage(cam):
     spot((0, 3.0, 4.6), (0, 3.5, 0), 120, 900, '#ffd0a0', edge=0.8, size=0.4)
     area((0, 1.5, 5.4), (0, 8.9, 2.6), 3, 420, '#ffcf9e')
     area((8.1, 8.0, 3.2), (5, 2, -2), 2.4, 60, '#8fc3e0')
+    # Enough light on the trolley to find it.
+    spot((5.6, 3.6, 5.2), (7.0, 6.8, -0.4), 58, 720, '#ffcf9e', edge=1, size=0.5)
 
 
 @room('box', '#8a5a2c', 0.08, 0.35)

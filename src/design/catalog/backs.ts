@@ -224,7 +224,7 @@ const metals: Material[] = [
   {
     id: 'aluminium',
     name: 'Aluminium',
-    blurb: 'Cool, light and spreads heat well. Blocks wireless charging and weakens signal.',
+    blurb: 'Cool, light and spreads heat well. Very little radio finds its way through.',
     year: 2007,
     cost: 5.5,
     look: 'metal',

@@ -1,7 +1,7 @@
 import type { PhoneDesign } from '../../types';
 import { along, type Curve } from '../maths';
 import type { Facts } from '../measure';
-import type { Points } from './tally';
+import { type Points, together } from './tally';
 
 /** Something people love in one year and are tired of in another. */
 interface Habit {
@@ -43,6 +43,16 @@ const BUTTONS: Record<PhoneDesign['front']['button'], Habit> = {
     points: [[2007, 5], [2011, 1], [2014, -4]],
     liked: 'The trackball lands on small links that a thumb misses.',
     tired: 'The trackball belongs in a museum.',
+  },
+  arrows: {
+    points: [[2007, 5], [2010, 2], [2013, -2], [2016, -5]],
+    liked: 'The arrow ring walks through any menu with one thumb.',
+    tired: 'The arrow ring takes a step where a finger would have swept.',
+  },
+  letters: {
+    points: [[2007, 9], [2010, 7], [2013, 1], [2016, -5]],
+    liked: 'A key for every letter, and nobody looks down to find one.',
+    tired: 'The keyboard keeps a third of the front from the screen.',
   },
   round: { points: [[2007, 3], [2016, 3], [2019, 0]], liked: HOME },
   pill: { points: [[2010, 3], [2016, 3], [2019, 0]], liked: HOME },
@@ -96,11 +106,37 @@ function buttonOf({ d, year, screen }: Facts): Points {
   return [points, text];
 }
 
-/** The keys at the side and the button on the front, in one line. */
-export function keysOf(f: Facts): Points {
-  const felt = [buttonOf(f), worth(f.year, KEYS[f.d.details.sideKey])].filter(([points]) =>
-    Math.round(points),
-  );
-  const points = felt.reduce((sum, [n]) => sum + n, 0);
-  return [points, felt.map(([, text]) => text).join(' ') || 'It has the usual keys and no more.'];
+/** The keys at the side and the button on the front. */
+export const keysOf = (f: Facts): Points =>
+  together([buttonOf(f), worth(f.year, KEYS[f.d.details.sideKey])]) ?? [
+    0,
+    'It has the usual keys and no more.',
+  ];
+
+// prettier-ignore
+const CARD: Habit = {
+  points: [[2007, 4], [2012, 3], [2018, 2], [2026, 1]],
+  liked: 'A card adds songs and photos for the price of a lunch.',
+};
+// prettier-ignore
+const OPEN_BACK: Habit = {
+  points: [[2007, 3], [2012, 3], [2016, 2], [2026, 2]],
+  liked: 'The back clips off, and a full battery goes in.',
+};
+// prettier-ignore
+const RADIO: Habit = {
+  points: [[2007, 3], [2012, 2], [2020, 1]],
+  liked: 'It plays the radio, and that costs nobody anything.',
+};
+/** Whoever has one or two of these hardly misses the third. */
+const PLENTY = 6;
+/** What an owner can put into it, and what it picks up for nothing. */
+export function addedOf({ d: { details, inside }, year }: Facts): Points | false {
+  const all = together([
+    ...(details.cardSlot ? [worth(year, CARD)] : []),
+    ...(details.openBack ? [worth(year, OPEN_BACK)] : []),
+    // Without the cord of the headphones it hears nothing.
+    ...(inside.fmRadio && details.headphone ? [worth(year, RADIO)] : []),
+  ]);
+  return all ? [Math.min(PLENTY, all[0]), all[1]] : false;
 }

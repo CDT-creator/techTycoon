@@ -29,6 +29,13 @@ function surfaceOf(f: Facts): Points | false {
     return [-3, 'The paper-feel glass kills glare but softens detail.'];
   if (f.glass.id === 'acrylic')
     return [-9, 'The clear plastic over the screen looks dull, and duller with every scratch.'];
+  if (f.glass.id === 'pressFilm')
+    return [
+      along(f.year, [2007, -11], [2010, -15], [2014, -22]),
+      f.year < 2010
+        ? 'The press film looks dull, and wants a firm finger.'
+        : 'The press film looks dull, and people swipe at it for nothing.',
+    ];
   if (f.glass.id === 'sapphire')
     return [-5, 'Sapphire throws back more light than glass, so the picture greys in the sun.'];
   if (f.glass.id === 'shatterproof')

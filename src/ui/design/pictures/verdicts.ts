@@ -1,10 +1,8 @@
 import { useDeferredValue, useMemo } from 'react';
 import type { Problem } from '../../../design/engineering';
+import { TOO_NEW } from '../../../design/engineering/problems/rules';
 import type { PhoneDesign } from '../../../design/types';
 import { figuresOf } from '../figures';
-
-/** Cards already say when something arrives. */
-const LATER = 'Not invented yet';
 
 /** What a change would make impossible to build that is fine now. */
 export function newStop(
@@ -13,7 +11,7 @@ export function newStop(
 ): Problem | undefined {
   const known = figuresOf(design).problems.map((p) => p.title);
   return figuresOf(change(design)).problems.find(
-    (p) => p.level === 'stop' && p.title !== LATER && !known.includes(p.title),
+    (p) => p.level === 'stop' && p.title !== TOO_NEW && !known.includes(p.title),
   );
 }
 
@@ -32,6 +30,9 @@ export const SHORT: Record<string, string> = {
   'The plug cannot carry that much': 'Needs slower charging',
   'No network answers it': 'Its last mast went dark',
   'A fan lets water in': 'The fan needs open vents',
+  'A back that comes off lets water in': 'The back has to be glued on',
+  'This back cannot be clipped on': 'The back has to be glued on',
+  'The sliding cover hides only one lens': 'Covers one lens only',
   'The back blocks wireless charging': 'The back would block it',
   'The insides do not fit': 'Needs more room inside',
   'There is not enough room along the edge': 'No room along the edge',

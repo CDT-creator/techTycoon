@@ -44,10 +44,7 @@ export function Signed({ design }: { design: PhoneDesign }) {
       </div>
       <div className="flight-says">
         <h3>{name} is signed off</h3>
-        <p>
-          The design is locked. Development, testing and the launch arrive with the next step of the
-          game, and will start from this sheet.
-        </p>
+        <p>The design is locked. Whoever builds it, builds it from this sheet.</p>
         <p>
           Changing anything opens it again, and then it needs a new signature.{' '}
           <button

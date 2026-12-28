@@ -3,11 +3,13 @@ import { type CSSProperties, useMemo, useRef, useState } from 'react';
 import { sound } from '../../../audio';
 import { catalog, pick } from '../../../design/catalog';
 import type { Lens } from '../../../design/catalog/types';
+import type { PhoneDesign } from '../../../design/types';
 import type { Show } from '../../../three/phone/screen';
 import { SamplePicture, type Seen } from '../../design/pictures/parts';
 import { inline } from '../../design/words';
 import { ChipRow, Icon } from '../../kit';
 import { useSlide } from '../../kit/useSlide';
+import { rivalsFor } from '../besides';
 import { Meter } from '../Meter';
 import type { StationProps } from '../station';
 import { useShow } from './displayShow';
@@ -16,7 +18,6 @@ import {
   bestOfKind,
   inTenths,
   marksOf,
-  type Rival,
   rivalLens,
   shortName,
   useOptics,
@@ -26,9 +27,27 @@ import { paintViewfinder } from './opticsViewfinder';
 
 const zoomOf = (l: Lens, i: number) => (l.type === 'wide' ? '1' : shortName(l, i).replace('x', ''));
 
+/** The everyday cameras of the two phones its buyers would take instead, where they differ from this one. */
+const rivalViews = (buyers: Pick<PhoneDesign, 'aim' | 'year'>, lens: Lens) =>
+  lens.type !== 'wide'
+    ? []
+    : rivalsFor(buyers).flatMap(({ company, design: d }) => {
+        const theirs = d.camera.lenses
+          .map((id) => pick(catalog.lenses, id))
+          .find((l) => l.type === 'wide');
+        return theirs && theirs.id !== lens.id
+          ? {
+              id: d.id,
+              label: d.name,
+              lens: asSeenBy(theirs, lens),
+              says: `${company.name} ${d.name}`,
+            }
+          : [];
+      });
+
 /** One picture of the harbour, taken with this phone and held up against another. */
 export function TestPage({ design }: StationProps) {
-  const { camera, year } = design;
+  const { aim, camera, year } = design;
   const { at: wanted, night } = useOptics();
   const lenses = useMemo(
     () => camera.lenses.map((id) => pick(catalog.lenses, id)),
@@ -40,14 +59,16 @@ export function TestPage({ design }: StationProps) {
   const lens = lenses[at]!;
   const main = lenses.find((l) => l.type === 'wide');
   const marks = marksOf(lens.quality, bestOfKind(lens.type, year));
+  const rivals = useMemo(() => rivalViews({ aim, year }, lens), [aim, year, lens]);
   const sides = useMemo(() => {
-    const list: { id: Rival | 'crop'; label: string; lens: Seen | null; says: string }[] = [
+    const list: { id: string; label: string; lens: Seen | null; says: string }[] = [
       {
         id: 'usual',
         label: `Usual in ${year}`,
         lens: rivalLens(lens, 'usual', year),
         says: 'What most people carry',
       },
+      ...rivals,
       {
         id: 'best',
         label: 'The best',
@@ -70,8 +91,8 @@ export function TestPage({ design }: StationProps) {
         says: 'The main camera, cropped in',
       });
     return list.filter((s) => s.lens);
-  }, [lens, main, year]);
-  const [against, setAgainst] = useState<Rival | 'crop'>('usual');
+  }, [lens, main, year, rivals]);
+  const [against, setAgainst] = useState('usual');
   const other = sides.find((s) => s.id === against) ?? sides[0]!;
   const finder: Show = {
     name: `finder ${lens.id} ${at} ${night} ${camera.lenses.length}`,

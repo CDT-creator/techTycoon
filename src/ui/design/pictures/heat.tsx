@@ -22,6 +22,9 @@ function glowOf(celsius: number): [number, number, number] {
 const COOLERS: Record<string, ReactNode> = {
   none: null,
   foil: <path d="M-11-10H13V11H-11Z" strokeDasharray="2 1.6" />,
+  castTray: (
+    <path d="M-22-25H52V25H-22ZM-15-18v.1M45-18v.1M-15 18v.1M45 18v.1M-22-8H-28V8H-22M52-8H58V8H52" />
+  ),
   plate: <path d="M-20-22H34V22H-20ZM-16-18v.1M30-18v.1M-16 18v.1M30 18v.1" />,
   graphite: <path d="M-34-26H88V26H-34Z" strokeDasharray="0.1 2.4" />,
   graphiteStack: <path d="M-34-26H80V20H-34ZM-28 20V26H88V-20H80" />,

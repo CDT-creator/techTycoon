@@ -3,7 +3,6 @@ import { type ChoiceGroup, choices, pricedIn } from '../../../design/catalog';
 import type { Option } from '../../../design/catalog/types';
 import type { PhoneDesign } from '../../../design/types';
 import { type Verdict, verdict } from '../../design/pictures/parts';
-import { NotYet } from '../../kit';
 import { billOf, changeOf, drawOf } from './featuresSums';
 
 /** The sections every drawing of an edge needs. */
@@ -48,38 +47,12 @@ export function useGroup(
     // `fitting` and `kept` only say which field the group is about.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settled, options]);
-  const out = options.filter((o) => o.year <= year || o.id === kept(design));
   return {
     options,
     settled,
-    /** The one answer of a year that has no other. */
-    only: out.length === 1 ? out[0] : undefined,
     blocked: (o: Option) => worked?.get(o.id)?.rule.blocked,
     trouble: (o: Option) => worked?.get(o.id)?.rule.tag,
     /** "Takes 0.35 cm³", "+5 days", "a little risk". */
     bill: (o: Option) => worked?.get(o.id)?.bill ?? [],
   };
-}
-
-/** Where a year offers one answer there is nothing to choose: a sentence, and what is still to come. */
-export function Only({
-  option,
-  group,
-  year,
-}: {
-  option: Option;
-  group: ChoiceGroup;
-  year: number;
-}) {
-  return (
-    <>
-      <div className="lab-family-says">
-        <b>{option.name}</b>
-        <p>
-          {option.blurb} Nobody expects more in {year}.
-        </p>
-      </div>
-      <NotYet items={choices[group].filter((o) => o.year > year)} />
-    </>
-  );
 }

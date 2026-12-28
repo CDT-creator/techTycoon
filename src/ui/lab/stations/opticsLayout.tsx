@@ -10,8 +10,10 @@ import { BackPicture, useVerdicts } from '../../design/pictures/parts';
 import { inline } from '../../design/words';
 import { Button, Slider } from '../../kit';
 import { Family } from '../Family';
+import { Plain } from '../Plain';
 import type { StationProps } from '../station';
-import { FIRST_PAIR, oneMore, useOptics, waysToLay, withLenses } from './opticsRules';
+import { offered } from './offers';
+import { oneMore, useOptics, waysToLay, withLenses } from './opticsRules';
 
 type Camera = PhoneDesign['camera'];
 type Key = 'arrangement' | 'housing' | 'place';
@@ -61,46 +63,45 @@ export function WayFamily({ design, edit, look, label, field, options, view, not
 
 /** One lens leaves nothing to arrange, so the page offers a second one instead of the ways to lay it. */
 function Alone({ design, edit, look }: StationProps) {
-  const { year } = design;
   return (
     <>
       <div className="lab-family-says">
         <b>One lens</b>
-        <p>
-          {year < FIRST_PAIR
-            ? `There is nothing to arrange. The first phones with a second one come in ${FIRST_PAIR}.`
-            : 'There is nothing to arrange. Add a second one and there are ways to lay them out.'}
-        </p>
+        <p>There is nothing to arrange. Add a second one and there are ways to lay them out.</p>
       </div>
-      {year >= FIRST_PAIR && (
-        <Button
-          size="s"
-          icon={Plus}
-          onClick={() => {
-            const { lenses, note } = oneMore(design);
-            sound('pick');
-            edit((d) => withLenses(d, lenses), 'camera.add', note);
-            useOptics.setState({ at: lenses.length - 1 });
-            look('camera');
-          }}
-        >
-          Add a lens
-        </Button>
-      )}
+      <Button
+        size="s"
+        icon={Plus}
+        onClick={() => {
+          const { lenses, note } = oneMore(design);
+          sound('pick');
+          edit((d) => withLenses(d, lenses), 'camera.add', note);
+          useOptics.setState({ at: lenses.length - 1 });
+          look('camera');
+        }}
+      >
+        Add a lens
+      </Button>
     </>
   );
 }
 
-/** Where the lenses sit on the back, and how large they look. */
+/** How several lenses stand to each other, and where they sit on the back. */
 export function LayoutPage(props: StationProps) {
-  const { design, edit, look } = props;
-  const { camera, name } = design;
+  const { body, back, camera, name, year } = props.design;
   // While the slider moves, the small backs catch up when there is time.
-  const settled = { ...props, design: useDeferredValue(design) };
-  const ways = useMemo(() => waysToLay(camera), [camera]);
+  const settled = { ...props, design: useDeferredValue(props.design) };
+  const ways = useMemo(() => offered(waysToLay(camera), year, camera.arrangement), [camera, year]);
+  const [only, second] = ways;
   return (
     <div className="optics-plain">
-      {camera.lenses.length > 1 ? (
+      {camera.lenses.length < 2 ? (
+        <Alone {...props} />
+      ) : only && !second ? (
+        <Plain name={only.name} picture={<BackPicture {...{ body, back, camera }} aspect={1.32} />}>
+          {only.blurb}
+        </Plain>
+      ) : (
         <WayFamily
           {...settled}
           label="Arrangement"
@@ -108,30 +109,44 @@ export function LayoutPage(props: StationProps) {
           options={ways}
           note={(way) => `Set the lenses of ${name} to ${way}`}
         />
-      ) : (
-        <Alone {...props} />
       )}
       <h3>Place on the back</h3>
-      <WayFamily
-        {...settled}
-        label="Place"
-        field="place"
-        options={choices.cameraPlace}
-        view="top"
-        note={(way) => `Moved the camera of ${name} to the ${way}`}
-      />
-      <Slider
-        label="Size of the rings"
-        value={camera.scale}
-        {...limits.scale}
-        standard={1}
-        format={(n) => `${Math.round(n * 100)}%`}
-        ends={['Discreet', 'Bold']}
-        onChange={(scale) => {
-          edit(patch('camera', { scale }), 'camera.scale', `Resized the lens rings of ${name}`);
-          look('camera');
-        }}
-      />
+      <PlaceFamily {...props} />
+      <RingSize {...props} />
     </div>
+  );
+}
+
+/** Left, centre or right: a page of its own once there are lenses to lay out, beside the housing before. */
+export function PlaceFamily(props: StationProps) {
+  const { name } = props.design;
+  return (
+    <WayFamily
+      {...props}
+      design={useDeferredValue(props.design)}
+      label="Place"
+      field="place"
+      options={choices.cameraPlace}
+      view="top"
+      note={(way) => `Moved the camera of ${name} to the ${way}`}
+    />
+  );
+}
+
+export function RingSize({ design, edit, look }: StationProps) {
+  const { camera, name } = design;
+  return (
+    <Slider
+      label={camera.lenses.length > 1 ? 'Size of the rings' : 'Size of the ring'}
+      value={camera.scale}
+      {...limits.scale}
+      standard={1}
+      format={(n) => `${Math.round(n * 100)}%`}
+      ends={['Discreet', 'Bold']}
+      onChange={(scale) => {
+        edit(patch('camera', { scale }), 'camera.scale', `Resized the lens rings of ${name}`);
+        look('camera');
+      }}
+    />
   );
 }

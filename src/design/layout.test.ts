@@ -135,6 +135,7 @@ describe('front layout', () => {
     { bezelTop: 1, bezelBottom: 1.2, bezelSide: 1 },
     { bezelTop: 3, bezelBottom: 5, bezelSide: 2 },
     { bezelTop: 16, bezelBottom: 20, bezelSide: 4 },
+    { bezelTop: 14, bezelBottom: 32, bezelSide: 5 },
   ];
   it('keeps cameras, sensors and keys apart and on the glass', () => {
     for (const body of BODIES)
@@ -175,13 +176,35 @@ describe('front layout', () => {
                     label,
                   ).toBeLessThan(0);
                 }
+                // Beside each other or, on a keyboard, above.
                 f.keys
                   .slice(i + 1)
                   .forEach((o) =>
-                    expect(Math.abs(o.x - k.x), label).toBeGreaterThan((o.width + k.width) / 2),
+                    expect(
+                      Math.max(
+                        Math.abs(o.x - k.x) - (o.width + k.width) / 2,
+                        Math.abs(o.y - k.y) - (o.height + k.height) / 2,
+                      ),
+                      label,
+                    ).toBeGreaterThan(0),
                   );
               });
             }
+  });
+
+  it('lays out a whole alphabet, and says which key is which', () => {
+    const { keys } = frontLayout(
+      phone({
+        body: { width: 57, height: 110, radius: 10 },
+        display: { bezelSide: 6, bezelTop: 18, bezelBottom: 31 },
+        front: { button: 'letters' },
+      }),
+    );
+    const caps = keys.map((k) => k.cap ?? '').join('');
+    for (const letter of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') expect(caps).toContain(letter);
+    expect(keys.filter((k) => k.kind === 'call' || k.kind === 'end')).toHaveLength(2);
+    // A thumb needs four millimetres.
+    for (const k of keys.filter((o) => o.kind === 'letter')) expect(k.width).toBeGreaterThan(4);
   });
 
   it('knows where the glass starts on every frame', () => {

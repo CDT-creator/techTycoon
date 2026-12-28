@@ -36,6 +36,7 @@ interface EdgeProps extends Parts<'body' | 'display' | 'details' | 'inside'> {
   headphone?: boolean;
   simTray?: boolean;
   stylus?: boolean;
+  cardSlot?: boolean;
   antennaLines?: boolean;
 }
 
@@ -64,6 +65,7 @@ export const EdgePicture = memo(function EdgePicture({
     headphone: p.headphone ?? p.details.headphone,
     simTray: p.simTray ?? p.details.simTray,
     stylus: p.stylus ?? p.details.stylus,
+    cardSlot: p.cardSlot ?? p.details.cardSlot,
     antennaLines: p.antennaLines ?? p.details.antennaLines,
   };
   const design = whole({ body, display, details, inside });
@@ -212,6 +214,23 @@ function EdgeItem({
             strokeWidth: 0.24,
           })}
           <circle cx={at - l / 2 + 1.8} r="0.5" fill="#0c0c0f" />
+        </g>
+      );
+    case 'card':
+      return (
+        <g>
+          <rect
+            x={at - l / 2}
+            y={-w / 2}
+            width={l}
+            height={w}
+            rx={w * 0.35}
+            fill="#ffffff18"
+            stroke="#000"
+            strokeOpacity="0.6"
+            strokeWidth="0.24"
+          />
+          {pill(at + l / 2 - 1.6, 1.4, w * 0.45)}
         </g>
       );
     case 'stylus':

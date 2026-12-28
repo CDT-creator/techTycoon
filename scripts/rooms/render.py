@@ -19,7 +19,12 @@ import numpy as np
 
 import kit
 import objects
+import objects_making  # noqa: F401 (these add what they hold to the lists)
+import objects_selling  # noqa: F401
 import rooms
+import rooms_making  # noqa: F401
+import rooms_selling  # noqa: F401
+import rooms_telling  # noqa: F401
 
 SOURCE = Path(__file__).parents[2] / 'src'
 LAST = Path(tempfile.gettempdir()) / 'tech-tycoon-renders'
@@ -43,12 +48,12 @@ def smoothstep(low, high, x):
     return t * t * (3 - 2 * t)
 
 
-def grade(picture, panel, dark_side):
+def grade(picture, panel, dark_side, lift):
     """Gives shadows the room's colour, sinks the right side into the panel and adds film grain."""
     height, width = picture.shape[:2]
     out = picture[..., :3]
     # Shadows never fall below a deep tone of the room, as on film.
-    out = 1 - (1 - out) * (1 - panel * 0.45)
+    out = 1 - (1 - out) * (1 - panel * (1 if lift else 0.45))
     if dark_side:
         across = (np.arange(width) + 0.5) / width
         out = out + (panel - out) * smoothstep(DARK_FROM, DARK_AT, across)[None, :, None]
@@ -76,7 +81,7 @@ def room(name, args):
         kit.only_left(DARK_AT + 0.02)
     light = expose(name, args, 32 if args.draft else 96, scale=0.5 if args.draft else 1)
     picture = kit.develop(kit.bloom(light), set_up.exposure, path=f'{LAST}/picture.png')
-    return grade(picture, screen(panels()[name]), set_up.dark_side)
+    return grade(picture, screen(panels()[name]), set_up.dark_side, set_up.lift)
 
 
 def small_object(name, args):

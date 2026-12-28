@@ -4,6 +4,7 @@ import { gigabytes } from '../../../design/engineering';
 import type { Band } from '../../../design/market';
 import { leastFor } from '../../../design/selwick';
 import type { PhoneDesign } from '../../../design/types';
+import { offered } from './offers';
 
 type Inside = PhoneDesign['inside'];
 
@@ -27,8 +28,6 @@ export const MAKERS: Record<string, string> = {
 
 /** Chips this many years old still turn up in new phones. */
 const RECENT = 4;
-/** How far ahead the makers talk about what they are working on. */
-const AHEAD = 3;
 
 export interface ShelfFilter {
   year: number;
@@ -38,18 +37,13 @@ export interface ShelfFilter {
   chosen: string;
 }
 
-/** The chips on offer, cheapest first, with the old ones and the next few to come set aside. */
+/** The chips on offer, cheapest first, with the old ones set aside. */
 export function chipShelf({ year, klass, maker, chosen }: ShelfFilter) {
-  const wanted = pricedIn(catalog.chips, year)
+  const made = offered(pricedIn(catalog.chips, year), year, chosen)
     .filter((c) => (!klass || c.tier === klass) && (!maker || c.maker === maker))
     .toSorted((a, b) => a.cost - b.cost);
-  const made = wanted.filter((c) => c.year <= year);
   const current = made.filter((c) => c.year > year - RECENT || c.id === chosen);
-  return {
-    current,
-    older: made.filter((c) => !current.includes(c)),
-    later: wanted.filter((c) => c.year > year && c.year <= year + AHEAD),
-  };
+  return { current, older: made.filter((c) => !current.includes(c)) };
 }
 
 /**

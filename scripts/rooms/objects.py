@@ -360,32 +360,6 @@ def checklist(m):
     tilted(board, (-24, 0, 16))
 
 
-@thing('locked')
-def padlock(m):
-    with made() as page:
-        plate(rounded(1.7, 1.8, 0.12), 0.1, m.ivory, bevel=0.03)
-        plate(rounded(1.7, 0.42, 0.1, (0, 0.7)), 0.12, m.coral, at=(0, -0.02, 0), bevel=0.03)
-        for i in range(4):
-            for k in range(3):
-                box(
-                    (0.2, 0.03, 0.17),
-                    paint('#b7aa94', 0.6),
-                    (-0.57 + i * 0.38, -0.06, 0.14 - k * 0.32),
-                    bevel=0.02,
-                )
-    page.place((-0.42, 0.55, 1.15), (-12, -8, 14))
-    with made() as lock:
-        box((1.35, 0.55, 1.1), m.brass, bevel=0.16)
-        arch = [
-            (0.42 * math.cos(math.radians(a)), 0, 1.42 + 0.44 * math.sin(math.radians(a)))
-            for a in range(0, 181, 15)
-        ]
-        wire([(0.42, 0, 0.9), *arch, (-0.42, 0, 0.9)], 0.12, m.steel, smooth=False)
-        rod(0.13, 0.05, m.ink, (0, -0.255, 0.62), (90, 0, 0))
-        box((0.1, 0.05, 0.3), m.ink, (0, -0.28, 0.3), bevel=0.01)
-    lock.place((0.42, -0.25, 0), (0, 0, 20))
-
-
 @thing('rival')
 def wrapped_phone(m):
     paper = paint('#8ea3b8', 0.6, wear=0.1, bump=0.25, scale=2)

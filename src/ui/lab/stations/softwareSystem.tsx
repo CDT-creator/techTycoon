@@ -1,45 +1,63 @@
-import { ChevronDown } from 'lucide-react';
-import { useState } from 'react';
-import { sound } from '../../../audio';
+import type { PhoneDesign } from '../../../design/types';
+import { lookIn, looks } from '../../../design/selwick';
 import { figuresOf } from '../../design/figures';
-import { Icon, money } from '../../kit';
-import { objects } from '../objects';
+import { money } from '../../kit';
+import { Plain } from '../Plain';
 import type { StationProps } from '../station';
-import { Looks } from './softwareLooks';
-import { APPS_REACH_BACK, isWritten, type Version, versionIn } from './softwareVersions';
+import { Looks, Miniature } from './softwareLooks';
+import { APPS_REACH_BACK, type Version, versionIn } from './softwareVersions';
+
+/**
+ * The looks of its lock screen, once there is more than one to compare. The only thing to decide
+ * here is the promise, so until then the system stands above that.
+ */
+export const hasPast = ({ year }: PhoneDesign) => looks.filter((l) => l.from <= year).length > 1;
 
 export function SystemPage({ design, expert }: StationProps) {
-  const { year } = design;
-  const now = versionIn(year);
-  const licence = figuresOf(design).cost.lines.find((l) => /licence/i.test(l.label))?.amount;
+  const now = versionIn(design.year);
   return (
     <>
-      <header className="selwick">
-        <SelwickMark />
-        <div>
-          <h3>Selwick {now.number}</h3>
-          <p>The system you license, like nearly everybody else.</p>
-        </div>
-        {licence !== undefined && (
-          <span>
-            <b className="figure">{money(licence)}</b> a phone
-          </span>
-        )}
-      </header>
+      <Selwick design={design} />
       <Looks design={design} />
       <p className="software-note">
         Selwick printed paper diaries before it made systems, and kept the ribbon. It grows longer
         as the day goes on, and a pull opens the phone.
       </p>
       <News version={now} when={`New in ${now.number}`} />
-      {isWritten(year + 1) && (
-        <p className="software-note">
-          Selwick {now.number + 1} arrives in September. A phone you still support has to be fitted
-          to it.
-        </p>
-      )}
       {expert && <Before version={now} />}
-      <OwnSystem />
+    </>
+  );
+}
+
+/** Whose system it is, and what it asks for each phone. */
+export function Selwick({ design }: { design: PhoneDesign }) {
+  const licence = figuresOf(design).cost.lines.find((l) => /licence/i.test(l.label))?.amount;
+  return (
+    <header className="selwick">
+      <SelwickMark />
+      <div>
+        <h3>Selwick {versionIn(design.year).number}</h3>
+        <p>The system you license, like nearly everybody else.</p>
+      </div>
+      {licence !== undefined && (
+        <span>
+          <b className="figure">{money(licence)}</b> a phone
+        </span>
+      )}
+    </header>
+  );
+}
+
+/** The system of a year with one look: what it is wrapped in, and what it brought. */
+export function SelwickNow({ design }: { design: PhoneDesign }) {
+  const now = versionIn(design.year);
+  const look = lookIn(design.year);
+  return (
+    <>
+      <Plain name={look.name} picture={<Miniature year={design.year} design={design} />}>
+        {look.about}
+      </Plain>
+      <News version={now} when={`New in ${now.number}`} />
     </>
   );
 }
@@ -86,35 +104,5 @@ function Before({ version }: { version: Version }) {
         return <News key={year} version={old} when={`Selwick ${old.number}, ${year}`} />;
       })}
     </>
-  );
-}
-
-/** Kept in the same drawer as everything else that is not here yet, with the honest reason. */
-function OwnSystem() {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="k-later" data-open={open || undefined}>
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => {
-          sound(open ? 'close' : 'lock');
-          setOpen(!open);
-        }}
-      >
-        <img src={objects.locked} alt="" />
-        <span>
-          <b>Not yet</b>
-          <small>Your own system</small>
-        </span>
-        <Icon of={ChevronDown} size={18} />
-      </button>
-      {open && (
-        <p className="software-later">
-          Writing a system of your own comes in a later version of the game. No research card opens
-          it, so do not go looking for one.
-        </p>
-      )}
-    </div>
   );
 }
