@@ -60,3 +60,13 @@ The player turns the dial and lets go; the 3D phone falls, sinks or bends, with 
 ## Not here
 
 No scores for skill: a player who loses the game still learns how the phone runs. Nothing needs sound, speed of fingers or both hands. All of it can be skipped.
+
+## After playing it (you, 29 December 2026)
+
+"I would like them a bit more hands on, a bit cooler than how it is currently, and it's strange using a phone when the in-game phone is sideways and so is my phone, so can we make it portrait for both?" To do next, not built yet:
+
+- **Upright, both of them.** "Pick it up" asks the player to turn their real phone upright. The designed phone then stands upright and fills the glass. Putting it down goes back to sideways. Only this screen may be upright; the "turn your phone" page stays away while it is open. For a screen that will not turn, and on a computer, the phone stands upright in the middle.
+- Lock screen, home page and all six apps are laid out afresh for an upright screen. The game and films may still lie down, by turning the phone, as on a real one.
+- **More with the hands:** throw it, dunk it by dragging it under and holding it there, bend it with two thumbs, press the keys until they wear out, type a message, take a call, plug it in, let it get hot in the hand (the real phone buzzes where it may). Tests are done by doing them, not by setting a dial.
+- What the tests are for is said in words on every card, instead of yellow dots.
+- **NFC and the wallet in the phone** as something to hold against a till, once it is invented (`15-inventions.md`).
