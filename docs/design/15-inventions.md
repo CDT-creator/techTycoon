@@ -30,8 +30,11 @@ A door at the back of the garage. It opens on one long bench with a machine unde
 - "I look at it eighty times a day, and every time it wants to be opened first."
 - "It is dead by six."
 - "Pictures of my children are always blurred. They will not stand still."
+- "The memory costs more than the screen now." (you: the price of RAM today)
 
 **2. A line of attack.** Three or four for each problem, and none of them is an answer. For a phone that anybody can read: *something you know*, *something you have*, *something you are*. For one that is dead by six: *carry more*, *use less*, *fill it faster*. The same problem holds several inventions, easy ones first: a code, a pattern, much later a finger and a face. Which are in reach depends on what the world and the company can already make.
+
+**Some problems come with their time.** Dear memory is on the wall in 2025 and 2026, when the game makes it 2.2 times as dear, as it really became (you). Lines of attack: *need less of it*, *make it yourself*, *share one maker's whole year*. The first ends in a system that runs well on half, the second is the way to RAM of your own, which the player has wished for since the beginning, and the third is a deal at the table with a memory maker. A problem that has gone away in the world comes off the wall, solved or not. (mine)
 
 **3. Experiments.** Researchers try things (you). An experiment has a price, takes weeks and may fail:
 
