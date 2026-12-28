@@ -31,7 +31,9 @@ A door at the back of the garage. It opens on one long bench with a machine unde
 - "It is dead by six."
 - "Pictures of my children are always blurred. They will not stand still."
 - "The memory costs more than the screen now." (you: the price of RAM today)
-- "I carry a phone, a purse, a bus pass and a key. Why four things?" (you: contactless chips and the wallet in the phone)
+- "My purse is so heavy, and I'm constantly losing things." (you, words and all: contactless chips and the wallet in the phone)
+
+They sound like people grumbling, not like riddles or slogans: short, plain, something anybody might say at a bus stop. (you)
 
 **2. A line of attack.** Three or four for each problem, and none of them is an answer. For a phone that anybody can read: *something you know*, *something you have*, *something you are*. For one that is dead by six: *carry more*, *use less*, *fill it faster*. The same problem holds several inventions, easy ones first: a code, a pattern, much later a finger and a face. Which are in reach depends on what the world and the company can already make.
 
