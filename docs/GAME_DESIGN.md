@@ -1024,6 +1024,16 @@ Eight steps (mine), each ending with something you can play and judge. The proto
 
 How step 2 fills the gaps in sections 2, 7 and 8 is in `docs/design/13-step-2-one-launch.md`.
 
+### Order agreed on 29 December 2026
+
+1. The important findings of the reviews, and a harder game.
+2. The phone held upright, tested with the hands (`docs/design/16-hands-on-testing.md`).
+3. A first Android app: the same code wrapped with Capacitor, full screen, real buzzing, saves in the app. Tried on a cheap phone as well.
+4. Inventions, partners and papers to sign (`docs/design/15-inventions.md`), then a session for new ideas.
+5. After the launch, with people who film phones (`docs/design/17-claims-and-creators.md`), and the steps that follow.
+
+Android comes out first, then Steam, and iPhone once the game earns its yearly fee. There is one code for all of them. You already have a Google developer account and have made other games and apps.
+
 ### Figures
 
 The worked launch of section 8 still holds: the middle phone of 2007 costs $120.13 and has Fit 2.4 for Everyday buyers. Its scores moved by up to three points: speed 61, screen 66, camera 39, battery 64, build 56, comfort 64, extras 55.
