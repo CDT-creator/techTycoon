@@ -56,7 +56,7 @@ They can be combined: patent quietly, tease with a concept, sell a year later.
 
 You name what you invent. "Northwind Fastlane" stands on your spec sheets and boxes, in the news, and on the phones of rivals who pay for it. In a game where you were first, 4G may be called something else for ever.
 
-**The book of firsts** keeps every invention with two dates: yours, and the day it came in our own world. "Fastlane, 3 May 2009. In the world you know: December 2010." Lost races are in it too, with the winner's name.
+**The book of firsts** keeps every invention with two dates: yours, and the day it came in our own world. "Fastlane, 3 May 2010. In the world you know: September 2010." Lost races are in it too, with the winner's name.
 
 ## Concept phones become an event
 
