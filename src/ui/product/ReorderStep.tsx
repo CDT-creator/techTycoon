@@ -64,7 +64,9 @@ export function ReorderStep({ product, business, onDone }: StepProps) {
       <dl className="product-sums">
         <div data-tone={answer.gain < 0 ? 'bad' : 'good'}>
           <dt>{answer.gain < 0 ? 'less profit' : 'more profit'}</dt>
-          <dd className="figure">{signed(answer.gain, dollars)}</dd>
+          <dd className="figure">
+            {answer.gain < 0 ? dollars(-answer.gain) : signed(answer.gain, dollars)}
+          </dd>
         </div>
         <div>
           <dt>each, 5% dearer</dt>

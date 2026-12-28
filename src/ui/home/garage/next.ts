@@ -3,6 +3,7 @@ import {
   mayBringUp,
   mayDevelop,
   mayReorder,
+  reorderPlan,
   type Showing,
   type Standing,
   standingOf,
@@ -71,7 +72,8 @@ export function nextStep({ business, designs, bench, running }: Scene): Next {
   if (waiting && asked) return { do: 'answer', stop: waiting.stop, design: asked };
 
   const job = business.project && find(business.project.design);
-  const empty = !running && business.products.find((p) => soldOut(p, business.day));
+  const empty =
+    !running && business.products.find((p) => soldOut(p, business.day) && worthMore(p, business));
   const again = empty && find(empty.design);
   if (again && (!bench || bench === again || bench === job))
     return { do: 'restock', design: again };
@@ -99,5 +101,10 @@ function forItself(design: PhoneDesign, business: Business): Next | null {
 }
 
 /** Sold out while people still ask for it, and there is time for a second order. */
+/** Sold out is no reason by itself: late in its life a second order only costs money. */
+function worthMore(product: Business['products'][number], business: Business) {
+  const plan = reorderPlan(product, business);
+  return !!plan && plan.at(plan.suits).gain > 0;
+}
 export const soldOut = (product: Business['products'][number], today: number) =>
   product.closed === null && product.tally.stock === 0 && mayReorder(product, today) === null;

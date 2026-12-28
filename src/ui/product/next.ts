@@ -10,10 +10,12 @@ import { leaveAt, setDepth, setPage, useLeft } from '../lab/depths';
  * four lessons lead to four benches of the same phone and not to four phones.
  */
 export function nextModel(id: string): string | null {
-  const { designs, business, duplicate, bringUp } = useGame.getState();
+  const { designs, business, duplicate, bringUp, edit } = useGame.getState();
   const begun = designs.find((d) => d.after === id && standingOf(d, business) === 'draft');
   if (begun) return begun.id;
   const copy = duplicate(id);
+  // A promise belongs to the phone it was made for. The next one has to earn its own.
+  if (copy) edit(copy, (d) => ({ ...d, box: { ...d.box, claims: [] } }));
   // A year may have gone by since the first one was drawn.
   if (copy) bringUp(copy);
   return copy;

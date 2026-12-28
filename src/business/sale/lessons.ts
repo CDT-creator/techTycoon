@@ -59,7 +59,7 @@ function stockLesson(product: Product): Lesson | null {
   if (tally.missed > made * NEAR)
     return {
       id: 'stock',
-      text: `It sold out in week ${product.tally.weeks.findIndex((_, i, w) => soldBy({ ...tally, weeks: w.slice(0, i + 1) }) >= made) + 1}. ${count(tally.missed)} buyers found an empty shelf, worth ${dollars(tally.missed * each.margin)}.`,
+      text: `It sold out too soon. ${count(tally.missed)} buyers found an empty shelf, worth ${dollars(tally.missed * each.margin)}.`,
       cure: 'When the first week runs ahead of the forecast, a second order takes 20 days.',
       place,
       worth: tally.missed * each.margin,
