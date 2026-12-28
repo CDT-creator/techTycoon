@@ -1019,6 +1019,7 @@ Eight steps (mine), each ending with something you can play and judge. The proto
 | 2 The start | 1 January 2007 | 2007 is suggested, and any later year can be chosen, with money to match | Some will want to begin with more parts |
 
 | 10 Research | a map of about 120 cards, bought with points | inventions: problems, experiments that can fail, partners, papers to sign, and concept phones that are shown. Ordinary parts come into the shops on their day, for everybody | Your idea, and no other game has it. It is described in `docs/design/15-inventions.md` |
+| 7 The test lab | a lab sheet and a choice of when it is ready | also: hold the phone yourself, use it, and break prototypes on the rig. Claims on the box, proved or not, and people who try them | Your ideas. `docs/design/16-hands-on-testing.md` and `17-claims-and-creators.md` |
 | 14 Build order | One year is step 3 | inventions and concept phones are step 3, straight after the first launch. The other steps follow in their order, and step 4 keeps staff and offices | It is what makes this game its own |
 
 How step 2 fills the gaps in sections 2, 7 and 8 is in `docs/design/13-step-2-one-launch.md`.

@@ -44,7 +44,7 @@ The player turns the dial and lets go; the 3D phone falls, sinks or bends, with 
 ## What it is good for
 
 - **You find bugs yourself.** While the lab does its round there is time for **four** tests of your own. Each looks at one side of the phone and finds a hidden bug there, if there is one: play the game to find what freezes when it is warm, sink it to find the bad seal. What is found is mended before the launch, two at most for each round. Which four is the question, and the design says where to look: whatever is new, thin, hot or fancy. Whoever skips it loses nothing against the plan.
-- **What you have proved, you may print.** "Survives a fall from 1.5 metres" on the box and in the advertisements, if you saw it happen. Reviewers do the same test and say so. A claim with no test behind it cannot be made.
+- **What you have proved, you may print.** "Survives a fall from 1.5 metres" on the box and in the advertisements, if you saw it happen. Reviewers do the same test and say so. You may also print what you have not proved, or what you know to be untrue, and see how long it lasts: `17-claims-and-creators.md`. (you)
 - **Later,** from the garage, any phone of yours can be taken into the hand again, and a rival's too when it has been bought.
 
 ## Not here
