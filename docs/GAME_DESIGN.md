@@ -1015,6 +1015,11 @@ Eight steps (mine), each ending with something you can play and judge. The proto
 | 10 A second rear camera | 2016 | two lenses side by side can be made from 2011 and a depth helper from 2014; wide and zoom lenses come in 2016 | The first ones came that early, and did little |
 | 14 Rival phones | 13 | 24, from the same six makers | At least two makers are on sale in every year |
 
+| 4 The "not yet" drawer | kept future parts in sight, with their year | gone. The lab shows what exists, and each new year brings a page of news | You found it annoying in 2007, when nearly everything is still to come |
+| 2 The start | 1 January 2007 | 2007 is suggested, and any later year can be chosen, with money to match | Some will want to begin with more parts |
+
+How step 2 fills the gaps in sections 2, 7 and 8 is in `docs/design/13-step-2-one-launch.md`.
+
 ### Figures
 
 The worked launch of section 8 still holds: the middle phone of 2007 costs $120.13 and has Fit 2.4 for Everyday buyers. Its scores moved by up to three points: speed 61, screen 66, camera 39, battery 64, build 56, comfort 64, extras 55.
