@@ -1018,6 +1018,9 @@ Eight steps (mine), each ending with something you can play and judge. The proto
 | 4 The "not yet" drawer | kept future parts in sight, with their year | gone. The lab shows what exists, and each new year brings a page of news | You found it annoying in 2007, when nearly everything is still to come |
 | 2 The start | 1 January 2007 | 2007 is suggested, and any later year can be chosen, with money to match | Some will want to begin with more parts |
 
+| 10 Research | a map of about 120 cards, bought with points | inventions: problems, experiments that can fail, partners, papers to sign, and concept phones that are shown. Ordinary parts come into the shops on their day, for everybody | Your idea, and no other game has it. It is described in `docs/design/15-inventions.md` |
+| 14 Build order | One year is step 3 | inventions and concept phones are step 3, straight after the first launch. The other steps follow in their order, and step 4 keeps staff and offices | It is what makes this game its own |
+
 How step 2 fills the gaps in sections 2, 7 and 8 is in `docs/design/13-step-2-one-launch.md`.
 
 ### Figures

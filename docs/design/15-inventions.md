@@ -1,11 +1,11 @@
-# Inventions and concept phones (proposal)
+# Inventions and concept phones
 
-28 December 2026. Not built, and not approved yet. The idea is the player's (you): "No other game has concept phones you can make, so we need to make this special! What if you can be the one inventing new things, not others... maybe you're the one who creates 4G... since it's newly discovered by you, you can improve it and not publicise it, but others may publish it before you, getting the credit, or you can publish it in a concept phone if it's too costly at the time to make into your actual phone, or just straight put it into your phone!!" How it works and how it looks is worked out here (mine). Numbers are first guesses, to be balanced.
+28 December 2026. Not built yet. The player likes it ("I do really like this!!") and changed two things the same day: the wall must not give the answer away, and there are partners to win and papers to sign. Both are in the text now. The idea is the player's (you): "No other game has concept phones you can make, so we need to make this special! What if you can be the one inventing new things, not others... maybe you're the one who creates 4G... since it's newly discovered by you, you can improve it and not publicise it, but others may publish it before you, getting the credit, or you can publish it in a concept phone if it's too costly at the time to make into your actual phone, or just straight put it into your phone!!" How it works and how it looks is worked out here (mine). Numbers are first guesses, to be balanced.
 
 ## The idea in five lines
 
 1. The world has a history: every technology comes out on its real day, brought by somebody else.
-2. You can get there first. What nobody has made yet is not "not available". It is a question on your wall.
+2. You can get there first. What nobody has made yet is not "not available". It is a problem on your wall that nobody has solved.
 3. An invention starts as a machine as big as a wardrobe and shrinks, stage by stage, until it fits in a phone.
 4. At every stage you choose: keep it secret and make it better, show it in a concept phone, or sell it.
 5. Whoever shows it first gets the credit, and the name.
@@ -16,9 +16,38 @@ A door at the back of the garage. It opens on one long bench with a machine unde
 
 | Place | What is there |
 |---|---|
-| **The wall** | Questions on cards, by field: Silicon, Radio, Display, Optics, Power and heat, Body. "Could a phone know its owner's finger?" "Could it send a film while you wait for the bus?" No year, no part name, no lock. Pull one down to start on it |
+| **The wall** | Problems, never answers, by field: Silicon, Radio, Display, Optics, Power and heat, Body. No part name, no year, no lock. Pull one down and decide how to attack it |
 | **The bench** | The machine itself, live on the left. On the right, what to work on next, the money it takes a month, and what the others are up to |
 | **The safe** | What you have finished and told nobody, and what is yours by name, with who pays you for it |
+
+## From a problem to an invention
+
+"Could a phone know its owner's finger?" gives the answer away (you). The wall says what is wrong with phones, and the player and their people find out what to do about it.
+
+**1. A problem,** in the words of somebody who has it:
+
+- "Anybody who finds my phone can read it."
+- "I look at it eighty times a day, and every time it wants to be opened first."
+- "It is dead by six."
+- "Pictures of my children are always blurred. They will not stand still."
+
+**2. A line of attack.** Three or four for each problem, and none of them is an answer. For a phone that anybody can read: *something you know*, *something you have*, *something you are*. For one that is dead by six: *carry more*, *use less*, *fill it faster*. The same problem holds several inventions, easy ones first: a code, a pattern, much later a finger and a face. Which are in reach depends on what the world and the company can already make.
+
+**3. Experiments.** Researchers try things (you). An experiment has a price, takes weeks and may fail:
+
+| Kind | Cost and time | Good for |
+|---|---|---|
+| A quick try | a little, two weeks | finding out whether there is anything there at all |
+| A proper trial | the usual, a month | most things |
+| All in | a great deal, two months | hard problems, and hurry |
+
+**The odds are on the table,** as "about 1 in 5", with what makes them: how hard the thing is, the people, the money, what earlier tries taught, the partner. Hard things fail often at first (you).
+
+**A failure is never nothing.** It says why ("The reader works. It also opens for a sausage."), which lifts the next try or closes a line of attack for good. So the player gets nearer by thinking and not by tapping again, and nobody can lose for ever by bad luck: every failure of the same kind makes the next one less likely. (mine; pure luck would be a slot machine)
+
+**Sometimes something else falls out.** Looking for a stronger glass, somebody finds one that bends. (mine)
+
+A success is stage 1 of a machine.
 
 ## A machine that shrinks
 
@@ -31,7 +60,7 @@ A door at the back of the garage. It opens on one long bench with a machine unde
 
 Between stages you choose what the bench works on: **smaller**, **cheaper**, **cooler** or **surer**. The part that comes out has the figures you worked for, so your version is not the same as the one the shops get later. Going on after stage 4 still improves it, more slowly each time.
 
-It costs money every month and time, and one bench does one thing. It can fail: a dead end is found and named, half the way is kept, and the question goes back on the wall with a note.
+Each stage is worked for with experiments of the same kind, with better odds than the first one, since it is known now that the thing can be done. The company has one bench; more come with room and people.
 
 ## The race
 
@@ -41,6 +70,27 @@ The others are working on it too. Their day is the real one, moved a little by l
 - **Keep it secret,** and it gets better while the risk grows. If somebody shows theirs first, they have the credit and the name. Yours still works and may still be better, only it is no longer a first.
 - **Leaks.** A machine too good for too long gets talked about.
 - **How early** depends on what it stands on: a small chip needs the process before it. Two or three years ahead of history is hard and dear, one year is brave, a few months is a sprint.
+
+## Somebody to do it with
+
+Nobody makes everything alone (you). Three ways to better odds in a field:
+
+| Way | Odds | Credit | Costs |
+|---|---|---|---|
+| Alone | the plain ones | all yours | the experiments |
+| **A partner** | clearly better in their field | shared, both names | what they ask for, and they may say no |
+| **A company of your own** in that field | the best, for every experiment from then on | all yours | the price of the company |
+
+**The table.** Partners are the makers of chips, screens, lenses, batteries and glass, and now and then a rival. Each has a character, a field, and something they want. You sit opposite them and put together an offer: money, half of the bills, whose name stands first, who may use it and for how long, orders for their parts. They answer in person: yes, not like that ("We would want it for a year before you do"), or no. They say no when you are too small, when you make trouble, when a rival is their best customer, or when **they are working on it themselves**, and then the way they say it is a clue.
+
+**The paper you sign.** Before anything is said, both sides sign that it stays between them: a non-disclosure agreement, on paper, with your own signature drawn with a finger, as on the sheet of a phone, and theirs beside it (you). It has three lines that can be moved before signing: silent until when, who may show it first, and what breaking it costs.
+
+- *With it,* the partner keeps quiet, and so must you. Showing the thing early in a concept phone is possible: it makes the headline, costs the sum on the paper, and every partner after that has heard about it.
+- *Without it,* you start two weeks sooner and save the lawyers, and the leak is waiting to happen.
+
+The signed papers hang in the safe. A reminder comes when one runs out, because that is the day everybody may talk.
+
+**Buying a company** in a field gives its laboratory, its people and its half-finished ideas (you). That needs the buying of companies, which is planned after the first version; the odds and the credit are ready for it. (Order mine.)
 
 ## Three ways out
 
@@ -64,11 +114,13 @@ A concept is designed in the lab like any phone, with two freedoms: parts of its
 
 ## An example: 4G
 
-- **March 2009.** You pull down "Could it send a film while you wait for the bus?" and give the bench $40,000 a month.
+- **February 2009.** On the wall: "A page takes as long as the bus." Lines of attack: *send more at once*, *send it smarter*, *stand closer*. You take the first. About 1 in 6.
+- **March.** Fails. "It works beautifully, until two people use it." The second line looks better now: about 1 in 3.
+- **April.** You ask Quillon to help with the chip. They want their name first; you give them half the bills and both names side by side. You both sign: silence until June 2010.
 - **August.** It works. It fills the back room, and the lights dim when it starts.
 - **January 2010.** The suitcase. A rumour: Castellan is testing aerials by the sea.
-- **Your choice.** Show it now in a concept, name it and own the headline, or take six more months for a board that fits a phone and risk that Castellan is first.
-- **May.** You showed it. 9,000 new fans, two makers ask for a licence, and buyers want it from you by Christmas.
+- **Your choice.** Show it now in a concept, take the headline and pay Quillon what the paper says. Or keep your word until June, use the time for a board that fits a phone, and risk that Castellan is first.
+- **June.** The paper runs out on the first, and your concept stands under the lights on the second. 9,000 new fans, two makers ask for a licence, and buyers want it from you by Christmas.
 
 ## What changes in the plan
 
