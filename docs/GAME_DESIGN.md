@@ -1032,6 +1032,8 @@ How step 2 fills the gaps in sections 2, 7 and 8 is in `docs/design/13-step-2-on
 4. Inventions, partners and papers to sign (`docs/design/15-inventions.md`), then a session for new ideas.
 5. After the launch, with people who film phones (`docs/design/17-claims-and-creators.md`), and the steps that follow.
 
+Photo mode (`docs/design/18-photo-mode.md`) comes after the Android app, as an extra that never affects how the company does.
+
 Android comes out first, then Steam, and iPhone once the game earns its yearly fee. There is one code for all of them. You already have a Google developer account and have made other games and apps.
 
 ### Figures
