@@ -7,7 +7,8 @@
 The main thing is to be reminded of the phones you made (you). A few times a year at most, somebody writes about a phone that is two years old or more.
 
 - **The very phone** lies on the bench, aged as its materials age: worn leather, chipped paint, scratched plastic, the crack where the glass was weak. Beside it stand its year, its marks, and what it was best at or first with: its proudest moment, not its worst bug (you).
-- **Proposed, not agreed yet:** it can be switched on, with a little battery left, and shows a life in a few pictures and messages. And some of the people come back over the years, a phone and a stage of life later, beginning with the five faces of the buyers.
+- **It stays a game, not a story (you).** One card, one sentence from the owner, one decision. No diaries, no people whose lives are followed.
+- **Proposed:** what they miss becomes a **wish** with a year to run. A phone that grants it starts with more buyers from that group. Whoever ignores it loses nothing.
 - **They ask for something,** often a repair out of warranty (you):
 
 | Answer | May bring | May cost |
