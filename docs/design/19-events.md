@@ -2,7 +2,9 @@
 
 29 December 2026. Agreed with the player; not built yet. (you) marks the player's own ideas.
 
-## Old phones come back
+## Old phones come back (parked)
+
+Only a sketch. The player is not sure of it and wants to think it over; perhaps for version 2 (you).
 
 The main thing is to be reminded of the phones you made (you). A few times a year at most, somebody writes about a phone that is two years old or more.
 
