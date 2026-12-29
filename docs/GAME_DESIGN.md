@@ -1034,6 +1034,8 @@ How step 2 fills the gaps in sections 2, 7 and 8 is in `docs/design/13-step-2-on
 
 Photo mode (`docs/design/18-photo-mode.md`) comes after the Android app, as an extra that never affects how the company does.
 
+Old phones that come back, leaks and the setting for surprises are in `docs/design/19-events.md`. Leaks come with the inventions, old phones with step 5.
+
 Android comes out first, then Steam, and iPhone once the game earns its yearly fee. There is one code for all of them. You already have a Google developer account and have made other games and apps.
 
 ### Figures
