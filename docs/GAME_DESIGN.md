@@ -1026,7 +1026,7 @@ How step 2 fills the gaps in sections 2, 7 and 8 is in `docs/design/13-step-2-on
 
 ### Order agreed on 29 December 2026
 
-1. The important findings of the reviews, and a harder game.
+1. The important findings of the reviews, and a harder game, with a dev mode to test it (`docs/design/25-dev-mode.md`).
 2. The phone held upright, tested with the hands (`docs/design/16-hands-on-testing.md`).
 3. A first Android app: the same code wrapped with Capacitor, full screen, real buzzing, saves in the app. Tried on a cheap phone as well.
 4. Inventions, partners and papers to sign (`docs/design/15-inventions.md`), then a session for new ideas.
