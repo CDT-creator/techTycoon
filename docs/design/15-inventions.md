@@ -20,6 +20,14 @@ A door at the back of the garage. It opens on one long bench with a machine unde
 | **The bench** | The machine itself, live on the left. On the right, what to work on next, the money it takes a month, and what the others are up to |
 | **The safe** | What you have finished and told nobody, and what is yours by name, with who pays you for it |
 
+## The R&D screen (proposed 30 December 2026)
+
+The player wants a screen for research and development (you). The back room is that place; this is its overview, one tap from the garage:
+
+- **Left:** the machine on the bench, live. **Right:** what runs now, with its cost for each month, days left, and odds. **Along the top:** the money given to R&D, on one dial.
+- **The map that draws itself.** It begins empty, with the parts the company uses today. Every success, failure and dead end is added and joined to what it came from. So there is a tree to be proud of, and never a list of what is still locked.
+- Doors to the wall, the safe, the partners and their papers.
+
 ## From a problem to an invention
 
 "Could a phone know its owner's finger?" gives the answer away (you). The wall says what is wrong with phones, and the player and their people find out what to do about it.

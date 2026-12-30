@@ -13,7 +13,9 @@ Players of tycoon games say the late game grows too easy: money without worries,
 
 ## Quantum (you)
 
-A quantum computer does not go into a phone. Three honest ways in, all late in the game:
+The player wants to develop quantum chips for phones and other devices (you). In the real world nobody has a quantum computer that fits, so it is the last and hardest thing on the map, after 2030, where the game's years are guesses anyway: a small **helper chip** beside the normal one, first only good at locks and secrets, later at hard sums for the AI. It needs a quantum laboratory first, and shrinks from a room full of cooling to a chip like every invention. A quantum chip does not make games or apps faster, and the game says so. Version 2 or 3.
+
+The honest ways in before that, all late in the game:
 
 - **On the wall:** "Somebody is saving my messages to read them later." It leads to a chip of true chance (a real phone had one in 2020) and to locks that a quantum computer cannot pick (from about 2025).
 - **A laboratory you rent or build,** which raises the odds of hard inventions such as batteries and materials. Useful ones are a forecast for the end of the 2020s. Version 2.
