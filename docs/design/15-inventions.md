@@ -78,6 +78,19 @@ Between stages you choose what the bench works on: **smaller**, **cheaper**, **c
 
 Each stage is worked for with experiments of the same kind, with better odds than the first one, since it is known now that the thing can be done. The company has one bench; more come with room and people.
 
+**Smaller is only one way to be better (you).** The model on the bench shows what was really worked on, and not every invention shrinks:
+
+| Work on | What is seen | Trade-off |
+|---|---|---|
+| Smaller | the machine shrinks | dearer, warmer |
+| Faster | more transistors, a denser and brighter chip | more power and heat |
+| Better materials | copper, glass, ceramic, titanium, new kinds of battery | cost, harder to make |
+| Cooler | pipes, plates, less glow | room, weight |
+| Cheaper | fewer and plainer parts | less of everything else |
+| Surer | tidy cables, then none | time |
+
+A screen gets brighter and bends, a battery changes its colour and layers, a glass takes a harder blow. Shrinking is for things that begin too big for a phone. Two makers of the same invention end with different parts.
+
 ## The race
 
 The others are working on it too. Their day is the real one, moved a little by luck, and by you.
