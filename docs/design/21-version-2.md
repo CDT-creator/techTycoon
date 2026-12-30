@@ -9,3 +9,5 @@ Agreed on 29 December 2026. Version 1 is finished and on sale first.
 **Also here:** buying companies; old phones that come back, if the player finds what is missing (`19-events.md`).
 
 New large ideas go on this list, unless version 1 cannot do without them.
+
+**After that, a big step of its own:** your own AI and devices for the home (`23-assistants-and-home.md`) (you). Whether it belongs to version 2 or makes a version 3 is open.
