@@ -157,3 +157,13 @@ A concept is designed in the lab like any phone, with two freedoms: parts of its
 - It needs the clock, the money, the launch stage and the dates of step 2, so it can come straight after it.
 - Researchers join the back room when staff arrive, and speed it up. Rivals who plan for themselves make the race sharper later on. Both improve it, and it works without them.
 - The parts of the game learn now, in step 2, that a company may have a part before the shops do.
+
+## Five more ideas, agreed
+
+Where each belongs is in `24-updates.md`.
+
+- **Happy accidents:** a failed experiment turns into something else, and the player decides whether to follow it.
+- **Take a rival's phone apart:** a head start on what is inside, without the credit.
+- **Know when to quit:** the lead researcher says honestly that it may not work. Stop, or go on? They are sometimes wrong.
+- **The microscope:** zoom into an invention and see what the choices changed.
+- **Two teams, one problem:** two ways at once, at twice the price.
