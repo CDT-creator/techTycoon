@@ -16,9 +16,18 @@
 - **Test it by talking to it:** a set of questions with answers of its own quality, some wrong in a funny way. All written beforehand; no real AI and no connection is needed.
 - **It lives on** after launch: it can be trained further, and it can embarrass you.
 
+## In the device or on a server (you)
+
+| | In the device | On a server | Both |
+|---|---|---|---|
+| Good | private, quick, works without a network, no monthly bill | far cleverer, improves without a new device, runs on cheap phones | easy things here, hard ones there |
+| Bad | needs a dear chip and memory, warms the phone, stays as clever as it was sold | a bill for every user every month, slow on a bad line, useless when the servers are down, a leak of data is a disaster | the most work, and both costs |
+
+Servers can be rented (dear for each user, no risk) or your own (dear at once, cheap later, and too small on the day everybody asks).
+
 ## Where it lives
 
-Phones first, as the assistant of your own system; then a speaker, a display for the kitchen, a TV. One AI in all of them, so that people who own one want the next. A device made of the same benches: screen, sound, microphones, body, chip.
+Phones first, as the assistant of your own system; then a speaker, a display for the kitchen, a TV, and every other kind the company learns to make: tablets, computers, consoles (you). One AI in all of them, so that people who own one want the next. A device made of the same benches: screen, sound, microphones, body, chip.
 
 ## Order (proposed)
 

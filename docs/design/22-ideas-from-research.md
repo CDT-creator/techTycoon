@@ -1,6 +1,6 @@
 # Ideas from a short look around
 
-30 December 2026. A quick search, not a full study. Nothing here is agreed yet. Quantum computing is the player's idea (you).
+30 December 2026. A quick search, not a full study. Agreed the same day: turning points, life goals and the lock against quantum computers in version 1, the quantum laboratory and expeditions in version 2. Quantum computing is the player's idea (you).
 
 ## Late game: the lesson everywhere
 
