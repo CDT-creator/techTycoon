@@ -2,8 +2,7 @@ import { edgeLayout, frontLayout } from '../../../design/layout';
 import { ease, type Play, type Stage } from './play';
 import { block, part, rod } from './props';
 
-/** Seconds in which all of the times go by, and how often a second the finger is seen to press. */
-const RUNS = 4;
+/** How often a second the plug and the finger are seen at work. They are quicker than that. */
 const [PLUGS, PRESSES] = [5.2, 9];
 
 /** A plug goes in and out, and a finger of rubber presses whatever there is to press. */
@@ -40,37 +39,45 @@ export function wearPlay({ design, model, holder, props, beat }: Stage): Play {
     arm.position.set(kx, ky, t2 + 3.6 + up);
   };
   place(1.2, 0.6);
-  let went = 0;
+  let time = 0;
   let last = 0;
+  let broke = false;
+  const work = (dt: number) => {
+    time += dt;
+    const out = (1 - Math.cos(time * PLUGS * Math.PI * 2)) * 0.62;
+    const up = (1 - Math.cos(time * PRESSES * Math.PI * 2)) * 0.34;
+    return { out, up };
+  };
   return {
     view: { yaw: 0, pitch: 0, distance: h * 2.7, x: 0, y: -h * 0.3, aspect: 0.8 },
     rest() {
-      went = last = 0;
+      time = last = 0;
+      broke = false;
       model.screenOn = true;
       place(1.2, 0.6);
     },
-    run(t, _dt, setting, result) {
-      if (setting.test !== 'wear') return true;
-      const share = Math.min(1, t / RUNS);
-      if (!went && !result.held && share * setting.thousands >= result.limit) {
-        went = Math.max(0.01, (result.limit / setting.thousands) * RUNS);
-        beat('snap');
+    follow(setting, _result, dt) {
+      if (setting.test !== 'wear') return;
+      const { out, up } = work(dt);
+      place(out, up);
+      const now = Math.floor(time * PLUGS);
+      if (now === last) return;
+      last = now;
+      beat('click');
+    },
+    end(t, dt, _setting, result) {
+      if (result.held) {
+        place(1.2 * ease(t, 0, 0.4), 0.6 * ease(t, 0, 0.4));
+        return t > 0.7;
       }
-      const still = result.place === 'port' ? went : 0;
-      const stuck = result.place === 'keys' || result.place === 'cover' ? went : 0;
-      const out = (1 - Math.cos(t * PLUGS * Math.PI * 2)) * 0.62;
-      const up = (1 - Math.cos(t * PRESSES * Math.PI * 2)) * 0.34;
+      if (!broke) beat('snap');
+      broke = true;
       // A worn plug no longer holds, and hangs from its hole. A worn key stays down.
-      const fallen = still ? ease(t - still, 0, 0.5) : 0;
-      if (t < RUNS + 0.1 || went)
-        place(still ? 0.3 + fallen * 1.5 : out, stuck ? -0.1 : up, fallen * 0.32);
-      const beatNow = Math.floor(t * PLUGS);
-      if (beatNow !== last && t < RUNS && !still) {
-        last = beatNow;
-        beat('click');
-      }
-      return t > RUNS + 0.9;
+      const { out, up } = work(t < 0.7 ? dt : 0);
+      const fallen = ease(t, 0, 0.5);
+      if (result.place === 'port') place(0.3 + fallen * 1.5, up, fallen * 0.32);
+      else place(out, -0.1);
+      return t > 1.2;
     },
   };
 }
-export const thousandsAt = (t: number, thousands: number) => Math.min(1, t / RUNS) * thousands;

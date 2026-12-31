@@ -1,14 +1,17 @@
 import { ArrowLeft } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useBack } from '../../../app/back';
+import { buzz } from '../../../app/buzz';
 import { useStudio, useSubject } from '../../../app/studio';
 import { sound } from '../../../audio';
 import {
+  onTheRig,
   type Project,
   prototypePrice,
   type RigRun,
   type RigSetting,
   type RigTrial,
+  SIDES_DOWN,
   spendable,
   yearToday,
 } from '../../../business';
@@ -25,11 +28,13 @@ import { useAir } from '../useAir';
 import { AirLayer } from './Air';
 import { bendPlay } from './bend';
 import { climatePlay } from './climate';
-import { Dials, firstSetting } from './Dials';
+import { Dials, firstSetting, WhichSide } from './Dials';
 import { dropPlay } from './drop';
+import { Grip } from './Grip';
+import { handFor } from './hand';
 import { type Beat, type Play, Rig, type Stage, stillAir } from './play';
 import './rig.css';
-import { Running } from './Running';
+import { Reading } from './Reading';
 import { Verdict } from './Verdict';
 import { waterPlay } from './water';
 import { wearPlay } from './wear';
@@ -42,7 +47,11 @@ const plays: Record<RigTrial, (stage: Stage) => Play> = {
   climate: climatePlay,
   wear: wearPlay,
 };
-const hear = (beat: Beat) => sound(beat === 'gone' ? 'close' : beat);
+const hear = (beat: Beat) => {
+  sound(beat === 'gone' ? 'close' : beat);
+  if (beat === 'crack' || beat === 'snap' || beat === 'thud') buzz('crash');
+  if (beat === 'creak' || beat === 'click') buzz('key');
+};
 const nothingInTheAir = stillAir();
 
 interface OnTheRigProps {
@@ -52,14 +61,18 @@ interface OnTheRigProps {
   onDone(): void;
 }
 
-/** One station of the rig: a dial, a prototype, and what is left of it. */
+/**
+ * One station of the rig: a prototype, what a hand does to it, and what is left of it. Whoever would rather not, or
+ * sees no picture, dials an amount instead, and the machine does it.
+ */
 export function OnTheRig({ design, project, test, onDone }: OnTheRigProps) {
   useRoom('testlab');
   useBack(onDone);
   /** Every prototype is a new one, and nobody uses one twice. */
   const [attempt, setAttempt] = useState(0);
   const [setting, setSetting] = useState<RigSetting>(() => firstSetting(test, design));
-  const [stage, setStage] = useState<'dial' | 'running' | 'over'>('dial');
+  const [stage, setStage] = useState<'ready' | 'held' | 'running' | 'over'>('ready');
+  const [dials, setDials] = useState(calmMotion);
   /** What came of it. It is known, paid and written down from the start, and told when the film is over. */
   const [run, setRun] = useState<RigRun | null>(null);
   const root = useAir();
@@ -70,49 +83,97 @@ export function OnTheRig({ design, project, test, onDone }: OnTheRigProps) {
   const model = usePhoneModel(
     useMemo(() => ({ ...design, id: `${design.id}#${attempt}` }), [design, attempt]),
   );
-  const rig = useMemo(() => model && new Rig(design, model, plays[test]), [design, model, test]);
-  useEffect(() => () => rig?.dispose(), [rig]);
+  const { seed } = business;
+  const rig = useMemo(
+    () => model && new Rig(design, model, plays[test], (at) => onTheRig(design, seed, at)),
+    [design, model, test, seed],
+  );
   useSubject(rig, rig?.view);
   const { studio } = useStudio();
-  useEffect(() => {
-    if (!rig) return;
-    rig.onLook = (view) => studio?.look(view);
-    rig.rest(setting);
-  }, [rig, studio, setting]);
+  const byHand = !dials && !!studio;
 
+  /** Pays for the prototype and writes down what came of it. The film only tells it. */
+  const settle = useStable((done: RigSetting, by: 'hand' | 'machine') => {
+    const now = useGame.getState().runRig(done);
+    if (!now) {
+      rig?.rest();
+      setStage('ready');
+      return sound('error');
+    }
+    setSetting(done);
+    setRun(now);
+    if (!studio || !rig || calmMotion()) {
+      // Without a film there is nothing to wait for: nobody could see it, or the player wants less movement.
+      if (studio) rig?.finish(done, now.result);
+      return tell(now);
+    }
+    if (by === 'hand') rig.after(done, now.result);
+    else {
+      studio.look(rig.view);
+      rig.start(done, now.result);
+    }
+    return setStage('running');
+  });
   const tell = useStable(({ result }: RigRun) => {
     setStage('over');
     sound(result.held ? 'success' : 'error');
   });
   useEffect(() => {
-    if (stage !== 'running' || !run || !rig) return;
+    if (!rig) return undefined;
+    rig.onLook = (view) => studio?.look(view);
     rig.onBeat = hear;
-    rig.onOver = () => tell(run);
-    rig.start(setting, run.result);
-  }, [stage, run, rig, setting, tell]);
+    rig.onBroke = (at) => settle(at, 'hand');
+    return () => {
+      // Whoever leaves with a finger on it has still done what they did.
+      const done = rig.letGo();
+      if (done) useGame.getState().runRig(done);
+      rig.dispose();
+    };
+  }, [rig, studio, settle]);
+  useEffect(() => {
+    if (rig && run) rig.onOver = () => tell(run);
+  }, [rig, run, tell]);
+  useEffect(() => {
+    if (stage !== 'ready' || !rig) return;
+    // In a hand it is lifted from the stone.
+    rig.show(byHand && setting.test === 'drop' ? { ...setting, metres: 0 } : setting);
+  }, [rig, setting, stage, byHand]);
 
-  const go = () => {
-    const now = useGame.getState().runRig(setting);
-    if (!now) return sound('error');
-    setRun(now);
-    if (studio && rig && !calmMotion()) {
-      studio.look(rig.view);
-      return setStage('running');
-    }
-    // Without a film there is nothing to wait for: nobody could see it, or the player wants less movement.
-    if (studio) rig?.finish(setting, now.result);
-    return tell(now);
+  const grab = () => {
+    const hand = handFor(test, setting.test === 'drop' ? setting.side : 'corner');
+    sound('tap');
+    rig?.grab(hand);
+    setStage('held');
+    return hand;
+  };
+  const lift = (how: 'lifted' | 'lost') => {
+    // It has given way in the meantime, and that has been seen to.
+    if (!rig?.isHeld) return;
+    const done = rig.letGo();
+    // A phone that the system snatched from the hand has not been dropped.
+    if (done && !(how === 'lost' && test === 'drop')) return settle(done, 'hand');
+    rig.rest();
+    setStage('ready');
+  };
+  const turnRound = () => {
+    if (setting.test !== 'drop') return;
+    sound('pick');
+    const next = (SIDES_DOWN.indexOf(setting.side) + 1) % SIDES_DOWN.length;
+    setSetting({ ...setting, side: SIDES_DOWN[next]! });
   };
   const again = () => {
     sound('pick');
     setAttempt(attempt + 1);
-    setStage('dial');
+    setStage('ready');
     setRun(null);
   };
-  const { title, lead, go: word } = ASKS[test];
+  const { title, lead, hand, go: word } = ASKS[test];
   return (
     <div className="lab rig" ref={root} data-test={test}>
-      <AirLayer air={rig?.air ?? nothingInTheAir} busy={stage === 'running'} />
+      <AirLayer
+        air={rig?.air ?? nothingInTheAir}
+        busy={stage === 'held' || stage === 'running' || test === 'water'}
+      />
       <header className="lab-bar">
         <IconButton
           label="Back to the bench"
@@ -129,6 +190,16 @@ export function OnTheRig({ design, project, test, onDone }: OnTheRigProps) {
         </div>
       </header>
       <div className="lab-air" />
+      {byHand && rig && (
+        <Grip
+          test={test}
+          still={poor || (stage !== 'ready' && stage !== 'held')}
+          shows={!poor && stage === 'ready'}
+          onGrab={grab}
+          onLift={lift}
+          onTap={turnRound}
+        />
+      )}
       <section className="lab-side" aria-labelledby="rig-title" data-clear>
         {stage === 'over' && run ? (
           <Verdict
@@ -144,23 +215,44 @@ export function OnTheRig({ design, project, test, onDone }: OnTheRigProps) {
               <p>{lead}</p>
             </header>
             <div className="lab-side-body rig-body">
-              {stage === 'dial' ? (
-                <Dials design={design} setting={setting} onChange={setSetting} />
+              {stage !== 'ready' && rig ? (
+                <Reading rig={rig} first={setting} />
+              ) : byHand ? (
+                <>
+                  <p className="rig-how">{hand}</p>
+                  {setting.test === 'drop' && (
+                    <WhichSide
+                      side={setting.side}
+                      onChange={(side) => setSetting({ ...setting, side })}
+                    />
+                  )}
+                </>
               ) : (
-                <Running setting={setting} />
+                <Dials design={design} setting={setting} onChange={setSetting} />
               )}
             </div>
             <footer className="tries-foot">
-              <p>
-                {stage === 'dial'
-                  ? poor
-                    ? 'There is no money for a prototype.'
-                    : `One prototype, built by hand: ${dollars(price)}.`
-                  : 'Nobody breathes.'}
-              </p>
-              <Button kind="primary" size="l" disabled={stage !== 'dial' || poor} onClick={go}>
-                {word}
-              </Button>
+              <p>{stage === 'ready' ? costs(poor, byHand, dollars(price)) : 'Nobody breathes.'}</p>
+              {studio && stage === 'ready' && (
+                <Button
+                  onClick={() => {
+                    sound('tap');
+                    setDials(!dials);
+                  }}
+                >
+                  {dials ? 'By hand' : 'Use the dials'}
+                </Button>
+              )}
+              {!byHand && (
+                <Button
+                  kind="primary"
+                  size="l"
+                  disabled={stage !== 'ready' || poor}
+                  onClick={() => settle(setting, 'machine')}
+                >
+                  {word}
+                </Button>
+              )}
             </footer>
           </>
         )}
@@ -168,3 +260,10 @@ export function OnTheRig({ design, project, test, onDone }: OnTheRigProps) {
     </div>
   );
 }
+
+const costs = (poor: boolean, byHand: boolean, price: string) =>
+  poor
+    ? 'There is no money for a prototype.'
+    : byHand
+      ? `A prototype costs ${price}. Put back untouched, it costs nothing.`
+      : `One prototype: ${price}.`;

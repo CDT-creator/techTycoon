@@ -75,3 +75,105 @@
 .rig .tries-foot {
   justify-content: flex-end;
 }
+
+/* The phone for a hand */
+.rig > .rig-grip {
+  position: absolute;
+  inset: var(--safe-top) calc(var(--side) + var(--safe-right)) var(--safe-bottom)
+    calc(74px + var(--safe-left));
+  cursor: grab;
+  touch-action: none;
+}
+.rig > .rig-grip:active {
+  cursor: grabbing;
+}
+.rig > .rig-grip[data-still] {
+  cursor: default;
+}
+.rig-how {
+  color: var(--ink);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: 1.35;
+}
+/* Shows once how it goes, until a finger does. */
+.rig-shows {
+  position: absolute;
+  top: 58%;
+  left: 62%;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.42);
+  color: var(--glow);
+  pointer-events: none;
+  animation: shows-drop 2.6s var(--ease) infinite;
+}
+.rig-shows[data-test='water'] {
+  animation-name: shows-press;
+}
+.rig-shows[data-test='bend'] {
+  top: 22%;
+  left: 44%;
+  animation-name: shows-press;
+}
+.rig-shows[data-test='climate'] {
+  left: 44%;
+  animation-name: shows-across;
+}
+.rig-shows[data-test='wear'] {
+  top: 50%;
+  left: 44%;
+  animation-name: shows-hold;
+}
+@keyframes shows-drop {
+  0%,
+  15% {
+    transform: none;
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-74px);
+  }
+  75%,
+  100% {
+    opacity: 0;
+    transform: translateY(-74px) scale(1.25);
+  }
+}
+@keyframes shows-press {
+  0%,
+  15% {
+    transform: none;
+  }
+  60%,
+  85% {
+    opacity: 1;
+    transform: translateY(66px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(66px);
+  }
+}
+@keyframes shows-across {
+  0%,
+  100% {
+    transform: translateX(-56px);
+  }
+  50% {
+    transform: translateX(56px);
+  }
+}
+@keyframes shows-hold {
+  0%,
+  100% {
+    transform: scale(1.2);
+  }
+  30%,
+  70% {
+    transform: scale(0.88);
+  }
+}

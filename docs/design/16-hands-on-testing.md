@@ -31,7 +31,7 @@ Things to do on it, each half a minute at most and each left at any moment:
 
 **2. On the rig.** Prototypes are broken here, one for every test, and each costs money.
 
-| Test | You choose | You learn |
+| Test | It depends on | You learn |
 |---|---|---|
 | Water | how deep and how long | whether it really keeps out what its rating says, and where it gets in |
 | Drop | height, and which side down | the height it survives, and what goes first |
@@ -39,7 +39,7 @@ Things to do on it, each half a minute at most and each left at any moment:
 | Heat and cold | a car in July, a ski lift in January | screen, battery and glue at their limits |
 | Keys and plug | how many thousand times | what wears out |
 
-The player turns the dial and lets go; the 3D phone falls, sinks or bends, with its own weak place giving way first.
+The 3D phone falls, sinks or bends under the player's own hand, with its own weak place giving way first.
 
 ## What it is good for
 
@@ -52,7 +52,7 @@ The player turns the dial and lets go; the 3D phone falls, sinks or bends, with 
 - **The held phone** (`src/ui/hands/hold`) is one honest model, `feelOf(design)`: pictures a second, delay, opening times, colours, black and heat from the parts that were chosen. The middle phone of 2007 draws 22 pictures a second and answers after 186 ms, that of 2026 draws 120 and answers after 25. Slowness is acted: between two of its pictures nothing is drawn at all.
 - **While a game runs, a second is as long as 24 seconds** for the heat, and the figure beside the phone says so.
 - **The game is "Buttonhole":** one thread, too many buttons. The needle has to go through a hole, the ribbon follows.
-- **Every bug belongs to exactly one of the eleven tests** (`src/business/trials/sides.ts`). Marks beside each test say where more can go wrong in this phone. Four tests find about one and a half bugs in a round. A second round in the lab is still worth its days.
+- **Every bug belongs to exactly one of the eleven tests** (`src/business/trials/sides.ts`). Words beside each test say where more can go wrong in this phone. Four tests find about one and a half bugs in a round. A second round in the lab is still worth its days.
 - **What is found is mended at once,** also in a phone that is rushed out.
 - **A prototype for the rig** costs $4,000 in 2007 and grows with the level. The rig stays open until the order, for the sake of the box, but finds bugs only while the lab works.
 - **A corner is the worst side to fall on.** It breaks at exactly the height that the lab writes down.
@@ -76,10 +76,13 @@ No scores for skill: a player who loses the game still learns how the phone runs
 - **Without a home button a swipe up from the lower edge leads home.** That is what the catalogue has always said about such a phone.
 - **The real phone buzzes** with a key, with a call, and when the designed one passes 40 °C. Only where the browser may; nothing depends on it.
 
-### Part B, by hand: next
+### Part B, by hand: built on 31 December 2026 (how is mine)
 
-- **Tests are done by doing them, not by setting a dial:** lift it and let go, push it under and hold it there, bend it with two thumbs, press the keys until they wear out. Each keeps an unhurried way with one finger, and the price stands there before anything breaks.
-- What the tests are for is said in words on every card, instead of orange dots.
+- **Tests are done by doing them.** Lift the phone and let go, and a throw goes higher. A tap turns it round. Push it under and hold it there while the minutes run. Push its middle down with one thumb or two, and hear it creak. Pull it into summer or winter. Keep a finger on it, and the rubber one wears out its keys.
+- **The phone answers at once.** It bends while it is pressed and frosts over while it gets colder, and it gives way at exactly the amount the lab writes down. Then that prototype is paid for.
+- **A phone that is put back untouched costs nothing.** A lift of less than a hand's breadth is no fall, and a dip of less than a minute no test. Whoever walks away in the middle has still done what they did.
+- **One slow finger is always enough.** Whoever would rather not, sees no picture or wants less movement takes the dials, and the machine does it.
+- **The cards say the risk in words** instead of orange dots.
 
 ### Later
 

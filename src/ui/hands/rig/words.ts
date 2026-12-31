@@ -12,31 +12,36 @@ export const SIDE_NAMES: Record<Side, string> = {
   back: 'Back',
 };
 
-/** What each test asks, and what its button says. */
-export const ASKS: Record<RigTrial, { title: string; lead: string; go: string }> = {
+/** What each test asks, how a hand does it, and what the button says for whoever has dialled it instead. */
+export const ASKS: Record<RigTrial, { title: string; lead: string; hand: string; go: string }> = {
   drop: {
     title: 'Let it fall',
     lead: 'Onto stone. A corner takes all of the weight at once.',
+    hand: 'Lift it with a finger, and let go. A tap turns it round.',
     go: 'Let go',
   },
   water: {
     title: 'Sink it',
     lead: 'It rings when it is out again, or it does not.',
+    hand: 'Push it under and hold it there. A minute goes by quickly here.',
     go: 'Sink it',
   },
   bend: {
     title: 'Bend it',
-    lead: 'Its ends lie on two rails. The press does the rest.',
+    lead: 'Its ends lie on two rails, and nothing holds its middle.',
+    hand: 'Push it down with a thumb, or with both. Listen to it.',
     go: 'Press',
   },
   climate: {
     title: 'Heat and cold',
     lead: 'A room for one phone, with weather of your choice.',
+    hand: 'Pull to the right for a summer, to the left for a winter.',
     go: 'Shut the door',
   },
   wear: {
     title: 'Keys and plug',
     lead: 'A finger of rubber that never gets bored.',
+    hand: 'Keep your finger on it. The rubber one does the rest.',
     go: 'Start it',
   },
 };
@@ -117,6 +122,31 @@ export const amountOf = (setting: RigSetting): string => {
   }
 };
 
+/** The same while it is still growing, and what so much is like. */
+export function nowText(setting: RigSetting): { figure: string; like: string } {
+  switch (setting.test) {
+    case 'drop':
+      return { figure: amountOf(setting), like: like('fall', setting.metres) };
+    case 'water':
+      return {
+        figure: stay(setting.minutes),
+        like: `${setting.metres.toFixed(1)}${NBSP}m down. ${like('depth', setting.metres)}`,
+      };
+    case 'bend':
+      return {
+        figure: `${Math.round(setting.kilograms)}${NBSP}kg`,
+        like: like('bend', setting.kilograms),
+      };
+    case 'climate':
+      return { figure: degreesText(setting.degrees), like: like('cold', setting.degrees) };
+    case 'wear':
+      return {
+        figure: (Math.round(setting.thousands * 100) * 10).toLocaleString('en-GB'),
+        like: like('wear', setting.thousands),
+      };
+  }
+}
+
 const HELD: Record<RigTrial, string> = {
   drop: 'It bounced, lay there, and rang.',
   water: 'Dry inside. It rang as it came out.',
@@ -126,7 +156,8 @@ const HELD: Record<RigTrial, string> = {
 };
 
 /** What gave way, in a sentence with a name in it. */
-function gave(design: PhoneDesign, place: WeakPlace, test: RigTrial): string {
+function gave(design: PhoneDesign, place: WeakPlace, setting: RigSetting): string {
+  const { test } = setting;
   const f = factsOf(design);
   switch (place) {
     case 'glass':
@@ -158,7 +189,9 @@ function gave(design: PhoneDesign, place: WeakPlace, test: RigTrial): string {
     case 'screen':
       return 'The picture ran together like ink, because an LCD is a liquid after all.';
     case 'battery':
-      return 'The battery gave no more. In a warm room it may think again.';
+      return setting.test === 'climate' && setting.degrees > 20
+        ? 'The battery gave no more. In the shade it may think again.'
+        : 'The battery gave no more. In a warm room it may think again.';
     case 'glue':
       return 'The glue let go, and the back stands open like a book.';
     case 'keys':
@@ -174,7 +207,7 @@ export function verdict(design: PhoneDesign, setting: RigSetting, result: RigRes
   if (result.held) return { title: `It held ${amountOf(setting)}`, text: HELD[test], limit: '' };
   return {
     title: result.strain > 1.5 ? 'That was too much' : 'Not quite',
-    text: gave(design, result.place, test),
+    text: gave(design, result.place, setting),
     limit: limitText(setting, result),
   };
 }

@@ -1,10 +1,10 @@
 import { ease, type Play, type Stage } from './play';
 import { block, part, rod, shadow } from './props';
 
-/** Seconds until the chamber is as hot or as cold as it was asked to be, and how long it stays so. */
-const [GOES, STAYS, BACK] = [2.2, 1.6, 1];
+/** Seconds that the door stays shut after it has given up, and until the room has its own air again. */
+const [STAYS, BACK] = [0.9, 1];
 /** What a room has, in degrees. */
-export const ROOM = 20;
+const ROOM = 20;
 
 /** A phone stands in the chamber while the air round it changes. */
 export function climatePlay({ design, model, holder, props, air, beat }: Stage): Play {
@@ -19,35 +19,38 @@ export function climatePlay({ design, model, holder, props, air, beat }: Stage):
   holder.rotation.y = -0.36;
   let went = false;
   let told = false;
+  /** Lets the air of so many degrees in, or a share of it. */
+  const blow = (degrees: number, share = 1) => {
+    const over = degrees - ROOM;
+    air.cold = over < 0 ? share * Math.min(1, -over / 55) : 0;
+    air.hot = over > 0 ? share * Math.min(1, over / 60) : 0;
+  };
   return {
     view: { yaw: 0, pitch: 0.07, distance: h * 3.3, x: 0, y: -0.2, aspect: 0.7 },
     rest() {
       went = told = false;
       model.screenOn = true;
-      Object.assign(air, { cold: 0, hot: 0 });
+      model.apart = 0;
+      blow(ROOM);
     },
-    run(t, _dt, setting, result) {
+    follow(setting) {
+      if (setting.test !== 'climate') return;
+      blow(setting.degrees);
+      if (told || Math.abs(setting.degrees - ROOM) < 6) return;
+      told = true;
+      beat(setting.degrees < ROOM ? 'chill' : 'creak');
+    },
+    end(t, _dt, setting, result) {
       if (setting.test !== 'climate') return true;
-      /** How far it got, and where it is now that the door may be open again. */
-      const reached = ease(t, 0, GOES);
-      const there = reached - ease(t - GOES - STAYS, 0, BACK) * 0.75;
-      const degrees = setting.degrees - ROOM;
-      air.cold = degrees < 0 ? there * Math.min(1, -degrees / 55) : 0;
-      air.hot = degrees > 0 ? there * Math.min(1, degrees / 60) : 0;
-      if (!told && t > 0.3) {
-        told = true;
-        beat(degrees < 0 ? 'chill' : 'creak');
-      }
-      // It gives up at the very degree that is too much for it.
-      if (!went && !result.held && reached * Math.abs(degrees) >= result.limit) {
+      if (!went && !result.held) {
         went = true;
         if (result.place === 'glue') model.apart = 0.05;
         else model.screenOn = false;
         beat(result.place === 'glue' ? 'snap' : 'gone');
       }
-      return t > GOES + STAYS + BACK + 0.2;
+      const stays = result.held ? 0.3 : STAYS;
+      blow(setting.degrees, 1 - ease(t - stays, 0, BACK) * 0.8);
+      return t > stays + BACK + 0.2;
     },
   };
 }
-export const degreesNow = (t: number, degrees: number) =>
-  ROOM + (degrees - ROOM) * (t < GOES ? ease(t, 0, GOES) : 1);

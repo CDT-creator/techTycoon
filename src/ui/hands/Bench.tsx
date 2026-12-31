@@ -145,12 +145,7 @@ function Lead({ design, inLab, shut }: { design: PhoneDesign; inLab: boolean; sh
   const news = newIn(design);
   return (
     <>
-      What they find is mended, two at most.{' '}
-      <span className="tries-key">
-        <i />
-        <i />
-        <i /> More orange dots, more that can go wrong.
-      </span>
+      What they find is mended, two at most. Where the risk is high, more can hide.
       {news && ` New to everybody: ${news}.`}
     </>
   );

@@ -3,8 +3,11 @@ import { finer } from './finer';
 import { ease, type Play, type Stage } from './play';
 import { mark, part, block, rod, shadow } from './props';
 
-/** Seconds: the press comes down, stays, and goes up again. */
-const [DOWN, STAY, UP] = [1.5, 0.5, 0.9];
+/** Seconds: what has given way goes on giving, the press waits, and it goes up again. */
+const [GOES, STAY, UP] = [0.3, 0.35, 0.9];
+/** Kilograms with which the press has come down on it, and seconds between two creaks. */
+const TOUCHES = 4;
+const CREAKS = 0.45;
 /** How far a phone bends that is pressed exactly as hard as it bears, as one part of a circle, per centimetre. */
 const GIVES = 0.033;
 
@@ -62,7 +65,7 @@ class Bender {
 }
 
 /** A phone lies on two rails, and a press comes down on its middle. */
-export function bendPlay({ design, model, holder, props, leave, beat }: Stage): Play {
+export function bendPlay({ design, model, holder, props, leave, beat, look }: Stage): Play {
   const { width, height, thickness } = design.body;
   const [w, h, t2] = [width / 10, height / 10, thickness / 20];
   const reach = h * 0.4;
@@ -102,15 +105,33 @@ export function bendPlay({ design, model, holder, props, leave, beat }: Stage): 
     if (touching) press(t2 - low);
   };
 
+  let creaked = 0;
+  const view = { yaw: 0.24, pitch: 0.13, distance: h * 3.1, x: 0, y: -0.4, aspect: 1.35 };
+
   return {
-    view: { yaw: 0.24, pitch: 0.13, distance: h * 3.1, x: 0, y: -0.4, aspect: 1.35 },
+    view,
     rest() {
+      if (made) put(0, false);
       press(t2 + 2.6);
+      creaked = 0;
     },
-    run(t, _dt, _setting, result) {
+    follow(setting, { strain }, dt) {
+      if (setting.test !== 'bend') return;
+      const near = Math.min(1, setting.kilograms / TOUCHES);
+      if (near < 1) {
+        if (made) put(0, false);
+        return press(t2 + 2.6 * (1 - near));
+      }
+      put(curveOf(Math.min(1, strain)), true);
+      creaked -= dt;
+      if (strain > 0.6 && creaked <= 0) {
+        creaked = CREAKS;
+        beat('creak');
+      }
+    },
+    end(t, _dt, _setting, result) {
       const worst = Math.min(2.2, result.strain);
-      const push = ease(t, 0.25, DOWN);
-      if (!broke && !result.held && worst * push >= 1) {
+      if (!broke && !result.held) {
         broke = true;
         beat(result.place === 'glass' ? 'crack' : 'snap');
         const kind = result.place === 'glass' ? 'cracks' : 'marks';
@@ -119,19 +140,20 @@ export function bendPlay({ design, model, holder, props, leave, beat }: Stage): 
         leave(it);
         phone.take(it);
       }
-      if (t < 0.25) press(t2 + 2.6 * (1 - ease(t, 0, 0.25)));
-      else if (t < DOWN + STAY) {
-        const now = worst * push;
+      const gives = result.held ? 0 : GOES;
+      const now = gives ? 1 + (worst - 1) * ease(t, 0, gives) : worst;
+      if (t < gives + STAY) {
         put(curveOf(now), true);
-        if (now > 0.6) beat('creak');
-      } else {
-        // What was not too much springs back. The rest stays as a bow.
-        const up = ease(t - DOWN - STAY, 0, UP);
-        const stays = result.held ? 0 : Math.min(0.7, 0.3 + (worst - 1) * 0.5) * worst;
-        put(curveOf(worst + (stays - worst) * up), false);
-        press(t2 - sag(curveOf(worst)) + up * 3.4);
+        return false;
       }
-      return t > DOWN + STAY + UP + 0.5;
+      // The bow and the cracks are to be seen from above.
+      if (!result.held) look({ ...view, pitch: 0.72, distance: h * 2.9 });
+      // What was not too much springs back. The rest stays as a bow.
+      const up = ease(t - gives - STAY, 0, UP);
+      const stays = result.held ? 0 : Math.min(0.7, 0.3 + (worst - 1) * 0.5) * worst;
+      put(curveOf(worst + (stays - worst) * up), false);
+      press(t2 - sag(curveOf(worst)) + up * 3.4);
+      return t > gives + STAY + UP + 0.4;
     },
   };
 }

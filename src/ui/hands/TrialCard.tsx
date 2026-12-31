@@ -2,7 +2,7 @@ import { Check } from 'lucide-react';
 import type { Suspicion, TrialId } from '../../business';
 import { Icon } from '../kit';
 import { objects } from '../lab/objects';
-import { TRIAL_WORDS, WORRY } from './words';
+import { RISK, TRIAL_WORDS } from './words';
 
 /** What a test says that found no bug. */
 export const NOTHING = 'Nothing here';
@@ -40,13 +40,7 @@ export function TrialCard({ id, worry, chosen, result, shut, onPick }: TrialCard
       {result !== null ? (
         <Icon of={Check} size={16} />
       ) : (
-        worry && (
-          <em aria-label={WORRY[worry]}>
-            {[1, 2, 3].map((n) => (
-              <i key={n} data-on={n <= worry || undefined} />
-            ))}
-          </em>
-        )
+        worry && <em data-worry={worry}>{RISK[worry]}</em>
       )}
     </button>
   );

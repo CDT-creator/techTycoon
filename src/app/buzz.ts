@@ -4,6 +4,8 @@ const FEELS = {
   key: 8,
   /** Somebody rings. */
   ring: [380, 260, 380],
+  /** Something has broken, or has only just not. */
+  crash: [70, 40, 130],
   /** It has become too warm to ignore. */
   warm: [30, 60, 30, 60, 90],
 } as const;

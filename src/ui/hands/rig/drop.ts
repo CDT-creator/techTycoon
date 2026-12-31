@@ -2,7 +2,7 @@ import { Euler, Quaternion, Vector3 } from 'three';
 import type { RigResult, Side, WeakPlace } from '../../../business';
 import type { PhoneDesign } from '../../../design/types';
 import { factsOf } from '../../../design/worked';
-import { ease, type Play, type Stage } from './play';
+import { type Play, type Stage } from './play';
 import { mark, part, block, rod, shadow, slab } from './props';
 
 /** How it hangs in the claw for each side, so that this side meets the stone first. */
@@ -12,10 +12,13 @@ const POSES: Record<Side, [x: number, y: number, z: number]> = {
   face: [1.32, 0, 0.34],
   back: [-1.32, 0, 0.34],
 };
-/** Seconds: the lift out of sight, the fall with its last hand's breadth slowed down, and until it lies flat. */
-const LIFT = 0.9;
-const LAST = 0.75;
+/** Seconds: a throw on its way up, a moment of nothing, a fall of one metre, and until it lies flat. */
+const FLIES = 0.3;
+const WAITS = 0.12;
+const FALLS = 0.55;
 const TOPPLES = 1;
+/** The highest it is lifted, in metres, and how far up that is here, in lengths of the phone. */
+const [HIGHEST, UP] = [3, 1.7];
 /** How far it lies turned on the stone, in radians, so that its length runs across the picture. */
 const ACROSS = 1.05;
 
@@ -51,8 +54,20 @@ export function dropPlay({ design, model, holder, props, leave, beat, look }: St
   const claw = part(rod(0.34, 6), 'steel', 0, 0, 0);
   const jaw = part(block(w * 0.7, 0.5, thickness / 10 + 1), 'dark');
   props.add(stone, dark, claw, jaw);
+  // A pole with a mark for every half metre, so that a height is one.
+  const metre = (h * UP) / HIGHEST;
+  const pole = -h * 0.72;
+  props.add(part(block(0.14, h * UP + 0.4, 0.14), 'steel', pole, floor + (h * UP) / 2, -h * 0.3));
+  for (let i = 0; i <= HIGHEST * 2; i++) {
+    const wide = i % 2 ? 0.6 : 1.3;
+    props.add(
+      part(block(wide, 0.1, 0.16), 'brass', pole + wide / 2, floor + (i * metre) / 2, -h * 0.3),
+    );
+  }
 
   let side: Side = 'corner';
+  /** Metres at which it is held. */
+  let held = 0;
   let [hit, seen] = [false, false];
   const pose = new Quaternion();
   /**
@@ -84,7 +99,7 @@ export function dropPlay({ design, model, holder, props, leave, beat, look }: St
     const top = up + under(pose);
     claw.position.y = top + 3.2;
     jaw.position.y = top;
-    const near = Math.max(0, 1 - (up - floor) / (h * 1.9));
+    const near = Math.max(0, 1 - (up - floor) / (h * UP));
     dark.scale.set(h * (1.1 - near * 0.25), h * (0.9 - near * 0.25), 1);
     dark.rotation.z = 0;
     dark.material.opacity = 0.25 + near * 0.6;
@@ -100,35 +115,48 @@ export function dropPlay({ design, model, holder, props, leave, beat, look }: St
     dark.rotation.z = ACROSS * over;
     dark.material.opacity = 0.85;
   };
-  const start = h * 0.24;
-  const view = { yaw: -0.22, pitch: 0.16, distance: h * 4.1, x: 0, y: -h * 0.08, aspect: 0.72 };
+  /** Its middle, when its lowest point is so many metres above the stone. */
+  const heightOf = (metres: number) => floor + under(pose) + metres * metre;
+  const view = { yaw: -0.22, pitch: 0.16, distance: h * 3.7, x: 0, y: -h * 0.08, aspect: 0.72 };
+  /** The higher it is, the further back one has to stand to see the stone as well. */
+  const watch = (metres: number) =>
+    look({ ...view, distance: h * (3.7 + metres * 0.72), y: h * (metres * 0.27 - 0.08) });
+  const turnTo = (to: Side) => {
+    side = to;
+    pose.setFromEuler(new Euler(...POSES[side]));
+  };
+  turnTo(side);
 
   return {
     view,
-    rest(setting) {
-      if (setting.test !== 'drop') return;
-      side = setting.side;
+    rest() {
       hit = seen = false;
-      pose.setFromEuler(new Euler(...POSES[side]));
+      held = 0;
       claw.visible = jaw.visible = true;
-      hang(start);
+      hang(heightOf(0));
     },
-    run(t, _dt, setting, result) {
+    follow(setting) {
+      if (setting.test !== 'drop') return;
+      turnTo(setting.side);
+      held = setting.metres;
+      hang(heightOf(held));
+      watch(held);
+    },
+    end(t, _dt, setting, result) {
       if (setting.test !== 'drop') return true;
-      const ground = floor + under(pose);
-      const far = h * 1.9;
-      if (t < LIFT) {
-        // The winch takes it up, out of the picture, as high as was asked.
-        hang(start + ease(t, 0, LIFT) * far);
+      claw.visible = jaw.visible = false;
+      const { metres } = setting;
+      const thrown = metres > held + 0.05 ? FLIES : 0;
+      if (t < thrown + WAITS) {
+        // Whoever throws it up sees it slow down before it turns.
+        const up = thrown ? 1 - (1 - Math.min(1, t / thrown)) ** 2 : 1;
+        hang(heightOf(held + (metres - held) * up));
         return false;
       }
-      claw.visible = jaw.visible = false;
-      const fall = t - LIFT - 0.25;
-      if (fall < LAST) {
-        const s = Math.max(0, fall / LAST);
-        // Fast at first and slow over the last hand's breadth.
-        const gone = s < 0.4 ? (s / 0.4) * 0.72 : 0.72 + ((s - 0.4) / 0.6) * 0.28;
-        hang(start + far - gone * (start + far - ground));
+      const takes = FALLS * Math.sqrt(metres);
+      const fall = t - thrown - WAITS;
+      if (fall < takes) {
+        hang(heightOf(metres * (1 - (fall / takes) ** 2)));
         return false;
       }
       if (!hit) {
@@ -136,7 +164,7 @@ export function dropPlay({ design, model, holder, props, leave, beat, look }: St
         beat(result.held ? 'thud' : 'crack');
         if (!result.held) damage();
       }
-      const after = fall - LAST;
+      const after = fall - takes;
       settle(after, liesScreenUp(result));
       // It lies flat, so what the fall has done to it is only to be seen from above.
       if (!seen && after > TOPPLES * 0.6) {

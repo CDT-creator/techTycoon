@@ -83,7 +83,9 @@ export const TRIAL_WORDS: Record<TrialId, TrialWords> = {
   },
 };
 
-/** What the orange dots of a side stand for, for the test that is chosen. */
+/** On the card of a test: how much can go wrong on its side of this phone. */
+export const RISK: Record<1 | 2 | 3, string> = { 1: 'Low risk', 2: 'Some risk', 3: 'High risk' };
+/** The same in a sentence, for the test that is chosen. */
 export const WORRY: Record<1 | 2 | 3, string> = {
   1: 'Little can go wrong here.',
   2: 'An ordinary risk.',

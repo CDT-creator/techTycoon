@@ -38,6 +38,11 @@ async function toTheBench(page: Page) {
   await step(way, bench);
 }
 
+/** The rig is made for hands. Whoever would rather dial an amount asks for it. */
+const dials = (page: Page) => button(page, 'Use the dials');
+/** While something is being done to a phone. */
+const breathless = (page: Page) => page.getByText('Nobody breathes.');
+
 /** The player's phone as it is held for writing. */
 const UPRIGHT = { width: 412, height: 780 };
 
@@ -142,11 +147,12 @@ test('a prototype falls from too high, and its height may not stand on the box',
   await openWith(page, savedAt('lab', LOT));
   await toTheBench(page);
   await button(page, /^Let it fall/).tap();
-  await button(page, 'Take it to the drop tower').tap();
+  await step(button(page, 'Take it to the drop tower'), dials(page));
+  await step(dials(page), button(page, 'Let go'));
   const height = page.getByRole('slider', { name: 'Height' });
   await height.press('End');
   await expect(page.getByText('Off a ladder')).toBeVisible();
-  await button(page, 'Let go').tap();
+  await step(button(page, 'Let go'), breathless(page));
   await expect(page.getByRole('heading', { name: 'That was too much' })).toBeVisible({
     timeout: 40_000,
   });
@@ -156,6 +162,57 @@ test('a prototype falls from too high, and its height may not stand on the box',
   await expect(page.getByText('3 left')).toBeVisible();
 });
 
+test('a finger lifts a prototype and lets go of it, or puts it back for nothing', async ({
+  page,
+  finger,
+}) => {
+  await openWith(page, savedAt('lab', LOT));
+  await toTheBench(page);
+  await button(page, /^Let it fall/).tap();
+  await step(button(page, 'Take it to the drop tower'), dials(page));
+  const how = page.getByText('Lift it with a finger, and let go.');
+  const from = await middleOf(page.locator('.rig-grip'));
+  // A tap turns it onto its next side.
+  await expect(page.getByRole('radio', { name: 'Corner' })).toBeChecked();
+  await finger.press(from);
+  await finger.lift();
+  await expect(page.getByRole('radio', { name: 'Edge' })).toBeChecked();
+  // Up, and down again onto the stone.
+  await finger.press(from);
+  await finger.moveTo({ x: from.x, y: from.y - 60 });
+  await expect(page.locator('.rig-running')).toContainText('0.6');
+  await finger.moveTo({ x: from.x, y: from.y - 4 });
+  await expect(page.locator('.rig-running')).toContainText('0.0');
+  await finger.lift();
+  await expect(how).toBeVisible();
+  // This time it falls.
+  await finger.press(from);
+  for (let i = 1; i <= 10; i++) await finger.moveTo({ x: from.x, y: from.y - 13 * i });
+  await page.waitForTimeout(700);
+  await finger.lift();
+  await expect(page.getByRole('button', { name: 'Back to the bench' }).last()).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(page.locator('.lab-side')).toContainText(/1\.\d\u00a0m/);
+  await button(page, 'Back to the bench').last().tap();
+  await expect(page.getByText('3 left')).toBeVisible();
+});
+
+test('whoever walks away with a finger on it has still done it', async ({ page, finger }) => {
+  await openWith(page, savedAt('lab', LOT));
+  await toTheBench(page);
+  await button(page, /^Bend it/).tap();
+  await step(button(page, 'Lay it on the rails'), dials(page));
+  const from = await middleOf(page.locator('.rig-grip'));
+  await finger.press(from);
+  await finger.moveTo({ x: from.x, y: from.y + 30 });
+  await expect(page.locator('.rig-running')).toContainText('kg');
+  await expect(page.locator('.rig-running')).not.toContainText(/^0/);
+  await page.goBack();
+  await expect(page.getByText('3 left')).toBeVisible();
+  await finger.lift();
+});
+
 test('the rig keeps what was paid for, whoever walks away, and closes with the last test', async ({
   page,
 }) => {
@@ -163,9 +220,9 @@ test('the rig keeps what was paid for, whoever walks away, and closes with the l
   await toTheBench(page);
   const tower = button(page, 'Take it to the drop tower');
   await button(page, /^Let it fall/).tap();
-  await step(tower, button(page, 'Let go'));
-  await button(page, 'Let go').tap();
-  await expect(page.getByText('Nobody breathes.')).toBeVisible();
+  await step(tower, dials(page));
+  await step(dials(page), button(page, 'Let go'));
+  await step(button(page, 'Let go'), breathless(page));
   await page.goBack();
   await expect(page.getByText('3 left')).toBeVisible();
   // Another prototype may still be broken, and then every other test of the round is done.
@@ -175,9 +232,9 @@ test('the rig keeps what was paid for, whoever walks away, and closes with the l
     [/^Keys and plug/, 'Start the finger', 'Start it'],
   ] as const) {
     await page.locator('.trial', { hasText: name }).tap();
-    await step(button(page, go), button(page, start));
-    await button(page, start).tap();
-    await expect(page.getByText('Nobody breathes.')).toBeVisible();
+    await step(button(page, go), dials(page));
+    await step(dials(page), button(page, start));
+    await step(button(page, start), breathless(page));
     await page.goBack();
   }
   await expect(page.getByRole('heading', { name: 'No test is left in this round' })).toBeVisible();

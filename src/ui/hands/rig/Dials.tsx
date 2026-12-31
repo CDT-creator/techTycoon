@@ -25,6 +25,15 @@ const WEATHER = [
   { id: '45', label: 'Beach towel' },
 ];
 
+export const WhichSide = ({ side, onChange }: { side: Side; onChange(side: Side): void }) => (
+  <SegmentedControl
+    label="Which side down"
+    options={SIDES_DOWN.map((id) => ({ id, label: SIDE_NAMES[id] }))}
+    value={side}
+    onChange={(id) => onChange(id as Side)}
+  />
+);
+
 interface DialsProps {
   design: PhoneDesign;
   setting: RigSetting;
@@ -36,12 +45,7 @@ export function Dials({ setting, onChange }: DialsProps) {
     case 'drop':
       return (
         <>
-          <SegmentedControl
-            label="Which side down"
-            options={SIDES_DOWN.map((id) => ({ id, label: SIDE_NAMES[id] }))}
-            value={setting.side}
-            onChange={(id) => onChange({ ...setting, side: id as Side })}
-          />
+          <WhichSide side={setting.side} onChange={(side) => onChange({ ...setting, side })} />
           <Slider
             label="Height"
             value={setting.metres}
