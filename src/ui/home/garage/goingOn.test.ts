@@ -5,7 +5,7 @@ import { template } from '../../../design/templates';
 import type { PhoneDesign } from '../../../design/types';
 import { blankPhone } from '../blank';
 import { comingUp } from './coming';
-import { goingOn } from './going';
+import { goingOn } from './goingOn';
 
 const phone = (year: number, day?: string): PhoneDesign => ({
   ...blankPhone(year, day),

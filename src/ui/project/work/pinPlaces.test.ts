@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type Anchor, placeLabels } from './pins';
+import { type Anchor, placeLabels } from './pinPlaces';
 
 const area = { left: 0, top: 0, right: 340, bottom: 320 };
 const label = (id: string, x: number, y: number): Anchor => ({ id, x, y, width: 100, height: 30 });

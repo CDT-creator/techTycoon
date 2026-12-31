@@ -25,7 +25,7 @@ import './onward.css';
 import './tags.css';
 import { drawNewPhone, go, openPage } from './go';
 import { GoingOn } from './Going';
-import { isLit } from './going';
+import { isLit } from './goingOn';
 import { Hello } from './Hello';
 import { JobSheet } from './JobSheet';
 import { Keys, WORKS } from './Keys';

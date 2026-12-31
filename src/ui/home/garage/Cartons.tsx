@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { objects } from '../../lab/objects';
-import { type Pile, pileOf } from './cartons';
+import { type Pile, pileOf } from './cartonPile';
 import type { Places } from './place';
 
 interface CartonsProps {

@@ -5,7 +5,7 @@ import type { Company, PhoneDesign } from '../../../design/types';
 import { useEdges } from '../../kit/shared';
 import { Photo, standing } from '../Photo';
 import { AllPhones } from './AllPhones';
-import { isLit } from './going';
+import { isLit } from './goingOn';
 import type { Places } from './place';
 import { Tag } from './Tag';
 

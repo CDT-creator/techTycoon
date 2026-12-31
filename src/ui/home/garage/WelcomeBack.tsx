@@ -11,7 +11,7 @@ import { RecapDialog } from '../RecapDialog';
 import { lately } from '../recap';
 import { putOnBench } from '../starting';
 import { STOPS } from './coming';
-import { type Going, goingOn } from './going';
+import { type Going, goingOn } from './goingOn';
 import type { Next } from './next';
 import { HERE, inDays, wordsFor } from './words';
 import './welcome.css';

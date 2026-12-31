@@ -10,7 +10,7 @@ import { Photo, standing } from '../Photo';
 import { putOnBench } from '../starting';
 import { STOPS } from './coming';
 import { go, openPage } from './go';
-import { type Going, goingOn } from './going';
+import { type Going, goingOn } from './goingOn';
 import { HERE, inDays } from './words';
 
 interface GoingProps {

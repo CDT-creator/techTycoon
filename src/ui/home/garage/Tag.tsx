@@ -1,7 +1,7 @@
 import type { Business } from '../../../business';
 import { standingOf } from '../../../business';
 import type { PhoneDesign } from '../../../design/types';
-import { isLit } from './going';
+import { isLit } from './goingOn';
 import { stateOf, storyOf } from './words';
 
 interface TagProps {

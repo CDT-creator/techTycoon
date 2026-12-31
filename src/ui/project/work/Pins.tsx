@@ -3,7 +3,7 @@ import type { Vector3 } from 'three';
 import { useStudio } from '../../../app/studio';
 import { boxOf, useAppSize } from '../../../app/turn';
 import './pins.css';
-import { type Anchor, type Area, type Placed, placeLabels } from './pins';
+import { type Anchor, type Area, type Placed, placeLabels } from './pinPlaces';
 
 export interface Pin {
   id: string;

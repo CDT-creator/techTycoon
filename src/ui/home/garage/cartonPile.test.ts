@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { pileOf } from './cartons';
+import { pileOf } from './cartonPile';
 
 it('stacks a carton for every thousand phones, a started one included', () => {
   expect(pileOf(14_000)).toEqual({ each: 1000, wide: 4, rows: [4, 4, 4, 2] });
