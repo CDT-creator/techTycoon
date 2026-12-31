@@ -334,6 +334,10 @@ nothing of this, so:
 - Write `calc(100 * var(--vw))`, not `100vw`, and ask `useMedia` or `useAppSize`, not media queries,
   about room.
 - Use `touch-action: var(--pan-y)` or `var(--pan-x)`: which way a finger scrolls turns as well.
+- A screen that calls `useUpright()` is held upright: nobody is asked to turn, and nothing is drawn turned. The phone in
+  the hand (`ui/hands/InHand.tsx`) is the only one. Its `Machine` draws upright too, and turns its picture for an app
+  that `lies` when the player's phone does. An app reads `phone.w`, `phone.h` and `phone.lies` anew for each picture if
+  it can lie. Any other may keep them from the start. Turning never makes a new machine.
 - Dialogs go into `overlay()`, inside the frame. Whatever has to be answered first calls `switchOffBehind`, as the kit's
   `Dialog` does, and the clock of the company stands still until it is gone.
 - Mark a panel, or a row of tools, on the right with `data-clear`, and messages stand to the left of it.

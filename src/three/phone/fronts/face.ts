@@ -30,8 +30,17 @@ export interface Face extends Sheet {
   corner: { x: number; y: number };
 }
 
+/** A ribbon by its middle, its width and its lower end. */
+export interface Hang {
+  middle: number;
+  wide: number;
+  end: number;
+}
+
 /** One of the looks the system has had. */
 export interface Front {
+  /** Where its ribbon hangs, for whoever pulls it. */
+  hangs(on: Pick<Face, 'c' | 'w' | 'h' | 'u' | 'eyelet'>): Hang;
   /** How far down its words and its ribbon reach over the wallpaper. */
   low(on: Pick<Face, 'c' | 'w' | 'h' | 'u'>): number;
   paint(face: Face): void;
@@ -144,7 +153,13 @@ export function say(
 }
 
 /** Outline of a ribbon that hangs from the top edge, with a notch cut into its end. */
-export function ribbon({ c }: Face, x: number, wide: number, end: number, notch = wide * 0.38) {
+export function ribbon(
+  { c }: Pick<Face, 'c'>,
+  x: number,
+  wide: number,
+  end: number,
+  notch = wide * 0.38,
+) {
   const top = -wide;
   c.beginPath();
   c.moveTo(x - wide / 2, top);
@@ -157,7 +172,7 @@ export function ribbon({ c }: Face, x: number, wide: number, end: number, notch 
 
 /** Signal and battery in the upper right corner, and the network where there is room for its name. */
 export function status(
-  { c, corner: { x, y } }: Face,
+  { c, corner: { x, y } }: Pick<Face, 'c' | 'corner'>,
   size: number,
   colour: string,
   network = false,

@@ -1,89 +1,115 @@
+import { status, TIME } from '../../../three/phone/fronts/face';
 import { type Dress, outlineOf, type Pen, raised, type Rect, stitches, write } from './dress';
 
 /** The parts that a page of an app is put together from, in each of the six looks. */
 export interface Sheet {
   c: Pen;
+  /** The picture as the player sees it. Upright it is at least 100 units wide and 140 high. */
   w: number;
   h: number;
-  /** One hundredth of the height. All sizes are given in it. */
+  /** One hundredth of the short side. All sizes are given in it, so they are the same however the phone is held. */
   u: number;
   dress: Dress;
-  /** What a hole in the screen takes from the left end, in pixels. */
-  hole: number;
+  /** What a hole in the screen takes from the left end of a phone that lies, in pixels. */
+  left: number;
+  /** What the hole and the line with the time take from the upper end of one that stands. */
+  top: number;
+  /** That line: from where to where, and the height of its middle. */
+  strip: { from: number; to: number; y: number };
 }
 
-/** The ground of an app with its name, and the box that is left for what it shows. */
+/** The time, the signal and the battery, clear of round corners and of a camera. */
+export function drawStrip({ c, u, strip: { from, to, y } }: Sheet, colour: string, time = true) {
+  if (time) write(c, TIME, from, y + 1.5 * u, 4.2 * u, { weight: 650, colour });
+  status({ c, corner: { x: to, y } }, 3.8 * u, colour);
+}
+
+/** The ground of an app with its name, and the box that is left for what it shows. The phone stands. */
 export function page(s: Sheet, title: string): Rect {
-  const { c, w, h, u, dress, hole } = s;
+  const { c, w, h, u, dress, top } = s;
   const { dye, tone, ink } = dress;
   const fill = (colour: string | CanvasGradient, x = 0, y = 0, wide = w, tall = h) => {
     c.fillStyle = colour;
     c.fillRect(x, y, wide, tall);
   };
-  const left = Math.max(hole + 2 * u, 5 * u);
+  /** What is left below a head of this height, down to the bar for a swipe. */
+  const below = (head: number, left = 6 * u): Rect => ({
+    x: left,
+    y: head + 6 * u,
+    w: w - left - 6 * u,
+    h: h - head - 13 * u,
+  });
   switch (dress.id) {
     case 'cloth': {
-      const spine = Math.round(16 * u);
+      const head = Math.round(top + 14 * u);
       fill('#f3ead4');
-      cloth(s, 0, 0, spine, h);
-      fill('rgba(0,0,0,0.5)', spine, 0, Math.max(1, Math.round(0.35 * u)));
-      c.save();
-      c.translate(spine * 0.62, h - 6 * u);
-      c.rotate(-Math.PI / 2);
-      write(c, title, 0, 0, 7.4 * u, { weight: 700, colour: '#f3ead4' });
-      c.restore();
-      return { x: spine + 5 * u, y: 5 * u, w: w - spine - 10 * u, h: h - 10 * u };
+      cloth(s, 0, 0, w, head);
+      fill('rgba(0,0,0,0.5)', 0, head, w, Math.max(1, Math.round(0.35 * u)));
+      drawStrip(s, '#f3ead4');
+      write(c, title, 6 * u, head - 4 * u, 8.4 * u, { weight: 700, colour: '#f3ead4' });
+      return below(head);
     }
     case 'satin': {
       const g = c.createLinearGradient(0, 0, 0, h);
       g.addColorStop(0, '#f8f1de');
       g.addColorStop(1, '#e6d9ba');
       fill(g);
-      const strip = c.createLinearGradient(0, 0, 0, 16 * u);
+      const head = top + 16 * u;
+      const strip = c.createLinearGradient(0, top, 0, head);
       strip.addColorStop(0, dye(0.14, 0.8));
       strip.addColorStop(0.48, dye(0.02));
       strip.addColorStop(0.52, dye(-0.05));
       strip.addColorStop(1, dye(-0.14));
-      raised(c, 3 * u, u, 0.45, () => fill(strip, 0, 0, w, 16 * u));
-      stitches(c, [0, 2 * u], [w, 2 * u], u, 'rgba(255,255,255,0.5)');
-      stitches(c, [0, 14 * u], [w, 14 * u], u, 'rgba(255,255,255,0.5)');
+      raised(c, 3 * u, u, 0.45, () => fill(strip, 0, 0, w, head));
+      fill('rgba(0,0,0,0.42)', 0, 0, w, top);
+      for (const y of [top + 2 * u, head - 2 * u])
+        stitches(c, [0, y], [w, y], u, 'rgba(255,255,255,0.5)');
+      drawStrip(s, '#fffaf0');
       raised(c, 0, Math.max(1, -0.4 * u), 0.5, () =>
-        write(c, title, w / 2, 10.9 * u, 7.6 * u, {
+        write(c, title, w / 2, top + 10.8 * u, 7.8 * u, {
           weight: 700,
           colour: dress.onDye,
           align: 'center',
         }),
       );
-      return { x: left, y: 20 * u, w: w - left - 5 * u, h: h - 24 * u };
+      return below(head);
     }
     case 'tape': {
+      const head = top + 17 * u;
       fill('#fbfaf8');
-      fill(dye(0), 0, 0, w, 15 * u);
-      write(c, title.toUpperCase(), left, 11 * u, 9.6 * u, {
+      fill(dye(0), 0, 0, w, head);
+      drawStrip(s, dress.onDye);
+      write(c, title.toUpperCase(), 6 * u, head - 4.4 * u, 12 * u, {
         weight: 700,
         colour: dress.onDye,
         narrow: true,
       });
-      return { x: left, y: 20 * u, w: w - left - 5 * u, h: h - 25 * u };
+      return below(head);
     }
     case 'margin': {
+      const head = top + 16 * u;
       fill('#fdfcfa');
-      fill(dye(0), left + 5 * u, 0, 0.7 * u);
-      write(c, title, left + 11 * u, 13 * u, 9.4 * u, { weight: 400, colour: ink });
-      return { x: left + 11 * u, y: 19 * u, w: w - left - 17 * u, h: h - 24 * u };
+      fill(dye(0), 7 * u, 0, 0.7 * u);
+      drawStrip({ ...s, strip: { ...s.strip, from: Math.max(s.strip.from, 12 * u) } }, ink);
+      write(c, title, 12 * u, head - 3 * u, 11 * u, { weight: 400, colour: ink });
+      return below(head, 12 * u);
     }
     case 'slips': {
+      const head = top + 15 * u;
       fill(tone(0.93, 0.3));
-      write(c, title, left, 13 * u, 8.6 * u, { weight: 700, colour: ink });
-      return { x: left, y: 19 * u, w: w - left - 6 * u, h: h - 24 * u };
+      drawStrip(s, ink);
+      write(c, title, 6 * u, head - 2.6 * u, 10 * u, { weight: 700, colour: ink });
+      return below(head);
     }
     case 'loom': {
+      const head = top + 18 * u;
       const g = c.createLinearGradient(0, 0, w, h);
       g.addColorStop(0, tone(0.2, 0.55));
       g.addColorStop(1, tone(0.1, 0.4));
       fill(g);
-      write(c, title, left, 14 * u, 10.5 * u, { weight: 600, colour: ink });
-      return { x: left, y: 20 * u, w: w - left - 6 * u, h: h - 25 * u };
+      drawStrip(s, ink);
+      write(c, title, 6 * u, head - 3 * u, 13 * u, { weight: 600, colour: ink });
+      return below(head);
     }
   }
 }

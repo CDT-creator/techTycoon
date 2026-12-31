@@ -1,5 +1,5 @@
 import { canvas } from '../papers/sheet';
-import { type Face, type Front, ribbon, say, status, TIME } from './face';
+import { type Face, type Front, type Hang, ribbon, say, status, TIME } from './face';
 
 const CREAM = '#f3ead4';
 
@@ -9,11 +9,15 @@ const endOf = ({ h, u }: Pick<Face, 'h' | 'u'>) => Math.round(Math.min(h * 0.44,
  * 2007: the cover of an exercise book, for 320 lines and few colours. A cloth spine and
  * a paper label, all with hard edges, because nothing on such a screen can be soft.
  */
-export const cloth: Front = { low: (on) => endOf(on) + on.u * 4, paint };
+export const cloth: Front = { low: (on) => endOf(on) + on.u * 4, hangs, paint };
+const spineOf = (u: number) => Math.round(u * 21);
+function hangs(on: Pick<Face, 'h' | 'u'>): Hang {
+  return { middle: Math.round(spineOf(on.u) * 0.5), wide: Math.round(on.u * 9), end: endOf(on) };
+}
 function paint(f: Face) {
   const { c, w, h, u, tone, dye, day } = f;
   const dot = Math.max(1, Math.round(u * 0.35));
-  const spine = Math.round(u * 21);
+  const spine = spineOf(u);
   const head = Math.round(u * 10);
   const block = (x: number, y: number, wide: number, tall: number, fill: typeof c.fillStyle) => {
     c.fillStyle = fill;
@@ -28,9 +32,7 @@ function paint(f: Face) {
   block(spine, head, w, dot, 'rgba(0,0,0,0.5)');
   status({ ...f, corner: { x: f.corner.x, y: head * 0.54 } }, u * 4.6, CREAM, true);
 
-  const middle = Math.round(spine * 0.5);
-  const wide = Math.round(u * 9);
-  const end = endOf(f);
+  const { middle, wide, end } = hangs(f);
   c.save();
   c.translate(dot * 2, dot * 2);
   ribbon(f, middle, wide, end);

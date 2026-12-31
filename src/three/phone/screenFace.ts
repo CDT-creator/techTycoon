@@ -1,7 +1,7 @@
 import { type Look, lookIn } from '../../design/selwick';
 import type { PhoneDesign } from '../../design/types';
 import { cloth } from './fronts/cloth';
-import { faceOn, type Front, unitOf } from './fronts/face';
+import { faceOn, type Front, roomOn, unitOf } from './fronts/face';
 import { loom } from './fronts/loom';
 import { margin } from './fronts/margin';
 import { satin } from './fronts/satin';
@@ -42,4 +42,16 @@ export function paintFace(design: PhoneDesign, w: number, h: number): CanvasRend
   const { unlock } = design.inside;
   if (unlock === 'underScreen' || unlock === 'faceAndUnder') seal(face);
   return c;
+}
+
+/** Where the ribbon hangs on that lock screen. */
+export function ribbonOn(design: PhoneDesign, c: CanvasRenderingContext2D, w: number, h: number) {
+  const { eyelet } = roomOn(design);
+  return fronts[lookIn(design).id].hangs({
+    c,
+    w,
+    h,
+    u: unitOf(w, h),
+    eyelet: eyelet && eyelet * w,
+  });
 }

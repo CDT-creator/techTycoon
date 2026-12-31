@@ -84,6 +84,18 @@ export function write(c: Pen, words: string, x: number, y: number, size: number,
   c.fillText(words, x, y);
 }
 
+/** Breaks a sentence into lines that fit, in the letters that `write` would use. */
+export function rowsOf(c: Pen, words: string, wide: number, size: number, weight = 500): string[] {
+  c.font = font(size, weight);
+  const rows: string[] = [];
+  for (const word of words.split(' ')) {
+    const longer = rows.length ? `${rows.at(-1)!} ${word}` : word;
+    if (rows.length && c.measureText(longer).width <= wide) rows[rows.length - 1] = longer;
+    else rows.push(word);
+  }
+  return rows;
+}
+
 export function outlineOf(c: Pen, { x, y, w, h }: Rect, round: number) {
   c.beginPath();
   c.roundRect(x, y, w, h, Math.max(0, Math.min(round, w / 2, h / 2)));

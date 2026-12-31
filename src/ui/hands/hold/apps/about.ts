@@ -47,7 +47,7 @@ function linesOf({ design, feel }: Phone): [what: string, is: string][] {
 export function openAbout(phone: Phone): App {
   const { c, u, dress } = phone;
   const lines = linesOf(phone);
-  const step = 12.5 * u;
+  const step = 13 * u;
   let [down, speed] = [0, 0];
   let grip: { y: number; down: number } | null = null;
   let past: { y: number; at: number } | null = null;
@@ -88,12 +88,12 @@ export function openAbout(phone: Phone): App {
       lines.forEach(([what, is], i) => {
         const y = box.y + i * step - down;
         if (y < box.y - step || y > box.y + box.h) return;
-        write(c, what, box.x + u, y + 8 * u, 5.5 * u, { colour: dress.soft });
-        write(c, is, box.x + box.w - 3 * u, y + 8 * u, 5.8 * u, {
+        write(c, what, box.x, y + 8.4 * u, 5 * u, { colour: dress.soft });
+        write(c, is, box.x + box.w - 3 * u, y + 8.4 * u, 5.4 * u, {
           weight: 650,
           colour: dress.ink,
           align: 'right',
-          most: box.w - 48 * u,
+          most: box.w - 33 * u,
         });
         c.fillStyle = dress.line;
         c.fillRect(box.x, y + step - 0.4 * u, box.w, Math.max(1, 0.35 * u));

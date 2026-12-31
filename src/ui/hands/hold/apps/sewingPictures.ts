@@ -66,7 +66,8 @@ const weaves: Weave[] = [
 ];
 
 /** Every cloth as a strip a little wider than one repeat of its folds. */
-export function clothsFor({ h, u, dress: { tone } }: Phone): HTMLCanvasElement[] {
+export function clothsFor({ w, h, u, dress: { tone } }: Phone): HTMLCanvasElement[] {
+  const broad = Math.min(w, h);
   const size = Math.max(8, Math.round(26 * u));
   return weaves.map((weave, i) => {
     const light = (l: number) => tone(l, 0.85, TURNS[i]);
@@ -74,9 +75,9 @@ export function clothsFor({ h, u, dress: { tone } }: Phone): HTMLCanvasElement[]
     patch.fillStyle = light(0.4);
     patch.fillRect(0, 0, size, size);
     weave(patch, size, light);
-    const strip = canvasOf(size * 6, h);
+    const strip = canvasOf(size * 6, broad);
     for (let x = 0; x < strip.canvas.width; x += size)
-      for (let y = 0; y < h; y += size) strip.drawImage(patch.canvas, x, y);
+      for (let y = 0; y < broad; y += size) strip.drawImage(patch.canvas, x, y);
     // Soft folds run across it, and it is darker where the light of the lamp ends.
     const folds = strip.createLinearGradient(0, 0, strip.canvas.width, 0);
     for (const [at, dark] of [
@@ -88,13 +89,13 @@ export function clothsFor({ h, u, dress: { tone } }: Phone): HTMLCanvasElement[]
     ] as const)
       folds.addColorStop(at, `rgba(8,4,10,${dark})`);
     strip.fillStyle = folds;
-    strip.fillRect(0, 0, strip.canvas.width, h);
-    const lamp = strip.createLinearGradient(0, 0, 0, h);
+    strip.fillRect(0, 0, strip.canvas.width, broad);
+    const lamp = strip.createLinearGradient(0, 0, 0, broad);
     lamp.addColorStop(0, 'rgba(0,0,0,0.34)');
     lamp.addColorStop(0.4, 'rgba(0,0,0,0)');
     lamp.addColorStop(1, 'rgba(0,0,0,0.36)');
     strip.fillStyle = lamp;
-    strip.fillRect(0, 0, strip.canvas.width, h);
+    strip.fillRect(0, 0, strip.canvas.width, broad);
     return strip.canvas;
   });
 }

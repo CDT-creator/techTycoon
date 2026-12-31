@@ -1,7 +1,7 @@
 import type { PhoneDesign } from '../../types';
 import { along, total } from '../maths';
 import type { Facts } from '../measure';
-import { networkOf, satellite } from '../network';
+import { networkOf, satellite, signalOf } from '../network';
 import type { Score } from '../types';
 import { say } from '../words';
 import { addedOf, keysOf, portOf } from './habits';
@@ -45,12 +45,6 @@ const GIFTS: Record<string, number> = {
 
 /** What it takes to use the phone. Everything else is a present. */
 const NEEDED = /^(cable|charger|guide|simPin)/;
-
-/** Share of the signal that gets out, 0 to 1. */
-const signalOf = (f: Facts) =>
-  1 -
-  (1 - f.back.radio) * 0.5 -
-  (f.frame.radio < 0.5 ? (f.d.details.antennaLines ? 0.05 : 0.3) : 0);
 
 const COUNTS = ['Two', 'Three', 'Four', 'Five', 'Six', 'Seven'];
 /** What the promise of new versions and repairs to the system is worth. Companies ask for it first. */

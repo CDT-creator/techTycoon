@@ -38,6 +38,9 @@ async function toTheBench(page: Page) {
   await step(way, bench);
 }
 
+/** The player's phone as it is held for writing. */
+const UPRIGHT = { width: 412, height: 780 };
+
 test('the ribbon opens a phone of 2007, and its screen answers a finger', async ({
   page,
   finger,
@@ -45,10 +48,17 @@ test('the ribbon opens a phone of 2007, and its screen answers a finger', async 
   await openWith(page, savedAt('lab', LOT));
   await toTheBench(page);
   await step(button(page, 'Pick it up'), screen(page));
+  await expect(page.getByText('Turn your phone upright, and this one fills it')).toBeVisible();
+  const small = (await screen(page).boundingBox())!;
+  await page.setViewportSize(UPRIGHT);
+  await expect(page.getByText(/^Turn your phone/)).toBeHidden();
+  await expect
+    .poll(async () => (await screen(page).boundingBox())!.width)
+    .toBeGreaterThan(small.width * 1.8);
   await expect(button(page, /^22 pictures a second/)).toBeVisible();
 
   const locked = await picture(page);
-  const ribbon = await placeOn(screen(page), 0.05, 0.2);
+  const ribbon = await placeOn(screen(page), 0.1, 0.2);
   const { height } = (await screen(page).boundingBox())!;
   // A short tug lets go again.
   await finger.drag(ribbon, { y: height * 0.12 });
@@ -62,11 +72,11 @@ test('the ribbon opens a phone of 2007, and its screen answers a finger', async 
   await finger.drag({ x, y }, { y: height * 0.7 }, 14);
   await page.waitForTimeout(1200);
   // Four of anything will do for a code.
-  for (let i = 0; i < 4; i++) await press(page, finger, await placeOn(screen(page), 0.5, 0.52));
+  for (let i = 0; i < 4; i++) await press(page, finger, await placeOn(screen(page), 0.5, 0.6));
   expect(await picture(page)).not.toBe(locked);
 
-  // The papers of the phone lie at the lower right, and its call key leads home from them.
-  await press(page, finger, await placeOn(screen(page), 0.83, 0.68));
+  // The papers of the phone are the last in the upper row, and its call key leads home from them.
+  await press(page, finger, await placeOn(screen(page), 0.86, 0.66));
   await page.waitForTimeout(1500);
   const papers = await picture(page);
   await button(page, 'The key that leads home').tap();
@@ -77,7 +87,37 @@ test('the ribbon opens a phone of 2007, and its screen answers a finger', async 
   await expect(page.getByRole('dialog')).toContainText('186');
   await button(page, 'Close').tap();
   await button(page, 'Back to the bench').tap();
+  // The bench is for a phone that lies.
+  await expect(page.getByRole('heading', { name: 'Turn your phone sideways' })).toBeVisible();
+  await page.setViewportSize({ width: 947, height: 332 });
   await expect(page.getByText('4 left')).toBeVisible();
+});
+
+test('what runs on the held phone goes on when the player turns their own', async ({
+  page,
+  finger,
+}) => {
+  await openWith(page, savedAt('lab', LOT));
+  await toTheBench(page);
+  await step(button(page, /^Play a game/), button(page, 'Play Buttonhole'));
+  await step(button(page, 'Play Buttonhole'), screen(page));
+  // A game lies down with the player's phone, so it is as wide as the glass at once.
+  const lying = (await screen(page).boundingBox())!;
+  expect(lying.width).toBeGreaterThan(lying.height * 1.3);
+  await page.waitForTimeout(2500);
+  await press(page, finger, await placeOn(screen(page), 0.5, 0.5));
+  await expect(button(page, /after [1-9] min/)).toBeVisible();
+  await page.setViewportSize(UPRIGHT);
+  const taller = async () => {
+    const { width, height } = (await screen(page).boundingBox())!;
+    return height / width;
+  };
+  await expect.poll(taller).toBeGreaterThan(1.3);
+  // Still warm from the same game, which nobody touches any more and which therefore ends by itself.
+  await expect(button(page, /after [1-9] min/)).toBeVisible();
+  const verdict = page.getByRole('dialog');
+  await expect(verdict).toBeVisible({ timeout: 30_000 });
+  await expect(verdict.getByRole('button', { name: 'Back to the bench' })).toBeInViewport();
 });
 
 test('a test of one’s own is spent, and says what it came to', async ({ page, finger }) => {

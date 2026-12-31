@@ -10,7 +10,7 @@ import type { App, Report } from '.';
 const SAYS = {
   mono: 'One small speaker, at the lower end. The bass stayed at home.',
   loud: 'One loud speaker, at the lower end. The neighbours know this song now.',
-  stereo: 'One at each end, so the drums stand on the left.',
+  stereo: 'One at each end, so the drums stand above the singer.',
   quad: 'Four of them. You can hear which chair creaks.',
 };
 /** Seconds after which one has heard what there is to hear. */
@@ -70,22 +70,28 @@ export function openSong(phone: Phone): App {
     },
     draw() {
       const box = page(phone, 'Song');
-      const cover = Math.min(box.h - 19 * u, 52 * u);
-      art({ x: box.x, y: box.y, w: cover, h: cover });
-      const x = box.x + cover + 7 * u;
-      const wide = box.x + box.w - x;
-      write(c, track.name, x, box.y + 9 * u, 9 * u, {
+      // The cover takes what the words and the buttons leave.
+      const cover = Math.min(box.w, box.h - 62 * u);
+      art({ x: box.x + (box.w - cover) / 2, y: box.y, w: cover, h: cover });
+      const under = box.y + cover + 10 * u;
+      const words = { align: 'center' as const, most: box.w };
+      write(c, track.name, box.x + box.w / 2, under, 9 * u, {
+        ...words,
         weight: dress.bold,
         colour: dress.ink,
-        most: wide,
         narrow: dress.narrow,
       });
-      write(c, 'The Night Shift', x, box.y + 17 * u, 5.4 * u, { colour: dress.soft, most: wide });
-      sounds({ x, y: box.y + 21 * u, w: wide, h: cover - 21 * u });
-      const y = box.y + box.h - 14 * u;
+      write(c, 'The Night Shift', box.x + box.w / 2, under + 8 * u, 5.4 * u, {
+        ...words,
+        colour: dress.soft,
+      });
+      const y = box.y + box.h - 16 * u;
+      const free = y - under - 12 * u;
+      const tall = Math.min(34 * u, free - 3 * u);
+      sounds({ x: box.x, y: under + 11 * u + (free - tall) / 2, w: box.w, h: tall });
       boxes = {
-        play: { x: box.x, y, w: box.w * 0.62, h: 13 * u },
-        next: { x: box.x + box.w * 0.62 + 4 * u, y, w: box.w * 0.38 - 4 * u, h: 13 * u },
+        play: { x: box.x, y, w: box.w * 0.6, h: 15 * u },
+        next: { x: box.x + box.w * 0.6 + 4 * u, y, w: box.w * 0.4 - 4 * u, h: 15 * u },
       };
       button(phone, boxes.play, playing ? 'Stop' : 'Play it', true);
       button(phone, boxes.next, 'Another');

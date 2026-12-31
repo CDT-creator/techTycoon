@@ -1,19 +1,22 @@
 import { ArrowLeft, House } from 'lucide-react';
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { useBack } from '../../app/back';
+import { isLying, useAppSize, useUpright } from '../../app/turn';
 import { sound } from '../../audio';
 import type { Found, HandTrial } from '../../business';
 import type { PhoneDesign } from '../../design/types';
 import { useGame } from '../../state/store';
 import { IconButton } from '../kit';
 import { useRoom } from '../lab/Backroom';
+import { Cable } from './Cable';
 import { FoundDialog } from './FoundDialog';
 import { Feelings } from './Feelings';
 import { appFor, type Report } from './hold/apps';
 import { Held } from './hold/Held';
-import { homeKeys } from './hold/lie';
 import type { Machine } from './hold/machine';
+import { homeKeys } from './hold/stand';
 import './hands.css';
+import './upright.css';
 
 interface InHandProps {
   design: PhoneDesign;
@@ -27,7 +30,10 @@ interface InHandProps {
 /** Milliseconds that a phone stands still when a bug has shown itself. */
 const FROZEN = 1100;
 
-/** A phone in the hand: the phone itself, what it feels like in figures, and what a test of it came to. */
+/**
+ * A phone in the hand: the phone itself, what it feels like in figures, and what a test of it came to. The player's
+ * own phone may be upright here, and then the one in the game fills it.
+ */
 export function InHand({ design, trial, toBench, onDone }: InHandProps) {
   useRoom(toBench ? 'testlab' : 'garage');
   const machine = useRef<Machine | null>(null);
@@ -39,6 +45,8 @@ export function InHand({ design, trial, toBench, onDone }: InHandProps) {
   const wait = useRef(0);
   useEffect(() => () => clearTimeout(wait.current), []);
   useBack(onDone);
+  useUpright();
+  const size = useAppSize();
 
   const done = useCallback(
     (report: Report) => {
@@ -66,8 +74,14 @@ export function InHand({ design, trial, toBench, onDone }: InHandProps) {
           : toBench && !trial
             ? 'Just to play'
             : '';
+  const upright = size.width < size.height;
+  const { cable, lies } = machine.current ?? {};
   return (
-    <div className="hands" data-room={toBench ? 'lab' : 'garage'}>
+    <div
+      className="hands"
+      data-room={toBench ? 'lab' : 'garage'}
+      data-upright={upright || undefined}
+    >
       <Held
         design={design}
         first={trial && trial !== 'use' ? appFor(trial) : null}
@@ -97,9 +111,27 @@ export function InHand({ design, trial, toBench, onDone }: InHandProps) {
           />
         )}
       </div>
-      {machine.current && <Feelings design={design} machine={machine.current} />}
+      {cable ? (
+        <Cable within={cable === 'in'} onPlug={() => machine.current?.plugIn()} />
+      ) : (
+        machine.current && <Feelings design={design} machine={machine.current} />
+      )}
       {says && <p className="hands-says">{says}</p>}
+      {isLying(size) && !lies && machine.current && <TurnIt />}
       {result && <FoundDialog {...result} onClose={() => setResult(null)} onBench={onDone} />}
     </div>
+  );
+}
+
+/** Beside a phone that stands small in a wide window, for whoever can turn their own. */
+function TurnIt() {
+  return (
+    <p className="hands-turn">
+      <svg viewBox="0 0 120 120" aria-hidden>
+        <rect x="36" y="14" width="48" height="92" rx="9" />
+        <path d="M54 22h12" />
+      </svg>
+      Turn your phone upright, and this one fills it
+    </p>
   );
 }

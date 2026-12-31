@@ -59,3 +59,18 @@ it('leaves room for a ring or a planet under the words, on tall and on squat scr
       expect(words, `${name} at ${h}`).toBeLessThan(h * 0.75);
     }
 });
+
+it('hangs every ribbon inside the glass, with room left to pull it', () => {
+  const c = {
+    font: '',
+    measureText: (words: string) => ({ width: words.length * 58 }),
+  } as unknown as CanvasRenderingContext2D;
+  const w = 100;
+  for (const h of [140, 178, 215])
+    for (const [name, { hangs }] of Object.entries({ cloth, satin, tape, margin, slips, loom })) {
+      const { middle, wide, end } = hangs({ c, w, h, u: unitOf(w, h), eyelet: null });
+      expect(middle - wide / 2, name).toBeGreaterThan(0);
+      expect(middle + wide / 2, name).toBeLessThan(w);
+      expect(end, `${name} at ${h}`).toBeLessThan(h * 0.84);
+    }
+});

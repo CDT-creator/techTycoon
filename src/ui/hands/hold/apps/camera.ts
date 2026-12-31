@@ -4,7 +4,7 @@ import { factsOf } from '../../../../design/worked';
 import { paintPhotograph } from '../../../design/pictures/photographs';
 import { type Rect, write } from '../dress';
 import type { Phone } from '../machine';
-import { inside } from '../page';
+import { drawStrip, inside } from '../page';
 import type { App, Report } from '.';
 
 /** Milliseconds from the shutter to the picture, and until the next one can be taken. */
@@ -24,13 +24,44 @@ const SAVES: Curve = [
 /** Pictures of the harbour are painted no wider than this and enlarged. The sensor's own dots are larger. */
 const WIDEST = 960;
 
+/** How broad the harbour is painted beside its height, when an upright picture is cut out of it. */
+const BROAD = 1.35;
+
+/** The picture, the shutter, the key for day and night, the last picture and the lenses. */
+function placesOn({ w, h, u, left, top, lies }: Phone) {
+  if (lies) {
+    const side = 30 * u;
+    const x = w - side + 5 * u;
+    const view: Rect = { x: left, y: 0, w: w - side - left, h };
+    return {
+      lies,
+      view,
+      shutter: { x, y: h / 2 - 10 * u, w: 20 * u, h: 20 * u },
+      sun: { x, y: 6 * u, w: 20 * u, h: 13 * u },
+      print: { x: x + 2 * u, y: h - 24 * u, w: 16 * u, h: 16 * u },
+      zooms: { x: view.x + view.w / 2, y: h - 20 * u },
+    };
+  }
+  const low = 40 * u;
+  // Three by four, as pictures are, as long as there is room for it.
+  const tall = Math.min(h - top - low, (w * 4) / 3);
+  const view: Rect = { x: 0, y: top + (h - top - low - tall) / 2, w, h: tall };
+  const y = h - low / 2 - 3 * u;
+  return {
+    lies,
+    view,
+    shutter: { x: w / 2 - 10 * u, y: y - 10 * u, w: 20 * u, h: 20 * u },
+    sun: { x: w - 28 * u, y: y - 6.5 * u, w: 20 * u, h: 13 * u },
+    print: { x: 10 * u, y: y - 8 * u, w: 16 * u, h: 16 * u },
+    zooms: { x: w / 2, y: view.y + view.h - 16 * u },
+  };
+}
+
 /** The camera at the harbour: every lens it has, by day and by night, with the shutter as late as it is. */
 export function openCamera(phone: Phone): App {
-  const { c, w, h, u, hole, design } = phone;
+  const { c, u, design } = phone;
   const { year, lenses } = factsOf(design);
   const order = lenses.map((_, i) => i).toSorted((a, b) => lenses[a]!.zoom - lenses[b]!.zoom);
-  const side = 30 * u;
-  const view: Rect = { x: hole, y: 0, w: w - side - hole, h };
   const kept = new Map<string, HTMLCanvasElement>();
   let at = 0;
   let night = false;
@@ -43,30 +74,39 @@ export function openCamera(phone: Phone): App {
   let taken = 0;
 
   const steady = /steady/.test(lenses[0]!.name);
+  /** Everything has its place anew when the phone is turned. */
+  let places = placesOn(phone);
+  const lay = () => {
+    if (places.lies !== phone.lies) places = placesOn(phone);
+    return places;
+  };
   const seen = () => {
+    const { view, lies } = lay();
     const lens = lenses[at]!;
-    const key = `${at} ${night}`;
+    const key = `${at} ${night} ${lies}`;
     let picture = kept.get(key);
     if (!picture) {
       const wide = Math.min(WIDEST, Math.round(view.w * 1.08));
       const pen = document.createElement('canvas').getContext('2d')!;
       [pen.canvas.width, pen.canvas.height] = [wide, Math.round((wide * view.h) / view.w)];
-      paintPhotograph(pen, pen.canvas.width, pen.canvas.height, lens, night);
+      if (lies) paintPhotograph(pen, wide, pen.canvas.height, lens, night);
+      else {
+        // The harbour is painted broad. An upright picture is cut out of its middle.
+        const broad = document.createElement('canvas').getContext('2d')!;
+        const tall = pen.canvas.height;
+        [broad.canvas.width, broad.canvas.height] = [Math.round(tall * BROAD), tall];
+        paintPhotograph(broad, broad.canvas.width, tall, lens, night);
+        pen.drawImage(broad.canvas, Math.round((wide - broad.canvas.width) / 2), 0);
+      }
       kept.set(key, (picture = pen.canvas));
     }
     return picture;
   };
-  const shutter: Rect = { x: w - side + 5 * u, y: h / 2 - 10 * u, w: 20 * u, h: 20 * u };
-  const sun: Rect = { x: w - side + 5 * u, y: 5 * u, w: 20 * u, h: 13 * u };
   const zoom = (i: number): Rect => {
+    const { x, y } = lay().zooms;
     const wide = 15 * u;
     const all = order.length * (wide + 2 * u);
-    return {
-      x: view.x + (view.w - all) / 2 + i * (wide + 2 * u),
-      y: h - 17 * u,
-      w: wide,
-      h: 12 * u,
-    };
+    return { x: x - all / 2 + i * (wide + 2 * u), y, w: wide, h: 12 * u };
   };
   const take = () => {
     taken += 1;
@@ -97,8 +137,10 @@ export function openCamera(phone: Phone): App {
       return true;
     },
     draw() {
+      const { view, shutter, sun, print } = lay();
       c.fillStyle = '#000';
-      c.fillRect(0, 0, w, h);
+      c.fillRect(0, 0, phone.w, phone.h);
+      if (!phone.lies) drawStrip(phone, '#fff');
       // No hand is quite still. A lens that steadies itself is stiller.
       const shake = (steady ? 0.35 : 1.4) * u;
       const [dx, dy] = [
@@ -157,12 +199,24 @@ export function openCamera(phone: Phone): App {
       c.arc(x, y, 7.8 * u, 0, 7);
       c.fill();
       if (last) {
-        const box = { x: w - side + 5 * u, y: h - 20 * u, w: 20 * u, h: 14 * u };
-        c.drawImage(last, box.x, box.y, box.w, box.h);
+        const box = print;
+        const [broad, tall] = [last.width, last.height];
+        const side = Math.min(broad, tall);
+        c.drawImage(
+          last,
+          (broad - side) / 2,
+          (tall - side) / 2,
+          side,
+          side,
+          box.x,
+          box.y,
+          box.w,
+          box.h,
+        );
         if (saves > 0) {
           c.fillStyle = 'rgba(0,0,0,0.6)';
           c.fillRect(box.x, box.y, box.w, box.h);
-          write(c, 'Saving', box.x + box.w / 2, box.y + 8.6 * u, 4.6 * u, {
+          write(c, 'Saving', box.x + box.w / 2, box.y + box.h / 2 + 1.5 * u, 4.4 * u, {
             weight: 600,
             colour: '#fff',
             align: 'center',
@@ -172,6 +226,7 @@ export function openCamera(phone: Phone): App {
     },
     touch(kind, x, y) {
       if (kind !== 'down') return;
+      const { shutter, sun } = lay();
       const lens = order.find((_, i) => order.length > 1 && inside(zoom(i), x, y, u));
       if (lens !== undefined) {
         at = lens;

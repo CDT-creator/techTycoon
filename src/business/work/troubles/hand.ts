@@ -2,6 +2,7 @@ import { catalog, priceIn } from '../../../design/catalog';
 import type { Material } from '../../../design/catalog/types';
 import { type Arriving, isNew, isOut } from '../../../design/days';
 import type { Facts } from '../../../design/engineering';
+import { signalOf } from '../../../design/engineering/network';
 import { grams, inline, mm, NBSP } from '../../../design/engineering/words';
 import type { PhoneDesign } from '../../../design/types';
 import { hundredth } from '../../rounding';
@@ -34,12 +35,6 @@ function materials(f: Facts, part: 'back' | 'frame', better: (m: Material) => bo
     }));
 }
 
-/** Share of the signal that gets out of the body. */
-const gets = (f: Facts) =>
-  1 -
-  (1 - f.back.radio) * 0.5 -
-  (f.frame.radio < 0.5 ? (f.d.details.antennaLines ? 0.05 : 0.3) : 0);
-
 /** Decibels a set of speakers is drawn for, and those the air behind it carries without a buzz. */
 const LOUD = { mono: 72, loud: 77, stereo: 75.5, quad: 79 };
 const carries = (f: Facts) =>
@@ -61,7 +56,7 @@ export const byHand: Kind[] = [
   {
     id: 'signal',
     place: { at: 'lab', bench: 'core', page: 'radio' },
-    drawn: (f) => ({ need: 42 + 2 * f.modem.generation, have: 100 * gets(f) }),
+    drawn: (f) => ({ need: 42 + 2 * f.modem.generation, have: 100 * signalOf(f) }),
     slips: (f) => 0.1 + fresh(f, 0.06, f.modem) + fresh(f, 0.04, f.back, f.frame),
     usual: 0.08,
     step: 1,

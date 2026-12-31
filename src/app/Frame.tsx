@@ -9,7 +9,15 @@ import {
 import { Button } from '../ui/kit';
 import { listenForEchoes } from './echo';
 import { switchOffBehind } from './overlay';
-import { isUpright, roomIn, setRoom, type Size, transformOf, useAppRoom } from './turn';
+import {
+  isUpright,
+  roomIn,
+  setRoom,
+  type Size,
+  transformOf,
+  useAppRoom,
+  useMayStand,
+} from './turn';
 import { keyboardUp, readWindow, showField, writing } from './window';
 import './app.css';
 
@@ -24,7 +32,8 @@ const kept = () => {
 
 /**
  * The game is played sideways. On a phone held upright this asks for a turn, and
- * for phones that keep their picture upright it can draw everything turned.
+ * for phones that keep their picture upright it can draw everything turned. A screen
+ * that is made for an upright phone gets it as it is.
  */
 export function Frame({ children }: { children: ReactNode }) {
   const [round, setRound] = useState(kept);
@@ -35,6 +44,7 @@ export function Frame({ children }: { children: ReactNode }) {
     return isUpright(size);
   });
   const last = useRef<Size>(readWindow());
+  const stands = useMayStand();
 
   useLayoutEffect(() => {
     const measure = () => {
@@ -42,7 +52,7 @@ export function Frame({ children }: { children: ReactNode }) {
       // A keyboard only covers part of the game. The game keeps its shape and slides up instead.
       if (keyboardUp(now, last.current, writing())) return showField();
       last.current = now;
-      setRoom(roomIn(now, isUpright(now) && round));
+      setRoom(roomIn(now, isUpright(now) && round && !stands));
       return setUpright(isUpright(now));
     };
     measure();
@@ -53,7 +63,7 @@ export function Frame({ children }: { children: ReactNode }) {
       watch.disconnect();
       removeEventListener('resize', measure);
     };
-  }, [round]);
+  }, [round, stands]);
   useEffect(() => listenForEchoes(window), []);
 
   const turn = () => {
@@ -75,7 +85,7 @@ export function Frame({ children }: { children: ReactNode }) {
   return (
     <div className="app" style={style} data-turned={room.turned || undefined}>
       {children}
-      {upright && !round && <TurnMe onTurn={turn} />}
+      {upright && !round && !stands && <TurnMe onTurn={turn} />}
     </div>
   );
 }

@@ -8,7 +8,7 @@ Until now the player reads that a phone is slow, dim or hot. Here they **feel** 
 
 ## Two rooms of the test lab
 
-**1. In your hand.** The player holds their real phone sideways, so the phone they designed lies sideways too and fills the screen: its own borders, corners, cutout, buttons and colour around the edge, its own screen in the middle, and it works by touch.
+**1. In your hand.** The phone they designed fills the player's own: its own borders, corners, cutout, buttons and colour around the edge, its own screen in the middle, and it works by touch.
 
 | What is shown | Follows from |
 |---|---|
@@ -63,10 +63,25 @@ No scores for skill: a player who loses the game still learns how the phone runs
 
 ## After playing it (you, 29 December 2026)
 
-"I would like them a bit more hands on, a bit cooler than how it is currently, and it's strange using a phone when the in-game phone is sideways and so is my phone, so can we make it portrait for both?" To do next, not built yet:
+"I would like them a bit more hands on, a bit cooler than how it is currently, and it's strange using a phone when the in-game phone is sideways and so is my phone, so can we make it portrait for both?"
 
-- **Upright, both of them.** "Pick it up" asks the player to turn their real phone upright. The designed phone then stands upright and fills the glass. Putting it down goes back to sideways. Only this screen may be upright; the "turn your phone" page stays away while it is open. For a screen that will not turn, and on a computer, the phone stands upright in the middle.
-- Lock screen, home page and all six apps are laid out afresh for an upright screen. The game and films may still lie down, by turning the phone, as on a real one.
-- **More with the hands:** throw it, dunk it by dragging it under and holding it there, bend it with two thumbs, press the keys until they wear out, type a message, take a call, plug it in, let it get hot in the hand (the real phone buzzes where it may). Tests are done by doing them, not by setting a dial.
-- What the tests are for is said in words on every card, instead of yellow dots.
+### Part A, upright: built on 31 December 2026 (how is mine)
+
+- **It is held as you hold yours.** With your phone upright the designed one stands and fills the glass, with a strip above and below for the way back and the figures. Turn yours sideways and it lies down with it, as long as what runs on it can: the game and the camera do, pages do not, as on a real one. Then it stands in the middle, and a line beside it asks for a turn. Nothing blocks the way.
+- **Turning never stops anything.** The same thread, the same score, the same warmth.
+- **On a computer,** and on a screen that will not turn, it stands in the middle. Where the whole game is drawn sideways for such a screen, this one page is not.
+- **Lock screen, first page and every app are laid out afresh.** The ribbon hangs where the lock screen of that year hangs it. The first page has eight things on it, the last four on a shelf under the thumb. In Buttonhole the needle climbs, and one thumb plays it.
+- **Two new things to do:** Priya rings, and words get lost where metal shuts the aerial in. And one can write to her, on the glass or on the real keys of a phone that has them. Neither is a test, so no bug is found with them.
+- **An empty phone wants its cable,** and shows how long it takes with the watts that were chosen.
+- **Without a home button a swipe up from the lower edge leads home.** That is what the catalogue has always said about such a phone.
+- **The real phone buzzes** with a key, with a call, and when the designed one passes 40 °C. Only where the browser may; nothing depends on it.
+
+### Part B, by hand: next
+
+- **Tests are done by doing them, not by setting a dial:** lift it and let go, push it under and hold it there, bend it with two thumbs, press the keys until they wear out. Each keeps an unhurried way with one finger, and the price stands there before anything breaks.
+- What the tests are for is said in words on every card, instead of orange dots.
+
+### Later
+
+- In the Android app this page can turn the screen by itself, so nobody has to be asked.
 - **NFC and the wallet in the phone** as something to hold against a till, once it is invented (`15-inventions.md`).

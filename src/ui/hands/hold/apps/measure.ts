@@ -68,7 +68,7 @@ export function openMeasure(phone: Phone): App {
   const all = ROWS.reduce((sum, r) => sum + r.seconds, 0);
   const box = page(phone, 'Measure');
   /** The strip under the chart: the button, or while it runs what is being done. */
-  const strip = { x: box.x, y: box.y + box.h - 11 * u, w: 44 * u, h: 11 * u };
+  const strip = { x: box.x, y: box.y + box.h - 14 * u, w: box.w, h: 14 * u };
   const running = () => gone >= 0 && gone < all;
   /** Seconds since it began. Everything has been measured once it reaches `all`. */
   let gone = -1;
@@ -106,53 +106,42 @@ export function openMeasure(phone: Phone): App {
         dress.dark ? '#cfcbd6' : dress.tone(0.5, 0.35),
         dress.dark ? '#87828f' : dress.tone(0.7, 0.3),
       ];
-      const label = Math.min(box.w * 0.3, 52 * u);
       // Whose bar is whose, above the bars.
-      const each = (box.w - label) / names.length;
+      const each = box.w / names.length;
       names.forEach((name, i) => {
-        const x = box.x + label + i * each;
+        const x = box.x + i * each;
         c.fillStyle = shades[i]!;
-        c.fillRect(x, box.y - 0.4 * u, 3.4 * u, 3.4 * u);
-        write(c, name, x + 5 * u, box.y + 3 * u, 4.7 * u, {
+        c.fillRect(x, box.y, 3.6 * u, 3.6 * u);
+        write(c, name, x + 5.2 * u, box.y + 3.5 * u, 4.6 * u, {
           weight: i ? 500 : 700,
           colour: i ? dress.soft : dress.ink,
           most: each - 7 * u,
         });
       });
-      const top = box.y + 7 * u;
-      const step = (strip.y - u - top) / ROWS.length;
+      const top = box.y + 9 * u;
+      const step = (strip.y - 3 * u - top) / ROWS.length;
+      const tall = Math.min(3.8 * u, (step - 9 * u) / phones.length);
       let from = 0;
       table.forEach(({ row, values, most }, i) => {
         const y = top + i * step;
         const share = gone < 0 ? 0 : Math.min(1, Math.max(0, (gone - from) / row.seconds));
         from += row.seconds;
-        write(c, row.name, box.x, y + 4.6 * u, 5.4 * u, {
-          weight: 650,
-          colour: dress.ink,
-          most: label - 3 * u,
-        });
+        write(c, row.name, box.x, y + 5 * u, 5.4 * u, { weight: 650, colour: dress.ink });
         if (share > 0 && share < 1)
-          write(c, `${row.does} \u2026`, strip.x, strip.y + 7.6 * u, 5.4 * u, {
+          write(c, `${row.does} \u2026`, strip.x, strip.y + 9 * u, 5.4 * u, {
             colour: dress.ink,
           });
-        const wide = box.w - label - 26 * u;
-        const tall = Math.min(3.4 * u, (step - 1.9 * u) / values.length);
+        const wide = box.w - 25 * u;
         values.forEach((value, j) => {
           const seen = j ? 1 : share;
-          const at = { x: box.x + label, y: y + j * (tall + 0.6 * u), w: wide, h: tall };
+          const at = { x: box.x, y: y + 7 * u + j * (tall + 0.7 * u), w: wide, h: tall };
           bar(phone, at, (value / most) * seen, shades[j]);
           if (j || share > 0)
-            write(
-              c,
-              row.write(value * seen),
-              at.x + wide + 3 * u,
-              at.y + tall * 0.94,
-              tall + 0.6 * u,
-              {
-                weight: j ? 500 : 700,
-                colour: j ? dress.soft : dress.ink,
-              },
-            );
+            write(c, row.write(value * seen), box.x + box.w, at.y + tall * 0.94, tall + 0.6 * u, {
+              weight: j ? 500 : 700,
+              colour: j ? dress.soft : dress.ink,
+              align: 'right',
+            });
         });
       });
       if (!running()) button(phone, strip, gone < 0 ? 'Measure it' : 'Once more', gone < 0);

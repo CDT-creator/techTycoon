@@ -1,4 +1,15 @@
-import { type Face, font, type Front, lifted, say, status, TIME, tug, veil } from './face';
+import {
+  type Face,
+  font,
+  type Front,
+  type Hang,
+  lifted,
+  say,
+  status,
+  TIME,
+  tug,
+  veil,
+} from './face';
 
 /** As wide as the screen, and the line its words stand on. */
 function figuresOn({ c, w, h }: Pick<Face, 'c' | 'w' | 'h'>) {
@@ -13,13 +24,13 @@ export const loom: Front = {
     const { size, y } = figuresOn(on);
     return y + size * 0.62;
   },
+  hangs,
   paint,
 };
-function paint(f: Face) {
-  const { c, w, h, u, day, ink } = f;
-  veil(f, h * 0.55);
-  status(f, u * 3.8, ink(0.95));
-  const { size, y } = figuresOn(f);
+/** It goes through the nought of the time. */
+function hangs(on: Pick<Face, 'c' | 'w' | 'h'>): Hang & { left: number; nought: number } {
+  const { c, w } = on;
+  const { size, y } = figuresOn(on);
   c.font = font(size, 600);
   const [all, one, nought] = [TIME, '1', '0'].map((s) => c.measureText(s).width) as [
     number,
@@ -27,11 +38,23 @@ function paint(f: Face) {
     number,
   ];
   const left = (w - all) / 2;
+  return {
+    left,
+    nought,
+    middle: left + one + nought / 2,
+    wide: nought * 0.42,
+    end: y + size * 0.62,
+  };
+}
+function paint(f: Face) {
+  const { c, h, u, day, ink } = f;
+  veil(f, h * 0.55);
+  status(f, u * 3.8, ink(0.95));
+  const { size, y } = figuresOn(f);
+  const { left, nought, middle, wide, end } = hangs(f);
   const figures = () => say(f, TIME, left, y, size, { weight: 600, colour: ink(0.98) });
   figures();
-  const middle = left + one + nought / 2;
-  const wide = nought * 0.42;
-  silk(f, middle, wide, y - size * 0.6, y + size * 0.62);
+  silk(f, middle, wide, y - size * 0.6, end);
   // The upper bow of the nought lies over the ribbon again.
   c.save();
   c.beginPath();

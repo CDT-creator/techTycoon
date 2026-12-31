@@ -2,23 +2,23 @@ import { describe, expect, it } from 'vitest';
 import { klasses, template } from '../../../design/templates';
 import { YEARS } from '../../../design/years';
 import { feelOf } from './feel';
-import { dotIn, holeShare, homeKeys, lieIn } from './lie';
+import { dotIn, holeShare, homeKeys, pixelsOf, standIn } from './stand';
 
-/** The rooms between the rims on the screens that people hold. */
+/** The rooms between the strips on phones held upright, beside the rims on wide ones, and on a computer. */
 const ROOMS = [
+  { width: 404, height: 690, ratio: 2.6 },
+  { width: 352, height: 560, ratio: 3 },
   { width: 765, height: 326, ratio: 2.6 },
-  { width: 680, height: 384, ratio: 3 },
-  { width: 576, height: 334, ratio: 2 },
   { width: 855, height: 594, ratio: 1.28 },
 ];
 const phones = YEARS.flatMap((year) => klasses.map((klass) => template(year, klass)));
 
-describe('a phone that lies on its side', () => {
+describe('a phone that stands on the glass', () => {
   it('is as large as there is room for, and never larger', () => {
     for (const room of ROOMS)
       for (const phone of phones) {
-        const { scale, screen } = lieIn(phone, feelOf(phone).across, room);
-        const [wide, tall] = [phone.body.height * scale, phone.body.width * scale];
+        const { scale, screen } = standIn(phone, feelOf(phone).across, room);
+        const [wide, tall] = [phone.body.width * scale, phone.body.height * scale];
         expect(wide).toBeLessThanOrEqual(room.width * 1.03);
         expect(tall).toBeLessThanOrEqual(room.height * 1.03);
         expect(Math.max(wide / room.width, tall / room.height)).toBeGreaterThan(0.75);
@@ -34,19 +34,22 @@ describe('a phone that lies on its side', () => {
     for (const room of ROOMS)
       for (const phone of phones) {
         const { across } = feelOf(phone);
-        const lies = lieIn(phone, across, room);
-        const { pixels, screen } = lies;
+        const stands = standIn(phone, across, room);
+        const pixels = pixelsOf(phone, across, stands, room.ratio);
         expect(pixels.across).toBeLessThanOrEqual(across);
-        expect(pixels.across).toBeLessThanOrEqual(Math.ceil(screen.height * room.ratio));
-        expect(dotIn(lies, pixels, room.ratio)).toBeGreaterThan(0.99);
+        expect(pixels.across).toBeLessThanOrEqual(Math.ceil(stands.screen.width * room.ratio));
+        expect(pixels.along).toBeGreaterThan(pixels.across);
+        expect(dotIn(stands, pixels, room.ratio)).toBeGreaterThan(0.99);
       }
   });
 
   it('shows the dots of 2007 as squares of one size', () => {
     const phone = template(2007, 'middle');
-    const lies = lieIn(phone, 320, ROOMS[0]!);
-    expect(lies.pixels.across).toBe(320);
-    expect(dotIn(lies, lies.pixels, ROOMS[0]!.ratio)).toBeCloseTo(2);
+    const stands = standIn(phone, 320, ROOMS[0]!);
+    const pixels = pixelsOf(phone, 320, stands, ROOMS[0]!.ratio);
+    expect(pixels.across).toBe(320);
+    const dot = dotIn(stands, pixels, ROOMS[0]!.ratio);
+    expect(dot).toBeCloseTo(Math.round(dot));
   });
 
   it('knows its way home, by a key or by a hole to keep clear of', () => {

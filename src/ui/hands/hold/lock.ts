@@ -1,39 +1,14 @@
-import type { Look } from '../../../design/selwick';
-import { type Face, font, ribbon, TIME, unitOf } from '../../../three/phone/fronts/face';
-import { paintFace } from '../../../three/phone/screenFace';
+import { type Hang, ribbon } from '../../../three/phone/fronts/face';
+import { paintFace, ribbonOn } from '../../../three/phone/screenFace';
+import { buzz } from '../../../app/buzz';
 import type { App } from './apps';
-import { button, inside } from './page';
-import { outlineOf, type Pen, type Rect, write } from './dress';
+import { button, drawStrip, inside } from './page';
+import { outlineOf, type Rect, write } from './dress';
 import { paintHome } from './home';
 import type { Phone } from './machine';
 
-/** Where the ribbon of each look hangs on a screen that lies: its middle, its width and its end, in units of the look. */
-const HANGS: Record<
-  Look['id'],
-  (h: number, u: number) => [middle: number, wide: number, end: number]
-> = {
-  cloth: (h, u) => [10.5 * u, 9 * u, Math.min(h * 0.44, 66 * u)],
-  satin: (h, u) => [14.5 * u, 14 * u, Math.min(h * 0.4, 62 * u)],
-  tape: (h, u) => [20 * u, 27 * u, Math.min(h * 0.42, 72 * u)],
-  margin: (h, u) => [17 * u, 4.6 * u, Math.min(h * 0.32, 56 * u)],
-  slips: (h, u) => [14 * u, 11 * u, Math.min(h * 0.27, 58 * u) + 59 * u],
-  // It is threaded through the nought, so the figures say where. See `sewn`.
-  loom: () => [0, 0, 0],
-};
-/** The place of the silk in the figures of 2023, by the same measures as `fronts/loom.ts`. */
-function sewn(c: Pen, w: number, h: number): [middle: number, wide: number, end: number] {
-  c.font = font(100, 600);
-  const size = Math.min((w * 88) / c.measureText(TIME).width, h * 0.24);
-  c.font = font(size, 600);
-  const [all, one, nought] = [TIME, '1', '0'].map((s) => c.measureText(s).width) as [
-    number,
-    number,
-    number,
-  ];
-  return [(w - all) / 2 + one + nought / 2, nought * 0.42, h * 0.15 + size * 1.34];
-}
 /** From this share of the way the page comes down by itself. */
-const ENOUGH = 0.3;
+const ENOUGH = 0.24;
 /** Seconds that each way of opening takes, once a finger or a face is there. */
 const READS = {
   pin: 0,
@@ -47,25 +22,21 @@ const READS = {
 /** Milliseconds between two tugs at the ribbon, and seconds that one takes. */
 const TUGS = 4500;
 const TUG = 0.45;
-const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
+/** As on any telephone, with the nought in the middle below. */
+const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0'];
 
 /**
  * The lock screen, painted by the hand that paints it on the 3D phone. The ribbon is pulled as in a paper
  * diary, and the page comes down with it. Then the phone wants to know who is there, in the way it was given.
  */
 export function openLock(phone: Phone, opened: () => void): App {
-  const { c, w, h, u, design, dress } = phone;
+  const { c, w, h, u, design } = phone;
   const { unlock } = design.inside;
-  const cover = paintFace(
-    { ...design, display: { ...design.display, cutout: 'none' } },
-    w,
-    h,
-  ).canvas;
+  const cover = paintFace(design, w, h).canvas;
   const below = document.createElement('canvas');
   [below.width, below.height] = [w, h];
   paintHome({ ...phone, c: below.getContext('2d')! });
-  const unit = unitOf(w, h);
-  const [middle, wide, end] = dress.id === 'loom' ? sewn(c, w, h) : HANGS[dress.id](h, unit);
+  const hangs = ribbonOn(design, c, w, h);
 
   /** How far the page has come down, and where the finger took hold of it. */
   let pulled = 0;
@@ -121,7 +92,7 @@ export function openLock(phone: Phone, opened: () => void): App {
         c.drawImage(below, 0, 0, w, h, 0, down - h, w, h);
         c.fillStyle = 'rgba(0,0,0,0.28)';
         c.fillRect(0, down, w, Math.max(1, u));
-        hang(phone, cover, middle, wide, end, down);
+        hang(phone, cover, hangs, down);
       }
       if (asked && unlock === 'pin') keypad(phone, typed);
       else if (asked) reading(phone, 1 - read / READS[unlock], under);
@@ -137,7 +108,10 @@ export function openLock(phone: Phone, opened: () => void): App {
     touch(kind, x, y) {
       if (asked) {
         if (unlock !== 'pin' || kind !== 'down') return;
-        if (KEYS.some((_, i) => inside(keyBox(phone, i), x, y, u))) typed++;
+        if (KEYS.some((key, i) => key && inside(keyBox(phone, i), x, y, u))) {
+          typed++;
+          buzz('key');
+        }
         if (typed >= 4) done();
         return;
       }
@@ -159,14 +133,12 @@ export function openLock(phone: Phone, opened: () => void): App {
 function hang(
   { c, u, dress }: Phone,
   cover: HTMLCanvasElement,
-  middle: number,
-  wide: number,
-  end: number,
+  { middle, wide, end }: Hang,
   down: number,
 ) {
   if (dress.id === 'loom') return silk();
   c.save();
-  ribbon({ c } as Face, middle, wide, end + down);
+  ribbon({ c }, middle, wide, end + down);
   c.clip();
   const from = middle - wide / 2;
   // Its upper part is stretched, and its end, with the arrow on it, stays as it is.
@@ -178,7 +150,7 @@ function hang(
   /** On the cover it winds through the figures, so there is no whole one to cut out. */
   function silk() {
     const { dye, onDye } = dress;
-    ribbon({ c } as Face, middle, wide, end + down);
+    ribbon({ c }, middle, wide, end + down);
     const sheen = c.createLinearGradient(0, 0, 0, end + down);
     for (let i = 0; i <= 14; i++) {
       const wave = Math.sin(i * 0.95 + 0.4);
@@ -198,11 +170,10 @@ function hang(
 }
 
 function keyBox({ w, h, u }: Phone, i: number): Rect {
-  const [wide, tall, gap] = [18 * u, 22 * u, 3 * u];
-  const left = (w - 5 * wide - 4 * gap) / 2;
+  const [wide, tall, gap] = [24 * u, Math.min(20 * u, (h * 0.56) / 4 - 3 * u), 3 * u];
   return {
-    x: left + (i % 5) * (wide + gap),
-    y: h * 0.42 + Math.floor(i / 5) * (tall + gap),
+    x: (w - 3 * wide - 2 * gap) / 2 + (i % 3) * (wide + gap),
+    y: h - 9 * u - (4 - Math.floor(i / 3)) * (tall + gap),
     w: wide,
     h: tall,
   };
@@ -216,22 +187,30 @@ function keypad(phone: Phone, typed: number) {
       ? '#f3ead4'
       : '#fbfaf8';
   c.fillRect(0, 0, w, h);
-  write(c, 'Your code', w / 2, 15 * u, 8 * u, { weight: 650, colour: dress.ink, align: 'center' });
-  write(c, 'Any four. Most people pick 1234.', w / 2, 23 * u, 5 * u, {
+  drawStrip(phone, dress.ink);
+  // In the middle of what the keys leave free.
+  const y = (phone.top + keyBox(phone, 0).y) / 2 - 5 * u;
+  const middle = { align: 'center' as const, most: w - 12 * u };
+  write(c, 'Your code', w / 2, y, 10 * u, { ...middle, weight: 650, colour: dress.ink });
+  write(c, 'Any four. Most people pick 1234.', w / 2, y + 8 * u, 5.2 * u, {
+    ...middle,
     colour: dress.soft,
-    align: 'center',
   });
   for (let i = 0; i < 4; i++) {
-    outlineOf(c, { x: w / 2 + (i - 2) * 8 * u + 2 * u, y: 28 * u, w: 4 * u, h: 4 * u }, 9 * u);
+    outlineOf(
+      c,
+      { x: w / 2 + (i - 2) * 9 * u + 2.25 * u, y: y + 13 * u, w: 4.5 * u, h: 4.5 * u },
+      9 * u,
+    );
     c.fillStyle = i < typed ? dress.dye(0) : dress.line;
     c.fill();
   }
-  KEYS.forEach((key, i) => button(phone, keyBox(phone, i), key));
+  KEYS.forEach((key, i) => key && button(phone, keyBox(phone, i), key));
 }
 
 /** A finger or a face is being read: a ring that closes. */
 function reading({ c, w, h, u, dress }: Phone, share: number, under: boolean) {
-  const [x, y] = under ? [w / 2, h * 0.79] : [w / 2, h * 0.5];
+  const [x, y] = [w / 2, h * (under ? 0.79 : 0.5)];
   if (!under) {
     c.fillStyle = 'rgba(0,0,0,0.35)';
     c.fillRect(0, 0, w, h);

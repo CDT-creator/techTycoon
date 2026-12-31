@@ -16,14 +16,14 @@ const placeOf = (hour: number, on: Pick<Face, 'h' | 'u'>) =>
 /** 2015: the ribbon is a thread down the margin, and the hours of the day stand beside it. */
 export const margin: Front = {
   low: (on) => placeOf(PLANS.at(-1)![0], on) + on.u * 4,
+  hangs: (on) => ({ middle: on.eyelet ?? on.u * 17, wide: on.u * 4.6, end: endOf(on) }),
   paint,
 };
 function paint(f: Face) {
   const { c, h, u, dye, day, ink } = f;
   veil(f, h, 0.85);
   status(f, u * 3.8, ink(0.95));
-  const middle = f.eyelet ?? u * 17;
-  const end = endOf(f);
+  const { middle, wide, end } = margin.hangs(f);
   const at = (hour: number) => placeOf(hour, f);
   c.fillStyle = ink(0.5);
   c.fillRect(middle - u * 0.25, end, u * 0.5, at(LAST) - end);
@@ -33,7 +33,7 @@ function paint(f: Face) {
     const quiet = { colour: ink(0.75), align: 'right' } as const;
     say(f, `${hour}`, middle - u * 3, at(hour) + u * 1.4, u * 4, quiet);
   }
-  ribbon(f, middle, u * 4.6, end, u * 1.8);
+  ribbon(f, middle, wide, end, u * 1.8);
   c.fillStyle = dye(0);
   c.fill();
   const left = middle + u * 7;

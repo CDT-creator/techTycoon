@@ -75,6 +75,35 @@ const signs: Record<AppId, Draw> = {
     line(c, 1.9, 9.8, 17.4, 9.8, 5.6, 20.2, 3.6, 20.2, 15.4);
     line(c, 2.6, 9.8, 6.6, 20.2, 4.6);
   },
+  // A receiver, as nobody has held one for years.
+  call(c, ink) {
+    c.fillStyle = c.strokeStyle = ink;
+    c.save();
+    c.translate(12, 12);
+    c.rotate(-Math.PI / 4);
+    c.beginPath();
+    c.roundRect(-10.6, -4.4, 6.4, 7.8, 2);
+    c.roundRect(4.2, -4.4, 6.4, 7.8, 2);
+    c.fill();
+    c.lineWidth = 3.6;
+    c.beginPath();
+    c.arc(0, 4.6, 10.4, Math.PI * 1.2, Math.PI * 1.8);
+    c.stroke();
+    c.restore();
+  },
+  // A slip of paper with something on it.
+  write(c, ink, paper) {
+    c.fillStyle = ink;
+    c.beginPath();
+    c.roundRect(2.4, 3.6, 19.2, 13.4, 2.4);
+    c.moveTo(6, 16);
+    c.lineTo(6, 21.8);
+    c.lineTo(12, 16);
+    c.fill();
+    c.strokeStyle = paper;
+    line(c, 1.8, 6.6, 8.2, 17.4, 8.2);
+    line(c, 1.8, 6.6, 12.4, 13.6, 12.4);
+  },
   // Its papers: a sheet with a turned corner.
   about(c, ink, paper) {
     c.fillStyle = ink;
@@ -108,7 +137,7 @@ export function sign(
   c.restore();
 }
 
-/** Turns of the hue that set the six apart where a look has colours for them. */
+/** Turns of the hue that set them apart where a look has colours for them. */
 const TURNS: Record<AppId, number> = {
   game: 0,
   measure: 60,
@@ -116,6 +145,8 @@ const TURNS: Record<AppId, number> = {
   camera: 190,
   song: 250,
   about: 310,
+  call: 160,
+  write: 30,
 };
 
 /** The tile an app is opened by, in the look of the year. */

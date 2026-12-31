@@ -4,13 +4,25 @@ const clockOf = ({ h, u }: Pick<Face, 'h' | 'u'>) => Math.min(h * 0.27, u * 58);
 
 /** 2019: sheets of soft colour that lie on each other. What arrives is tucked under the ribbon. */
 /** The slips hide what is behind them, so only the words above them count. */
-export const slips: Front = { low: (on) => clockOf(on) + on.u * 9, paint };
+export const slips: Front = {
+  low: (on) => clockOf(on) + on.u * 9,
+  hangs: (on) => ({
+    middle: on.eyelet ?? on.u * 14,
+    wide: on.u * 11,
+    end: slipsOn(on).second + on.u * 20,
+  }),
+  paint,
+};
+/** Where the two slips of paper begin. */
+function slipsOn(on: Pick<Face, 'h' | 'u'>) {
+  const first = clockOf(on) + on.u * 17;
+  return { first, second: first + on.u * 22 };
+}
 function paint(f: Face) {
   const { c, w, h, u, dye, day, ink, tone } = f;
   veil(f, h * 0.6);
   status(f, u * 3.8, ink(0.95));
-  const wide = u * 11;
-  const middle = f.eyelet ?? u * 14;
+  const { middle, wide, end } = slips.hangs(f);
   const left = middle + wide / 2 + u * 5.5;
   const clock = clockOf(f);
   say(f, TIME, left - u, clock, u * 27, { weight: 600 });
@@ -23,8 +35,7 @@ function paint(f: Face) {
       c.roundRect(u * 5, y, across, tall, u * 2.6);
       c.fill();
     });
-  const first = clock + u * 17;
-  const second = first + u * 22;
+  const { first, second } = slipsOn(f);
   slip(first, w - u * 10, u * 19, tone(0.95, 0.35, 8));
   slip(second, w - u * 24, u * 12.5, tone(0.86, 0.55, 4));
   const colour = tone(0.27, 0.6);
@@ -32,7 +43,6 @@ function paint(f: Face) {
   say(f, 'Got the table by the window', left, first + u * 14.2, u * 4.5, { colour });
   say(f, '12:30  Lunch', left, second + u * 7.8, u * 4.6, { weight: 600, colour });
 
-  const end = second + u * 20;
   const hang = () => ribbon(f, middle, wide, end);
   lifted(f, u * 2.4, u * 0.8, 0.35, () => {
     hang();

@@ -9,8 +9,8 @@ import { asUsual } from '../../../three/phone/screen';
 export const AROUND = 3;
 
 /**
- * The phone seen straight on, lying on its side with its top to the left, its screen dark. Nothing is
- * nearer than anything else in it, so a drawing in millimetres lies on it to the pixel.
+ * The phone seen straight on, its screen dark. Nothing is nearer than anything else in it, so a drawing
+ * in millimetres lies on it to the pixel.
  */
 export async function portraitOf(
   design: PhoneDesign,
@@ -20,7 +20,7 @@ export async function portraitOf(
 ): Promise<HTMLCanvasElement> {
   await loadFont();
   const { width, height } = design.body;
-  const [w, h] = [height + 2 * AROUND, width + 2 * AROUND];
+  const [w, h] = [width + 2 * AROUND, height + 2 * AROUND];
   return inDarkroom(({ renderer, scene, lighting }) => {
     const model = asUsual(() => {
       const made = new PhoneModel(design, company);
@@ -31,7 +31,6 @@ export async function portraitOf(
     const camera = new OrthographicCamera(-w / 20, w / 20, h / 20, -h / 20, 1, 100);
     camera.position.set(0, 0, 40);
     try {
-      model.group.rotation.z = Math.PI / 2;
       scene.add(model.group);
       renderer.setPixelRatio(1);
       renderer.setSize(Math.round(w * sharp), Math.round(h * sharp), false);

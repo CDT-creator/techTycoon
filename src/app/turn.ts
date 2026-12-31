@@ -1,10 +1,10 @@
-import { useSyncExternalStore } from 'react';
+import { useLayoutEffect, useSyncExternalStore } from 'react';
 
 /**
  * The game is played with the phone held sideways. On a phone that will not turn
  * its picture, the whole game is drawn a quarter turn round instead, and on a large
  * screen it is drawn larger. Anything that reads a finger or measures an element
- * asks here, so it works either way.
+ * asks here, so it works either way. One screen is held upright: see `useUpright`.
  */
 export interface Size {
   width: number;
@@ -19,6 +19,8 @@ export interface Room extends Size {
 /** Upright and narrower than this, it is a phone that has not been turned. */
 const PHONE = 600;
 export const isUpright = ({ width, height }: Size) => width < height && width < PHONE;
+/** Lower than this, a wide window is a phone that lies on its side. */
+export const isLying = ({ width, height }: Size) => width > height && height < PHONE;
 
 /** From this size on the game no longer gets more room, but a larger picture. */
 const DESK: Size = { width: 1067, height: 600 };
@@ -63,6 +65,21 @@ export const watchRoom = (fn: () => void) => {
     watchers.delete(fn);
   };
 };
+
+/** How many screens are open that are made for a phone held upright. */
+let standing = 0;
+const stand = (by: 1 | -1) => {
+  standing += by;
+  watchers.forEach((fn) => fn());
+};
+export const useMayStand = () => useSyncExternalStore(watchRoom, () => standing > 0);
+/** While a screen that calls this is open, nobody is asked to turn an upright phone, and nothing is drawn turned. */
+export const useUpright = () =>
+  useLayoutEffect(() => {
+    stand(1);
+    return () => stand(-1);
+  }, []);
+
 export const useAppRoom = () => useSyncExternalStore(watchRoom, appRoom);
 export const useAppSize = (): Size => useAppRoom();
 

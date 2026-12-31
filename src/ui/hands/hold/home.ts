@@ -4,29 +4,30 @@ import { type App, type AppId, APPS, apps } from './apps';
 import { type Rect, write } from './dress';
 import { tile } from './icons';
 import type { Phone } from './machine';
-import { cloth, inside, type Sheet } from './page';
+import { cloth, drawStrip, inside, type Sheet } from './page';
 
-/** Where the six stand: three across, two down, clear of the hole and of the ribbon. */
-function placesOn({ w, h, u, hole, dress }: Sheet) {
-  const left = Math.max(hole, 0) + (dress.id === 'cloth' ? 24 : 40) * u;
-  const right = w - 6 * u;
-  const [across, down] = [(right - left) / 3, (h - 12 * u) / 2];
-  const size = Math.min(down * 0.6, across * 0.66);
-  return APPS.map((id, i) => ({
-    id,
-    x: left + across * ((i % 3) + 0.5),
-    y: 9 * u + down * (Math.floor(i / 3) + 0.5) - 4 * u,
-    size,
-    box: {
-      x: left + across * (i % 3),
-      y: 9 * u + down * Math.floor(i / 3),
-      w: across,
-      h: down,
-    } as Rect,
-  }));
+/** How many stand beside each other. The last row is the shelf, which is a little darker. */
+const ACROSS = 4;
+const [SHELF, ROW] = [29, 30];
+
+/** Where they stand: at the lower end, where a thumb gets to them. */
+function placesOn({ w, h, u }: Sheet) {
+  const each = (w - 6 * u) / ACROSS;
+  const rows = Math.ceil(APPS.length / ACROSS);
+  return APPS.map((id, i) => {
+    const row = Math.floor(i / ACROSS);
+    const last = row === rows - 1;
+    const box: Rect = {
+      x: 3 * u + each * (i % ACROSS),
+      y: last ? h - SHELF * u : h - (SHELF + 2 + (rows - 1 - row) * ROW) * u,
+      w: each,
+      h: 24 * u,
+    };
+    return { id, x: box.x + each / 2, y: box.y + 9 * u, size: 15 * u, box };
+  });
 }
 
-/** The wallpaper of a phone as it lies, painted once for each size. */
+/** The wallpaper of the phone, painted once for each size. */
 let paper: { key: string; canvas: HTMLCanvasElement } | null = null;
 function wallpaper({ w, h, design }: Phone): HTMLCanvasElement {
   const { wallpaper: kind, wallpaperColour } = design.display;
@@ -40,46 +41,55 @@ function wallpaper({ w, h, design }: Phone): HTMLCanvasElement {
   return paper.canvas;
 }
 
+const LIGHT = '#fffaf2';
+const TODAY = ['12:30  Lunch with Priya', '15:00  Dentist'];
+
 export function paintHome(phone: Phone, pressed: AppId | null = null) {
-  const { c, w, h, u, hole, dress } = phone;
+  const { c, w, h, u, top, dress } = phone;
   c.drawImage(wallpaper(phone), 0, 0);
-  const shade = c.createLinearGradient(0, 0, w * 0.55, 0);
-  shade.addColorStop(0, 'rgba(10,8,14,0.55)');
-  shade.addColorStop(1, 'rgba(10,8,14,0.22)');
+  const shade = c.createLinearGradient(0, 0, 0, h);
+  shade.addColorStop(0, 'rgba(10,8,14,0.5)');
+  shade.addColorStop(0.45, 'rgba(10,8,14,0.12)');
+  shade.addColorStop(1, 'rgba(10,8,14,0.42)');
   c.fillStyle = shade;
   c.fillRect(0, 0, w, h);
-  const light = '#fffaf2';
-  if (dress.id === 'cloth') {
-    cloth(phone, 0, 0, 20 * u, h);
-    c.fillStyle = 'rgba(0,0,0,0.5)';
-    c.fillRect(20 * u, 0, Math.max(1, Math.round(0.35 * u)), h);
-    write(c, TIME, 10 * u, 14 * u, 7 * u, { weight: 700, colour: '#f3ead4', align: 'center' });
-  } else {
-    const x = Math.max(hole + 3 * u, 7 * u);
+
+  // The ribbon has been pulled, and only its end still shows beside the time.
+  const left = 8 * u;
+  if (dress.id === 'cloth') cloth(phone, 0, 0, w, Math.round(top + u));
+  else {
     c.fillStyle = dress.dye(0);
-    c.fillRect(x, 0, 5 * u, 15 * u);
-    write(c, TIME, x - 0.6 * u, 42 * u, 17 * u, {
-      weight: dress.id === 'margin' ? 400 : dress.bold,
-      colour: light,
-      narrow: dress.narrow,
-      most: 34 * u,
-    });
-    write(c, 'Today', x, 51 * u, 6 * u, { weight: 600, colour: light });
-    write(c, '12:30  Lunch', x, 59 * u, 5 * u, { colour: 'rgba(255,250,242,0.8)' });
-    write(c, '15:00  Dentist', x, 66 * u, 5 * u, { colour: 'rgba(255,250,242,0.8)' });
+    c.fillRect(left, top + 6 * u, 3 * u, 31 * u);
   }
-  for (const { id, x, y, size } of placesOn(phone)) {
-    tile(c, dress, id, x, y, size, pressed === id);
-    write(c, apps[id].name, x, y + size / 2 + 8.4 * u, 5.8 * u, {
+  drawStrip(phone, LIGHT, false);
+  const words = left + (dress.id === 'cloth' ? 0 : 8 * u);
+  write(c, TIME, words - u, top + 22 * u, 23 * u, {
+    weight: dress.id === 'margin' ? 400 : dress.bold,
+    colour: LIGHT,
+    narrow: dress.narrow,
+  });
+  TODAY.forEach((what, i) =>
+    write(c, what, words, top + (30.5 + i * 7) * u, 5 * u, {
       weight: 600,
-      colour: light,
+      colour: i ? 'rgba(255,250,242,0.8)' : LIGHT,
+    }),
+  );
+
+  c.fillStyle = dress.id === 'cloth' ? 'rgba(20,14,10,0.55)' : 'rgba(12,9,16,0.34)';
+  c.fillRect(0, h - (SHELF + 3) * u, w, (SHELF + 3) * u);
+  for (const { id, x, y, size, box } of placesOn(phone)) {
+    tile(c, dress, id, x, y, size, pressed === id);
+    write(c, apps[id].name, x, box.y + 23 * u, 4.5 * u, {
+      weight: 600,
+      colour: LIGHT,
       align: 'center',
       narrow: dress.narrow,
+      most: box.w - 1.5 * u,
     });
   }
 }
 
-/** The first page: six things to do. */
+/** The first page: everything there is to do on it. */
 export function openHome(phone: Phone): App {
   let pressed: AppId | null = null;
   const at = (x: number, y: number) =>

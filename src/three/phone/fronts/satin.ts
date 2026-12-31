@@ -11,16 +11,18 @@ const PEN = '#2f4f9a';
 const endOf = ({ h, u }: Pick<Face, 'h' | 'u'>) => Math.min(h * 0.4, u * 62);
 
 /** 2010: enough lines for shine and shadow. Satin over the picture, and a page of a diary below it. */
-export const satin: Front = { low: (on) => endOf(on) + on.u * 8, paint };
+export const satin: Front = {
+  low: (on) => endOf(on) + on.u * 8,
+  hangs: (on) => ({ middle: on.eyelet ?? on.u * 14.5, wide: on.u * 14, end: endOf(on) }),
+  paint,
+};
 function paint(f: Face) {
   const { c, h, u, dye, day, ink, bright } = f;
   veil(f, h * 0.62);
   status(f, u * 4.2, ink(0.95), true);
   page(f);
 
-  const wide = u * 14;
-  const middle = f.eyelet ?? u * 14.5;
-  const end = endOf(f);
+  const { middle, wide, end } = satin.hangs(f);
   const across = c.createLinearGradient(middle - wide / 2, 0, middle + wide / 2, 0);
   for (const [at, light, strength] of [
     [0, -0.18, 1],

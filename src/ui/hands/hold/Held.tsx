@@ -1,15 +1,34 @@
-import { type PointerEvent, type RefObject, useEffect, useMemo, useRef, useState } from 'react';
-import { appRoom, boxOf, point, useAppSize } from '../../../app/turn';
+import {
+  type PointerEvent,
+  type RefObject,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { buzz } from '../../../app/buzz';
+import { appRoom, boxOf, isLying, point, type Size, useAppSize } from '../../../app/turn';
 import { sound } from '../../../audio';
-import { edgeLayout } from '../../../design/layout';
+import { edgeLayout, type FrontKey } from '../../../design/layout';
 import type { PhoneDesign } from '../../../design/types';
 import { useGame } from '../../../state/store';
 import type { AppId, Report } from './apps';
 import { type Feel, feelOf } from './feel';
 import './held.css';
-import { dotIn, holeOf, holeShare, homeKeys, lieIn, type Lying, lying } from './lie';
 import { Machine } from './machine';
 import { AROUND, portraitOf } from './portrait';
+import {
+  dotIn,
+  holeOf,
+  homeKeys,
+  letterKeys,
+  type Pixels,
+  pixelsOf,
+  type Standing,
+  standIn,
+  upright,
+} from './stand';
 
 interface HeldProps {
   design: PhoneDesign;
@@ -25,26 +44,41 @@ export function Held({ design, first, machine, onChange, onDone }: HeldProps) {
   const room = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const size = useAppSize();
+  const sideways = size.width > size.height;
   const [free, setFree] = useState({ width: 0, height: 0 });
-  useEffect(() => {
+  useLayoutEffect(() => {
     const { width, height } = boxOf(room.current!);
     setFree({ width, height });
   }, [size]);
   const feel = useMemo(() => feelOf(design), [design]);
   const ratio = (devicePixelRatio || 1) * appRoom().scale;
-  const lies = useMemo(
-    () => (free.height ? lieIn(design, feel.across, { ...free, ratio }) : null),
-    [design, feel, free, ratio],
+  /** It lies down with the player's own phone, as long as what runs on it can. */
+  const lies = machine.current?.lies ?? false;
+  const stands = useMemo(
+    () =>
+      free.height ? standIn(design, feel.across, { ...(lies ? over(free) : free), ratio }) : null,
+    [design, feel, free, lies, ratio],
   );
-  // The phone keeps the pixels it was picked up with. Whatever runs on it has laid out its picture for them, and goes
-  // on when the window changes its size, as it does when the browser hides its bars.
-  const [lit, setLit] = useState<{ design: PhoneDesign; pixels: Lying['pixels'] } | null>(null);
-  if (lies && lit?.design !== design) setLit({ design, pixels: lies.pixels });
+  // The phone keeps the pixels it was picked up with, enough for the largest it may get when the player's own phone
+  // is turned. Whatever runs on it goes on when that happens, or when the browser hides its bars.
+  const [lit, setLit] = useState<{ design: PhoneDesign; pixels: Pixels; sharp: number } | null>(
+    null,
+  );
+  if (free.height && lit?.design !== design) {
+    const largest = [free, over(isLying(size) ? size : free)]
+      .map((r) => standIn(design, feel.across, { ...r, ratio }))
+      .reduce((a, b) => (b.scale > a.scale ? b : a));
+    setLit({
+      design,
+      pixels: pixelsOf(design, feel.across, largest, ratio),
+      sharp: Math.min(24, Math.ceil(largest.scale * ratio)),
+    });
+  }
   const pixels = lit?.pixels;
 
   useEffect(() => {
     if (!pixels) return undefined;
-    const held = new Machine(canvas.current!, design, feel, holeShare(design));
+    const held = new Machine(canvas.current!, design, feel);
     machine.current = held;
     held.onChange = onChange;
     held.onDone = onDone;
@@ -63,6 +97,8 @@ export function Held({ design, first, machine, onChange, onDone }: HeldProps) {
     // Another first app is opened by the frame, without switching the phone off.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [design, feel, pixels, machine, onChange, onDone]);
+  // After the one above, so that a new machine knows it as well.
+  useEffect(() => machine.current?.turn(sideways), [sideways, pixels, machine]);
 
   const send = (kind: 'down' | 'move' | 'up') => (e: PointerEvent<HTMLCanvasElement>) => {
     if (kind === 'move' && !e.buttons) return;
@@ -71,20 +107,28 @@ export function Held({ design, first, machine, onChange, onDone }: HeldProps) {
     const at = point(e);
     machine.current?.touch(kind, (at.x - box.left) / box.width, (at.y - box.top) / box.height);
   };
-  const dot = lies && pixels ? dotIn(lies, pixels, ratio) : 0;
+  const dot = stands && pixels ? dotIn(stands, pixels, ratio) : 0;
+  const keyStyle = (key: FrontKey) => ({
+    ...inBody(upright(key, stands!.scale), stands!.body),
+    borderRadius: key.radius * stands!.scale,
+  });
   return (
     <div ref={room} className="held-room">
-      {lies && pixels && (
-        <div className="held" style={{ width: lies.body.width, height: lies.body.height }}>
-          <Body design={design} scale={lies.scale} ratio={ratio} />
+      {stands && lit && pixels && (
+        <div
+          className="held"
+          data-lies={lies || undefined}
+          style={{ width: stands.body.width, height: stands.body.height }}
+        >
+          <Body design={design} scale={stands.scale} sharp={lit.sharp} />
           <div
             className="held-screen"
-            style={{ ...inBody(lies.screen, lies.body), borderRadius: lies.screen.radius }}
+            style={{ ...inBody(stands.screen, stands.body), borderRadius: stands.screen.radius }}
           >
             <canvas
               ref={canvas}
-              width={pixels.along}
-              height={pixels.across}
+              width={pixels.across}
+              height={pixels.along}
               data-dots={dot >= 1.7 || undefined}
               style={{ filter: throughPanel(feel) }}
               aria-label={`The screen of ${design.name}`}
@@ -96,27 +140,41 @@ export function Held({ design, first, machine, onChange, onDone }: HeldProps) {
             />
             <Glass feel={feel} dot={dot / ratio} />
           </div>
-          <Hole design={design} scale={lies.scale} body={lies.body} />
+          <Hole design={design} body={stands.body} />
           {homeKeys(design).map((key) => (
             <button
               key={key.kind}
               type="button"
               className="held-key"
               aria-label="The key that leads home"
-              style={{
-                ...inBody(lying(key, lies.scale), lies.body),
-                borderRadius: key.radius * lies.scale,
+              style={keyStyle(key)}
+              onClick={() => {
+                buzz('key');
+                machine.current?.home();
               }}
-              onClick={() => machine.current?.home()}
+            />
+          ))}
+          {letterKeys(design).map((key) => (
+            <button
+              key={key.cap ?? 'space'}
+              type="button"
+              className="held-key held-letter"
+              aria-label={key.cap ?? 'Space'}
+              style={keyStyle(key)}
+              onPointerDown={() => {
+                buzz('key');
+                machine.current?.type(key.cap ?? ' ');
+              }}
             />
           ))}
           <button
             type="button"
             className="held-key"
             aria-label="The power key"
-            style={powerKey(design, lies)}
+            style={powerKey(design, stands)}
             onClick={() => {
               sound('lock');
+              buzz('key');
               machine.current?.power();
             }}
           />
@@ -125,6 +183,8 @@ export function Held({ design, first, machine, onChange, onDone }: HeldProps) {
     </div>
   );
 }
+/** The same room for somebody who has turned it. */
+const over = ({ width, height }: Size): Size => ({ width: height, height: width });
 
 interface Place {
   left: number;
@@ -133,23 +193,20 @@ interface Place {
   height: number;
 }
 /** From the middle of the phone to the corner of its picture. */
-const inBody = ({ left, top, width, height }: Place, body: { width: number; height: number }) => ({
+const inBody = ({ left, top, width, height }: Place, body: Size) => ({
   left: left + body.width / 2,
   top: top + body.height / 2,
   width,
   height,
 });
 
-/** The power key is on the right side of a phone, and so on the upper edge of one that lies. */
-function powerKey(design: PhoneDesign, { scale, body }: Lying) {
+/** The power key is on the right side of a phone. */
+function powerKey(design: PhoneDesign, { scale, body }: Standing) {
   const key = edgeLayout(design).parts.find((p) => p.kind === 'power');
   if (!key) return { display: 'none' };
   const { at, length } = key;
-  const [x, y] = [-(at + length / 2) * scale, -(design.body.width / 2) * scale];
-  return inBody(
-    { left: x, top: y - 1.6 * scale, width: length * scale, height: 2.6 * scale },
-    body,
-  );
+  const [x, y] = [(design.body.width / 2) * scale, -(at + length / 2) * scale];
+  return inBody({ left: x - scale, top: y, width: 2.6 * scale, height: length * scale }, body);
 }
 
 /** Washed-out or loud colours, and how bright they are. The browser does this once for each picture. */
@@ -170,36 +227,26 @@ function Glass({ feel, dot }: { feel: Feel; dot: number }) {
   );
 }
 
-function Hole({
-  design,
-  scale,
-  body,
-}: {
-  design: PhoneDesign;
-  scale: number;
-  body: { width: number; height: number };
-}) {
+function Hole({ design, body }: { design: PhoneDesign; body: Size }) {
   const path = holeOf(design);
   if (!path) return null;
   const { width, height } = design.body;
   return (
     <svg
       className="held-hole"
-      viewBox={`${-height / 2 - AROUND} ${-width / 2 - AROUND} ${height + 2 * AROUND} ${width + 2 * AROUND}`}
-      style={{ width: body.width, height: body.height }}
-      data-scale={scale}
+      viewBox={`${-width / 2 - AROUND} ${-height / 2 - AROUND} ${width + 2 * AROUND} ${height + 2 * AROUND}`}
+      style={body}
       aria-hidden
     >
-      <path d={path} transform="rotate(-90)" />
+      <path d={path} />
     </svg>
   );
 }
 
-/** The photograph, taken anew when the room changes. Until it is there, the body is a plain shape. */
-function Body({ design, scale, ratio }: { design: PhoneDesign; scale: number; ratio: number }) {
+/** The photograph. Until it is there, the body is a plain shape. */
+function Body({ design, scale, sharp }: { design: PhoneDesign; scale: number; sharp: number }) {
   const company = useGame((s) => s.company);
   const holder = useRef<HTMLDivElement>(null);
-  const sharp = Math.min(24, Math.ceil(scale * ratio));
   useEffect(() => {
     let gone = false;
     void portraitOf(design, company, sharp).then((picture) => {
