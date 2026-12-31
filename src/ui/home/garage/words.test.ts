@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { type Business, develop, jobOf, opened, standingOf } from '../../../business';
 import { answered, playThrough, startGame, untilStop } from '../../../business/testing/play';
 import type { PhoneDesign } from '../../../design/types';
+import { stateText } from '../../product/words';
 import { answersOf } from './answers';
 import { blankPhone } from '../blank';
 import { nextStep, onTheBench } from './next';
@@ -15,7 +16,7 @@ const phone = (year: number, day?: string): PhoneDesign => ({
 });
 const main = (business: Business, designs: PhoneDesign[], running = false) => {
   const bench = onTheBench(designs, business, null);
-  return wordsFor(nextStep({ business, designs, bench, running }), business);
+  return wordsFor(nextStep({ business, designs, bench, running, copies: [] }), business);
 };
 
 describe('the large button', () => {
@@ -53,6 +54,12 @@ describe('what a phone is to the company', () => {
     const sold = playThrough(today, 1);
     const cases: [Business, PhoneDesign, string, RegExp][] = [
       [company, { ...today, stage: 'draft' }, 'draft', /^2009, draft$/],
+      [
+        company,
+        { ...phone(2019), stage: 'draft' },
+        'concept 2019',
+        /^waits for “.+” and \d+ more$/,
+      ],
       [company, today, 'signed', /^2009, signed$/],
       [company, phone(2007), 'signed 2007', /^signed in 2007$/],
       [company, phone(2019), 'concept 2019', /^waits for “.+” and \d+ more$/],
@@ -62,6 +69,19 @@ describe('what a phone is to the company', () => {
     for (const [business, design, word, line] of cases) {
       expect(stateOf(design, business), standingOf(design, business)).toBe(word);
       expect(storyOf(design, business)).toMatch(line);
+    }
+  });
+
+  it('counts the weeks of a sale as its own page does', () => {
+    const { business, designs } = playThrough(phone(2007, '01-01'), 1);
+    const [product] = business.products;
+    for (const done of [1, 3, 15]) {
+      const weeks = Array.from({ length: done }, () => 10);
+      const selling = { ...product!, closed: null, tally: { ...product!.tally, weeks } };
+      const now = { ...business, products: [selling] };
+      expect(storyOf(designs[0]!, now).toLowerCase()).toBe(
+        `on sale, ${stateText(selling).toLowerCase()}`,
+      );
     }
   });
 

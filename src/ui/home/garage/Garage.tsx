@@ -3,9 +3,9 @@ import { type CSSProperties, useCallback, useMemo, useRef, useState } from 'reac
 import { useClock } from '../../../app/clock';
 import { useAppSize } from '../../../app/turn';
 import { sound } from '../../../audio';
-import { jobOf, productOf, progressOf, standingOf } from '../../../business';
+import { jobOf, productOf, progressOf } from '../../../business';
 import type { PhoneDesign } from '../../../design/types';
-import { useGame } from '../../../state/store';
+import { type CopyInfo, useGame } from '../../../state/store';
 import { Icon } from '../../kit';
 import { useRoom } from '../../lab/Backroom';
 import { NotSaved } from '../../saves';
@@ -35,9 +35,12 @@ import { placesIn } from './place';
 import { Shelf } from './Shelf';
 import { Tag } from './Tag';
 import { TopBar } from './TopBar';
-import { usePaper, useStops } from './useStops';
+import { useBank, usePaper, useStops } from './useStops';
 import { useWorkbench } from './useWorkbench';
 import { WelcomeBack } from './WelcomeBack';
+import { shownAs } from './words';
+
+const NO_COPIES: CopyInfo[] = [];
 
 /** Home: the garage at night, with the phone you are working on under the lamp, and the clock. */
 export function Garage() {
@@ -51,7 +54,8 @@ export function Garage() {
   const bench = onTheBench(designs, business, chosen);
   const job = useMemo(() => jobOf(business, designs), [business, designs]);
   const isJob = !!job && bench === job.design;
-  const next = nextStep({ business, designs, bench, running });
+  const copies = useGame((s) => s.slots[s.slot - 1]?.copies ?? NO_COPIES);
+  const next = nextStep({ business, designs, bench, running, copies });
   const size = useAppSize();
   const places = useMemo(() => placesIn(size), [size]);
 
@@ -72,7 +76,7 @@ export function Garage() {
   useTap(air, bench ? () => open(bench) : null);
 
   // A day changes the company, but seldom what a phone is to it, and photographs are not to be asked for again.
-  const standings = designs.map((d) => `${standingOf(d, business)} ${isLit(d, business)}`).join();
+  const standings = designs.map((d) => `${shownAs(d, business)} ${isLit(d, business)}`).join();
   const shelf = useMemo(
     () => (
       <Shelf
@@ -90,6 +94,7 @@ export function Garage() {
   );
   const going = useClock(useStops());
   usePaper(business);
+  useBank(business);
   const style = {
     '--foot-x': `${places.foot.x}px`,
     '--foot-y': `${places.foot.y}px`,

@@ -36,6 +36,11 @@ function drawPhone(name = 'Nightjar', year = 2007): string {
   get().lock(id);
   return id;
 }
+/** Whatever the clock stands still for has been looked at. */
+function look() {
+  const showing = get().business?.showing[0];
+  if (showing) get().seen(showing);
+}
 /** Days until something waits. */
 function wait(most = 500): Happening[] {
   const all: Happening[] = [];
@@ -68,7 +73,7 @@ describe('a company of step 1', () => {
     expect(get().develop(id)).toBe(false);
     expect(get().tick()).toEqual([]);
     expect(get().order(1000, 'none')).toBe(false);
-    get().seen();
+    look();
     get().setSpeed(4);
     expect(get().business).toBeUndefined();
     // An old save opens without one too.
@@ -109,7 +114,7 @@ describe('a phone on its way', () => {
     const days = wait();
     expect(days.at(-1)).toMatchObject({ kind: 'launch', design: id, stops: true });
     expect(texts()[0]).toMatch(/^Launched Nightjar: \d\.\d from the reviewers$/);
-    get().seen();
+    look();
     expect(get().reorder(id, 2000)).toBe(true);
     expect(get().clearStock(id)).toBe(true);
     expect(get().clearStock(id)).toBe(false);
@@ -197,7 +202,7 @@ describe('the day a phone is drawn from', () => {
   /** Days without anything on the bench, whatever the papers say. */
   const live = (days: number) => {
     for (let i = 0; i < days; i++) {
-      while (waitingFor(get().business!)) get().seen();
+      while (waitingFor(get().business!)) look();
       get().tick();
     }
   };
@@ -261,7 +266,8 @@ describe('the day a phone is drawn from', () => {
         designs: [{ ...first(), day: '13-45', own: ['chips/none', 4, 'lenses/peri8'] }],
       }),
     )!.designs;
-    expect(odd!.day).toBeUndefined();
+    // Without a day that makes sense a draft of this year begins with today.
+    expect(odd!.day).toBe('01-01');
     expect(odd!.own).toEqual(['lenses/peri8']);
   });
 
@@ -277,7 +283,7 @@ describe('the day a phone is drawn from', () => {
     expect(waitingFor(again.getState().business!)).toMatchObject({
       showing: { kind: 'first', part: 'frames/goldPlated' },
     });
-    again.getState().seen();
+    again.getState().seen({ kind: 'first', part: 'frames/goldPlated' });
     expect(waitingFor(again.getState().business!)).toBeNull();
   });
 });
@@ -352,7 +358,7 @@ describe('keeping it', () => {
     until('plan');
     get().order(12_000, 'medium');
     wait();
-    get().seen();
+    look();
     wait();
     expect(copies().some((name) => name.startsWith(BEFORE_ORDER))).toBe(true);
     const before = copies().length;

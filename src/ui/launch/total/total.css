@@ -159,7 +159,7 @@
 }
 .total-week ul {
   display: grid;
-  grid-template-columns: 1.25fr 1fr 0.9fr;
+  grid-template-columns: 1.3fr 1fr;
   gap: 10px;
   margin: 0;
   padding: 12px 0 0;
@@ -196,7 +196,6 @@
 }
 @container app (width < 860px) {
   .total-week ul {
-    grid-template-columns: 1.15fr 1.1fr 0.9fr;
     gap: 6px;
   }
   .total-week li {

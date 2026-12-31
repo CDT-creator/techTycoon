@@ -1,5 +1,7 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import { opened, waitingFor } from '../business';
+import { playThrough } from '../business/testing/play';
+import { template } from '../design/templates';
 import { blankPhone } from '../ui/home/blank';
 import { useGame } from '../state/store';
 import { DAY, openClock, passDay, stopWhenLeaving } from './clock';
@@ -78,6 +80,72 @@ it('stands still after the player went elsewhere, and goes on after a question',
   useGame.setState({ business: { ...business!, showing: [{ kind: 'year', year: 2008 }] } });
   go({ name: 'news', year: 2008 });
   expect(useGame.getState().running).toBe(true);
+  unwatch();
+});
+
+/** A company of the reviewer, with its phone in the shops, and the day set close to something. */
+function selling(units: number) {
+  const { business, designs } = playThrough(
+    { ...template(2007, 'middle', '01-01'), aim: 'everyday', stage: 'locked' },
+    1,
+    { units: () => units },
+  );
+  const [sold] = business.products;
+  const product = {
+    ...sold!,
+    closed: null,
+    cleared: 0,
+    tally: { ...sold!.tally, weeks: [], stock: units, missed: 0 },
+  };
+  return { business: { ...business, products: [product], project: null, showing: [] }, designs };
+}
+
+it('stays stopped by an empty shelf, also when a paper came on the same day', () => {
+  const { business, designs } = selling(1000);
+  const [product] = business.products;
+  // The first week ends on 30 April 2007, the day of "Dressed for dinner".
+  const APRIL_30 = 119;
+  const launched = APRIL_30 - 7;
+  useGame.setState({
+    business: { ...business, day: APRIL_30 - 1, products: [{ ...product!, launched }] },
+    designs,
+    running: true,
+  });
+  expect(passDay().map((h) => h.kind)).toEqual(expect.arrayContaining(['soldOut', 'first']));
+  const { business: now, seen } = useGame.getState();
+  expect(waitingFor(now!)).not.toBeNull();
+  expect(useGame.getState().running).toBe(false);
+  seen(now!.showing[0]!);
+  expect(waitingFor(useGame.getState().business!)).toBeNull();
+  expect(useGame.getState().running).toBe(false);
+});
+
+it('stops when the last sale is over and the bench is empty', () => {
+  const { business, designs } = selling(20_000);
+  const [product] = business.products;
+  const weeks = Array.from({ length: 15 }, () => 100);
+  const last = { ...product!, launched: 200, tally: { ...product!.tally, weeks } };
+  useGame.setState({
+    business: { ...business, day: 200 + 16 * 7 - 1, products: [last] },
+    designs,
+    running: true,
+  });
+  expect(passDay().map((h) => h.kind)).toContain('closed');
+  expect(useGame.getState().running).toBe(false);
+});
+
+it('stands still after a visit to the lab that began with a question', () => {
+  const unwatch = stopWhenLeaving();
+  const { go, back, seen, setRunning, business } = useGame.getState();
+  const year = { kind: 'year', year: 2008 } as const;
+  useGame.setState({ business: { ...business!, showing: [year] } });
+  setRunning(true);
+  go({ name: 'news', year: 2008 });
+  seen(year);
+  expect(useGame.getState().running).toBe(true);
+  go({ name: 'design', id: 'a' });
+  expect(useGame.getState().running).toBe(false);
+  back();
   unwatch();
 });
 

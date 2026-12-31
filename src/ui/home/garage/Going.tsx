@@ -11,7 +11,7 @@ import { putOnBench } from '../starting';
 import { STOPS } from './coming';
 import { go, openPage } from './go';
 import { type Going, goingOn } from './goingOn';
-import { HERE, inDays } from './words';
+import { doubtText, HERE, inDays, newsText, outcomeText } from './words';
 
 interface GoingProps {
   business: Business;
@@ -31,6 +31,7 @@ export function GoingOn({ business, designs, onJob }: GoingProps) {
         sound('open');
         return onJob();
       case 'sale':
+      case 'doubt':
         return openPage(card.design);
       case 'ready':
         sound('pick');
@@ -113,6 +114,17 @@ function Card({ card }: { card: Going }) {
           <span>can be built from today</span>
         </>
       );
+    case 'doubt':
+      return (
+        <>
+          <Picture of="review" />
+          <b dir="auto">{card.design.name}</b>
+          <span>{doubtText(card.reply, card.hurt)}</span>
+          <span className="figure" data-tone={card.hurt.fans > 0 ? 'bad' : 'good'}>
+            {outcomeText(card.hurt)}
+          </span>
+        </>
+      );
     case 'bank':
       return (
         <>
@@ -144,7 +156,7 @@ function Card({ card }: { card: Going }) {
           <Picture of="news" />
           <b>Just in the shops</b>
           <span>
-            {first!.name}
+            {newsText(first!)}
             {more.length > 0 && ` and ${more.length} more`}
           </span>
         </>

@@ -41,7 +41,7 @@ it('calls a better phone something better', () => {
 
 it('says what a total means, in whole sentences with true numbers', () => {
   for (const product of products) {
-    const lines = meaningOf(product);
+    const lines = meaningOf(product, [product]);
     expect(lines.length).toBeGreaterThanOrEqual(3);
     for (const line of lines) expect(line).toMatch(/^[A-Z][^{}]*\.$/);
     expect(lines.join(' ')).not.toMatch(/undefined|NaN|Infinity/);
@@ -56,6 +56,20 @@ it('says what a total means, in whole sentences with true numbers', () => {
   }
 });
 
+it('compares the room in the shops with what the last phone was given', () => {
+  const [one, two] = products;
+  const room = (score: number, before?: number) => {
+    const now = { ...two!, launched: 200, score };
+    const all = before === undefined ? [now] : [{ ...one!, launched: 100, score: before }, now];
+    return meaningOf(now, all).at(-1);
+  };
+  expect(room(7.7)).toMatch(/a little more room/);
+  expect(room(7.7, 8.5)).toMatch(/a little less room/);
+  expect(room(8.1, 8.8)).toMatch(/a little less room/);
+  expect(room(7.7, 7.7)).toMatch(/as much room/);
+  expect(room(5, 0)).toMatch(/a little more room/);
+});
+
 it('sees after a week whether the order was right', () => {
   const [product] = products.filter((p) => p.demand > 4000 && p.demand < 14_000);
   const ordered = (units: number): Product => ({
@@ -65,7 +79,7 @@ it('sees after a week whether the order was right', () => {
     tally: { ...product!.tally, stock: units },
   });
   const line = (units: number) => stockLine(firstWeekOf(ordered(units)), ordered(units));
-  expect(line(100)).toMatch(/^All 100 are gone within the week/);
+  expect(line(100)).toMatch(/^At this pace all 100 are gone within the week/);
   expect(line(product!.demand * 0.6)).toMatch(/gone in week \d+\. A second order takes 20 days\.$/);
   expect(line(product!.demand * 2)).toMatch(/will do, and about [\d,]+ will be left\.$/);
 });

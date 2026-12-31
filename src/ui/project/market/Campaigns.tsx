@@ -49,7 +49,7 @@ const toneOf = (sum: string) =>
   sum === '$0' ? undefined : sum.startsWith('\u2212') ? 'bad' : 'good';
 
 function Campaign({ id, plan, choice }: CampaignsProps & { id: CampaignId }) {
-  const { cost, adds, margin } = plan.campaigns[id];
+  const { cost, adds, margin, idle } = plan.campaigns[id];
   const gain = about(gainOf(plan, id));
   const pick = () => {
     sound('pick');
@@ -74,7 +74,7 @@ function Campaign({ id, plan, choice }: CampaignsProps & { id: CampaignId }) {
         <img src={objects[none ? 'shop' : 'campaign']} alt="" />
       </span>
       <b>{WORDS[id].name}</b>
-      <small>{WORDS[id].says}</small>
+      <small>{idle ?? WORDS[id].says}</small>
       <span className="figure">{none ? 'Nothing' : dollars(cost)}</span>
       <span className="figure">{none ? '\u2013' : `+${crowd(adds)}`}</span>
       <span className="figure">{none ? '\u2013' : about(margin)}</span>

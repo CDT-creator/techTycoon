@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { figuresOf } from '../design/worked';
 import type { PhoneDesign } from '../design/types';
-import { advance, seen, waitingFor } from './advance';
+import { advance, waitingFor } from './advance';
 import { today } from './calendar';
 import { answerLab, askMarket, order, setPrice, settlePrice } from './decide';
 import { shareOf } from './market';
@@ -15,7 +15,7 @@ import { whole } from './rounding';
 import { pageOf } from './sale/page';
 import { eachOf, newTally, playOut, sellWeek, wantedIn } from './sale/week';
 import { middle, seedWhere } from './testing/phones';
-import { answered, benchOf, type Game, startGame, take, untilStop } from './testing/play';
+import { answered, benchOf, type Game, startGame, take, untilStop, seenNow } from './testing/play';
 import type { Deal } from './types';
 import { wordOf } from './outlook';
 import { firstRound } from './work/bugCount';
@@ -124,7 +124,7 @@ describe('the worked launch, with its own round figures', () => {
     // Pay went out on 31 January and 28 February, before the launch on 2 March.
     expect(cash()).toBe(520_000);
 
-    game = untilStop({ ...game, business: seen(game.business) });
+    game = untilStop({ ...game, business: seenNow(game.business) });
     const [sold] = game.business.products;
     expect(sold!.closed! - sold!.launched).toBe(112);
     const page = pageOf(sold!);
@@ -244,7 +244,7 @@ describe('the real middle phone of 2007', () => {
     expect(review.bugs).toHaveLength(4);
 
     while (waitingFor(game.business)?.for === 'eyes' && !game.business.products[0]!.closed)
-      game = untilStop({ ...game, business: seen(game.business) });
+      game = untilStop({ ...game, business: seenNow(game.business) });
     const page = pageOf(game.business.products[0]!);
     // Less than the round one: the part made to measure was dear, and it made the phone late.
     expect(page.profit / 100).toBeGreaterThan(370_000);

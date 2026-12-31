@@ -6,7 +6,7 @@ import type { BuyerId, PhoneDesign } from '../design/types';
 import { figuresOf } from '../design/worked';
 import { YEARS } from '../design/years';
 import { develop, mayReorder, reorder } from './decide';
-import { advance, seen, waitingFor } from './advance';
+import { advance, waitingFor } from './advance';
 import { levelIn, priceOf } from './level';
 import { reachOf } from './market';
 import { totalOf } from './money';
@@ -28,6 +28,7 @@ import {
   startGame,
   type Style,
   untilStop,
+  seenNow,
 } from './testing/play';
 
 const SEEDS = [13, 7932, 15_851, 23_770, 31_689, 39_608, 47_527, 55_446];
@@ -292,7 +293,7 @@ describe('no trick wins', () => {
           business = reorder(business, phone.id, Math.max(2000, Math.round(left * 0.8)))!.business;
           placed = true;
         }
-        business = waitingFor(business) ? seen(business) : advance(business, designs).business;
+        business = waitingFor(business) ? seenNow(business) : advance(business, designs).business;
       }
       return totalOf(business.products[0]!.sums) / 100;
     });
@@ -320,7 +321,7 @@ function playUntilOnSale(
   for (let i = 0; i < 12 && !played.business.products.length; i++)
     played = answerOnce(untilStop(played), style);
   let { business } = played;
-  business = seen(business);
+  business = seenNow(business);
   for (let i = 0; i < days; i++) business = advance(business, played.designs).business;
   return { business, designs: played.designs };
 }
@@ -351,7 +352,7 @@ describe('quick enough for a thumb', () => {
     expect(
       timed(() => {
         business = waitingFor(business)
-          ? seen(business)
+          ? seenNow(business)
           : advance(business, onSale.designs).business;
       }),
     ).toBeLessThan(2);

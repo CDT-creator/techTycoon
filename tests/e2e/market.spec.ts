@@ -1,50 +1,10 @@
-import type { Page } from '@playwright/test';
-import type { StopId } from '../../src/business';
-import { answerOnce, untilStop } from '../../src/business/testing/play';
-import { middle } from '../../src/business/testing/phones';
-import type { Company } from '../../src/design/types';
-import { FakeDrawer } from '../../src/state/fakes';
-import { openGame } from '../../src/state/store';
+import { openWith, savedAt } from './company';
 import { button, expect, middleOf, step, test } from './play';
 
-/**
- * The price and the launch plan by touch, in a company that has come that far. It is played by the rules of the
- * game before the page opens, and lies in the browser's storage like any other save.
- */
-const COMPANY: Company = { founder: 'Ada', name: 'Northwind', logo: 'orbit', colour: '#f2663c' };
-
-function savedAt(stop: StopId): [string, string][] {
-  const drawer = new FakeDrawer();
-  const { useGame } = openGame(drawer);
-  const game = useGame.getState;
-  game().found(COMPANY);
-  game().openBusiness(2007);
-  const { id: _id, createdAt: _made, updatedAt: _seen, ...phone } = middle(2007);
-  const id = game().start({ ...phone, name: 'Model One', stage: 'draft' });
-  game().lock(id);
-  game().develop(id);
-  let play = { business: game().business!, designs: game().designs, happenings: [] };
-  play = untilStop(play) as typeof play;
-  while (play.business.project!.waits !== stop) play = untilStop(answerOnce(play)) as typeof play;
-  useGame.setState({
-    business: play.business,
-    designs: play.designs,
-    stack: [{ name: 'home' }],
-  });
-  game().saveNow();
-  return [...drawer.kept];
-}
-
-async function openAt(page: Page, stop: StopId) {
-  await page.addInitScript((kept) => {
-    if (!localStorage.length) for (const [key, text] of kept) localStorage.setItem(key, text);
-  }, savedAt(stop));
-  await page.goto('/');
-  await page.locator('.garage-main').tap();
-}
+/** The price and the launch plan by touch, in a company that has come that far. */
 
 test('buyers and a price are tried before they are chosen', async ({ page, finger }) => {
-  await openAt(page, 'price');
+  await openWith(page, savedAt('price'));
   const students = page.getByRole('radio', { name: /^Students/ });
   const wanted = page.locator('[data-figure=wanted] b');
   const fair = page.locator('[data-figure=fair] b');
@@ -91,7 +51,7 @@ test('buyers and a price are tried before they are chosen', async ({ page, finge
 });
 
 test('an order is a bet that has to be held', async ({ page, finger }) => {
-  await openAt(page, 'plan');
+  await openWith(page, savedAt('plan'));
   const large = page.getByRole('radio', { name: /^Large/ });
   const loud = page.getByRole('heading', { name: 'How loudly?' });
   await expect(loud).toBeVisible();

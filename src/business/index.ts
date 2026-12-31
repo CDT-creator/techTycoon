@@ -24,7 +24,7 @@
  * | Launch day     | `bestOf`, `piecesFor`: what the papers write, `firstWeekOf`  | `seen`                       |
  * | Product        | `pageOf`, `weeksOf`, `prospectOf`, `reorderPlan`, `lessonsOf` | `reorder`, `clearStock`      |
  * | News           | `newsOf(year)`; `arrivalOf(key, year)` with `headlineOf(key)`  | `seen`                       |
- * | Hold it        | `trialsLeft(project)`, `suspicions(job)`, `onTheRig`          | `tryOut`, `breakPrototype`   |
+ * | Hold it        | `trialsLeft(project)`, `suspicions(job)`, `onTheRig`          | `tryOut`, `runRig`           |
  * | The box        | `claimCards(design, business)`: up to three lines and proofs | `edit` its `box.claims`      |
  * | A doubt        | `doubtSheet(business, design)`: who says what, three answers | `answerDoubt`, then `seen`   |
  * | New this year  | `newSoFar(shelvesToday(business))`, `cardsSoFar`              |                              |
@@ -78,7 +78,7 @@ export {
 } from './decide';
 export { levelIn, priceOf } from './level';
 export { newShare, type Reach, reachOf, shareOf } from './market';
-export { creditOf, INTEREST, owed, spendable, totalOf } from './money';
+export { addSums, creditOf, INTEREST, owed, promised, spendable, totalOf } from './money';
 export {
   type Arrival,
   type ArrivalKind,
@@ -142,6 +142,7 @@ export {
   type Answer,
   drawnToday,
   freedomOf,
+  isConcept,
   mayBringUp,
   mayDevelop,
   mayScrap,
@@ -195,12 +196,14 @@ export {
   RIG as RIG_TRIALS,
   rigOpen,
   type RigResult,
+  type RigRun,
   type RigSetting,
   type Side,
   type Suspicion,
   trialFor,
   SIDES_DOWN,
   suspicions,
+  toolFor,
   trialsLeft,
   trialsOf,
   waterLimit,

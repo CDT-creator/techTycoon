@@ -6,11 +6,13 @@ import {
   reorderPlan,
   type Showing,
   type Standing,
-  standingOf,
   type StopId,
   waitingFor,
 } from '../../../business';
 import type { PhoneDesign } from '../../../design/types';
+import type { CopyInfo } from '../../../state/store';
+import { beforeOrder } from './goBack';
+import { shownAs } from './words';
 
 /**
  * The one thing to do next. The large button of the garage, the list on the wall and the word of
@@ -18,7 +20,9 @@ import type { PhoneDesign } from '../../../design/types';
  */
 export type Next =
   /** The money is gone and nothing could bring any in: back to the copy from before the order. */
-  | { do: 'goBack' }
+  | { do: 'goBack'; copy: CopyInfo }
+  /** The same without such a copy: to the list of companies, with their other copies and a new start. */
+  | { do: 'companies' }
   /** Something to see. `name` is that of the phone it is about, if it is about one. */
   | { do: 'look'; showing: Showing; name: string }
   | { do: 'answer'; stop: StopId; design: PhoneDesign }
@@ -47,7 +51,7 @@ export function onTheBench(
 ): PhoneDesign | undefined {
   const picked = designs.find((d) => d.id === chosen);
   if (picked) return picked;
-  const worth = (d: PhoneDesign) => WORTH[standingOf(d, business)];
+  const worth = (d: PhoneDesign) => WORTH[shownAs(d, business)];
   return designs.toSorted((a, b) => worth(b) - worth(a) || b.updatedAt - a.updatedAt)[0];
 }
 
@@ -57,12 +61,17 @@ interface Scene {
   /** The phone under the lamp. */
   bench: PhoneDesign | undefined;
   running: boolean;
+  /** The copies of this company, newest first. */
+  copies: readonly CopyInfo[];
 }
 
-export function nextStep({ business, designs, bench, running }: Scene): Next {
+export function nextStep({ business, designs, bench, running, copies }: Scene): Next {
   const waiting = waitingFor(business);
   const find = (id: string) => designs.find((d) => d.id === id);
-  if (waiting?.for === 'money') return { do: 'goBack' };
+  if (waiting?.for === 'money') {
+    const copy = beforeOrder(copies);
+    return copy ? { do: 'goBack', copy } : { do: 'companies' };
+  }
   if (waiting?.for === 'eyes') {
     const { showing } = waiting;
     const name = 'design' in showing ? (find(showing.design)?.name ?? '') : '';
@@ -87,7 +96,7 @@ export function nextStep({ business, designs, bench, running }: Scene): Next {
 
 /** What the phone under the lamp asks for, if it can go on. */
 function forItself(design: PhoneDesign, business: Business): Next | null {
-  switch (standingOf(design, business)) {
+  switch (shownAs(design, business)) {
     case 'draft':
       return { do: 'carryOn', design };
     case 'signed':
@@ -95,16 +104,21 @@ function forItself(design: PhoneDesign, business: Business): Next | null {
     case 'older':
     case 'ready':
       return mayBringUp(design, business) ? { do: 'bringUp', design } : null;
+    case 'concept': {
+      // Nobody can build it for years, so a company without a phone of today is not sent there first.
+      const drawing = design.stage === 'draft' && business.products.length > 0;
+      return drawing ? { do: 'carryOn', design } : null;
+    }
     default:
       return null;
   }
 }
 
-/** Sold out while people still ask for it, and there is time for a second order. */
 /** Sold out is no reason by itself: late in its life a second order only costs money. */
 function worthMore(product: Business['products'][number], business: Business) {
   const plan = reorderPlan(product, business);
   return !!plan && plan.at(plan.suits).gain > 0;
 }
+/** Sold out, and there is time for a second order. */
 export const soldOut = (product: Business['products'][number], today: number) =>
   product.closed === null && product.tally.stock === 0 && mayReorder(product, today) === null;

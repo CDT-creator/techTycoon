@@ -4,7 +4,8 @@ import { parts } from '../../design/shelves';
 import { stations } from '../../design/stations';
 import type { PhoneDesign } from '../../design/types';
 import { FIRST_YEAR, LAST_YEAR, YEARS } from '../../design/years';
-import { advance, seen, waitingFor } from '../advance';
+import { advance, waitingFor } from '../advance';
+import { seenNow } from '../testing/play';
 import { shelvesToday } from '../calendar';
 import { opened } from '../open';
 import { repairBusiness } from '../repair';
@@ -155,7 +156,7 @@ function live(from: Business, days: number, reload = 0, designs: PhoneDesign[] =
     if (reload && day % reload === 0)
       business = repairBusiness(JSON.parse(JSON.stringify(business)), designs)!;
     if (waitingFor(business)?.for === 'eyes') {
-      business = seen(business);
+      business = seenNow(business);
       continue;
     }
     const next = advance(business, designs);
@@ -194,7 +195,7 @@ describe('a company that lives through it', () => {
         told.push(...next.happenings);
       }
       // The player looks up only after all four.
-      while (waitingFor(business)?.for === 'eyes') business = seen(business);
+      while (waitingFor(business)?.for === 'eyes') business = seenNow(business);
     }
     expect(told).toEqual(slow.told);
   });
@@ -227,6 +228,6 @@ describe('a company that lives through it', () => {
     expect(reopened!.showing).toEqual(business.showing);
     const same = advance(business, []);
     expect(same.business).toBe(business);
-    expect(waitingFor(seen(business))).toBeNull();
+    expect(waitingFor(seenNow(business))).toBeNull();
   });
 });

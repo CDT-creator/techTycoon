@@ -1,12 +1,12 @@
 import { ArrowLeft } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useBack } from '../../../app/back';
 import { useStudio, useSubject } from '../../../app/studio';
 import { sound } from '../../../audio';
 import {
-  type Found,
+  type Project,
   prototypePrice,
-  type RigResult,
+  type RigRun,
   type RigSetting,
   type RigTrial,
   spendable,
@@ -14,7 +14,7 @@ import {
 } from '../../../business';
 import type { PhoneDesign } from '../../../design/types';
 import { useGame } from '../../../state/store';
-import { calmMotion } from '../../kit/shared';
+import { calmMotion, useStable } from '../../kit/shared';
 import { Button, IconButton } from '../../kit';
 import { useRoom } from '../../lab/Backroom';
 import '../../lab/lab.css';
@@ -47,23 +47,24 @@ const nothingInTheAir = stillAir();
 
 interface OnTheRigProps {
   design: PhoneDesign;
+  project: Project;
   test: RigTrial;
   onDone(): void;
 }
 
 /** One station of the rig: a dial, a prototype, and what is left of it. */
-export function OnTheRig({ design, test, onDone }: OnTheRigProps) {
+export function OnTheRig({ design, project, test, onDone }: OnTheRigProps) {
   useRoom('testlab');
   useBack(onDone);
   /** Every prototype is a new one, and nobody uses one twice. */
   const [attempt, setAttempt] = useState(0);
   const [setting, setSetting] = useState<RigSetting>(() => firstSetting(test, design));
   const [stage, setStage] = useState<'dial' | 'running' | 'over'>('dial');
-  const [result, setResult] = useState<RigResult | null>(null);
-  const [found, setFound] = useState<Found | null>(null);
+  /** What came of it. It is known, paid and written down from the start, and told when the film is over. */
+  const [run, setRun] = useState<RigRun | null>(null);
   const root = useAir();
   const business = useGame((s) => s.business)!;
-  const price = prototypePrice(business.project!);
+  const price = prototypePrice(project);
   const poor = price > spendable(business, yearToday(business));
 
   const model = usePhoneModel(
@@ -74,36 +75,39 @@ export function OnTheRig({ design, test, onDone }: OnTheRigProps) {
   useSubject(rig, rig?.view);
   const { studio } = useStudio();
   useEffect(() => {
-    if (rig) rig.rest(setting);
-  }, [rig, setting]);
+    if (!rig) return;
+    rig.onLook = (view) => studio?.look(view);
+    rig.rest(setting);
+  }, [rig, studio, setting]);
 
-  const latest = useRef(result);
-  const over = useCallback(() => {
+  const tell = useStable(({ result }: RigRun) => {
     setStage('over');
-    const { held } = latest.current!;
-    sound(held ? 'success' : 'error');
-    setFound(useGame.getState().tryOut(test));
-  }, [test]);
+    sound(result.held ? 'success' : 'error');
+  });
+  useEffect(() => {
+    if (stage !== 'running' || !run || !rig) return;
+    rig.onBeat = hear;
+    rig.onOver = () => tell(run);
+    rig.start(setting, run.result);
+  }, [stage, run, rig, setting, tell]);
 
   const go = () => {
-    const broken = useGame.getState().breakPrototype(setting);
-    if (!broken || !rig) return sound('error');
-    setResult(broken);
-    latest.current = broken;
-    setStage('running');
-    rig.onBeat = hear;
-    rig.onOver = over;
-    if (rig.view) studio?.look(rig.view);
-    rig.start(setting, broken);
-    // Whoever wants less movement sees at once what came of it.
-    if (calmMotion()) rig.finish();
+    const now = useGame.getState().runRig(setting);
+    if (!now) return sound('error');
+    setRun(now);
+    if (studio && rig && !calmMotion()) {
+      studio.look(rig.view);
+      return setStage('running');
+    }
+    // Without a film there is nothing to wait for: nobody could see it, or the player wants less movement.
+    if (studio) rig?.finish(setting, now.result);
+    return tell(now);
   };
   const again = () => {
     sound('pick');
     setAttempt(attempt + 1);
     setStage('dial');
-    setResult(null);
-    setFound(null);
+    setRun(null);
   };
   const { title, lead, go: word } = ASKS[test];
   return (
@@ -126,9 +130,10 @@ export function OnTheRig({ design, test, onDone }: OnTheRigProps) {
       </header>
       <div className="lab-air" />
       <section className="lab-side" aria-labelledby="rig-title" data-clear>
-        {stage === 'over' && result ? (
+        {stage === 'over' && run ? (
           <Verdict
-            {...{ design, setting, result, found, price, poor }}
+            {...run}
+            {...{ design, project, setting, price, poor }}
             onAgain={again}
             onDone={onDone}
           />
@@ -153,12 +158,7 @@ export function OnTheRig({ design, test, onDone }: OnTheRigProps) {
                     : `One prototype, built by hand: ${dollars(price)}.`
                   : 'Nobody breathes.'}
               </p>
-              <Button
-                kind="primary"
-                size="l"
-                disabled={stage !== 'dial' || poor || !rig}
-                onClick={go}
-              >
+              <Button kind="primary" size="l" disabled={stage !== 'dial' || poor} onClick={go}>
                 {word}
               </Button>
             </footer>

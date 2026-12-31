@@ -28,12 +28,9 @@ export function climatePlay({ design, model, holder, props, air, beat }: Stage):
     },
     run(t, _dt, setting, result) {
       if (setting.test !== 'climate') return true;
-      const there =
-        t < GOES
-          ? ease(t, 0, GOES)
-          : t < GOES + STAYS
-            ? 1
-            : 1 - ease(t - GOES - STAYS, 0, BACK) * 0.75;
+      /** How far it got, and where it is now that the door may be open again. */
+      const reached = ease(t, 0, GOES);
+      const there = reached - ease(t - GOES - STAYS, 0, BACK) * 0.75;
       const degrees = setting.degrees - ROOM;
       air.cold = degrees < 0 ? there * Math.min(1, -degrees / 55) : 0;
       air.hot = degrees > 0 ? there * Math.min(1, degrees / 60) : 0;
@@ -42,7 +39,7 @@ export function climatePlay({ design, model, holder, props, air, beat }: Stage):
         beat(degrees < 0 ? 'chill' : 'creak');
       }
       // It gives up at the very degree that is too much for it.
-      if (!went && !result.held && there * Math.abs(degrees) >= result.limit) {
+      if (!went && !result.held && reached * Math.abs(degrees) >= result.limit) {
         went = true;
         if (result.place === 'glue') model.apart = 0.05;
         else model.screenOn = false;

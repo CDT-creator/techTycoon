@@ -7,6 +7,7 @@ import { type Feel, paceAt, warmthAfter } from './feel';
 import { fewColours } from './few';
 import { openHome } from './home';
 import { openLock } from './lock';
+import { Pace } from './pace';
 import type { Sheet } from './page';
 import { stitches, write } from './dress';
 
@@ -50,7 +51,7 @@ export class Machine {
   private opening: { id: AppId; since: number; takes: number } | null = null;
   private queue: Touch[] = [];
   private raf = 0;
-  private last = 0;
+  private pace = new Pace();
   private due = true;
   private moving = true;
   private minutes = 0;
@@ -109,7 +110,7 @@ export class Machine {
 
   start() {
     this.paused = false;
-    this.last = performance.now();
+    this.pace.begin(performance.now());
     this.wake();
   }
   stop() {
@@ -195,13 +196,8 @@ export class Machine {
   private tick = (now: number) => {
     this.raf = 0;
     if (now < this.frozen) return this.wake();
-    const each = 1000 / this.frames;
-    const gone = now - this.last;
-    // A picture that is due within half a refresh of the real screen is due now.
-    if (gone >= each - 4) {
-      this.last = gone > 4 * each ? now : this.last + each;
-      this.picture(now, Math.min(0.12, gone / 1000));
-    }
+    const dt = this.pace.next(now, 1000 / this.frames);
+    if (dt !== null) this.picture(now, dt);
     if (this.moving || this.due || this.queue.length || this.opening || this.warmth > 0.02)
       this.wake();
   };

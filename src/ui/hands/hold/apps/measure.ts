@@ -4,7 +4,7 @@ import { factsOf } from '../../../../design/worked';
 import { rivalsFor } from '../../../lab/besides';
 import { write } from '../dress';
 import type { Phone } from '../machine';
-import { bar, button, page } from '../page';
+import { bar, button, inside, page } from '../page';
 import type { App, Report } from '.';
 
 /** One thing that is measured, for this phone and for the two that people would take instead. */
@@ -58,7 +58,7 @@ const ROWS: readonly Row[] = [
 
 /** Selwick's tape measure: five figures, beside the same five of the two rivals on sale. */
 export function openMeasure(phone: Phone): App {
-  const { c, w, u, dress, design } = phone;
+  const { c, u, dress, design } = phone;
   const others = rivalsFor(design);
   const phones = [design, ...others.map((r) => r.design)];
   const table = ROWS.map((row) => {
@@ -66,6 +66,10 @@ export function openMeasure(phone: Phone): App {
     return { row, values, most: Math.max(...values, 1e-6) };
   });
   const all = ROWS.reduce((sum, r) => sum + r.seconds, 0);
+  const box = page(phone, 'Measure');
+  /** The strip under the chart: the button, or while it runs what is being done. */
+  const strip = { x: box.x, y: box.y + box.h - 11 * u, w: 44 * u, h: 11 * u };
+  const running = () => gone >= 0 && gone < all;
   /** Seconds since it began. Everything has been measured once it reaches `all`. */
   let gone = -1;
 
@@ -86,16 +90,16 @@ export function openMeasure(phone: Phone): App {
 
   return {
     get load() {
-      return gone >= 0 && gone < all ? 1 : 0;
+      return running() ? 1 : 0;
     },
     tick(dt) {
-      if (gone < 0 || gone >= all) return false;
+      if (!running()) return false;
       gone += dt;
       if (gone >= all) finish();
       return true;
     },
     draw() {
-      const box = page(phone, 'Measure');
+      page(phone, 'Measure');
       const names = [design.name, ...others.map((r) => r.design.name)];
       const shades = [
         dress.dye(0),
@@ -116,41 +120,46 @@ export function openMeasure(phone: Phone): App {
         });
       });
       const top = box.y + 7 * u;
-      const step = (box.y + box.h - top) / ROWS.length;
+      const step = (strip.y - u - top) / ROWS.length;
       let from = 0;
       table.forEach(({ row, values, most }, i) => {
         const y = top + i * step;
         const share = gone < 0 ? 0 : Math.min(1, Math.max(0, (gone - from) / row.seconds));
         from += row.seconds;
-        const now = share > 0 && share < 1;
         write(c, row.name, box.x, y + 4.6 * u, 5.4 * u, {
           weight: 650,
           colour: dress.ink,
           most: label - 3 * u,
         });
-        if (now)
-          write(c, row.does, box.x, y + 9.2 * u, 3.9 * u, {
-            colour: dress.soft,
-            most: label - 3 * u,
+        if (share > 0 && share < 1)
+          write(c, `${row.does} \u2026`, strip.x, strip.y + 7.6 * u, 5.4 * u, {
+            colour: dress.ink,
           });
         const wide = box.w - label - 26 * u;
-        const tall = Math.min(3.4 * u, (step - 2.6 * u) / values.length);
+        const tall = Math.min(3.4 * u, (step - 1.9 * u) / values.length);
         values.forEach((value, j) => {
           const seen = j ? 1 : share;
           const at = { x: box.x + label, y: y + j * (tall + 0.6 * u), w: wide, h: tall };
           bar(phone, at, (value / most) * seen, shades[j]);
           if (j || share > 0)
-            write(c, row.write(value * seen), at.x + wide + 3 * u, at.y + tall * 0.94, 4.1 * u, {
-              weight: j ? 500 : 700,
-              colour: j ? dress.soft : dress.ink,
-            });
+            write(
+              c,
+              row.write(value * seen),
+              at.x + wide + 3 * u,
+              at.y + tall * 0.94,
+              tall + 0.6 * u,
+              {
+                weight: j ? 500 : 700,
+                colour: j ? dress.soft : dress.ink,
+              },
+            );
         });
       });
-      if (gone < 0)
-        button(phone, { x: w / 2 - 24 * u, y: 46 * u, w: 48 * u, h: 15 * u }, 'Measure it', true);
+      if (!running()) button(phone, strip, gone < 0 ? 'Measure it' : 'Once more', gone < 0);
     },
-    touch(kind) {
-      if (kind !== 'down' || (gone >= 0 && gone < all)) return;
+    touch(kind, x, y) {
+      // The first time any place will do. Later a finger may only be pointing at a bar.
+      if (kind !== 'down' || running() || (gone >= all && !inside(strip, x, y, 2 * u))) return;
       sound('tap');
       gone = 0;
     },

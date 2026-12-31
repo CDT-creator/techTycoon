@@ -7,26 +7,44 @@ interface Spot {
   y: number;
 }
 
+/** A finger by its number, for when there are two. */
+interface Touching extends Spot {
+  id: number;
+}
+
 /** Seconds between two moves of a finger, and how long it lies still before it lifts. */
 const MOVE = 0.016;
 const STILL = 0.1;
 
-/** One finger on the glass, sent as real touches so that the browser scrolls and cancels as on a phone. */
+/**
+ * One finger on the glass, sent as real touches so that the browser scrolls and cancels as on a phone. A second
+ * finger may come down beside it.
+ */
 export class Finger {
   /** The time the browser is told, so a drag takes as long as a real one without anyone waiting. */
   private clock = 0;
 
   constructor(private readonly touch: CDPSession) {}
 
-  private send(type: 'touchStart' | 'touchMove' | 'touchEnd', at?: Spot, after = MOVE) {
+  private send(type: 'touchStart' | 'touchMove' | 'touchEnd', on: Touching[] = [], after = MOVE) {
     this.clock = Math.max(this.clock + after, Date.now() / 1000);
     return this.touch.send('Input.dispatchTouchEvent', {
       type,
       timestamp: this.clock,
-      touchPoints: at ? [at] : [],
+      touchPoints: on,
     });
   }
-  press = (at: Spot) => this.send('touchStart', at);
+  press = (at: Spot) => this.send('touchStart', [{ ...at, id: 0 }]);
+  moveTo = (at: Spot, after?: number) => this.send('touchMove', [{ ...at, id: 0 }], after);
+  /** A second finger, while the first one lies at `first`. */
+  pressBeside = (first: Spot, at: Spot) =>
+    this.send('touchStart', [
+      { ...first, id: 0 },
+      { ...at, id: 1 },
+    ]);
+  /** Lifts the second finger again. The first one stays. */
+  liftBeside = (at: Spot) => this.send('touchEnd', [{ ...at, id: 1 }]);
+  /** Lifts whatever is down. */
   lift = () => this.send('touchEnd');
 
   /** Lets go only once it lies still. A flick would run on, and the next tap would only stop it. */
@@ -34,8 +52,8 @@ export class Finger {
     const { x = 0, y = 0 } = by;
     await this.press(from);
     for (let i = 1; i <= steps; i++)
-      await this.send('touchMove', { x: from.x + (x * i) / steps, y: from.y + (y * i) / steps });
-    await this.send('touchMove', { x: from.x + x, y: from.y + y }, STILL);
+      await this.moveTo({ x: from.x + (x * i) / steps, y: from.y + (y * i) / steps });
+    await this.moveTo({ x: from.x + x, y: from.y + y }, STILL);
     await this.lift();
   }
 }

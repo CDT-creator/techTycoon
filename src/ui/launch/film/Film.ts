@@ -19,6 +19,7 @@ import {
   FOCUS,
   lengthOf,
   nameTake,
+  rakeAt,
   type Take,
   valueAt,
   viewAt,
@@ -29,6 +30,11 @@ import {
 const FROM_THE_HALL = 0.15;
 /** A pale phone throws so much light back that its edges are lost. It gets less of it. */
 const GLARE = 0.24;
+/** Views of its back. A lamp close beside it shows that paint has a shape, and lets glass and lacquer shine. */
+const OUTSIDE: readonly Focus[] = ['back', 'lenses'];
+/** How strong that lamp is, by the square of the distance of the camera, and how much of the other light is left. */
+const RAKED = 0.62;
+const FILL = 0.6;
 /** Centimetres between the phone and its box. */
 const GAP = 1.1;
 
@@ -146,7 +152,7 @@ export class LaunchFilm {
 
   private takeFor(beat: Beat, focus: Focus): Take | null {
     const at = closeUp(beat);
-    if (at >= 0) return closeTake(this.upClose(focus), at);
+    if (at >= 0) return closeTake(this.upClose(focus), at, OUTSIDE.includes(focus));
     if (beat === 'dawn') return dawnTake(this.standing());
     if (beat === 'box') return boxTake(this.both(0.1, 1.08));
     return beat === 'name' ? nameTake(this.both(0.1, 1.08), this.both(0.02, 1.16)) : null;
@@ -198,6 +204,11 @@ export class LaunchFilm {
   /** The lamps follow the camera. For the film they are carried round the product as well. */
   private carryLamps() {
     if (!this.take) return;
-    this.studio.scene.environmentRotation.y += valueAt(this.take.sweep, this.time);
+    const { take, time, studio } = this;
+    studio.scene.environmentRotation.y += valueAt(take.sweep, time);
+    if (!take.rake) return;
+    const view = viewAt(take, time);
+    const from = new Vector3(...rakeAt(view, valueAt(take.rake, time)));
+    studio.rake(from, RAKED * view.distance ** 2, FILL);
   }
 }

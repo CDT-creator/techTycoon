@@ -212,7 +212,9 @@ function twoWeeksIn(): [string, string][] {
     game = untilStop(answerOnce(untilStop(game), { units: () => 6000 }));
   let { business } = game;
   while (business.products[0]!.tally.weeks.length < 2)
-    business = waitingFor(business) ? seen(business) : advance(business, game.designs).business;
+    business = waitingFor(business)
+      ? seen(business, business.showing[0]!)
+      : advance(business, game.designs).business;
   const drawer = new FakeDrawer();
   const { useGame } = openGame(drawer);
   useGame.getState().found({ founder: 'Ada', name: 'Finch', logo: 'orbit', colour: '#f2663c' });

@@ -24,7 +24,7 @@ interface Tried {
 
 /** What the order comes to, beside the pile. */
 export function planFigures({ plan, order, loud, phones, was }: Tried): Figure[] {
-  const { cashAfter, cost, payback, units } = order;
+  const { cashAfter, cost, payback, evenAt, units } = order;
   const { cash, unitCost, tooMany, tooFew, spent, price } = plan;
   const { received, reordered } = eachOf(plan);
   const borrowed = cashAfter < 0;
@@ -80,13 +80,13 @@ export function planFigures({ plan, order, loud, phones, was }: Tried): Figure[]
       id: 'back',
       picture: 'tick',
       text: payback === null || payback > units ? 'Never' : measure(payback),
-      label: 'to get it all back',
-      over: payback === null || payback > phones.low,
+      label: 'to cover the bills',
+      over: payback === null || evenAt === null || evenAt > phones.low,
       story: () => ({
         picture: 'tick',
         figure: payback === null || payback > units ? 'Never' : measure(payback),
-        about: 'phones to get it all back',
-        says: `Each phone that is sold for $${measure(price)} brings in ${each(received)}. So many of them pay for all of this. Whatever is sold after that is yours.`,
+        about: 'phones to cover the bills',
+        says: `Each phone that is sold for $${measure(price)} brings in ${each(received)}. So many of them pay for all that is due by launch day. Storage and repairs come on top: ${evenAt === null ? 'this order is not likely to earn those as well' : `with them it takes ${measure(evenAt)}`}.`,
         heading: 'Paid by then',
         lines: [
           { label: 'The phones', amount: cost, text: dollars(cost) },
@@ -99,7 +99,7 @@ export function planFigures({ plan, order, loud, phones, was }: Tried): Figure[]
       id: 'many',
       picture: 'stock',
       text: each(tooMany),
-      label: 'one too many',
+      label: 'lost on a leftover',
       story: () => ({
         picture: 'stock',
         figure: each(tooMany),
@@ -113,7 +113,7 @@ export function planFigures({ plan, order, loud, phones, was }: Tried): Figure[]
       id: 'few',
       picture: 'fans',
       text: each(tooFew),
-      label: 'one too few',
+      label: 'missed if too few',
       story: () => ({
         picture: 'fans',
         figure: each(tooFew),

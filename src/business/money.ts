@@ -69,9 +69,14 @@ export function payFor(business: Business, sums: Sums): Business {
 
 /** The most the bank lends. It steps in by itself, once cash is gone. */
 export const creditOf = (year: number): Cents => priceOf('credit', year);
-/** What can be spent today, the bank included. Never below zero. */
-export const spendable = ({ money }: Pick<Business, 'money'>, year: number): Cents =>
-  Math.max(0, money.cash + creditOf(year));
+/** What is signed for and not paid yet: the campaign of an order, until its bill comes. */
+export const promised = ({ project, day }: Pick<Business, 'project' | 'day'>): Cents =>
+  project?.order && day < project.stops.campaign ? project.order.campaignCost : 0;
+/** What can be spent today, the bank included and what is promised left out. Never below zero. */
+export const spendable = (
+  business: Pick<Business, 'money' | 'project' | 'day'>,
+  year: number,
+): Cents => Math.max(0, business.money.cash + creditOf(year) - promised(business));
 /** What the bank is owed, 0 while there is cash. */
 export const owed = ({ money }: Pick<Business, 'money'>): Cents => Math.max(0, -money.cash);
 /** A month of the bank's money, as a share of what is owed. */

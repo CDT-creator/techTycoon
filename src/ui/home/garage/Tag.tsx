@@ -1,8 +1,7 @@
 import type { Business } from '../../../business';
-import { standingOf } from '../../../business';
 import type { PhoneDesign } from '../../../design/types';
 import { isLit } from './goingOn';
-import { stateOf, storyOf } from './words';
+import { shownAs, stateOf, storyOf } from './words';
 
 interface TagProps {
   design: PhoneDesign;
@@ -18,7 +17,7 @@ export function Tag({ design, business, small }: TagProps) {
     <span
       className="garage-tag"
       data-small={small || undefined}
-      data-standing={standingOf(design, business)}
+      data-standing={shownAs(design, business)}
       data-lit={lit || undefined}
     >
       <b dir="auto">{design.name}</b>

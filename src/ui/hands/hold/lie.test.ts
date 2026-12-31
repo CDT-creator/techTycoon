@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { klasses, template } from '../../../design/templates';
 import { YEARS } from '../../../design/years';
 import { feelOf } from './feel';
-import { holeShare, homeKeys, lieIn } from './lie';
+import { dotIn, holeShare, homeKeys, lieIn } from './lie';
 
 /** The rooms between the rims on the screens that people hold. */
 const ROOMS = [
@@ -34,18 +34,19 @@ describe('a phone that lies on its side', () => {
     for (const room of ROOMS)
       for (const phone of phones) {
         const { across } = feelOf(phone);
-        const { pixels, screen, dot } = lieIn(phone, across, room);
+        const lies = lieIn(phone, across, room);
+        const { pixels, screen } = lies;
         expect(pixels.across).toBeLessThanOrEqual(across);
         expect(pixels.across).toBeLessThanOrEqual(Math.ceil(screen.height * room.ratio));
-        expect(dot).toBeGreaterThan(0.99);
+        expect(dotIn(lies, pixels, room.ratio)).toBeGreaterThan(0.99);
       }
   });
 
   it('shows the dots of 2007 as squares of one size', () => {
     const phone = template(2007, 'middle');
-    const { dot, pixels } = lieIn(phone, 320, ROOMS[0]!);
-    expect(pixels.across).toBe(320);
-    expect(dot).toBeCloseTo(2);
+    const lies = lieIn(phone, 320, ROOMS[0]!);
+    expect(lies.pixels.across).toBe(320);
+    expect(dotIn(lies, lies.pixels, ROOMS[0]!.ratio)).toBeCloseTo(2);
   });
 
   it('knows its way home, by a key or by a hole to keep clear of', () => {

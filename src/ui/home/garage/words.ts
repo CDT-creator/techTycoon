@@ -1,12 +1,17 @@
 import {
+  type Arrival,
   type Business,
   dateOn,
   headlineOf,
+  type Hurt,
+  isConcept,
   progressOf,
   productOf,
   pulseOf,
+  type Reply,
   shortDate,
   soldBy,
+  type Standing,
   standingOf,
   type StopId,
   waitsFor,
@@ -28,9 +33,15 @@ export const HERE: Record<StopId | 'launch', string> = {
   launch: 'It is out',
 };
 
+/** What a phone is shown as. One of a later year is a concept, also while it is still being drawn. */
+export function shownAs(design: PhoneDesign, business: Business | undefined): Standing {
+  const standing = standingOf(design, business);
+  return standing === 'draft' && business && isConcept(design, business) ? 'concept' : standing;
+}
+
 /** What a phone is to the company, in a word or two for the small tag under the shelf. */
 export function stateOf(design: PhoneDesign, business: Business): string {
-  switch (standingOf(design, business)) {
+  switch (shownAs(design, business)) {
     case 'older':
       return `signed ${design.year}`;
     case 'concept':
@@ -48,7 +59,7 @@ export function stateOf(design: PhoneDesign, business: Business): string {
 export function storyOf(design: PhoneDesign, business: Business): string {
   const { day, opened, project } = business;
   const product = productOf(business, design.id);
-  switch (standingOf(design, business)) {
+  switch (shownAs(design, business)) {
     case 'draft':
       return `${design.year}, draft`;
     case 'signed':
@@ -56,7 +67,7 @@ export function storyOf(design: PhoneDesign, business: Business): string {
     case 'older':
       return `signed in ${design.year}`;
     case 'concept':
-      return waitText(waitsFor(design, business));
+      return waitText(waitsFor(design, business)) || `a concept of ${design.year}`;
     case 'ready':
       return 'everything in it is on sale now';
     case 'developing': {
@@ -65,7 +76,8 @@ export function storyOf(design: PhoneDesign, business: Business): string {
     }
     case 'selling': {
       const { week, weeks } = pulseOf(product!, day);
-      return week ? `on sale, week ${week} of ${weeks}` : 'just out';
+      // The week that is running, as the page of the phone counts them.
+      return week ? `on sale, week ${Math.min(weeks, week + 1)} of ${weeks}` : 'just out';
     }
     case 'sold':
       return `${count(soldBy(product!.tally))} sold`;
@@ -78,6 +90,30 @@ export function waitText([last, ...others]: string[]): string {
   return `waits for “${last}”${others.length ? ` and ${others.length} more` : ''}`;
 }
 
+/** What the maker has said about its box, and how that went down. */
+export const doubtText = (reply: Reply, { keep }: Hurt) =>
+  reply === 'own'
+    ? 'You owned up'
+    : reply === 'silent'
+      ? 'You said nothing'
+      : keep < 1
+        ? 'Its box was proved wrong'
+        : 'Its box was proved right';
+/** "322 back, 349 fans lost". */
+export function outcomeText({ back, fans }: Hurt): string {
+  const people = `${count(Math.abs(fans))} ${Math.abs(fans) === 1 ? 'fan' : 'fans'}`;
+  if (fans < 0) return `${people} won by it`;
+  return `${count(back)} back, ${people} lost`;
+}
+
+/** Something new in the shops, and what it is: "Lagoon, wallpaper". */
+export function newsText({ name, label, place, rival }: Arrival): string {
+  if (rival) return `${name}, a rival’s phone`;
+  const what = label.toLowerCase();
+  const part = place?.at === 'box' && !what.includes('box');
+  return `${name}, ${part ? 'box ' : ''}${what}`;
+}
+
 /** Two lines for the large button: a small one that says why, and what a tap does. */
 export interface Words {
   small: string;
@@ -87,6 +123,8 @@ export function wordsFor(next: Next, business: Business): Words {
   switch (next.do) {
     case 'goBack':
       return { small: 'The bank gives no more', large: 'Undo the last order' };
+    case 'companies':
+      return { small: 'The bank gives no more', large: 'Copies and companies' };
     case 'look':
       return lookWords(next.showing, next.name);
     case 'answer':
@@ -102,7 +140,10 @@ export function wordsFor(next: Next, business: Business): Words {
     case 'restock':
       return { small: `${next.design.name} is sold out`, large: 'Order more' };
     case 'carryOn':
-      return { small: 'Carry on with', large: next.design.name };
+      return {
+        small: isConcept(next.design, business) ? 'Carry on with the concept' : 'Carry on with',
+        large: next.design.name,
+      };
     case 'develop':
       return { small: `${next.design.name} is signed`, large: 'Start development' };
     case 'bringUp':

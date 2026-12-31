@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { newPhone } from '../design/defaults';
 import type { BuyerId, PhoneDesign } from '../design/types';
 import { FIRST_YEAR } from '../design/years';
-import { advance, isStuck, seen, waitingFor } from './advance';
+import { advance, isStuck, waitingFor } from './advance';
 import { today, yearToday } from './calendar';
 import * as decide from './decide';
 import { creditOf, totalOf } from './money';
@@ -14,7 +14,7 @@ import { pageOf, prospectOf } from './sale/page';
 import { soldBy } from './sale/week';
 import { freedomOf, mayDevelop, standingOf } from './standing';
 import { anyPhone, dice, middle, pick, signed } from './testing/phones';
-import { playThrough } from './testing/play';
+import { playThrough, seenNow } from './testing/play';
 import type { Business, Product } from './types';
 
 interface Company {
@@ -134,7 +134,10 @@ describe('any order of decisions', () => {
           const { business } = advance(company.business, company.designs);
           if (waiting) expect(business).toBe(company.business);
           else expect(business.day).toBe(before.day + 1);
-          company = { ...company, business: waiting?.for === 'eyes' ? seen(business) : business };
+          company = {
+            ...company,
+            business: waiting?.for === 'eyes' ? seenNow(business) : business,
+          };
         }
         if (company.business !== before) check(company);
         // What a player buys never takes more than the bank gives. Pay and repairs may.
@@ -169,7 +172,7 @@ describe('a company up to 2031', () => {
       };
     };
     if (waiting?.for === 'eyes') {
-      company = { ...company, business: seen(business) };
+      company = { ...company, business: seenNow(business) };
       return;
     }
     const job = decide.jobOf(business, designs);

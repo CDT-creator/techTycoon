@@ -99,11 +99,12 @@ export function SampleStop({ job }: StopProps) {
           ? twoLines(words(fault.says), fault.why)
           : film.beat < LAST
             ? undefined
-            : 'The inspector looked for a reason to send them back, and went home early.'
+            : 'The inspector found no reason to send them back.'
       }
+      close
       days={answer?.days}
       figures={asks ? sampleFigures(job, answer, units) : []}
-      over={found && model && pin && <Pins pins={[pin]} />}
+      over={found && model && pin && <Pins view={model.viewOf(looking)} pins={[pin]} />}
       foot={
         !film.over ? (
           <Skip film={film} />
@@ -133,7 +134,7 @@ export function SampleStop({ job }: StopProps) {
         </Answers>
       ) : (
         <>
-          <Bill paid={-(project.sums.tooling ?? 0)} />
+          <Bill paid={-(project.sums.tooling ?? 0)} short={film.over} />
           <Checks lines={lines} label="What the inspector looks for" />
         </>
       )}

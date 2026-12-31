@@ -1,5 +1,5 @@
-import { Euler, Quaternion } from 'three';
-import type { Side, WeakPlace } from '../../../business';
+import { Euler, Quaternion, Vector3 } from 'three';
+import type { RigResult, Side, WeakPlace } from '../../../business';
 import type { PhoneDesign } from '../../../design/types';
 import { factsOf } from '../../../design/worked';
 import { ease, type Play, type Stage } from './play';
@@ -12,9 +12,25 @@ const POSES: Record<Side, [x: number, y: number, z: number]> = {
   face: [1.32, 0, 0.34],
   back: [-1.32, 0, 0.34],
 };
-/** Seconds: the lift out of sight, the fall, the last hand's breadth of it slowed down, and the rest. */
+/** Seconds: the lift out of sight, the fall with its last hand's breadth slowed down, and until it lies flat. */
 const LIFT = 0.9;
 const LAST = 0.75;
+const TOPPLES = 1;
+/** How far it lies turned on the stone, in radians, so that its length runs across the picture. */
+const ACROSS = 1.05;
+
+/** Flat on the stone, with its screen up or its back. */
+const lying = (screenUp: boolean) =>
+  new Quaternion()
+    .setFromAxisAngle(new Vector3(0, 1, 0), ACROSS)
+    .multiply(
+      new Quaternion().setFromEuler(new Euler(screenUp ? -Math.PI / 2 : Math.PI / 2, 0, 0)),
+    );
+/** How far it has toppled, 0 to 1: faster and faster, and then it claps on the stone twice. */
+const toppled = (t: number) =>
+  t < TOPPLES
+    ? (t / TOPPLES) ** 2.4
+    : 1 - Math.abs(Math.sin((t - TOPPLES) * 9)) * 0.05 * Math.exp((TOPPLES - t) * 7);
 
 /** Glass and pottery crack. Everything else gets white marks. */
 const cracks = (place: WeakPlace, design: PhoneDesign) =>
@@ -24,7 +40,7 @@ const cracks = (place: WeakPlace, design: PhoneDesign) =>
     : 'marks';
 
 /** A phone falls onto stone. The last of it is seen slowed down. */
-export function dropPlay({ design, model, holder, props, leave, beat }: Stage): Play {
+export function dropPlay({ design, model, holder, props, leave, beat, look }: Stage): Play {
   const { width, height, thickness } = design.body;
   const [w, h] = [width / 10, height / 10];
   const floor = -h * 0.62;
@@ -36,8 +52,14 @@ export function dropPlay({ design, model, holder, props, leave, beat }: Stage): 
   const jaw = part(block(w * 0.7, 0.5, thickness / 10 + 1), 'dark');
   props.add(stone, dark, claw, jaw);
 
-  let [side, hit]: [Side, boolean] = ['corner', false];
+  let side: Side = 'corner';
+  let [hit, seen] = [false, false];
   const pose = new Quaternion();
+  /**
+   * What broke ends up on top, because a phone that was hit there bounces off that side. One that held falls the way
+   * it leans: only dropped on its back does it stay on its back.
+   */
+  const liesScreenUp = ({ held, place }: RigResult) => (held ? side === 'back' : place !== 'back');
   /** The lowest point of the phone below its middle, as it is turned. */
   const under = (q: Quaternion) => {
     let low = 0;
@@ -64,16 +86,29 @@ export function dropPlay({ design, model, holder, props, leave, beat }: Stage): 
     jaw.position.y = top;
     const near = Math.max(0, 1 - (up - floor) / (h * 1.9));
     dark.scale.set(h * (1.1 - near * 0.25), h * (0.9 - near * 0.25), 1);
+    dark.rotation.z = 0;
     dark.material.opacity = 0.25 + near * 0.6;
   };
+  /** After the first knock: one small jump, and it topples until it lies there. */
+  const settle = (t: number, screenUp: boolean) => {
+    const over = toppled(t);
+    const jump = Math.max(0, Math.sin((t * Math.PI) / 0.5)) * h * 0.12 * (t < 0.5 ? 1 : 0);
+    holder.quaternion.copy(pose).slerp(lying(screenUp), over);
+    holder.position.y = floor + under(holder.quaternion) + jump;
+    // The shadow draws in under it as it comes to lie on it.
+    dark.scale.set(h * 0.85 + (w * 1.45 - h * 0.85) * over, h * (0.65 + 0.6 * over), 1);
+    dark.rotation.z = ACROSS * over;
+    dark.material.opacity = 0.85;
+  };
   const start = h * 0.24;
+  const view = { yaw: -0.22, pitch: 0.16, distance: h * 4.1, x: 0, y: -h * 0.08, aspect: 0.72 };
 
   return {
-    view: { yaw: -0.22, pitch: 0.16, distance: h * 4.1, x: 0, y: -h * 0.08, aspect: 0.72 },
+    view,
     rest(setting) {
       if (setting.test !== 'drop') return;
       side = setting.side;
-      hit = false;
+      hit = seen = false;
       pose.setFromEuler(new Euler(...POSES[side]));
       claw.visible = jaw.visible = true;
       hang(start);
@@ -102,19 +137,12 @@ export function dropPlay({ design, model, holder, props, leave, beat }: Stage): 
         if (!result.held) damage();
       }
       const after = fall - LAST;
-      // Two small jumps, and then it lies there with its damaged side up.
-      const jump = Math.abs(Math.sin(after * 5.2)) * h * 0.24 * Math.exp(-after * 3.2);
-      const lies = new Quaternion().setFromEuler(
-        new Euler(
-          result.held ? -0.95 : -0.62,
-          result.place === 'back' && !result.held ? Math.PI : 0,
-          0.5,
-        ),
-      );
-      const over = ease(after, 0.1, 1.5);
-      holder.quaternion.copy(pose).slerp(lies, over);
-      holder.position.y = floor + under(holder.quaternion) + jump;
-      dark.material.opacity = 0.8;
+      settle(after, liesScreenUp(result));
+      // It lies flat, so what the fall has done to it is only to be seen from above.
+      if (!seen && after > TOPPLES * 0.6) {
+        seen = true;
+        look({ ...view, pitch: 0.88, distance: h * 3.5, y: floor + h * 0.05, aspect: 1.25 });
+      }
       return after > 1.9;
 
       function damage() {

@@ -12,7 +12,8 @@ import { type Business, progressOf, standingOf } from '../../../business';
 import type { PhoneDesign } from '../../../design/types';
 import { sound } from '../../../audio';
 import { cx, Icon } from '../../kit';
-import { goBackBeforeOrder } from './goBack';
+import { SavesDialog } from '../../saves';
+import { goBackTo } from './goBack';
 import { bringToToday, drawNewPhone, drawNextModel, go, letDaysPass, look, openPage } from './go';
 import { StartDevelopment } from './StartDevelopment';
 import type { Next } from './next';
@@ -28,11 +29,15 @@ interface OnwardProps {
 /** The one thing to do next, large, and above it the other way on. */
 export function Onward({ next, bench, business, onJob }: OnwardProps) {
   const [starting, setStarting] = useState<PhoneDesign | null>(null);
+  const [saves, setSaves] = useState(false);
   const { small, large } = wordsFor(next, business);
   const act = () => {
     switch (next.do) {
       case 'goBack':
-        return goBackBeforeOrder();
+        return goBackTo(next.copy);
+      case 'companies':
+        sound('open');
+        return setSaves(true);
       case 'look':
         return look(next.showing);
       case 'answer':
@@ -77,16 +82,18 @@ export function Onward({ next, bench, business, onJob }: OnwardProps) {
       {starting && (
         <StartDevelopment design={starting} business={business} onClose={() => setStarting(null)} />
       )}
+      <SavesDialog open={saves} onClose={() => setSaves(false)} />
     </div>
   );
 }
 
 const iconFor = (next: Next): LucideIcon =>
-  next.do === 'run' ? Play : next.do === 'goBack' ? History : ArrowRight;
+  next.do === 'run' ? Play : isStuck(next) ? History : ArrowRight;
+const isStuck = (next: Next) => next.do === 'goBack' || next.do === 'companies';
 
 /** The second way on. Where something waits for an answer there is none. */
 function Aside({ next, bench, business }: Pick<OnwardProps, 'next' | 'bench' | 'business'>) {
-  if (next.do === 'look' || next.do === 'answer' || next.do === 'goBack') return null;
+  if (next.do === 'look' || next.do === 'answer' || isStuck(next)) return null;
   if (next.do === 'develop')
     return (
       <button type="button" onClick={() => go({ name: 'design', id: next.design.id })}>

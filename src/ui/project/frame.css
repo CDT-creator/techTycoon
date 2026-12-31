@@ -14,12 +14,13 @@
     calc(6px + var(--safe-bottom)) calc(var(--rail) + var(--safe-left) + var(--column) - 6px);
   pointer-events: none;
 }
-/* Without figures the phone has their place too. */
-.stop:not(:has(.stop-figures)) > .stop-air {
+/* Without figures the phone has their place too, unless it is seen from so close that it would run under the name. */
+.stop:not(:has(.stop-figures), [data-close]) > .stop-air {
   left: calc(var(--rail) + var(--safe-left) + 14px);
 }
-/* The shade on the left is for words, and there are none but the road and the name. */
-.stop:not(:has(.stop-figures))::before {
+/* The shade on the left is for words, and there are none but the road and the name. In the lab the phone comes close
+   to the eye with every bug that is tapped, so there the shade stays. */
+.stop:not(:has(.stop-figures), [data-close], [data-stop='lab'])::before {
   width: calc(var(--rail) + var(--safe-left) + 70px);
 }
 .stop > .stop-over {
@@ -139,6 +140,16 @@
 /* The name and the day. There are no keys over the phone here, so the name has more room than in the lab. */
 .stop > .lab-bar {
   width: calc(var(--column) + 44px);
+}
+/* Whatever comes close to the eye still reaches past its own place. */
+.stop[data-close]::before {
+  z-index: 0;
+  background: linear-gradient(
+    90deg,
+    var(--room) 62%,
+    color-mix(in srgb, var(--room), transparent 30%) 80%,
+    transparent
+  );
 }
 /* It has to be read over whatever comes close to the eye. */
 .stop > .lab-bar::before {

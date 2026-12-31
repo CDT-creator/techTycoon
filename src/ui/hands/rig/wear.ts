@@ -53,7 +53,7 @@ export function wearPlay({ design, model, holder, props, beat }: Stage): Play {
       if (setting.test !== 'wear') return true;
       const share = Math.min(1, t / RUNS);
       if (!went && !result.held && share * setting.thousands >= result.limit) {
-        went = t;
+        went = Math.max(0.01, (result.limit / setting.thousands) * RUNS);
         beat('snap');
       }
       const still = result.place === 'port' ? went : 0;

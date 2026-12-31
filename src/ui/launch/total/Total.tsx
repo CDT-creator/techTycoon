@@ -2,6 +2,7 @@ import { ArrowRight, ChevronRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { sound } from '../../../audio';
 import { meaningOf, type Piece, type Product, titleOf } from '../../../business';
+import { useGame } from '../../../state/store';
 import { Button } from '../../kit';
 import { calmMotion } from '../../kit/shared';
 import { FirstWeekCard } from './FirstWeekCard';
@@ -22,6 +23,7 @@ const STEP = 620;
 export function Total({ product, pieces, onHome, onPage }: TotalProps) {
   const [added, setAdded] = useState(() => (calmMotion() ? pieces.length : 0));
   const [selling, setSelling] = useState(false);
+  const products = useGame((s) => s.business!.products);
   const done = added === pieces.length;
   useEffect(() => {
     if (done) return undefined;
@@ -65,7 +67,7 @@ export function Total({ product, pieces, onHome, onPage }: TotalProps) {
           {done && (
             <>
               <h2>{titleOf(product.score)}</h2>
-              <p>{meaningOf(product).join(' ')}</p>
+              <p>{meaningOf(product, products).join(' ')}</p>
             </>
           )}
         </div>

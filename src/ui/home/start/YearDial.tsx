@@ -9,14 +9,16 @@ interface YearDialProps {
   onChange(year: number): void;
   /** Years with something in them worth stopping for, marked with a dot. */
   marks: ReadonlySet<number>;
+  /** The dial ends here. Without it, it runs to the last year of the game. */
+  last?: number;
 }
 
 /** Width of a year on the dial, in pixels. The same as in start.css. */
 const STEP = 84;
-const inRange = (year: number) => Math.min(LAST_YEAR, Math.max(FIRST_YEAR, year));
 
 /** A long scale of years that runs under a pointer, like the tuning dial of a radio. */
-export function YearDial({ value, onChange, marks }: YearDialProps) {
+export function YearDial({ value, onChange, marks, last = LAST_YEAR }: YearDialProps) {
+  const inRange = (year: number) => Math.min(last, Math.max(FIRST_YEAR, year));
   const strip = useRef<HTMLDivElement>(null);
   const shown = useRef(value);
   /** Where the dial is running by itself. The years it passes on the way are not meant. */
@@ -64,7 +66,7 @@ export function YearDial({ value, onChange, marks }: YearDialProps) {
       PageUp: value + 5,
       PageDown: value - 5,
       Home: FIRST_YEAR,
-      End: LAST_YEAR,
+      End: last,
     };
     const year = to[e.key];
     if (year === undefined) return;
@@ -107,7 +109,7 @@ export function YearDial({ value, onChange, marks }: YearDialProps) {
         aria-label="Year"
         aria-orientation="horizontal"
         aria-valuemin={FIRST_YEAR}
-        aria-valuemax={LAST_YEAR}
+        aria-valuemax={last}
         aria-valuenow={value}
         onScroll={settle}
         onKeyDown={keys}
@@ -119,7 +121,7 @@ export function YearDial({ value, onChange, marks }: YearDialProps) {
           bound.current = null;
         }}
       >
-        {YEARS.map((year) => (
+        {YEARS.filter((year) => year <= last).map((year) => (
           <span
             key={year}
             data-on={year === value || undefined}

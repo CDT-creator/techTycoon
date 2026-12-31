@@ -118,7 +118,7 @@
 .tries > .lab-air {
   position: absolute;
   inset: calc(8px + var(--safe-top)) calc(var(--side) + var(--safe-right) + 10px)
-    calc(68px + var(--safe-bottom)) calc(96px + var(--safe-left));
+    calc(82px + var(--safe-bottom)) calc(96px + var(--safe-left));
   pointer-events: none;
 }
 .tries .lab-bar {
@@ -133,8 +133,18 @@
   position: absolute;
   bottom: calc(10px + var(--safe-bottom));
   left: calc((100% - var(--side) - var(--safe-right)) / 2 + 40px);
+  display: grid;
+  justify-items: center;
+  gap: 3px;
   translate: -50% 0;
+}
+.tries-hold .k-btn {
   box-shadow: var(--shadow);
+}
+.tries-hold small {
+  font-size: var(--text-s);
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
+  white-space: nowrap;
 }
 .tries-top {
   display: flex;
@@ -161,14 +171,26 @@
   gap: 5px;
 }
 .tries-left i {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
+  width: 9px;
+  height: 15px;
+  border-radius: 2px;
   background: var(--glow);
 }
 .tries-left i[data-used] {
   background: none;
   box-shadow: inset 0 0 0 1.5px var(--line);
+}
+.tries-key {
+  color: var(--ink);
+}
+.tries-key i {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-right: 2px;
+  border-radius: 50%;
+  background: var(--warn);
+  vertical-align: 2px;
 }
 .tries-left b {
   margin-left: 4px;
@@ -192,7 +214,7 @@
 }
 .tries-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
   margin-bottom: 3px;
 }
@@ -228,11 +250,14 @@
   font-weight: 600;
 }
 .trial small {
-  overflow: hidden;
   color: var(--muted);
   font-size: var(--text-xs);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+}
+.lab .trial:disabled {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--muted);
+  cursor: default;
 }
 .trial[data-done] {
   color: var(--muted);

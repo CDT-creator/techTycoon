@@ -2,21 +2,20 @@ import type { StoreApi } from 'zustand';
 import { advance, seen, waitingFor } from '../business/advance';
 import { shelvesToday, shortDate, today, yearToday } from '../business/calendar';
 import * as decide from '../business/decide';
-import { totalOf } from '../business/money';
+import { owed, totalOf } from '../business/money';
 import { opened } from '../business/open';
 import { printed } from '../business/points';
-import { mayBringUp, modernised } from '../business/standing';
+import { mayBringUp, modernised, ontoShelves } from '../business/standing';
 import { called } from '../business/words';
 import type { Business, Cents, Happening, Job } from '../business/types';
 import { faultName } from '../business/work/faults';
 import { replyTo } from '../business/trials/claims';
 import { tryOut } from '../business/trials/own';
-import { breakOne, rigOpen, withShown } from '../business/trials/rig';
+import { rigOpen, runRig, withShown } from '../business/trials/rig';
 import { prototypeOf } from '../business/work/prototype';
 import { sampleOf } from '../business/work/sample';
 import type { Decisions } from './decisions';
 import type { Keeper } from './keeper';
-import { BEFORE_ORDER } from './shelf';
 import { asDraft } from './steps';
 import type { GameState } from './types';
 
@@ -35,16 +34,26 @@ export function decisionsOf(
   const settle = (decided: decide.Decided | null, line?: [key: string, text: string]): boolean => {
     if (!decided) return false;
     const { business, design } = decided;
+    const before = get().business;
+    // Nothing has changed, so there is nothing to write down.
+    if (business === before && !design) return true;
+    const borrows = !!before && !owed(before) && owed(business) > 0;
     const about = design?.id ?? business.project?.design ?? get().business?.project?.design;
     set((s) => ({
       business,
       designs: design ? s.designs.map((d) => (d.id === design.id ? design : d)) : s.designs,
       past: [],
       future: [],
+      // The bank has stepped in. The clock stands until the player lets it go again.
+      ...(borrows && { running: false }),
     }));
     if (line) get().note(line[0], line[1], about);
     return true;
   };
+
+  /** An order the rules allow, once the game as it stood before it is safe. Else none. */
+  const withWayBack = (decided: decide.Decided | null, order: string) =>
+    decided && keeper.secureWayBack(order) ? decided : null;
 
   /** Asks the rules about the phone on the bench. */
   const onBench = (
@@ -81,7 +90,8 @@ export function decisionsOf(
     openBusiness: (year) => {
       if (get().business || !get().company) return false;
       const business = opened(year);
-      set({ business, past: [], future: [] });
+      const designs = get().designs.map((d) => ontoShelves(d, business, true));
+      set({ business, designs, past: [], future: [] });
       get().note('open', `Opened for business on 1 January ${business.opened}`);
       keeper.saveNow();
       return true;
@@ -104,9 +114,10 @@ export function decisionsOf(
       if (day.happenings.some((h) => h.stops || h.kind === 'month')) keeper.saveNow();
       return day.happenings;
     },
-    seen: () => {
+    seen: (shown) => {
       const { business } = get();
-      if (business?.showing.length) set({ business: seen(business) });
+      const next = business && seen(business, shown);
+      if (next !== business) set({ business: next });
     },
 
     bringUp: (id) => {
@@ -188,15 +199,15 @@ export function decisionsOf(
       );
       return found;
     },
-    breakPrototype: (setting) => {
+    runRig: (setting) => {
       const job = decide.jobOf(get().business, get().designs);
-      const broken = job && breakOne(job, setting);
-      if (!broken) return null;
-      settle({ business: broken.business }, [
-        `rig:${job.design.id}`,
-        `Put a prototype of ${job.design.name} on the rig`,
-      ]);
-      return broken.result;
+      const run = job && runRig(job, setting);
+      if (!run) return null;
+      const { business, result, found } = run;
+      const { id, name } = job.design;
+      settle({ business }, [`rig:${id}`, `Put a prototype of ${name} on the rig`]);
+      if (found?.bug) get().note(`found:${id}`, `Found “${found.bug.name}” in ${name}`, id);
+      return { result, found };
     },
     sawIt: (kind, value) => {
       const { business } = get();
@@ -238,17 +249,19 @@ export function decisionsOf(
       onBench((job) => {
         const { name, id } = job.design;
         const decided = decide.order(job, units, campaign);
-        // The way back from a bad order is the game as it stood before it.
-        if (decided) keeper.keepAuto(`${BEFORE_ORDER} ${count(units)} of ${name}`, true);
-        return { decided, line: [`order:${id}`, `Ordered ${count(units)} of ${name}`] };
+        return {
+          decided: withWayBack(decided, `${count(units)} of ${name}`),
+          line: [`order:${id}`, `Ordered ${count(units)} of ${name}`],
+        };
       }),
 
     reorder: (id, units) => {
       const { business } = get();
       if (!business) return false;
-      return settle(decide.reorder(business, id, units), [
+      const what = `${count(units)} more of ${named(id)}`;
+      return settle(withWayBack(decide.reorder(business, id, units), what), [
         `reorder:${id}`,
-        `Ordered ${count(units)} more of ${named(id)}`,
+        `Ordered ${what}`,
       ]);
     },
     clearStock: (id) => {

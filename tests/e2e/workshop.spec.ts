@@ -111,9 +111,9 @@ test('a phone goes through the workshop: a tight place, the lab, and the first o
     await button(page, 'Back a page').tap();
     await expect(title(page, /a name/)).toBeVisible();
     await button(page, 'Is that all?').tap();
-    await button(page, 'When is it ready?').tap();
-
+    // Its button stands where the last one stood, and a quick second tap there is let by.
     const bugs = figure(page, 'bugs');
+    await step(button(page, 'When is it ready?'), bugs);
     const planned = await bugs.textContent();
     await rest(finger, answers(page).filter({ hasText: 'Another round' }), async () => {
       await expect(bugs).not.toHaveText(planned!);

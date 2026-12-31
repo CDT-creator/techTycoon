@@ -2,7 +2,7 @@ import { newParts } from '../../design/newParts';
 import { template } from '../../design/templates';
 import type { PhoneDesign } from '../../design/types';
 import { figuresOf } from '../../design/worked';
-import { drawBugs } from '../bugs';
+import { drawBugs, stillIn } from '../bugs';
 import { between, luck } from '../luck';
 import { whole, within } from '../rounding';
 import type { BugPile, Range } from '../types';
@@ -89,6 +89,18 @@ export const mendedPile = (pile: BugPile): BugPile => ({
   open: [],
   mended: pile.mended + pile.open.length,
 });
+
+/** So many fewer are hidden, whatever the number was, so the truth stays inside the range. */
+export function guessWithout({ low, middle, high }: Range, gone: number): Range {
+  const less = (n: number) => Math.max(0, n - gone);
+  return { low: less(low), middle: less(middle), high: less(high) };
+}
+/** After a change to the phone itself: bugs of what is no longer in it have gone with it. */
+export function pileAfter(pile: BugPile, design: PhoneDesign): BugPile {
+  const hidden = stillIn(pile.hidden, design);
+  const guess = guessWithout(pile.guess, pile.hidden.length - hidden.length);
+  return { ...pile, open: stillIn(pile.open, design), hidden, guess };
+}
 
 /** Before the first round nobody has looked. */
 export const noBugs = (design: PhoneDesign): BugPile => ({

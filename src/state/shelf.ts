@@ -50,6 +50,9 @@ export function lastingCopies<T extends Pick<CopyInfo, 'name'>>(autos: T[]): T[]
   return !order || newest.includes(order) ? newest : [...newest.slice(0, AUTO_COPIES - 1), order];
 }
 
+/** Letters by which the two records of a slot may grow with one more order and its line in the diary. */
+const ORDER_ROOM = 2000;
+
 /** A short word nobody else will think of. */
 export const newId = () =>
   Date.now().toString(36) + Math.random().toString(36).slice(2, 8).padEnd(6, '0');
@@ -185,7 +188,12 @@ export class Shelf {
       )
       .map((c) => {
         const key = copyKey(c.slot, c.id);
-        return { key, size: this.drawer.get(key)?.length ?? 0 };
+        return {
+          key,
+          size: this.drawer.get(key)?.length ?? 0,
+          /** The way back of another company, which no order of this one may take. */
+          theirs: c.wayBack && c.slot !== slot,
+        };
       });
   }
 
@@ -240,6 +248,39 @@ export class Shelf {
     if (result !== 'kept') return null;
     this.trim(slot);
     return head.id;
+  }
+
+  /**
+   * The copy from before a stock order. It counts only once it can be opened again and the save with the
+   * order fits beside it. Older automatic copies make way for it. When even that is not enough, false,
+   * and every copy is where it was.
+   */
+  secure(slot: number, name: string, of: Head, game: Game): boolean {
+    // Where nothing is taken any more, making room would only lose what is there.
+    if (this.probe(1) === 'refused') return false;
+    const old = this.expendable(slot)
+      .filter(({ theirs }) => !theirs)
+      .map(({ key }) => ({ key, text: this.drawer.get(key)! }));
+    for (const next of [...old, null]) {
+      const id = this.addCopy(slot, { kind: 'auto', name, of }, game);
+      if (id && this.openCopy(slot, id) && this.takesOneMore(slot)) return true;
+      if (id) this.dropCopy(slot, id);
+      if (next) this.drawer.remove(next.key);
+    }
+    for (const { key, text } of old) this.drawer.set(key, text);
+    return false;
+  }
+  /** Whether the next save fits. It goes over the older of the two records. */
+  private takesOneMore(slot: number): boolean {
+    const [a, b] = SIDES.map((side) => this.drawer.get(recordKey(slot, side))?.length ?? 0);
+    return this.probe(Math.abs(a! - b!) + ORDER_ROOM) === 'kept';
+  }
+  /** What the storage says to so many letters more. */
+  private probe(letters: number) {
+    const key = `${ROOT}room`;
+    const answer = this.place(key, ' '.repeat(letters));
+    this.drawer.remove(key);
+    return answer;
   }
 
   /** Unless asked for, not when the last one is only minutes old. Never the same save twice. */

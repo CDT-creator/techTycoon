@@ -7,9 +7,9 @@ import type { LabChoice } from '../business/work/lab';
 import type { WayOut } from '../business/work/prototype';
 import type { SampleAnswer } from '../business/work/sample';
 import type { Found } from '../business/trials/own';
-import type { RigResult, RigSetting } from '../business/trials/rig';
+import type { RigRun, RigSetting } from '../business/trials/rig';
 import type { ClaimKind, Reply, TrialId } from '../business/trials/types';
-import type { CampaignId, Happening, Speed } from '../business/types';
+import type { CampaignId, Happening, Showing, Speed } from '../business/types';
 import type { BuyerId } from '../design/types';
 
 /**
@@ -30,8 +30,11 @@ export interface Decisions {
    * player. Stop the clock when one of the happenings `stops`, and show what `waitingFor` names.
    */
   tick(): Happening[];
-  /** The launch, the closing page or the news of the year has been looked at. */
-  seen(): void;
+  /**
+   * This launch, closing page, doubt or piece of news has been looked at. Nothing happens when it is
+   * not what the clock waits for, so a page that is out of date cannot put away the next thing.
+   */
+  seen(shown: Showing): void;
 
   /**
    * Brings a design up to today: one of another year, or one begun before something new came
@@ -51,8 +54,12 @@ export interface Decisions {
    * is left or this side was tried already. What it finds is mended before the launch.
    */
   tryOut(id: TrialId): Found | null;
-  /** Pays for a prototype and breaks it, or tries to. Null when there is no money for one. */
-  breakPrototype(setting: RigSetting): RigResult | null;
+  /**
+   * A whole test on the rig, settled when it starts: pays for the prototype, writes down what it
+   * showed, uses the try and finds the bug. Show the answer at the end of the film. Null when there is no
+   * money for one. Without a try left it still breaks a prototype, and `found` is null.
+   */
+  runRig(setting: RigSetting): RigRun | null;
   /** Something was seen in the hand that bears on a claim, such as how bright the screen is. */
   sawIt(kind: ClaimKind, value: number): void;
   /** What the maker says to somebody who doubts a line on the box. Then `seen` lets the clock go on. */
@@ -63,10 +70,13 @@ export interface Decisions {
   askMarket(): boolean;
   /** Done with the price for now. */
   settlePrice(): boolean;
-  /** Signs the stock order, with its campaign. A copy of the game is kept first. */
+  /**
+   * Signs the stock order, with its campaign. A copy of the game is kept first. Where there is no room
+   * for one nothing is ordered, and `saveNews` says why.
+   */
   order(units: number, campaign: CampaignId): boolean;
 
-  /** A second order for a phone on sale. */
+  /** A second order for a phone on sale. A copy is kept first, as for the first one. */
   reorder(id: string, units: number): boolean;
   /** Ends a sale and sells off what is left. */
   clearStock(id: string): boolean;

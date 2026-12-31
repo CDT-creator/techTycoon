@@ -1,10 +1,10 @@
 import { expect, it } from 'vitest';
 import { template } from '../../design/templates';
-import { advance, seen, waitingFor } from '../advance';
+import { advance, waitingFor } from '../advance';
 import { opened } from '../open';
 import { comesOut } from '../testing/launched';
 import { middle } from '../testing/phones';
-import { answered, startGame, type Style, untilStop } from '../testing/play';
+import { answered, startGame, type Style, untilStop, seenNow } from '../testing/play';
 import { replyTo } from '../trials/claims';
 import { firstWeekOf } from './firstWeek';
 
@@ -34,7 +34,7 @@ it.each([2007, 2016, 2024])('what is said on the evening of a launch comes true,
 
     let { business } = game;
     for (let day = 0; day < 7; day++) {
-      while (business.showing.length) business = seen(business);
+      while (business.showing.length) business = seenNow(business);
       business = advance(business, game.designs).business;
     }
     const { tally } = business.products[0]!;

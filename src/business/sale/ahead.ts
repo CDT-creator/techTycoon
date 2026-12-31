@@ -96,15 +96,15 @@ export function weeksOf(product: Product): SaleWeek[] {
 }
 
 /**
- * The forecast of the order, spread over the weeks by the same curve. A good phone has eight weeks
- * more, and its forecast counts them in. Where that is not certain the band is drawn a little too
- * wide, so that what really happens still lies in it.
+ * The forecast of the order, spread over the weeks by the same curve. A good phone has eight weeks more, and
+ * its forecast counts them in, so they have to come off before a week takes its share. Where only one end of
+ * the forecast is that good the band is drawn a little too wide, and what really happens still lies in it.
  */
 function weeklyForecast({ order: { phones, score } }: Product) {
-  const { middle, high } = phones;
-  const low = score.middle >= LONG_FROM ? phones.low / LONG_LIFE : phones.low;
+  const { low, middle, high } = phones;
+  const life = score.middle >= LONG_FROM ? LONG_LIFE : 1;
   return (week: number): Range => {
-    const share = shareOf(week);
+    const share = shareOf(week) / life;
     return { low: low * share, middle: middle * share, high: high * share };
   };
 }

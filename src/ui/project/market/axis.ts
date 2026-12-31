@@ -23,6 +23,13 @@ const BEYOND = 1.35;
 /** Numbers on the ruler at most. */
 const NUMBERS = 8;
 
+/** The round prices on the ruler of the price: about seven, wherever it begins. */
+export function numbersIn(min: number, max: number): number[] {
+  const every = roundUp((max - min) / NUMBERS);
+  const first = Math.ceil(min / every);
+  return Array.from({ length: Math.floor(max / every) - first + 1 }, (_, i) => (first + i) * every);
+}
+
 /** The same for every campaign, so that trying one moves the hill and not the ground under it. */
 export function axisOf(plan: Plan, units: number): Axis {
   const { campaigns, unitCost, spent } = plan;

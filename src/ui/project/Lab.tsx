@@ -99,14 +99,17 @@ export function LabStop({ job }: StopProps) {
       job={job}
       title={title}
       lead={lead}
+      close={page === 'sheet'}
       {...(page === 'ready' && { days: shown.days, figures: labFigures(job, plan, shown) })}
       over={
         page === 'bugs' &&
         model && (
           <Pins
             chosen={chosen?.id ?? null}
+            view={model.viewOf('whole')}
             pins={tagsFor({
-              bugs: [...known.slice(0, named), ...(tags.over ? own : [])],
+              bugs: [...known, ...own],
+              toCome: [...known.slice(named), ...(tags.over ? [] : own)],
               own,
               chosen,
               model,

@@ -1,6 +1,5 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { buyerBy } from '../../design/buyers';
-import { starters } from '../../design/presets';
 import type { PhoneDesign } from '../../design/types';
 import { useGame } from '../../state/store';
 import { Photo } from '../home/Photo';
@@ -12,18 +11,20 @@ import { centreIn, groupKeys, useEdges } from '../kit/shared';
 import { figuresOf } from './figures';
 
 interface StarterDialogProps {
+  /** Those that may be chosen. There is at least one. */
+  ready: readonly PhoneDesign[];
   /** Opens at the ones closest to this year. */
   year: number;
   onPick(starter: PhoneDesign): void;
   onClose(): void;
 }
 
-/** Ready-made phones on one long shelf, from 2007 to today. */
-export function StarterDialog({ year, onPick, onClose }: StarterDialogProps) {
+/** Ready-made phones on one long shelf. */
+export function StarterDialog({ ready, year, onPick, onClose }: StarterDialogProps) {
   const company = useGame((s) => s.company);
   const row = useRef<HTMLDivElement>(null);
   useEdges(row);
-  const shelf = useMemo(() => [...starters].sort((a, b) => a.year - b.year), []);
+  const shelf = useMemo(() => ready.toSorted((a, b) => a.year - b.year), [ready]);
   const nearest = shelf.reduce((a, b) =>
     Math.abs(b.year - year) < Math.abs(a.year - year) ? b : a,
   );

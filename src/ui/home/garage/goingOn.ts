@@ -15,7 +15,7 @@ import {
   today,
   totalOf,
 } from '../../../business';
-import type { Cents, Product } from '../../../business';
+import type { Cents, Hurt, Product, Reply } from '../../../business';
 import type { Day } from '../../../design/days';
 import type { PhoneDesign } from '../../../design/types';
 import { partsIn } from '../../../design/worked';
@@ -26,10 +26,14 @@ export type Going =
   | { kind: 'job'; design: PhoneDesign; progress: Progress; waits: boolean }
   | { kind: 'sale'; design: PhoneDesign; product: Product; pulse: Pulse }
   | { kind: 'ready'; design: PhoneDesign }
+  /** What the answer to a doubt about its box has led to. */
+  | { kind: 'doubt'; design: PhoneDesign; reply: Reply; hurt: Hurt }
   /** What a month came to, without the money the company began with. */
   | { kind: 'month'; period: Period; change: Cents }
   | { kind: 'news'; card: Card };
 
+/** Days that the outcome of a doubt hangs there. */
+const TALKED_OF = 14;
 /** Days that a statement and news hang on the wall. */
 const HANGS = 10;
 
@@ -57,6 +61,13 @@ export function goingOn(business: Business, designs: readonly PhoneDesign[]): Go
       product,
       pulse: pulseOf(product, day),
     })),
+    ...business.products.flatMap(({ design: id, launched, claims, hurt }) => {
+      const doubted = claims?.doubted;
+      const design = designs.find((d) => d.id === id);
+      if (!design || !hurt || !doubted?.reply) return [];
+      const recent = day - (launched + 7 * doubted.week) < TALKED_OF;
+      return recent ? [{ kind: 'doubt' as const, design, reply: doubted.reply, hurt }] : [];
+    }),
     ...designs
       .filter((d) => isLit(d, business))
       .map((design) => ({ kind: 'ready' as const, design })),

@@ -3,7 +3,7 @@ import { spendable } from './money';
 import { type Outlook, outlookOf } from './outlook';
 import { dealAt, priceNow, spentSoFar, unitCostOf } from './price/answers';
 import { cents, whole } from './rounding';
-import { eachOf, type Ending, newTally, playOut } from './sale/week';
+import { eachOf, type Ending, evenAfter, newTally, playOut } from './sale/week';
 import type { CampaignId, Cents, Job, Range } from './types';
 
 /** What a campaign costs, as a share of the money the forecast expects. */
@@ -30,6 +30,8 @@ export interface CampaignCard {
   adds: number;
   margin: Cents;
   phones: Range;
+  /** Why it adds nothing, where it does not. */
+  idle: string | null;
 }
 
 /** Everything about the plan that does not change with the size of the order. */
@@ -48,6 +50,12 @@ export interface Plan {
   cash: Cents;
 }
 
+/** A campaign brings no more people when there are no more, and no more buyers when too few would buy. */
+const whyIdle = (outlook: Outlook, id: CampaignId) =>
+  outlook.reach(id) === outlook.reach('none')
+    ? 'As many see it already as one maker can ever reach.'
+    : 'More people would look at it, and still nobody more would buy one.';
+
 export function planOf(job: Job): Plan {
   const outlook = outlookOf(job);
   const price = priceNow(job, outlook);
@@ -58,7 +66,8 @@ export function planOf(job: Job): Plan {
     const phones = outlook.phones(price, id);
     const adds = phones.middle - without;
     const cost = roundSum(phones.middle * each.received * RATE[id]);
-    return [id, { id, cost, adds, margin: adds * each.margin, phones }];
+    const idle = adds || id === 'none' ? null : whyIdle(outlook, id);
+    return [id, { id, cost, adds, margin: adds * each.margin, phones, idle }];
   });
   return {
     outlook,
@@ -99,8 +108,13 @@ export interface OrderAnswer {
   cashAfter: Cents;
   /** The order as a share of the cash there is. Above a third it takes a longer press. */
   share: number;
-  /** Phones that pay back the order and every cost of the launch. Null when none would. */
+  /**
+   * Phones that pay back the order and every cost until launch day. Null when none would. Storage and
+   * repairs still come on top.
+   */
   payback: number | null;
+  /** The same with those counted in, in the middle of the forecast. Null when this order never gets there. */
+  evenAt: number | null;
   ends: Record<keyof Range, OrderEnd>;
   /** Why it cannot be signed, or null. */
   refused: string | null;
@@ -116,13 +130,16 @@ export function orderAt(plan: Plan, units: number, campaign: CampaignId): OrderA
     const end = playOut(dealAt(outlook, unitCost, price, campaign, at), newTally(units));
     return { ...end, profit: end.earned - all };
   };
+  const ends = { low: endAt('low'), middle: endAt('middle'), high: endAt('high') };
+  const likely = dealAt(outlook, unitCost, price, campaign, 'middle');
   return {
     units,
     cost,
     cashAfter: cash - cost - loud,
     share: cash > 0 ? cost / cash : 1,
     payback: received > 0 ? Math.ceil(all / received) : null,
-    ends: { low: endAt('low'), middle: endAt('middle'), high: endAt('high') },
+    evenAt: ends.middle.profit < 0 ? null : evenAfter(likely, units, all),
+    ends,
     refused:
       units < LEAST_ORDER
         ? `The factory starts its line for ${whole(LEAST_ORDER).toLocaleString('en-GB')} phones, and not for fewer.`

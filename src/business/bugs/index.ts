@@ -40,6 +40,12 @@ export function chancesOf(design: PhoneDesign): { id: string; weight: number }[]
     .map((row) => ({ id: row[0], weight: row[5] ? OWN : 1 }));
 }
 
+/** Those of a list that this phone can still have. A trackball that is gone rolls on no more. */
+export function stillIn(ids: readonly string[], design: PhoneDesign): string[] {
+  const possible = new Set(chancesOf(design).map(({ id }) => id));
+  return ids.filter((id) => possible.has(id));
+}
+
 /** So many bugs for this phone, in the order in which they are found. */
 export function drawBugs(design: PhoneDesign, seed: number, count: number): string[] {
   const roll = ({ id }: { id: string }) => luck(seed, design.id, 'bug', id);

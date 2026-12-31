@@ -151,3 +151,18 @@ test('typing a size with the keyboard up leaves the lab where it was', async ({ 
   );
   await expect.poll(corner).toEqual(before);
 });
+
+test('an ordinary phone never leaves the shelves of today', async ({ page }) => {
+  await toTheLab(page);
+  await button(page, /^More/).tap();
+  await page.getByRole('button', { name: /^Ready-made/ }).tap();
+  // On 1 January 2007 one of them could be built. The others wait for their parts.
+  const ready = page.getByRole('group', { name: 'Ready-made phones' }).getByRole('button');
+  await expect(ready).toHaveCount(1);
+  await ready.tap();
+  await button(page, /Change the name and year/).tap();
+  const year = page.getByRole('slider', { name: 'Year' });
+  await year.press('End');
+  await expect(year).toHaveAttribute('aria-valuenow', '2007');
+  await expect(year).toHaveAttribute('aria-valuemax', '2007');
+});

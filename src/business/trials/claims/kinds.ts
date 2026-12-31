@@ -89,6 +89,16 @@ export const kinds: Record<ClaimKind, Kind> = {
   },
 };
 
+/** What somebody at home measures it with, as it is sent along with the letter. */
+const TOOLS: Record<ClaimKind, string> = {
+  fall: 'the tape measure',
+  water: 'the bucket',
+  hours: 'the kitchen clock',
+  plugs: 'four pages of tally marks',
+  nits: 'the light meter',
+};
+export const toolFor = (kind: ClaimKind) => TOOLS[kind];
+
 const onStep = (n: number, { min, step }: Pick<Kind, 'min' | 'step'>) =>
   Number((min + Math.round((n - min) / step) * step).toFixed(1));
 
@@ -109,7 +119,14 @@ export function firstValue(kind: ClaimKind, year: number, known: number | undefi
 export const mayClaim = (kind: ClaimKind, design: PhoneDesign) =>
   kind !== 'plugs' || design.details.port !== 'none';
 
-/** The claims of a box that make sense, in their order. A save may hold anything. */
-export function claimsOf({ box }: Pick<PhoneDesign, 'box'>): Claim[] {
-  return box.claims ?? [];
+/** The lines of a box that this phone can carry, in their order. A save may hold anything. */
+export const claimsOf = (design: PhoneDesign): Claim[] =>
+  (design.box.claims ?? []).filter(({ kind }) => mayClaim(kind, design));
+
+/** The phone without the lines it can no longer carry, such as one about a plug that is gone. */
+export function withoutStrayClaims(design: PhoneDesign): PhoneDesign {
+  const claims = claimsOf(design);
+  const { claims: printed = [], ...box } = design.box;
+  if (claims.length === printed.length) return design;
+  return { ...design, box: { ...box, ...(claims.length > 0 && { claims }) } };
 }

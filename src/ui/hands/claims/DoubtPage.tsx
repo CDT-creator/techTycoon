@@ -8,27 +8,25 @@ import {
   doubtSheet,
   type Proof,
   type Reply,
-  type ReplyCard,
+  toolFor,
 } from '../../../business';
-import type { PhoneDesign } from '../../../design/types';
+import type { ClaimKind, PhoneDesign } from '../../../design/types';
 import { useGame } from '../../../state/store';
 import { Button, Empty, IconButton } from '../../kit';
 import { useRoom } from '../../lab/Backroom';
 import '../../lab/lab.css';
 import { objects } from '../../lab/objects';
-import type { ObjectId } from '../../lab/objects';
 import { dollars } from '../../project/costs';
 import '../../project/frame.css';
 import '../hands.css';
 import './claims.css';
+import { endOf, figuresOf, promiseOf, REPLIES } from './reply';
 
-const count = (n: number) => Math.round(Math.abs(n)).toLocaleString('en-GB');
-
-const REPLIES: Record<Reply, { name: string; picture: ObjectId; go: string }> = {
-  own: { name: 'Own up', picture: 'review', go: 'Print the stickers' },
-  silent: { name: 'Say nothing', picture: 'hourglass', go: 'Look the other way' },
-  insist: { name: 'Insist', picture: 'campaign', go: 'Stand by the box' },
-};
+/**
+ * What the lab or the phone itself has told exactly. Under water and at the plug nobody knows more than what has
+ * held, so a line far beyond that may still be true.
+ */
+const MEASURED: readonly ClaimKind[] = ['fall', 'hours', 'nits'];
 /** What the maker has seen of the phone, next to what somebody else says. */
 const SEEN: Record<Proof, string> = {
   proved: 'You have seen it hold.',
@@ -36,26 +34,14 @@ const SEEN: Record<Proof, string> = {
   untrue: 'You printed more than anybody here had seen.',
 };
 
-function textOf({ id, back, mended, mistrust, wrong }: ReplyCard): string {
-  const watched = mistrust && mistrust.launches > 1 ? 'next two phones' : 'next phone';
-  switch (id) {
-    case 'own':
-      return mended
-        ? `A sticker on every box, and ${count(mended)} mended for nothing. Shops look twice at your ${watched}.`
-        : `A sticker on every box before anybody buys one. Shops look twice at your ${watched}.`;
-    case 'silent':
-      return `It smoulders. ${back ? `${count(back)} come back, and shops` : 'Shops'} look twice at your ${watched}.`;
-    case 'insist':
-      return `If the box is right, the story dies. If not, it is told everywhere${wrong!.back ? `, and ${count(wrong!.back)} come back` : ''}.`;
-  }
-}
-
 /** Somebody has tried what is printed on a box, and says that it is not true. Three answers, once. */
 export function DoubtPage({ design, onDone }: { design: PhoneDesign; onDone(): void }) {
   useRoom('newsroom');
   const business = useGame((s) => s.business);
   const [sheet] = useState(() => (business ? doubtSheet(business, design) : null));
   const [chosen, setChosen] = useState<Reply | null>(null);
+  /** What came of the answer, once it has been given. */
+  const [end, setEnd] = useState<ReturnType<typeof endOf> | null>(null);
   if (!sheet || !business)
     return (
       <div className="lab-gone">
@@ -69,9 +55,17 @@ export function DoubtPage({ design, onDone }: { design: PhoneDesign; onDone(): v
     if (!answerDoubt(design.id, reply)) return sound('error');
     sound('success');
     const next = useGame.getState().business?.showing[0];
-    if (next?.kind === 'claim' && next.design === design.id) seen();
-    onDone();
+    if (next?.kind === 'claim' && next.design === design.id) seen(next);
+    const { hurt } = useGame.getState().business!.products.find((p) => p.design === design.id)!;
+    // Where the box was right, nobody stays away because of it.
+    setEnd(
+      endOf(
+        sheet.answers.find((a) => a.id === reply)!,
+        hurt!.keep === 1,
+      ),
+    );
   };
+  const known = sheet.claim.proof === 'untrue' && MEASURED.includes(sheet.claim.kind);
   return (
     <div className="lab doubt">
       <header className="lab-bar">
@@ -83,57 +77,91 @@ export function DoubtPage({ design, onDone }: { design: PhoneDesign; onDone(): v
       </header>
       <Paper sheet={sheet} design={design} />
       <section className="lab-side stop-side" aria-labelledby="doubt-title" data-clear>
-        <header className="tries-top">
-          <h2 id="doubt-title">What do you say?</h2>
-          <p>
-            {SEEN[sheet.claim.proof]} Before this, the sale was heading for{' '}
-            {dollars(sheet.before.profit)}.
-          </p>
-        </header>
-        <div className="lab-side-body stop-body">
-          <div className="stop-answers" role="radiogroup" aria-label="What do you say?">
-            {sheet.answers.map((card) => (
-              <button
-                key={card.id}
-                type="button"
-                role="radio"
-                className="stop-answer"
-                aria-checked={chosen === card.id}
-                disabled={card.short}
-                onClick={() => {
-                  sound('pick');
-                  setChosen(card.id);
-                }}
-              >
-                <span className="stop-answer-pic">
-                  <img src={objects[REPLIES[card.id].picture]} alt="" />
-                </span>
-                <span className="stop-answer-text">
-                  <b>{REPLIES[card.id].name}</b>
-                  <small>{card.short ? 'There is no money for the stickers.' : textOf(card)}</small>
-                </span>
-                <span className="stop-answer-price figure">
-                  <b>{dollars(card.profit)}</b>
-                  <small>
-                    {card.wrong
-                      ? `or ${dollars(card.wrong.profit)}`
-                      : card.money
-                        ? `${dollars(card.money)} now`
-                        : 'nothing now'}
-                  </small>
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
-        <footer className="tries-foot">
-          <p>{chosen ? 'It can be said only once.' : 'The figures say how the whole sale ends.'}</p>
-          <Button kind="primary" disabled={!chosen} onClick={() => chosen && answer(chosen)}>
-            {chosen ? REPLIES[chosen].go : 'Choose an answer'}
-          </Button>
-        </footer>
+        {end ? (
+          <End {...end} onDone={onDone} />
+        ) : (
+          <>
+            <header className="tries-top">
+              <h2 id="doubt-title">What do you say?</h2>
+              <p>
+                {SEEN[sheet.claim.proof]} Before this, the sale was heading for{' '}
+                {dollars(sheet.before.profit)}.
+              </p>
+            </header>
+            <div className="lab-side-body stop-body">
+              <div className="stop-answers" role="radiogroup" aria-label="What do you say?">
+                {sheet.answers.map((card) => (
+                  <button
+                    key={card.id}
+                    type="button"
+                    role="radio"
+                    className="stop-answer"
+                    aria-checked={chosen === card.id}
+                    disabled={card.short}
+                    onClick={() => {
+                      sound('pick');
+                      setChosen(card.id);
+                    }}
+                  >
+                    <span className="stop-answer-pic">
+                      <img src={objects[REPLIES[card.id].picture]} alt="" />
+                    </span>
+                    <span className="stop-answer-text">
+                      <b>{REPLIES[card.id].name}</b>
+                      <small>
+                        {card.short
+                          ? 'There is no money for the stickers.'
+                          : promiseOf(card, known)}
+                      </small>
+                    </span>
+                    <span className="stop-answer-price figure">
+                      <b>{figuresOf(card, known)[0]}</b>
+                      <small>{figuresOf(card, known)[1]}</small>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <footer className="tries-foot">
+              <p>
+                {chosen ? 'It can be said only once.' : 'The figures say how the whole sale ends.'}
+              </p>
+              <Button kind="primary" disabled={!chosen} onClick={() => chosen && answer(chosen)}>
+                {chosen ? REPLIES[chosen].go : 'Choose an answer'}
+              </Button>
+            </footer>
+          </>
+        )}
       </section>
     </div>
+  );
+}
+
+/** What came of the answer. It is told here, because the garage has no words for it. */
+function End({ title, text, lines, onDone }: ReturnType<typeof endOf> & { onDone(): void }) {
+  return (
+    <>
+      <header className="tries-top">
+        <h2 id="doubt-title">{title}</h2>
+        <p>{text}</p>
+      </header>
+      <div className="lab-side-body stop-body" role="status">
+        <dl className="doubt-ends">
+          {lines.map(([figure, what]) => (
+            <div key={what}>
+              <dt>{what}</dt>
+              <dd className="figure">{figure}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <footer className="tries-foot">
+        <p />
+        <Button kind="primary" onClick={onDone}>
+          Back to the garage
+        </Button>
+      </footer>
+    </>
   );
 }
 
@@ -156,8 +184,8 @@ function Paper({ sheet, design }: { sheet: DoubtSheet; design: PhoneDesign }) {
       </div>
       <figcaption>
         <small>
-          A reader has tried it at home and got {claimFigure({ kind: claim.kind, value: says })}. He
-          has sent a photograph, the tape measure and his regards.
+          A reader has tried it at home and got {claimFigure({ kind: claim.kind, value: says })}.
+          The letter came with a photograph, {toolFor(claim.kind)} and kind regards.
         </small>
       </figcaption>
     </figure>

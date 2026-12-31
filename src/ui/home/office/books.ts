@@ -1,9 +1,11 @@
 import {
+  addSums,
   type Cents,
   monthName,
   type PaymentKind,
   paymentName,
   type Period,
+  type Sums,
   totalOf,
 } from '../../../business';
 
@@ -17,7 +19,7 @@ export interface BookLine {
 /** A month, or a whole year of long ago, as the money page shows it. */
 export interface BookPage {
   key: string;
-  /** "January 2008", "All of 2007". */
+  /** "January 2008", "All of 2007". A year holds the months that still have a page of their own as well. */
   title: string;
   income: Cents;
   costs: Cents;
@@ -29,10 +31,20 @@ export interface BookPage {
 export const keyOf = ({ year, month }: Pick<Period, 'year' | 'month'>) =>
   month ? `${year}-${month}` : `${year}`;
 
+/**
+ * A whole year with every month of it. The line it is kept in only has those that are past the last twelve;
+ * the others still stand apart, and belong to their year all the same.
+ */
+function sumsOf(period: Period, periods: readonly Period[]): Sums {
+  if (period.month) return period.sums;
+  return periods.filter((p) => p.year === period.year).reduce((sum, p) => addSums(sum, p.sums), {});
+}
+
 /** The books of the company, the newest page first. */
 export function booksOf(periods: readonly Period[]): BookPage[] {
   return periods.toReversed().map((period) => {
-    const lines = (Object.entries(period.sums) as [PaymentKind, Cents][])
+    const sums = sumsOf(period, periods);
+    const lines = (Object.entries(sums) as [PaymentKind, Cents][])
       .map(([kind, amount]) => ({ kind, name: paymentName(kind), amount }))
       .toSorted(
         (a, b) =>
@@ -44,7 +56,7 @@ export function booksOf(periods: readonly Period[]): BookPage[] {
       title: period.month ? `${monthName(period.month)} ${period.year}` : `All of ${period.year}`,
       income: sum(lines.filter((l) => l.amount > 0)),
       costs: sum(lines.filter((l) => l.amount < 0)),
-      change: totalOf(period.sums),
+      change: totalOf(sums),
       lines,
     };
   });

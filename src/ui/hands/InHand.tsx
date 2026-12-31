@@ -63,7 +63,9 @@ export function InHand({ design, trial, toBench, onDone }: InHandProps) {
         ? 'Now look at its papers: This phone'
         : last?.app === at
           ? last?.title
-          : '';
+          : toBench && !trial
+            ? 'Just to play'
+            : '';
   return (
     <div className="hands" data-room={toBench ? 'lab' : 'garage'}>
       <Held

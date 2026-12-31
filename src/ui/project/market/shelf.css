@@ -96,12 +96,9 @@
     ),
     var(--panel-3);
 }
-.market-price-ruler {
-  position: absolute;
-  inset: auto 0 0;
-  height: 7px;
-  background: repeating-linear-gradient(90deg, var(--muted) 0 1px, transparent 1px 4%);
-  opacity: 0.5;
+/* It is warm there at its dear end, and grey letters would drown. */
+.market-price-edge .market-ruler-number:not([data-under]) {
+  color: color-mix(in srgb, var(--ink), transparent 20%);
 }
 .market-price-fair {
   position: absolute;

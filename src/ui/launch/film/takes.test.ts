@@ -9,6 +9,7 @@ import {
   dawnTake,
   lengthOf,
   nameTake,
+  rakeAt,
   valueAt,
   viewAt,
 } from './takes';
@@ -54,6 +55,18 @@ it('begins in the dark and ends in the light, with the lamps back in front', () 
   }
   // The name comes without a cut: the light is on already.
   expect(valueAt(takes.name.light, 0)).toBe(1);
+});
+
+it('holds the lamp beside the back and close to it, and never over it', () => {
+  const back = { yaw: Math.PI, pitch: 0, distance: 20, x: 0, y: 0 };
+  const { rake } = closeTake(back, 0, true);
+  // Half of a phone as wide as they come, at this distance.
+  for (const time of [0.2, 3, 14]) {
+    const [x, , z] = rakeAt(back, valueAt(rake!, time));
+    expect(Math.abs(x)).toBeGreaterThan(4.2);
+    expect(z).toBeLessThan(-1);
+    expect(z).toBeGreaterThan(-4);
+  }
 });
 
 it('comes to the first of its last views in time for the words', () => {

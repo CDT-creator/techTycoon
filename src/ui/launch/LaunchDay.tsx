@@ -12,7 +12,7 @@ import { Reveal } from './film/Reveal';
 function putAway(id: string) {
   const { business, seen } = useGame.getState();
   const now = business?.showing[0];
-  if (now?.kind === 'launch' && now.design === id) seen();
+  if (now?.kind === 'launch' && now.design === id) seen(now);
 }
 
 /** The day a phone comes out: the evening in the hall, and then the papers and what they come to. */

@@ -4,7 +4,15 @@ import { appRoom, point, watchRoom } from '../app/turn';
 import { Backdrop } from './backdrop';
 import { DAYLIGHT, Lighting, type Mood } from './lighting';
 import { Sharpness } from './sharpness';
-import { FIELD, HOME_VIEW, NO_PADDING, placeCamera, UPRIGHT, type View } from './view';
+import {
+  FIELD,
+  HOME_VIEW,
+  NO_PADDING,
+  type Padding,
+  placeCamera,
+  UPRIGHT,
+  type View,
+} from './view';
 
 export { Lighting, type Mood } from './lighting';
 export { aim, fit, HOME_VIEW, type Padding, placeCamera, type View } from './view';
@@ -97,9 +105,23 @@ export class Studio {
     this.invalidate();
   }
 
+  /** Holds the lamp close beside something, for the picture that is about to be drawn. See `Lighting.rake`. */
+  rake(from: Vector3, power: number, fill: number) {
+    this.lighting.rake(from, power, fill);
+  }
+
   /** Where a point of the scene lies in the picture that was drawn last, in the game's own pixels. */
   spotOf(point: Vector3): { x: number; y: number } {
-    const { x, y } = point.clone().project(this.camera);
+    return this.through(this.camera, point);
+  }
+  /** Where it would lie in a picture from this view, with so much room taken by the panels. */
+  spotFrom(view: View, padding: Padding, point: Vector3): { x: number; y: number } {
+    const camera = new PerspectiveCamera();
+    placeCamera(camera, view, this.size, padding);
+    return this.through(camera, point);
+  }
+  private through(camera: PerspectiveCamera, point: Vector3) {
+    const { x, y } = point.clone().project(camera);
     return { x: ((x + 1) / 2) * this.size.w, y: ((1 - y) / 2) * this.size.h };
   }
 

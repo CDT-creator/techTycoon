@@ -100,7 +100,7 @@ export function splitStory(
 }
 
 export function backStory({ spent }: Offer, answer: PriceAnswer): Story {
-  const { margin, breakEven, phones } = answer;
+  const { margin, breakEven, evenAt, phones } = answer;
   const wanted = { label: 'Would buy one', amount: phones.middle, text: crowd(phones.middle) };
   if (breakEven === null)
     return {
@@ -113,7 +113,7 @@ export function backStory({ spent }: Offer, answer: PriceAnswer): Story {
     picture: 'tick',
     figure: measure(breakEven),
     about: 'phones to break even',
-    says: `Tools, tests and papers have cost ${each(spent)} so far, and each phone pays ${each(margin)} of it back. The order and its campaign come on top of that.`,
+    says: `Tools, tests and papers have cost ${each(spent)} so far, and each phone pays ${each(margin)} of it back. With storage and repairs it takes ${evenAt === null ? 'more than anybody can sell' : measure(evenAt)}. The campaign comes on top.`,
     heading: 'Phones',
     lines: [
       { label: 'To break even', amount: breakEven, text: measure(breakEven), kind: 'limit' },

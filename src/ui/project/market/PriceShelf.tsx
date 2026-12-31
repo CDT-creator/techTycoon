@@ -7,6 +7,9 @@ import '../../device/device.css';
 import { measure } from '../../kit';
 import { useSlide } from '../../kit/useSlide';
 import { type Hill, spread } from './hill';
+import { RulerNumber } from './RulerNumber';
+import { numbersIn } from './axis';
+import './order.css';
 import './shelf.css';
 import type { Offer } from './sums';
 import { Wall } from './Wall';
@@ -70,7 +73,11 @@ export function PriceShelf(p: PriceShelfProps) {
     <div className="market-price-shelf" data-held={held || undefined} style={style} {...area}>
       <Wall hill={hill} />
       <div ref={track} className="market-price-edge">
-        <i className="market-price-ruler" />
+        {numbersIn(min, max).map((n) => (
+          <RulerNumber key={n} at={share(n)} under={[share(price), share(offer.fair), ...places]}>
+            ${measure(n)}
+          </RulerNumber>
+        ))}
         <i className="market-price-fair">{!near && <span>fair</span>}</i>
       </div>
       {rivals.map((rival, i) => (

@@ -3,10 +3,12 @@
   --rail: 0px;
   --side: clamp(360px, calc(47 * var(--vw)), 560px);
 }
-.lab.claims::before {
+.lab.claims::before,
+.lab.doubt::before {
   width: 190px;
 }
-.claims .lab-bar {
+.claims .lab-bar,
+.doubt .lab-bar {
   left: calc(6px + var(--safe-left));
   width: 220px;
 }
@@ -118,44 +120,63 @@
   font-style: normal;
   font-weight: 600;
 }
+.claim-head {
+  display: flex;
+  align-items: center;
+  padding-right: 4px;
+}
+.claim-head .claim-top {
+  flex: 1;
+}
 .claim-open {
   display: grid;
-  justify-items: end;
-  gap: 4px;
+  gap: 5px;
   padding: 0 14px 10px;
 }
-.claim-open .k-slider {
-  width: 100%;
-}
-.claim-open dl {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  gap: 8px;
-  width: 100%;
-  margin: 0 0 2px;
-}
-.claim-open dl div {
-  padding: 6px 11px 7px;
-  border-radius: 10px;
-  background: var(--panel);
-}
-.claim-open dt {
+.claim-open p {
   color: var(--muted);
-  font-size: var(--text-xs);
+  font-size: var(--text-s);
 }
-.claim-open dd {
-  margin: 0;
-  font-size: var(--text-xl);
-  line-height: 1.1;
+.claim-open p b {
+  color: var(--ink);
 }
-.claim-open [data-proof] dd {
+.claim-open p [data-proof] {
   color: var(--tone);
+}
+.claims .tries-top {
+  /* The heading stays where it is when the button beside it goes to sleep. */
+  align-content: start;
 }
 .claims .tries-foot {
   justify-content: flex-end;
 }
 
 /* Somebody says that it is not true */
+.doubt .lab-bar p {
+  white-space: nowrap;
+}
+.doubt-ends {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.doubt-ends div {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.doubt-ends dd {
+  min-width: 104px;
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: 650;
+}
+.doubt-ends dt {
+  color: var(--muted);
+  font-size: var(--text-s);
+}
 .doubt-paper {
   position: absolute;
   top: 50%;

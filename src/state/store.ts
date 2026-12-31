@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { touch, type Touch } from '../app/touch';
-import { drawnToday, freedomOf, mayScrap, productOf } from '../business/standing';
+import { drawnToday, freedomOf, mayScrap, ontoShelves, productOf } from '../business/standing';
+import { withoutStrayClaims } from '../business/trials/claims/kinds';
 import { newPhone } from '../design/defaults';
 import type { PhoneDesign } from '../design/types';
 import { decisionsOf } from './business';
@@ -46,6 +47,13 @@ export function openGame(drawer: Drawer, lastTouch: Touch = touch) {
     const swap = (design: PhoneDesign) =>
       get().designs.map((d) => (d.id === design.id ? design : d));
 
+    /** A signed phone that is open again. In a company with a calendar it goes on from today's shelves. */
+    const reopened = (design: PhoneDesign) => {
+      const { business } = get();
+      const draft = asDraft(design);
+      return business ? ontoShelves(draft, business) : draft;
+    };
+
     const step = (from: 'past' | 'future', to: 'past' | 'future') => {
       const s = get();
       const target = s[from].at(-1);
@@ -63,8 +71,8 @@ export function openGame(drawer: Drawer, lastTouch: Touch = touch) {
     };
 
     /** Signing off or reopening closes the chapter: undo does not reach across it. */
-    const turnPage = (design: PhoneDesign, text: string) => {
-      set({ designs: swap({ ...design, updatedAt: Date.now() }), past: [], future: [] });
+    const turnPage = (design: PhoneDesign, text: string, updatedAt = Date.now()) => {
+      set({ designs: swap({ ...design, updatedAt }), past: [], future: [] });
       get().note(`stage:${design.id}`, text, design.id);
     };
 
@@ -119,7 +127,8 @@ export function openGame(drawer: Drawer, lastTouch: Touch = touch) {
       edit: (id, change, group, note) => {
         const before = find(id);
         if (!before) return;
-        const changed = change(before);
+        // A line on the box about a part that goes away goes with it, and undo brings both back.
+        const changed = withoutStrayClaims(change(before));
         if (changed === before) return;
         const freedom = freedomOf(before, get().business);
         if (freedom === 'none' || (freedom === 'box' && breaksSeal(before, changed))) return;
@@ -130,7 +139,7 @@ export function openGame(drawer: Drawer, lastTouch: Touch = touch) {
         const { diary, past } = get();
         const opened = before.stage === 'locked' && breaksSeal(before, changed);
         const next = { ...changed, stage: before.stage, updatedAt: now };
-        set({ designs: swap(opened ? asDraft(next) : next) });
+        set({ designs: swap(opened ? reopened(next) : next) });
         if (opened) get().note(`stage:${id}`, `Reopened the design of ${before.name}`, id);
         if (note) get().note(`${id}:${group ?? note}`, note, id);
         const ink = inkBetween(diary, get().diary);
@@ -149,14 +158,15 @@ export function openGame(drawer: Drawer, lastTouch: Touch = touch) {
         const d = find(id);
         if (!d || d.stage === 'locked') return;
         const line = signature ? { signature } : {};
-        const signed: PhoneDesign = { ...d, stage: 'locked', signedAt: Date.now(), ...line };
-        turnPage(signed, `Signed off the design of ${d.name}`);
+        const signedAt = Date.now();
+        const signed: PhoneDesign = { ...d, stage: 'locked', signedAt, ...line };
+        turnPage(signed, `Signed off the design of ${d.name}`, signedAt);
         keeper.keepAuto(`Signed off ${d.name}`);
       },
       unlock: (id) => {
         const d = find(id);
         if (d?.stage !== 'locked' || freedomOf(d, get().business) !== 'all') return;
-        turnPage(asDraft(d), `Reopened the design of ${d.name}`);
+        turnPage(reopened(d), `Reopened the design of ${d.name}`);
       },
 
       duplicate: (id) => {

@@ -46,6 +46,7 @@ export function Result({ bill, phones, scale, profit, when, says, story }: Resul
           phones={phones}
           most={scale.most}
           top={scale.top}
+          words={{ paid: 'paid', earned: 'comes in' }}
           label={`${crowd(phones.middle)} phones wanted. ${
             bill.back === null
               ? 'The money never comes back.'

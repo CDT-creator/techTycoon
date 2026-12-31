@@ -7,9 +7,7 @@
 }
 .office {
   display: grid;
-  grid-template-columns: minmax(0, 11fr) minmax(0, 10fr);
   gap: 20px;
-  align-items: start;
 }
 .office button {
   border: 0;
@@ -249,8 +247,29 @@
   align-self: center;
   font-size: 19px;
 }
-@container app (max-width: 700px) {
+/* Side by side as soon as there is the width for it, each scrolling by itself: the lines of a month stay in
+   sight however far down the list it stands. */
+@container app (min-width: 700px) {
+  .k-dialog:has(.office) {
+    height: min(100 * var(--vh) - 32px - var(--safe-top) - var(--safe-bottom), 560px);
+  }
+  .k-dialog-body:has(> .office) {
+    flex: 1;
+    overflow: hidden;
+    padding: 0;
+  }
   .office {
-    grid-template-columns: minmax(0, 1fr);
+    height: 100%;
+    grid-template: minmax(0, 1fr) / minmax(0, 11fr) minmax(0, 10fr);
+    gap: 0;
+  }
+  .office > * {
+    align-content: start;
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 20px 18px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
   }
 }

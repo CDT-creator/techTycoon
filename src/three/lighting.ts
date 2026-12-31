@@ -8,6 +8,7 @@ import {
   ShaderMaterial,
   SphereGeometry,
   SRGBColorSpace,
+  type Vector3,
   type WebGLRenderer,
   type WebGLRenderTarget,
 } from 'three';
@@ -93,11 +94,14 @@ const float = (n: number) => n.toFixed(3);
 /** How much more light a black product gets to reflect. */
 const SHEEN = 0.5;
 
+/** How strong the one lamp is that is not a picture. */
+const KEY = 1000;
+
 /** Lights a scene so that colours read true and edges stay visible on any backdrop. */
 export class Lighting {
   private environment?: WebGLRenderTarget;
   /** Close enough that its light falls off across the product. */
-  private key = new PointLight(0xffffff, 1000);
+  private key = new PointLight(0xffffff, KEY);
 
   constructor(
     private renderer: WebGLRenderer,
@@ -134,6 +138,18 @@ export class Lighting {
     this.scene.environmentIntensity = 1 + dark * SHEEN;
     this.scene.environmentRotation.set(0, yaw, 0);
     this.key.position.set(-15, 16, 13).applyAxisAngle(this.key.up, yaw);
+    this.key.intensity = KEY;
+  }
+
+  /**
+   * For one picture, a lamp held close beside something, so that its light falls off across it. `fill` is what is left
+   * of the light all round. Paint without a shine shows its shape by nothing else.
+   */
+  rake(from: Vector3, power: number, fill: number) {
+    this.key.position.copy(from);
+    this.key.intensity = power;
+    this.key.updateMatrixWorld();
+    this.scene.environmentIntensity *= fill;
   }
 
   tint(colour: string) {

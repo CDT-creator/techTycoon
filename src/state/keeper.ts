@@ -8,7 +8,7 @@ import type { StopId } from '../business/types';
 import type { PrivateStore } from './privateStore';
 import { compare, type Head, includes } from './record';
 import { defaultSettings, gameOf } from './save';
-import { NAMED_COPIES, type Shelf, SLOTS } from './shelf';
+import { BEFORE_ORDER, NAMED_COPIES, type Shelf, SLOTS } from './shelf';
 import { type Host, Sync, type Theirs } from './sync';
 import type {
   Clash,
@@ -448,6 +448,30 @@ export class Keeper implements Host {
       ? this.shelf.addCopy(slot, { kind: 'auto', name: why, of: head }, game) !== null
       : this.shelf.autoCopy(slot, why, head, game);
     if (made) this.copiesChanged(slot);
+  }
+
+  /**
+   * Keeps the way back from a stock order: the game as it stands. False, with the reason told, when there
+   * can be none. Then nothing may be ordered.
+   */
+  secureWayBack(order: string): boolean {
+    const now = this.savedNow();
+    if (!now) {
+      // Where nothing can be saved at all the player has long been told, and may play on all the same.
+      if (this.state.saveFailed) return true;
+      this.leave();
+      return false;
+    }
+    const { slot } = this.state;
+    if (!this.shelf.secure(slot, `${BEFORE_ORDER} ${order}`, now.head, now.game)) {
+      this.tell(
+        'Nothing was ordered. This browser has no room for a copy from before the order, and without one ' +
+          'there would be no way back. Delete a copy or a company you no longer need, and order again.',
+      );
+      return false;
+    }
+    this.copiesChanged(slot);
+    return true;
   }
 
   /** What is on screen, once that is what the slot holds. A copy is always a copy of a save. */

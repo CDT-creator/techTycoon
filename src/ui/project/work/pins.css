@@ -40,14 +40,22 @@
   color: var(--ink);
   font-size: var(--text-s);
   line-height: 1.2;
+}
+.lab .pin:not([data-hidden]) {
   animation: pin 0.3s var(--ease);
 }
-.pins g[data-hidden] {
+.pins [data-hidden] {
   visibility: hidden;
+}
+/* What lies on the far side is seen through the phone. */
+.pins g {
+  transition: opacity 0.25s;
+}
+.pins g[data-behind] {
+  opacity: 0.38;
 }
 .pins g[data-behind] path {
   stroke-dasharray: 3 3.5;
-  opacity: 0.75;
 }
 .lab .pin[data-on] {
   background: color-mix(in srgb, var(--pin), var(--room) 72%);

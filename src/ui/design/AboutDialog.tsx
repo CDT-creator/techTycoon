@@ -15,6 +15,7 @@ import { Button, Dialog, Icon, money, TextField } from '../kit';
 import { backdate, tooNewFor } from './backdate';
 import { figuresOf } from './figures';
 import type { EditPhone } from './panel';
+import { shelvesOf } from './shelf';
 
 interface AboutDialogProps {
   design: PhoneDesign;
@@ -32,6 +33,8 @@ export function AboutDialog({ design, edit, onClose }: AboutDialogProps) {
   // The dial can pass many years a second. The sums and the picture wait for it to slow down.
   const settled = useSettled(year, 140);
   const business = useGame((s) => s.business);
+  // An ordinary phone goes back in time, but never beyond today. That is for concepts, and they begin at their own door.
+  const last = shelvesOf(design, business)?.year;
   const moved = useMemo(() => moveTo(design, settled, business), [design, settled, business]);
 
   const save = () => {
@@ -95,7 +98,7 @@ export function AboutDialog({ design, edit, onClose }: AboutDialogProps) {
           />
         </div>
         <div className="about-year">
-          <YearDial value={year} marks={marks} onChange={setYear} />
+          <YearDial value={year} marks={marks} last={last} onChange={setYear} />
         </div>
         <div className="about-change" aria-live="polite">
           <Changes {...{ design, moved }} />

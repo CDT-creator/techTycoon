@@ -52,8 +52,7 @@ export function FoundDialog({ found, report, onClose, onBench }: FoundDialogProp
             </>
           )}
           <small className="found-left">
-            {LEFT[left]}{' '}
-            {left ? 'in this round.' : 'in this round. Everything can still be played with.'}
+            {LEFT[left]} in this round.{!left && ' You can still pick it up and play.'}
           </small>
         </div>
       </div>

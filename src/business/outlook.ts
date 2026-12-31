@@ -52,6 +52,8 @@ export interface Outlook {
   fair: Fair;
   /** What its features add to the phones that come back. */
   wear: number;
+  /** Points of Reliability, for as many bugs as belong to each end of the score. */
+  reliability: Range;
   /** The four parts at a price, with the bugs that are likely. */
   parts(price: number): ScoreParts;
   /** What the reviewers will give, at a price. */
@@ -113,6 +115,7 @@ export function outlookOf(
   );
   const better = tenth(bugPoints(bugs.low) - bugPoints(bugs.middle));
   const worse = tenth(bugPoints(bugs.middle) - bugPoints(bugs.high));
+  const { reliability } = fixed;
   const parts = (price: number): ScoreParts => ({ ...fixed, value: valueAt(price, fair.price) });
   const marks = (price: number): Range => {
     const { fit, value, reliability, design: looks } = parts(price);
@@ -155,6 +158,11 @@ export function outlookOf(
     group,
     fair,
     wear: wearOf(design),
+    reliability: {
+      low: hundredth(reliability - worse),
+      middle: reliability,
+      high: hundredth(reliability + better),
+    },
     parts,
     marks,
     rating,

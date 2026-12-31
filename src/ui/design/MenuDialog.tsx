@@ -15,14 +15,25 @@ export interface MenuActions {
 }
 interface MenuDialogProps extends MenuActions {
   design: PhoneDesign;
+  /** The ready-made phones it can start from. */
+  ready: readonly PhoneDesign[];
+  /** Whether it may use what nobody sells yet. */
+  concept: boolean;
   onClose(): void;
 }
 
 /** Three phones that look nothing like each other. */
 const FAN = ['Joinery', 'Nightjar', 'Gelato'].map((name) => starters.find((s) => s.name === name)!);
 
+const READY_MADE = 'Ready-made';
+/** An ordinary phone only gets what could be built this morning. */
+const readyText = (ready: number, concept: boolean) =>
+  !ready
+    ? 'None of them can be built today. Their parts are still to come.'
+    : `${ready} finished ${ready === 1 ? 'phone' : 'phones'}${concept ? '' : ' that could be built today'}. ${ready === 1 ? 'Make it yours.' : 'Pick one and make it yours.'}`;
+
 /** What can be done to a phone as a whole. */
-export function MenuDialog({ design, onClose, ...actions }: MenuDialogProps) {
+export function MenuDialog({ design, ready, concept, onClose, ...actions }: MenuDialogProps) {
   const company = useGame((s) => s.company);
   const shot = (d: PhoneDesign, key?: string) => (
     <Photo key={key} design={d} company={company} view="back" width={240} height={300} />
@@ -37,11 +48,11 @@ export function MenuDialog({ design, onClose, ...actions }: MenuDialogProps) {
     ],
     [
       Shapes,
-      'Ready-made',
-      `${starters.length} finished phones. Pick one and make it yours.`,
+      READY_MADE,
+      readyText(ready.length, concept),
       actions.starters,
       <span key="fan" className="menu-fan">
-        {FAN.map((d) => shot(d, d.id))}
+        {(concept ? FAN : ready.slice(-3)).map((d) => shot(d, d.id))}
       </span>,
     ],
     [
@@ -72,6 +83,7 @@ export function MenuDialog({ design, onClose, ...actions }: MenuDialogProps) {
           <button
             key={label}
             type="button"
+            disabled={label === READY_MADE && !ready.length}
             onClick={() => {
               onClose();
               run();

@@ -6,7 +6,7 @@
   left: calc(var(--safe-left) + 14px);
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 8px;
 }
 
 /* The company's sign, enamel on steel, by the light of one lamp */
@@ -14,7 +14,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  max-width: calc(15 * var(--vw));
+  max-width: calc(20 * var(--vw));
   height: 40px;
   padding: 0 11px 0 8px;
   border-radius: 9px;
@@ -26,6 +26,10 @@
     0 1px 0 rgb(255 255 255 / 0.16),
     2px 5px 12px rgb(0 0 0 / 0.5);
   color: color-mix(in srgb, var(--on-accent), transparent 8%);
+}
+/* A long name is set in the narrow cut before anything of it is left out. */
+.garage-sign[data-long] b {
+  font-stretch: 78%;
 }
 .garage-sign b {
   overflow: hidden;
@@ -43,9 +47,17 @@
   grid-template-columns: 30px auto;
   align-items: center;
   gap: 0 7px;
-  min-height: 44px;
+  min-height: 42px;
+  padding: 0 9px 0 6px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--room), transparent 20%);
   text-align: left;
-  text-shadow: 0 1px 4px rgb(0 0 0 / 0.6);
+}
+/* A finger needs a little more than the plate. */
+.garage-figure::before {
+  content: '';
+  position: absolute;
+  inset: -2px 0;
 }
 .garage-figure img {
   grid-row: span 2;
@@ -63,30 +75,33 @@
   align-self: start;
   font-size: 12px;
   line-height: 1.15;
-  opacity: 0.78;
+  color: color-mix(in srgb, var(--ink), transparent 20%);
   white-space: nowrap;
 }
 .garage-figure[data-debt] b {
   color: var(--bad);
 }
-/* Money that has just moved says what it was for, and is gone again. */
+/* Money that has just moved says what it was for. It has the place of the fans until it is gone again, so that it
+   never lies on the cards below. */
 .garage-cash em {
   position: absolute;
   z-index: 2;
-  top: calc(100% + 1px);
-  left: 0;
-  padding: 3px 9px 4px;
-  border-radius: 8px;
-  background: rgb(0 0 0 / 0.62);
-  font-size: 15px;
+  inset: 0 auto 0 calc(100% + 8px);
+  display: grid;
+  align-content: center;
+  min-width: 96px;
+  padding: 0 11px;
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--room), var(--ink) 9%);
+  font-size: 18px;
   font-style: normal;
-  line-height: 1.2;
+  line-height: 1.1;
   white-space: nowrap;
   animation: garage-money 3.6s both;
 }
 .garage-cash em i {
   color: var(--ink);
-  font-size: 13px;
+  font-size: 12.5px;
   font-style: normal;
   font-weight: 500;
 }
@@ -99,7 +114,7 @@
 @keyframes garage-money {
   from {
     opacity: 0;
-    transform: translateY(-7px);
+    transform: translateX(-9px);
   }
   8%,
   86% {
@@ -221,9 +236,6 @@
   }
 }
 @container app (max-width: 860px) {
-  .garage-bar {
-    gap: 9px;
-  }
   .garage .garage-sign {
     padding: 0 6px;
   }

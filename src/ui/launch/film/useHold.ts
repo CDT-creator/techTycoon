@@ -1,49 +1,34 @@
-import { useEffect, useRef, useState } from 'react';
+import { type PointerEvent, useEffect, useRef, useState } from 'react';
+import { swallowLift } from '../../kit/swallowLift';
+import { whileHeld } from '../../kit/whileHeld';
 
 /** Milliseconds a finger has to stay for it to be meant. */
 const LONG = 650;
-/** Milliseconds after the lift in which the browser still sends its click. */
-const CLICK = 350;
-
-/**
- * A long press acts while the finger is still down, and what it leads to comes up under it. The lift is a click
- * on whatever lies there by then, and nobody meant that one.
- */
-function letGoInPeace() {
-  const swallow = (e: Event) => {
-    e.stopPropagation();
-    e.preventDefault();
-  };
-  document.addEventListener('click', swallow, true);
-  const over = () =>
-    window.setTimeout(() => document.removeEventListener('click', swallow, true), CLICK);
-  const ends = ['pointerup', 'pointercancel'] as const;
-  const lifted = () => {
-    ends.forEach((type) => document.removeEventListener(type, lifted, true));
-    over();
-  };
-  ends.forEach((type) => document.addEventListener(type, lifted, true));
-}
 
 /** A tap does one thing and a long press another. Give null where one of them does nothing. */
 export function useHold(onTap: (() => void) | null, onHold: (() => void) | null) {
   const [holding, setHolding] = useState(false);
-  const timer = useRef(0);
-  useEffect(() => () => clearTimeout(timer.current), []);
-  const lift = () => {
-    clearTimeout(timer.current);
+  const stop = useRef<() => void>(() => undefined);
+  /** The finger that holds. Another one beside it changes nothing. */
+  const finger = useRef<number | null>(null);
+  useEffect(() => () => stop.current(), []);
+  const letGo = () => {
+    stop.current();
+    finger.current = null;
     setHolding(false);
   };
+  const lift = (e: PointerEvent) => e.pointerId === finger.current && letGo();
   return {
     holding,
-    onPointerDown: () => {
-      if (!onHold) return;
+    onPointerDown: (e: PointerEvent) => {
+      if (!onHold || finger.current !== null) return;
+      finger.current = e.pointerId;
       setHolding(true);
-      timer.current = window.setTimeout(() => {
-        setHolding(false);
-        letGoInPeace();
+      stop.current = whileHeld(LONG, () => {
+        letGo();
+        swallowLift();
         onHold();
-      }, LONG);
+      });
     },
     onPointerUp: lift,
     onPointerCancel: lift,

@@ -7,7 +7,7 @@ import { useGame } from '../../../state/store';
 import type { AppId, Report } from './apps';
 import { type Feel, feelOf } from './feel';
 import './held.css';
-import { holeOf, holeShare, homeKeys, lieIn, type Lying, lying } from './lie';
+import { dotIn, holeOf, holeShare, homeKeys, lieIn, type Lying, lying } from './lie';
 import { Machine } from './machine';
 import { AROUND, portraitOf } from './portrait';
 
@@ -36,10 +36,14 @@ export function Held({ design, first, machine, onChange, onDone }: HeldProps) {
     () => (free.height ? lieIn(design, feel.across, { ...free, ratio }) : null),
     [design, feel, free, ratio],
   );
-  const { along, across } = lies?.pixels ?? { along: 0, across: 0 };
+  // The phone keeps the pixels it was picked up with. Whatever runs on it has laid out its picture for them, and goes
+  // on when the window changes its size, as it does when the browser hides its bars.
+  const [lit, setLit] = useState<{ design: PhoneDesign; pixels: Lying['pixels'] } | null>(null);
+  if (lies && lit?.design !== design) setLit({ design, pixels: lies.pixels });
+  const pixels = lit?.pixels;
 
   useEffect(() => {
-    if (!along) return undefined;
+    if (!pixels) return undefined;
     const held = new Machine(canvas.current!, design, feel, holeShare(design));
     machine.current = held;
     held.onChange = onChange;
@@ -58,7 +62,7 @@ export function Held({ design, first, machine, onChange, onDone }: HeldProps) {
     };
     // Another first app is opened by the frame, without switching the phone off.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [design, feel, along, across, machine, onChange, onDone]);
+  }, [design, feel, pixels, machine, onChange, onDone]);
 
   const send = (kind: 'down' | 'move' | 'up') => (e: PointerEvent<HTMLCanvasElement>) => {
     if (kind === 'move' && !e.buttons) return;
@@ -67,9 +71,10 @@ export function Held({ design, first, machine, onChange, onDone }: HeldProps) {
     const at = point(e);
     machine.current?.touch(kind, (at.x - box.left) / box.width, (at.y - box.top) / box.height);
   };
+  const dot = lies && pixels ? dotIn(lies, pixels, ratio) : 0;
   return (
     <div ref={room} className="held-room">
-      {lies && (
+      {lies && pixels && (
         <div className="held" style={{ width: lies.body.width, height: lies.body.height }}>
           <Body design={design} scale={lies.scale} ratio={ratio} />
           <div
@@ -78,10 +83,9 @@ export function Held({ design, first, machine, onChange, onDone }: HeldProps) {
           >
             <canvas
               ref={canvas}
-              key={`${along}x${across}`}
-              width={along}
-              height={across}
-              data-dots={lies.dot >= 1.7 || undefined}
+              width={pixels.along}
+              height={pixels.across}
+              data-dots={dot >= 1.7 || undefined}
               style={{ filter: throughPanel(feel) }}
               aria-label={`The screen of ${design.name}`}
               role="img"
@@ -90,7 +94,7 @@ export function Held({ design, first, machine, onChange, onDone }: HeldProps) {
               onPointerUp={send('up')}
               onPointerCancel={send('up')}
             />
-            <Glass feel={feel} dot={lies.dot / ratio} />
+            <Glass feel={feel} dot={dot / ratio} />
           </div>
           <Hole design={design} scale={lies.scale} body={lies.body} />
           {homeKeys(design).map((key) => (

@@ -26,6 +26,7 @@ import type { Business } from './types';
 export type Standing =
   'draft' | 'signed' | 'older' | 'concept' | 'ready' | 'developing' | 'selling' | 'sold';
 
+type Clock = Pick<Business, 'opened' | 'day'>;
 type Known = Pick<Business, 'project' | 'products' | 'opened' | 'day'> | null | undefined;
 
 export const productOf = (business: Known, id: string) =>
@@ -43,7 +44,7 @@ export function standingOf(design: PhoneDesign, business: Known): Standing {
 }
 
 /** The parts of a phone that nobody sells yet, by their names, the last to come first. */
-export function waitsFor(design: PhoneDesign, clock: Pick<Business, 'opened' | 'day'>): string[] {
+export function waitsFor(design: PhoneDesign, clock: Clock): string[] {
   const shelves = { ...shelvesToday(clock), own: design.own };
   const late = partsIn(design).filter(({ part }) => !isOut(part, shelves));
   return [...new Set(late.map(({ name }) => name))];
@@ -122,12 +123,28 @@ export interface Modern {
  * A phone as it goes on from today: one of this year is drawn from today's shelves, if all of it
  * lies there and still works. One of another year stays where it is until it is brought up.
  */
-export function drawnToday(design: PhoneDesign, clock: Pick<Business, 'opened' | 'day'>) {
+export function drawnToday(design: PhoneDesign, clock: Clock) {
   const { year, day } = shelvesToday(clock);
   if (design.year !== year || design.day === day || waitsFor(design, clock).length) return design;
   const now: PhoneDesign = { ...design, day };
   return stopsOf(now).length > stopsOf(design).length ? design : now;
 }
+
+/**
+ * A draft without a day has its whole year open to it, the months still to come as well. In a company with a
+ * calendar that is only for concepts, so one of this year goes on from today's shelves. So does one of an
+ * earlier year that was begun before there was a calendar; after that somebody chose the year on purpose.
+ */
+export function ontoShelves(draft: PhoneDesign, clock: Clock, before = false): PhoneDesign {
+  if (draft.stage !== 'draft' || draft.day) return draft;
+  const shelves = shelvesToday(clock);
+  if (draft.year === shelves.year) return drawnToday(draft, clock);
+  const older = before && draft.year < shelves.year && !waitsFor(draft, clock).length;
+  return older ? modernised(draft, shelves).design : draft;
+}
+/** Something that nobody can build yet: a phone of a later year, or one with a part still to come. */
+export const isConcept = (design: PhoneDesign, clock: Clock) =>
+  design.year > yearToday(clock) || waitsFor(design, clock).length > 0;
 
 /**
  * Whether a phone may be brought up to today: one of another year, or one that was begun before

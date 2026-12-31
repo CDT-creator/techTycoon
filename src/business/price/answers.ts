@@ -26,8 +26,10 @@ export interface PriceAnswer {
   received: Cents;
   /** Received less what the phone costs to make. Can be below zero. */
   margin: Cents;
-  /** Phones that pay back what was spent so far. Null when no number of them would. */
+  /** Phones whose margin pays back what was spent so far. Null when no number of them would. */
   breakEven: number | null;
+  /** The same with storage, repairs and returns counted in: from here on it earns. */
+  evenAt: number | null;
   score: Range;
   phones: Range;
   /** Money in less every cost, if exactly the phones that are wanted were ordered. */
@@ -49,7 +51,7 @@ export function dealAt(
     price,
     unitCost,
     score: outlook.marks(price)[at],
-    reliability: outlook.parts(price).reliability,
+    reliability: outlook.reliability[at],
     wear: outlook.wear,
     demand: outlook.demand(price, campaign)[at],
   };
@@ -62,11 +64,13 @@ export function answersFor(job: Job, outlook: Outlook = outlookOf(job), campaign
   return (price: number): PriceAnswer => {
     const { received, margin } = eachOf({ price, unitCost });
     const phones = outlook.phones(price, campaign);
-    const profitAt = (at: keyof Range) => {
-      const deal = dealAt(outlook, unitCost, price, campaign, at);
+    /** What the phones bring that are made for one end of the forecast, less what they cost. */
+    const leftAt = (at: keyof Range) => {
       const units = phones[at];
-      return playOut(deal, newTally(units)).earned - units * unitCost - spent;
+      const deal = dealAt(outlook, unitCost, price, campaign, at);
+      return playOut(deal, newTally(units)).earned - units * unitCost;
     };
+    const left = { low: leftAt('low'), middle: leftAt('middle'), high: leftAt('high') };
     return {
       price,
       against: price / outlook.fair.price - 1,
@@ -74,9 +78,10 @@ export function answersFor(job: Job, outlook: Outlook = outlookOf(job), campaign
       received,
       margin,
       breakEven: margin > 0 ? Math.ceil(spent / margin) : null,
+      evenAt: left.middle > 0 ? Math.ceil((spent * phones.middle) / left.middle) : null,
       score: outlook.score(price),
       phones,
-      profit: { low: profitAt('low'), middle: profitAt('middle'), high: profitAt('high') },
+      profit: { low: left.low - spent, middle: left.middle - spent, high: left.high - spent },
     };
   };
 }

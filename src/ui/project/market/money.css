@@ -79,7 +79,25 @@
   transform: translate(calc(-100% - 7px), -17px);
 }
 .market-bill-word[data-line='back'] {
-  transform: translate(-10px, 9px);
+  transform: translate(calc(-100% + 8px), 9px);
+}
+/* In the small picture the words lie close over their lines. */
+.market-result .market-bill-word[data-line='paid'] {
+  transform: translate(2px, -13px);
+}
+.market-result .market-bill-word[data-line='earned'] {
+  transform: translate(-100%, -13px);
+}
+/* Before there is an order its lines run from corner to corner, and a small picture has no place left for words that
+   say what they are. There the sum and its sentence do without it. */
+@container app (height <= 480px) {
+  .stop[data-stop='price'] .market-result {
+    grid-template-columns: minmax(0, 1fr);
+    padding-left: 14px;
+  }
+  .stop[data-stop='price'] .market-result .market-bill {
+    display: none;
+  }
 }
 .market-bill-word[data-line='hill'] {
   transform: translate(-6px, -18px);

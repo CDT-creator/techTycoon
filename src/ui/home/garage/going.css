@@ -96,6 +96,14 @@
   height: 15px;
   fill: var(--glow);
 }
+/* What an answer has led to takes a line more: what was said, and what came of it. */
+.garage-going [data-kind='doubt'] img {
+  grid-row: span 3;
+}
+.garage-going [data-kind='doubt'] span {
+  grid-column: 2 / -1;
+  font-size: 13px;
+}
 /* How far along a phone in development is. */
 .garage-way {
   position: absolute;

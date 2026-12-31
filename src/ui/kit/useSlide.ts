@@ -15,13 +15,16 @@ interface Slide {
 
 /** Pixels a finger may drift and still count as a tap. */
 const SLOP = 5;
+/** No finger has this number. */
+const NOBODY = -1;
 
 /**
  * Sideways dragging for a track with a thumb. A swipe that starts here but goes
  * up or down is left to the panel, so scrolling past never changes anything.
  */
 export function useSlide({ track, value, min, max, step, standard, set: change }: Slide) {
-  const grip = useRef({ x: 0, y: 0, offset: 0, on: false, ignored: false });
+  /** `finger` is the one that came down on the track. What another one does is not meant for it. */
+  const grip = useRef({ finger: NOBODY, x: 0, y: 0, offset: 0, on: false, ignored: false });
   const lastTap = useRef(0);
   const [held, setHeld] = useState(false);
   const share = (v: number) => (Math.min(max, Math.max(min, v)) - min) / (max - min || 1);
@@ -42,16 +45,18 @@ export function useSlide({ track, value, min, max, step, standard, set: change }
   };
 
   const onPointerDown = (e: PointerEvent<HTMLElement>) => {
-    if (e.button > 0) return;
+    // The first finger always begins anew, as the lift of a mouse beside the track is never heard of.
+    if (e.button > 0 || (grip.current.finger !== NOBODY && !e.isPrimary)) return;
     const at = point(e);
     const reach = at.x - place().thumb;
     const onThumb = Math.abs(reach) < 24;
-    grip.current = { ...at, offset: onThumb ? reach : 0, on: false, ignored: false };
+    const offset = onThumb ? reach : 0;
+    grip.current = { finger: e.pointerId, ...at, offset, on: false, ignored: false };
     setHeld(onThumb);
   };
   const onPointerMove = (e: PointerEvent<HTMLElement>) => {
     const g = grip.current;
-    if (!e.buttons || g.ignored) return;
+    if (!e.buttons || g.ignored || e.pointerId !== g.finger) return;
     const at = point(e);
     if (!g.on) {
       const dx = Math.abs(at.x - g.x);
@@ -70,8 +75,10 @@ export function useSlide({ track, value, min, max, step, standard, set: change }
   };
   const onPointerUp = (e: PointerEvent<HTMLElement>) => {
     const g = grip.current;
+    if (e.pointerId !== g.finger) return;
+    grip.current = { ...g, finger: NOBODY };
     setHeld(false);
-    if (g.on || g.ignored || e.button > 0) return;
+    if (g.on || g.ignored) return;
     const again = e.timeStamp - lastTap.current < 320;
     lastTap.current = again ? 0 : e.timeStamp;
     if (again && standard !== undefined) reset();
@@ -95,7 +102,11 @@ export function useSlide({ track, value, min, max, step, standard, set: change }
     e.preventDefault();
     set(next);
   };
-  const onPointerCancel = () => setHeld(false);
+  const onPointerCancel = (e: PointerEvent<HTMLElement>) => {
+    if (e.pointerId !== grip.current.finger) return;
+    grip.current.finger = NOBODY;
+    setHeld(false);
+  };
   return {
     held,
     share,

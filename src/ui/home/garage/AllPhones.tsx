@@ -1,8 +1,9 @@
-import { type Business, type Standing, standingOf } from '../../../business';
+import type { Business, Standing } from '../../../business';
 import type { Company, PhoneDesign } from '../../../design/types';
 import { Dialog, SectionHeading } from '../../kit';
 import { Photo, standing } from '../Photo';
 import './allPhones.css';
+import { shownAs } from './words';
 
 interface AllPhonesProps {
   designs: PhoneDesign[];
@@ -47,7 +48,7 @@ export function AllPhones({ designs, company, business, onTake, onClose }: AllPh
         {SHELVES.map(([title, standings]) =>
           shelf(
             title,
-            recent.filter((d) => standings.includes(standingOf(d, business))),
+            recent.filter((d) => standings.includes(shownAs(d, business))),
           ),
         )}
       </div>

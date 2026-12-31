@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { template } from '../design/templates';
 import { figuresOf, stopsOf } from '../design/worked';
 import { progressOf, pulseOf } from './agenda';
-import { advance, isStuck, seen, waitingFor } from './advance';
+import { advance, isStuck, waitingFor } from './advance';
 import { dateOn, dateText, isMonthEnd, within, yearToday } from './calendar';
 import { clear, develop, mayReorder, order, reorder, shelve } from './decide';
 import { priceOf } from './level';
@@ -17,7 +17,15 @@ import { campaignResult, pageOf, prospectOf } from './sale/page';
 import { eachOf } from './sale/week';
 import { freedomOf, mayDevelop, mayScrap, modernised, standingOf, whyFrozen } from './standing';
 import { middle, signed } from './testing/phones';
-import { answerOnce, benchOf, playThrough, startGame, take, untilStop } from './testing/play';
+import {
+  answerOnce,
+  benchOf,
+  playThrough,
+  startGame,
+  take,
+  untilStop,
+  seenNow,
+} from './testing/play';
 import type { Business } from './types';
 
 describe('the calendar', () => {
@@ -139,7 +147,7 @@ describe('what a design is to the company', () => {
     expect(whyFrozen(now, game.business)).toMatch(/ordered as it is/);
     game = untilStop(game);
     expect(standingOf(now, game.business)).toBe('selling');
-    const closed = clear(seen(game.business), now.id)!.business;
+    const closed = clear(seenNow(game.business), now.id)!.business;
     expect(standingOf(now, closed)).toBe('sold');
     expect(whyFrozen(now, closed)).toMatch(/starts from a copy/);
   });
@@ -177,7 +185,7 @@ describe('the bench and the shops', () => {
       game = answerOnce(untilStop(game));
     expect(progressOf(benchOf(game))).toMatchObject({ next: 'launch', shows: 'boxed' });
     game = untilStop(game);
-    const business = advance(seen(game.business), game.designs).business;
+    const business = advance(seenNow(game.business), game.designs).business;
     expect(pulseOf(business.products[0]!, business.day)).toMatchObject({
       week: 0,
       weeks: 16,
@@ -210,7 +218,7 @@ describe('the bench and the shops', () => {
     let game = startGame(middle(2007), 13);
     while (!game.business.products.length)
       game = answerOnce(untilStop(game), { units: () => 3000 });
-    let business = seen(game.business);
+    let business = seenNow(game.business);
     const [product] = business.products;
     const { id } = game.designs[0]!;
     expect(reorder(business, id, 1999)).toBeNull();
@@ -239,7 +247,7 @@ describe('the bench and the shops', () => {
     while (!game.business.products.length)
       game = answerOnce(untilStop(game), { units: () => 9000 });
     const { id } = game.designs[0]!;
-    let business = reorder(seen(game.business), id, 3000)!.business;
+    let business = reorder(seenNow(game.business), id, 3000)!.business;
     for (let i = 0; i < 9; i++) business = advance(business, game.designs).business;
     const before = prospectOf(business.products[0]!);
     expect(before.weeks).toBe(15);
@@ -280,7 +288,7 @@ describe('the bench and the shops', () => {
 
   it('a new year stops the clock with its news', () => {
     const game = playThrough(middle(2007), 13);
-    let business = seen(game.business);
+    let business = seenNow(game.business);
     while (!waitingFor(business)) business = advance(business, game.designs).business;
     expect(waitingFor(business)).toEqual({ for: 'eyes', showing: { kind: 'year', year: 2008 } });
     expect(dateOn(2007, business.day)).toMatchObject({ year: 2008, month: 1, day: 1 });

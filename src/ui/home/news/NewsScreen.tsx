@@ -25,7 +25,7 @@ export function NewsScreen({ year }: { year: number }) {
   // The page stays while the player leaves, though the company has put it away by then.
   const [news, setNews] = useState(inThePaper);
   const seen = () => {
-    if (news) useGame.getState().seen();
+    if (news) useGame.getState().seen(news);
   };
   const leave = () => {
     sound('close');

@@ -1,4 +1,6 @@
+import { totalOf } from '../money';
 import { cents, whole } from '../rounding';
+import type { Hurt } from '../trials/types';
 import type { Cents, Deal, Sums, Tally } from '../types';
 
 /** Every week sells this much of the week before. */
@@ -124,6 +126,42 @@ export function sellWeek(deal: Deal, before: Tally): Week {
       repairs: -(repaired - before.repaired) * each.repaired,
     },
   };
+}
+
+/**
+ * What a doubt does among those who have the phone already: it is settled on the day of the answer, so that
+ * ending the sale the same evening saves nothing. The weeks after it count on from here.
+ */
+export function settledAtOnce(deal: Deal, before: Tally, { back, mended, fans }: Hurt): Week {
+  const each = eachOf(deal);
+  return {
+    tally: {
+      ...before,
+      returned: before.returned + back,
+      repaired: before.repaired + mended,
+      fans: before.fans - fans,
+    },
+    sums: { returns: -back * each.returned, repairs: -mended * each.repaired },
+  };
+}
+
+/**
+ * Phones after which a sale has earned back `due`, with the storage, repairs and returns of the weeks until
+ * then counted in. Null when its buyers never bring that much.
+ */
+export function evenAfter(deal: Deal, units: number, due: Cents): number | null {
+  const { received } = eachOf(deal);
+  let tally = newTally(units);
+  let open = due;
+  for (let week = 0; week < weeksFor(deal.score); week++) {
+    const { tally: after, sums } = sellWeek(deal, tally);
+    const came = totalOf(sums);
+    const running = after.weeks.at(-1)! * received - came;
+    if (came >= open) return soldBy(tally) + Math.ceil(Math.max(0, open + running) / received);
+    open -= came;
+    tally = after;
+  }
+  return null;
 }
 
 /** How it would all end, from here to the last week, with nothing more ordered. */

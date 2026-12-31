@@ -5,7 +5,7 @@ import { template } from '../design/templates';
 import type { PhoneDesign } from '../design/types';
 import { partsIn, stopsOf } from '../design/worked';
 import { YEARS } from '../design/years';
-import { advance, seen, waitingFor } from './advance';
+import { advance, waitingFor } from './advance';
 import { shelvesIn, shelvesToday, shopsOn, today } from './calendar';
 import { answerPrototype, answerSample, develop } from './decide';
 import { totalOf } from './money';
@@ -16,7 +16,7 @@ import { repairBusiness } from './repair';
 import { reviewOf } from './review';
 import { drawnToday, mayBringUp, mayDevelop, modernised, standingOf, waitsFor } from './standing';
 import { anyPhone, dice, middle, signed } from './testing/phones';
-import { benched, benchOf, playThrough, untilStop } from './testing/play';
+import { benched, benchOf, playThrough, untilStop, seenNow } from './testing/play';
 import type { Business, Happening } from './types';
 import { firstLines } from './verdict/first';
 import { prototypeOf } from './work/prototype';
@@ -69,7 +69,7 @@ describe('a concept', () => {
     let business = on(2009, '06-20');
     const told: [day: string, Happening][] = [];
     for (let i = 0; i < 60; i++) {
-      while (waitingFor(business)?.for === 'eyes') business = seen(business);
+      while (waitingFor(business)?.for === 'eyes') business = seenNow(business);
       const day = advance(business, [early]);
       business = day.business;
       for (const h of day.happenings)

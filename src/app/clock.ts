@@ -1,6 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react';
-import { type Happening, waitingFor } from '../business';
-import type { Speed } from '../business';
+import { type Business, type Happening, type Speed, waitingFor } from '../business';
 import { type Screen, useGame } from '../state/store';
 import { useCovered } from './overlay';
 
@@ -41,15 +40,23 @@ export function openClock(pass: () => void, hands: Hands = inPage) {
   };
 }
 
+/** What asks nothing, and is still worth a look before another day goes by. */
+const PAUSES: Happening['kind'][] = ['soldOut', 'bank', 'stuck'];
+/** Nothing is being built and nothing is for sale, so days would only cost pay. */
+const isIdle = ({ project, products }: Business) =>
+  !project && products.every((p) => p.closed !== null);
+
 /**
- * One day of the company. What asks a question holds the clock by itself until it is answered. Phones that
- * are sold out and a bank that steps in ask nothing, so there the clock is stopped for the player to look.
+ * One day of the company. What asks a question holds the clock by itself, and once it is answered the days go
+ * on as before. Some things ask nothing: there the clock is stopped, whatever else waits on the same day.
  */
 export function passDay(): Happening[] {
   const { tick, setRunning } = useGame.getState();
   const happenings = tick();
   const { business } = useGame.getState();
-  if (happenings.some((h) => h.stops) && business && !waitingFor(business)) setRunning(false);
+  const pause = happenings.some((h) => PAUSES.includes(h.kind));
+  const over = happenings.some((h) => h.kind === 'closed') && !!business && isIdle(business);
+  if (pause || over) setRunning(false);
   return happenings;
 }
 
@@ -84,12 +91,12 @@ export function useClock(onDay: (happenings: Happening[]) => void): boolean {
 
 const isHome = (screen: Screen | undefined) => screen?.name === 'home';
 /**
- * Whoever leaves the garage by their own choice finds the clock standing when they come back. Whoever goes to
- * answer what it stopped for finds it going on as before.
+ * Whoever leaves the garage by their own choice finds the clock standing when they come back, also when they
+ * go on from an answered question to the lab. Whoever only answers what it stopped for finds it going on.
  */
 export function stopWhenLeaving() {
   return useGame.subscribe((now, was) => {
-    if (!now.running || !isHome(was.stack.at(-1)) || isHome(now.stack.at(-1))) return;
+    if (!now.running || now.stack === was.stack || isHome(now.stack.at(-1))) return;
     if (now.business && !waitingFor(now.business)) now.setRunning(false);
   });
 }

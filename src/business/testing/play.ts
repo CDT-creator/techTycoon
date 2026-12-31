@@ -33,6 +33,10 @@ export function take(game: Game, decided: decide.Decided | null): Game {
   const designs = game.designs.map((d) => (d.id === design?.id ? design : d));
   return { ...game, business, designs };
 }
+/** Whatever the clock stands still for has been looked at. */
+export const seenNow = (business: Business): Business =>
+  business.showing[0] ? seen(business, business.showing[0]) : business;
+
 /** Days until something waits. The papers are looked at and put away on the way. */
 export function untilStop(game: Game, most = 400): Game {
   let { business } = game;
@@ -40,7 +44,7 @@ export function untilStop(game: Game, most = 400): Game {
   const onlyNews = () => business.showing[0]?.kind === 'first';
   for (let i = 0; i < most && (onlyNews() || !waitingFor(business)); i++) {
     if (onlyNews()) {
-      business = seen(business);
+      business = seenNow(business);
       continue;
     }
     const day = advance(business, game.designs);
@@ -77,7 +81,7 @@ export function playThrough(
     if (waiting.for === 'money') return game;
     if (waiting.for === 'eyes') {
       if (waiting.showing.kind === 'closed') return game;
-      game = { ...game, business: seen(game.business) };
+      game = { ...game, business: seen(game.business, waiting.showing) };
       continue;
     }
     game = answered(game, waiting.stop, style);

@@ -1,6 +1,6 @@
 import { yearToday } from '../calendar';
 import { LEAST_REORDER, mayReorder, REORDER_DAYS } from '../decide';
-import { spendable } from '../money';
+import { promised, spendable } from '../money';
 import type { Business, Cents, Product } from '../types';
 import { type Ahead, aheadOf } from './ahead';
 import { eachOf } from './week';
@@ -39,6 +39,7 @@ export function reorderPlan(product: Product, business: Business): ReorderPlan |
   if (mayReorder(product, business.day)) return null;
   const { reordered } = eachOf(product);
   const purse = spendable(business, yearToday(business));
+  const kept = promised(business);
   const without = aheadOf(product);
   const arrives = business.day + REORDER_DAYS;
   const endWith = (units: number) => aheadOf(product, { units, arrives });
@@ -64,7 +65,12 @@ export function reorderPlan(product: Product, business: Business): ReorderPlan |
         week: Math.ceil((arrives - product.launched) / 7),
         end: { ...end, profit },
         gain: profit - without.profit,
-        refused: cost > purse ? 'Neither the company nor the bank has that much.' : null,
+        refused:
+          cost <= purse
+            ? null
+            : kept && cost <= purse + kept
+              ? 'The rest of the money is promised to the campaign of your next phone.'
+              : 'Neither the company nor the bank has that much.',
       };
     },
   };

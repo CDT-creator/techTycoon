@@ -9,7 +9,7 @@ import { within } from './rounding';
 import { eachOf, soldBy, weeksFor } from './sale/week';
 import { drawnToday, mayDevelop } from './standing';
 import type { Business, CampaignId, Job, Product, Project } from './types';
-import { mendedPile, noBugs, nextRound } from './work/bugCount';
+import { mendedPile, noBugs, nextRound, pileAfter } from './work/bugCount';
 import { labSheetOf, RUSH_DAYS, ROUND_DAYS } from './work/lab';
 import { prototypeOf, type WayOut } from './work/prototype';
 import { sampleOf, type SampleAnswer } from './work/sample';
@@ -131,6 +131,7 @@ export function answerSample(job: Job, id: SampleAnswer['id'] | 'ok'): Decision 
     waits: null,
     // What the rig has shown was shown by the phone as it was.
     ...(id === 'change' && project.trials && { trials: { ...project.trials, shown: {} } }),
+    ...(id === 'change' && { bugs: pileAfter(project.bugs, answer.design) }),
     fault: { ...fault, answer: done[id] },
     stops: delayed(stops, business.day, answer.days),
   });
@@ -153,6 +154,9 @@ export function setPrice(job: Job, price: number): Decision {
   if (!open(job)) return null;
   const { min, max } = priceDial(outlookOf(job).fair.price);
   const dollars = Math.round(within(price, min, max));
+  const { price: set } = job.project;
+  // Said again it is no decision, or two tabs would never stop telling each other.
+  if (set?.group === job.design.aim && set.dollars === dollars) return { business: job.business };
   return { business: withProject(job.business, { price: { group: job.design.aim, dollars } }) };
 }
 /** Asks the group what it thinks, which narrows the forecast. */

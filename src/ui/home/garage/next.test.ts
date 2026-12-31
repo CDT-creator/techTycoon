@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { develop, opened, type Business, type Showing, standingOf } from '../../../business';
 import { playThrough, startGame, untilStop } from '../../../business/testing/play';
 import type { PhoneDesign } from '../../../design/types';
+import { BEFORE_ORDER, type CopyInfo } from '../../../state/store';
 import { blankPhone } from '../blank';
 import { nextStep, onTheBench } from './next';
 
@@ -23,7 +24,9 @@ const ask = (
   designs: PhoneDesign[],
   chosen: string | null = null,
   running = false,
-) => nextStep({ business, designs, running, bench: onTheBench(designs, business, chosen) });
+  copies: CopyInfo[] = [],
+) => nextStep({ business, designs, running, copies, bench: onTheBench(designs, business, chosen) });
+const copyOf = (name: string): CopyInfo => ({ id: name, kind: 'auto', name, at: 1, phones: 1 });
 
 describe('what to do next', () => {
   it('begins with a first phone', () => {
@@ -80,7 +83,13 @@ describe('what to do next', () => {
 
   it('knows the way back when the money is gone', () => {
     const money = { ...company.money, cash: -9_000_000_00 };
-    expect(ask({ ...company, money }, [phone(2009, 'draft')])).toEqual({ do: 'goBack' });
+    const broke = { ...company, money };
+    const [start, before] = [copyOf('Start of a visit'), copyOf(`${BEFORE_ORDER} 900 of Kite`)];
+    const step = (copies: CopyInfo[]) => ask(broke, [phone(2009, 'draft')], null, false, copies);
+    expect(step([start, before])).toEqual({ do: 'goBack', copy: before });
+    // A company that never ordered has nothing to undo, and a damaged copy is no way back.
+    for (const copies of [[], [start], [{ ...before, damaged: true as const }]])
+      expect(step(copies)).toEqual({ do: 'companies' });
   });
 
   it('thinks of a second order when the shops are empty, and only while the clock stands still', () => {
@@ -103,6 +112,20 @@ describe('what to do next', () => {
     expect(ask(company, [draft, concept], concept.id)).toMatchObject({
       do: 'carryOn',
       design: draft,
+    });
+  });
+
+  it('sends nobody to a phone of a later year before there is one of today', () => {
+    // A company of step 1, opened late: all it has are drafts, and one of them can be built.
+    const [far, near] = [phone(2024, 'draft'), phone(2009, 'draft')];
+    expect(onTheBench([far, near], company, null)).toBe(near);
+    expect(ask(company, [far, near])).toEqual({ do: 'carryOn', design: near });
+    expect(ask(company, [far])).toEqual({ do: 'draw', first: false });
+    // Whoever has a phone in the shops may dream on.
+    const { business, designs } = playThrough(phone(2009, 'locked', '01-01'), 3);
+    expect(ask({ ...business, showing: [] }, [far, ...designs], far.id)).toEqual({
+      do: 'carryOn',
+      design: far,
     });
   });
 

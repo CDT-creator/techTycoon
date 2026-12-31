@@ -38,6 +38,8 @@ export interface Take {
   light: Track;
   /** How far the lamps have been carried round the product, in radians. Half a turn is light from behind. */
   sweep: Track;
+  /** Where a lamp is held close beside what is seen, for the outside of a phone. */
+  rake?: Track;
 }
 
 /** Nearer than the lab goes, because on a stage nothing else has to be in the picture. */
@@ -45,8 +47,14 @@ const NEARER = 0.86;
 /** Everything goes black for a blink, so that a cut is a cut. */
 const BLACK = 0.14;
 
+/**
+ * How far the lamp beside the phone stands to the side, as a share of the distance of the camera, and where it goes. It
+ * never comes over the phone itself, or it would be seen in it as a white spot.
+ */
+const RAKE = { from: 0.56, to: 0.34 };
+
 /** A cut to a part of the phone: out of the dark at an angle, then past it while the light runs over it. */
-export function closeTake(end: View, which: number): Take {
+export function closeTake(end: View, which: number, outside = false): Take {
   const side = which % 2 ? -1 : 1;
   const near = { ...end, distance: end.distance * NEARER };
   const start: View = {
@@ -73,7 +81,26 @@ export function closeTake(end: View, which: number): Take {
       [2.3, side * 0.3],
       [13, -side * 0.1],
     ],
+    ...(outside && {
+      rake: [
+        [BLACK, side * RAKE.from],
+        [13.5, side * RAKE.to],
+      ],
+    }),
   };
+}
+
+/**
+ * Where that lamp is, in the scene: beside the middle of the picture and a little above it, so close to the surface
+ * that the light runs over it.
+ */
+export function rakeAt({ yaw, distance, x, y }: View, aside: number): [number, number, number] {
+  const [right, up, near] = [x + aside * distance, y + distance * 0.17, distance * 0.13];
+  return [
+    right * Math.cos(yaw) + near * Math.sin(yaw),
+    up,
+    -right * Math.sin(yaw) + near * Math.cos(yaw),
+  ];
 }
 
 /** The phone comes out of the dark: an edge of light first, then the lamps come round to its face. */

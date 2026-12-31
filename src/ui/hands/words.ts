@@ -22,65 +22,72 @@ interface TrialWords {
 export const TRIAL_WORDS: Record<TrialId, TrialWords> = {
   use: {
     name: 'Switch it on',
-    looks: 'the system and the way in',
+    looks: 'system and lock',
     go: 'Pull the ribbon',
     picture: 'software',
   },
   game: {
     name: 'Play a game',
-    looks: 'the chip, warm hands, the edges',
+    looks: 'chip, heat and edges',
     go: 'Play Buttonhole',
     picture: 'speed',
   },
   measure: {
     name: 'Measure it',
-    looks: 'memory, storage and radio',
+    looks: 'memory and radio',
     go: 'Open the tape measure',
     picture: 'testlab',
   },
   day: {
     name: 'Live a day',
-    looks: 'the battery, calls and alarms',
+    looks: 'battery and calls',
     go: 'Unplug it at seven',
     picture: 'power',
   },
   camera: {
     name: 'Take pictures',
-    looks: 'every lens and the flash',
+    looks: 'lenses and flash',
     go: 'Go to the harbour',
     picture: 'optics',
   },
   song: {
     name: 'Play a song',
-    looks: 'speakers and the socket',
+    looks: 'speakers and socket',
     go: 'Put a song on',
     picture: 'campaign',
   },
   drop: {
     name: 'Let it fall',
-    looks: 'whatever comes loose',
+    looks: 'what comes loose',
     go: 'Take it to the drop tower',
     picture: 'weight',
   },
   water: { name: 'Sink it', looks: 'the seals', go: 'Fill the tank', picture: 'space' },
   bend: {
     name: 'Bend it',
-    looks: 'the frame, and stray touches',
+    looks: 'frame, stray touches',
     go: 'Lay it on the rails',
     picture: 'thickness',
   },
   climate: {
     name: 'Heat and cold',
-    looks: 'screen, reader and glue',
+    looks: 'screen and glue',
     go: 'Open the climate chamber',
     picture: 'heat',
   },
   wear: {
     name: 'Keys and plug',
-    looks: 'everything that is pressed',
+    looks: 'keys and sockets',
     go: 'Start the finger',
     picture: 'features',
   },
+};
+
+/** What the orange dots of a side stand for, for the test that is chosen. */
+export const WORRY: Record<1 | 2 | 3, string> = {
+  1: 'Little can go wrong here.',
+  2: 'An ordinary risk.',
+  3: 'Much can go wrong here.',
 };
 
 const UNLOCKS: Record<PhoneDesign['inside']['unlock'], string> = {

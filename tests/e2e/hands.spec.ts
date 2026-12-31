@@ -1,62 +1,13 @@
 import type { Locator, Page } from '@playwright/test';
-import type { StopId } from '../../src/business';
-import { answerOnce, untilStop } from '../../src/business/testing/play';
-import { middle } from '../../src/business/testing/phones';
-import type { Claim, Company } from '../../src/design/types';
-import { FakeDrawer } from '../../src/state/fakes';
-import { openGame } from '../../src/state/store';
+import { openWith, savedAt } from './company';
 import { button, expect, type Finger, middleOf, step, test } from './play';
 
-/**
- * A phone in the player's own hands, on the rig, and what is written on its box. The company is played as far as
- * the test lab by the rules of the game, and lies in the browser's storage like any other save.
- */
+/** A phone in the player's own hands, on the rig, and what is written on its box. */
 // The phone of the player who asked for this, held sideways.
 test.use({ viewport: { width: 947, height: 332 } });
 
-const COMPANY: Company = { founder: 'Ada', name: 'Northwind', logo: 'orbit', colour: '#f2663c' };
-
-function saved(at: StopId | 'claim', claims: Claim[] = []): [string, string][] {
-  const drawer = new FakeDrawer();
-  const { useGame } = openGame(drawer);
-  const game = useGame.getState;
-  game().found(COMPANY);
-  game().openBusiness(2007);
-  const { id: _id, createdAt: _made, updatedAt: _seen, ...phone } = middle(2007);
-  const box = { ...phone.box, claims };
-  const id = game().start({ ...phone, box, name: 'Model One', stage: 'draft' });
-  game().lock(id);
-  game().develop(id);
-  // Whoever is drawn by lot is the same in every run.
-  let play = {
-    business: { ...game().business!, seed: 5 },
-    designs: game().designs,
-    happenings: [],
-  };
-  play = untilStop(play) as typeof play;
-  while (play.business.project && play.business.project.waits !== at)
-    play = untilStop(answerOnce(play)) as typeof play;
-  while (at === 'claim' && play.business.showing[0]?.kind !== 'claim')
-    play = untilStop({
-      ...play,
-      business: { ...play.business, showing: play.business.showing.slice(1) },
-    }) as typeof play;
-  useGame.setState({
-    business: play.business,
-    designs: play.designs,
-    stack: [{ name: 'home' }],
-  });
-  game().saveNow();
-  return [...drawer.kept];
-}
-
-async function openWith(page: Page, kept: [string, string][]) {
-  await page.addInitScript((records) => {
-    if (!localStorage.length) for (const [key, text] of records) localStorage.setItem(key, text);
-  }, kept);
-  await page.goto('/');
-  await page.locator('.garage-main').tap();
-}
+/** Whoever is drawn by lot is the same in every run. */
+const LOT = { seed: 5 };
 
 const screen = (page: Page) => page.getByRole('img', { name: 'The screen of Model One' });
 /** A place on the glass, as shares of its width and height. */
@@ -91,7 +42,7 @@ test('the ribbon opens a phone of 2007, and its screen answers a finger', async 
   page,
   finger,
 }) => {
-  await openWith(page, saved('lab'));
+  await openWith(page, savedAt('lab', LOT));
   await toTheBench(page);
   await step(button(page, 'Pick it up'), screen(page));
   await expect(button(page, /^22 pictures a second/)).toBeVisible();
@@ -130,10 +81,10 @@ test('the ribbon opens a phone of 2007, and its screen answers a finger', async 
 });
 
 test('a test of one’s own is spent, and says what it came to', async ({ page, finger }) => {
-  await openWith(page, saved('lab'));
+  await openWith(page, savedAt('lab', LOT));
   await toTheBench(page);
   await button(page, /^Measure it/).tap();
-  await expect(page.getByText(/Uses one of your 4 tests/)).toBeVisible();
+  await expect(page.getByText(/It uses one of your 4 tests/)).toBeVisible();
   await step(button(page, 'Open the tape measure'), screen(page));
   const verdict = page.getByRole('dialog');
   await expect(async () => {
@@ -148,7 +99,7 @@ test('a test of one’s own is spent, and says what it came to', async ({ page, 
 test('a prototype falls from too high, and its height may not stand on the box', async ({
   page,
 }) => {
-  await openWith(page, saved('lab'));
+  await openWith(page, savedAt('lab', LOT));
   await toTheBench(page);
   await button(page, /^Let it fall/).tap();
   await button(page, 'Take it to the drop tower').tap();
@@ -165,11 +116,54 @@ test('a prototype falls from too high, and its height may not stand on the box',
   await expect(page.getByText('3 left')).toBeVisible();
 });
 
+test('the rig keeps what was paid for, whoever walks away, and closes with the last test', async ({
+  page,
+}) => {
+  await openWith(page, savedAt('lab', LOT));
+  await toTheBench(page);
+  const tower = button(page, 'Take it to the drop tower');
+  await button(page, /^Let it fall/).tap();
+  await step(tower, button(page, 'Let go'));
+  await button(page, 'Let go').tap();
+  await expect(page.getByText('Nobody breathes.')).toBeVisible();
+  await page.goBack();
+  await expect(page.getByText('3 left')).toBeVisible();
+  // Another prototype may still be broken, and then every other test of the round is done.
+  for (const [name, go, start] of [
+    [/^Sink it/, 'Fill the tank', 'Sink it'],
+    [/^Bend it/, 'Lay it on the rails', 'Press'],
+    [/^Keys and plug/, 'Start the finger', 'Start it'],
+  ] as const) {
+    await page.locator('.trial', { hasText: name }).tap();
+    await step(button(page, go), button(page, start));
+    await button(page, start).tap();
+    await expect(page.getByText('Nobody breathes.')).toBeVisible();
+    await page.goBack();
+  }
+  await expect(page.getByRole('heading', { name: 'No test is left in this round' })).toBeVisible();
+  await expect(page.getByText(/^The rig is closed/)).toBeVisible();
+  for (const card of await page.locator('.trial').all()) await expect(card).toBeDisabled();
+  await step(button(page, 'Pick it up'), screen(page));
+  await expect(page.getByText('Just to play')).toBeVisible();
+});
+
+test('a test whose phone is shelved in another tab ends in the hand', async ({ page, context }) => {
+  await openWith(page, savedAt('lab', LOT));
+  await toTheBench(page);
+  const other = await context.newPage();
+  await other.goto('/');
+  await other.getByRole('button', { name: /^Job sheet/ }).tap();
+  await other.getByRole('button', { name: 'Shelve the project' }).tap();
+  await other.getByRole('button', { name: 'Yes, shelve it' }).tap();
+  await expect(screen(page)).toBeVisible({ timeout: 20_000 });
+  await other.close();
+});
+
 test('a line is written on the box, held against what was seen, and taken back', async ({
   page,
   finger,
 }) => {
-  await openWith(page, saved('plan'));
+  await openWith(page, savedAt('plan', LOT));
   await step(
     button(page, /^What the box claims/),
     page.getByRole('heading', { name: 'What the box claims' }),
@@ -187,11 +181,12 @@ test('a line is written on the box, held against what was seen, and taken back',
 });
 
 test('somebody doubts the box, and one answer can be given', async ({ page }) => {
-  await openWith(page, saved('claim', [{ kind: 'fall', value: 3 }]));
+  await openWith(page, savedAt('claim', { ...LOT, claims: [{ kind: 'fall', value: 3 }] }));
   await expect(page.getByRole('heading', { name: 'What do you say?' })).toBeVisible();
   await expect(page.getByText('Survives a fall of 3.0\u00a0m')).toBeVisible();
   await page.getByRole('radio', { name: /^Say nothing/ }).tap();
   await button(page, 'Look the other way').tap();
-  await expect(page.locator('.garage')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'It smoulders' })).toBeVisible();
+  await step(button(page, 'Back to the garage'), page.locator('.garage'));
   await expect(page.getByText(/^Somebody doubts/)).toBeHidden();
 });

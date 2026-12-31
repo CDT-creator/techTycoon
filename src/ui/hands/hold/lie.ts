@@ -15,8 +15,6 @@ export interface Lying {
   screen: { left: number; top: number; width: number; height: number; radius: number };
   /** The pixels that are really drawn, along and across. */
   pixels: { along: number; across: number };
-  /** How many pixels of the player's screen one pixel of the phone takes. From 2 on it is a dot to be seen. */
-  dot: number;
 }
 
 interface Room {
@@ -51,9 +49,12 @@ export function lieIn(design: PhoneDesign, across: number, { width, height, rati
       radius: screen.radius * scale,
     },
     pixels: { along: Math.round((seen * screen.height) / screen.width), across: seen },
-    dot: (tall * ratio) / seen,
   };
 }
+
+/** How many pixels of the player's screen one pixel of the phone takes. From 2 on it is a dot to be seen. */
+export const dotIn = ({ screen }: Lying, { across }: Lying['pixels'], ratio: number) =>
+  (screen.height * ratio) / across;
 
 /** A part of the front as it lies: what was to the right is up, and what was up is to the left. */
 export const lying = (b: Box, scale: number) => ({

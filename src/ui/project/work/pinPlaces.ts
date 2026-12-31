@@ -6,8 +6,7 @@ export interface Anchor {
   y: number;
   /** The side its label stands on, whatever is nearer. */
   side?: Side;
-  /** How large the label is. */
-  width: number;
+  /** How tall the label is. */
   height: number;
 }
 type Side = 'left' | 'right';
@@ -16,14 +15,12 @@ export interface Area {
   top: number;
   right: number;
   bottom: number;
-  /** Where the left column begins, when something stands over it. */
-  leftTop?: number;
+  /** Where the left column begins, as the name of the phone may stand over it. */
+  leftTop: number;
 }
-export interface Placed {
-  id: string;
+export interface Place {
   side: Side;
-  /** The top left corner of the label. */
-  left: number;
+  /** The upper edge of the label. */
   top: number;
 }
 
@@ -34,7 +31,7 @@ const GAP = 5;
  * Labels stand in two columns at the edges of the area, each level with its part as far as there is room. A
  * part goes to the side it is nearer to, unless that column is the fuller one by two.
  */
-export function placeLabels(anchors: readonly Anchor[], area: Area): Placed[] {
+export function placeLabels(anchors: readonly Anchor[], area: Area): Map<string, Place> {
   const middle = (area.left + area.right) / 2;
   const columns: Record<Side, Anchor[]> = { left: [], right: [] };
   // Those furthest out choose first. What lies in the middle can go either way.
@@ -44,17 +41,14 @@ export function placeLabels(anchors: readonly Anchor[], area: Area): Placed[] {
     const full = !a.side && columns[near].length > columns[far].length + 1;
     columns[full ? far : near].push(a);
   }
-  return (['left', 'right'] as const).flatMap((side) => {
+  const places = new Map<string, Place>();
+  for (const side of ['left', 'right'] as const) {
     const column = columns[side].toSorted((p, q) => p.y - q.y);
-    const top = side === 'left' ? (area.leftTop ?? area.top) : area.top;
+    const top = side === 'left' ? area.leftTop : area.top;
     const tops = stack(column, { ...area, top });
-    return column.map(({ id, width }, i) => ({
-      id,
-      side,
-      left: side === 'left' ? area.left : area.right - width,
-      top: tops[i]!,
-    }));
-  });
+    column.forEach(({ id }, i) => places.set(id, { side, top: tops[i]! }));
+  }
+  return places;
 }
 
 /** Puts them level with their parts, then pushes those that overlap down, and then the lot up again. */
@@ -73,3 +67,13 @@ function stack(column: readonly Anchor[], { top, bottom }: Area): number[] {
   }
   return tops;
 }
+
+/** Centimetres towards the eye, seen from the middle of the phone, at which a part counts as behind it, and as in front. */
+const FAR = -0.2;
+const NEAR = -0.02;
+/**
+ * Whether a part lies on the far side. One on the edge lies there on and off as the phone turns, so it has to come
+ * well round before this changes.
+ */
+export const isBehind = (part: { x: number; z: number }, yaw: number, was: boolean) =>
+  part.x * Math.sin(yaw) + part.z * Math.cos(yaw) < (was ? NEAR : FAR);

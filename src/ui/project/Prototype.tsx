@@ -93,7 +93,15 @@ export function PrototypeStop({ job }: StopProps) {
         launchFigure(job, way?.days),
         ...phoneFigures(design, tried, units, ['thickness', 'hours', 'weight', 'heat', 'cost']),
       ]}
-      over={almost && model && <Pins pins={[pinOf(budget, amiss, !!way, units, model)]} />}
+      over={
+        almost &&
+        model && (
+          <Pins
+            view={model.viewOf(SEEN[budget])}
+            pins={[pinOf(budget, amiss, !!way, units, model)]}
+          />
+        )
+      }
       foot={
         !film.over ? (
           <Skip film={film} />

@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { lessonsOf, pageOf, type Product, seen, waitingFor, weeksOf } from '../../business';
+import { lessonsOf, pageOf, type Product, waitingFor, weeksOf } from '../../business';
 import { advance } from '../../business/advance';
 import { clear, reorder } from '../../business/decide';
 import { middle } from '../../business/testing/phones';
 import {
   type Game,
   playThrough,
+  seenNow,
   startGame,
   type Style,
   untilStop,
@@ -15,6 +16,7 @@ import { useGame } from '../../state/store';
 import { figuresFor } from './figures';
 import { ledgerOf, lineStory } from './ledger';
 import { nextModel } from './next';
+import { pageNow } from './page';
 import {
   besideForecast,
   resultText,
@@ -35,7 +37,7 @@ function selling(seed: number, days: number, style: Style = {}, year = 2007): Ga
   }
   let { business } = game;
   for (let i = 0; i < days; i++) {
-    while (business.showing[0]) business = seen(business);
+    while (business.showing[0]) business = seenNow(business);
     business = advance(business, game.designs).business;
   }
   return { ...game, business };
@@ -118,6 +120,13 @@ describe('what the page says', () => {
   });
 });
 
+it('the page a phone was left at is shown again only where it still exists', () => {
+  expect(pageNow('end', { closed: 80 })).toBe('end');
+  // An older copy was opened, in which it is still on sale.
+  expect(pageNow('end', { closed: null })).toBe('sales');
+  expect(pageNow('money', { closed: null })).toBe('money');
+});
+
 describe('the next model', () => {
   const get = () => useGame.getState();
   beforeEach(() => {
@@ -142,8 +151,8 @@ describe('the next model', () => {
 
   it('is a phone of today, when a year has gone by', () => {
     let { business } = get();
-    while (business!.day < 400) business = advance(seen(business!), get().designs).business;
-    useGame.setState({ business: seen(business!) });
+    while (business!.day < 400) business = advance(seenNow(business!), get().designs).business;
+    useGame.setState({ business: seenNow(business!) });
     const copy = nextModel(get().designs[0]!.id);
     expect(get().designs.find((d) => d.id === copy)!.year).toBe(2008);
   });

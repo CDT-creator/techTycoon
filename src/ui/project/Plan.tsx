@@ -77,6 +77,7 @@ export function PlanStop({ job }: StopProps) {
       </p>
       <Press
         hold={large ? HOLD : 0}
+        terms={`${units} for ${order.cost}, ${campaign} at ${plan.price}`}
         disabled={!!order.refused}
         onDone={() => settle(useGame.getState().order(units, campaign))}
       >

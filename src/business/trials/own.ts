@@ -1,6 +1,7 @@
 import type { PhoneDesign } from '../../design/types';
 import { type Bug, bugsIn, chancesOf } from '../bugs';
-import type { Job, Project, Range } from '../types';
+import type { Job, Project } from '../types';
+import { guessWithout } from '../work/bugCount';
 import { trialFor, TRIALS } from './sides';
 import type { TrialId, Trials } from './types';
 
@@ -33,14 +34,6 @@ export interface Found {
   full: boolean;
 }
 
-const fewer = (n: number) => Math.max(0, n - 1);
-/** One less is hidden, whatever the number was, so the truth stays inside the range. */
-const lessOne = ({ low, middle, high }: Range): Range => ({
-  low: fewer(low),
-  middle: fewer(middle),
-  high: fewer(high),
-});
-
 /** Tries one side of the phone. Null when it was tried in this round, or when no test is left. */
 export function tryOut({ project, design }: Job, id: TrialId) {
   if (!mayTry(project, id)) return null;
@@ -62,7 +55,7 @@ export function tryOut({ project, design }: Job, id: TrialId) {
         ...bugs,
         hidden: bugs.hidden.filter((other) => other !== bug.id),
         mended: bugs.mended + 1,
-        guess: lessOne(bugs.guess),
+        guess: guessWithout(bugs.guess, 1),
       },
     }),
   };

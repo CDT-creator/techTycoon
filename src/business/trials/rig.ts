@@ -2,8 +2,8 @@ import type { PhoneDesign } from '../../design/types';
 import { yearToday } from '../calendar';
 import { priceOf } from '../level';
 import { payFor, spendable } from '../money';
-import type { Cents, Job, Project } from '../types';
-import { trialsOf } from './own';
+import type { Business, Cents, Job, Project } from '../types';
+import { type Found, tryOut, trialsOf } from './own';
 import {
   bendLimit,
   climateLimits,
@@ -137,4 +137,20 @@ export function breakOne(job: Job, setting: RigSetting) {
   const paid = payFor(business, { rig: -price });
   const next = says ? withShown(paid.project!, says.kind, says.value, says.held) : paid.project!;
   return { business: { ...paid, project: next }, result };
+}
+
+/** What a test on the rig came to: the prototype, and the bug it shook out if one was looked for. */
+export interface RigRun {
+  result: RigResult;
+  /** Null when no try of one's own was left for this side: then it only proves something. */
+  found: Found | null;
+}
+/** A whole test on the rig in one go: paid, written down, counted as a try, and its bug mended. */
+export function runRig(job: Job, setting: RigSetting): (RigRun & { business: Business }) | null {
+  const broken = breakOne(job, setting);
+  if (!broken) return null;
+  const { business, result } = broken;
+  const tried = tryOut({ ...job, business, project: business.project! }, setting.test);
+  if (!tried) return { business, result, found: null };
+  return { business: { ...business, project: tried.project }, result, found: tried.found };
 }

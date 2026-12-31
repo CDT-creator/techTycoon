@@ -73,7 +73,8 @@ than the usual one. In words, never call a class "usual".
 Parts, choices, versions of Selwick and rivals arrive on a day: a `year`, and `on: 'MM-DD'` where that is not
 1 January. Where the days come from stands in `docs/design/14-dates-of-parts.md`. A phone has a year and may have a
 `day`, the one its parts are chosen on. Without a day the whole year is open to it: old saves, concepts and the
-ready-made starters are like that.
+ready-made starters are like that. In a company with a calendar only concepts stay so: `ontoShelves` gives a draft of
+this year its day when the company opens, when a save is read, and when a signed phone is opened again.
 
 - **Whether something is out asks `isOut(option, shelves)`,** and nothing else does. `Shelves` is a year, perhaps a day,
   and perhaps `own`, the parts that a company has before the shops do. A design is its own shelves, so
@@ -133,6 +134,7 @@ deeper.
 2. **The answer.** The screen calls an action of the store (`state/decisions.ts`), such as
    `answerLab('round')`. The rules in `business/decide.ts` take the company as it is and return it as it is
    afterwards, or `null` where that is not allowed. The action then writes it down, with a line for the diary.
+   What was shown is put away with `seen(showing)`, which names it: another tab may have gone ahead meanwhile.
 3. **The day.** `tick()` lets one day pass and returns what happened. Whoever runs the clock stops it when a
    happening `stops`. What happens within a day, and in which order, stands at the top of `business/advance.ts`.
 
@@ -172,6 +174,7 @@ be wrong.
   day later than planned costs 0.8% of the shops, whoever bought a phone within half a year is not looking for
   another, buyers of an older phone of yours are not there for the new one, and nobody reaches more than two in
   five of a group. Take one away and `balance.test.ts` finds the trick it was there for.
+- **Promised money.** The campaign of an order is paid later, so `spendable` leaves it out until then.
 - **Whole phones.** A week sells whole phones, and what comes back or has to be mended is counted on everything
   sold so far, less what was counted before. So the end is right to the last phone and the last cent.
 
@@ -196,7 +199,9 @@ that begins anew whenever the clock is wound, so nothing is ever caught up with.
 - `running` is what the player wants, not whether days pass. What asks a question holds the clock by itself, and once
   it is answered the days go on as before. Whoever leaves the garage for anything else finds the clock paused
   (`stopWhenLeaving`).
-- Two things stop it without asking anything: a phone that is sold out, and a bank that steps in. `passDay` pauses there.
+- Some things stop it without asking anything: a phone that is sold out, a bank that steps in, whether on a day or with
+  an order, and the end of the last sale while nothing is being built. `passDay` and the decisions pause there, whatever
+  else waits on the same day.
 - The news opens by itself a moment after the clock has stopped. Everything else waits for the large button.
 
 **The next step.** `nextStep` in `ui/home/garage/next.ts` says the one thing to do next. The large button, the word of
@@ -320,8 +325,9 @@ The store saves itself. There are five slots, one company each.
   clock is stopped, or when the page is hidden.
 - `state/shelf.ts` stores, in the browser. A slot has two records and a save goes over the older one, so
   there is always a whole game to fall back on. Beside them lie three automatic copies and three named.
-  One is made before every stock order and after every launch, and the last one from before an order stays,
-  however many come after it: it is the way back when the money is gone.
+  One is made before every stock order, the second one of a phone as well, and after every launch. The last one from
+  before an order stays, however many come after it: it is the way back when the money is gone. `keeper.secureWayBack`
+  makes it, reads it back and sees that the next save still fits beside it. Without it nothing is ordered.
 - `state/record.ts` writes a checksum and a short history with each record. The history tells whether one
   version grew out of another or both were changed; then the player is asked.
 - `state/save.ts` reads anything back, however old or damaged: what is missing gets its usual value.

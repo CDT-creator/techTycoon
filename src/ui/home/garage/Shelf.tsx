@@ -1,13 +1,13 @@
-import { type CSSProperties, useRef, useState } from 'react';
+import { type CSSProperties, useState } from 'react';
 import { sound } from '../../../audio';
-import { type Business, type Standing, standingOf } from '../../../business';
+import type { Business, Standing } from '../../../business';
 import type { Company, PhoneDesign } from '../../../design/types';
-import { useEdges } from '../../kit/shared';
 import { Photo, standing } from '../Photo';
 import { AllPhones } from './AllPhones';
 import { isLit } from './goingOn';
 import type { Places } from './place';
 import { Tag } from './Tag';
+import { shownAs } from './words';
 
 interface ShelfProps {
   /** Every phone there is, also the one on the bench. */
@@ -31,46 +31,41 @@ const ORDER: Standing[] = [
   'older',
   'sold',
 ];
-const rank = (d: PhoneDesign, business: Business) => ORDER.indexOf(standingOf(d, business));
+const rank = (d: PhoneDesign, business: Business) => ORDER.indexOf(shownAs(d, business));
 
-/** More than this and nobody finds one by sliding along the shelf. */
-const MANY = 8;
 /** The board that the tag for all of them takes. */
 const TAG = 62;
 
 /**
- * The other phones, standing on the shelf in the picture, all to one scale. It scrolls sideways. Those that
- * cannot be built yet are only a pale idea, until the day they can. A company with many phones keeps the rest
- * behind a tag.
+ * The other phones, standing on the shelf in the picture, all to one scale. Those that cannot be built yet are
+ * only a pale idea, until the day they can. When there is no room for every one of them, a tag at the end
+ * leads to all, and none is ever cut in half.
  */
 export function Shelf({ designs, onBench, company, business, place, onTake }: ShelfProps) {
-  const row = useRef<HTMLUListElement>(null);
-  useEdges(row);
   const [all, setAll] = useState(false);
-  const many = designs.length > MANY;
+  // The tallest phone stops short of the shelf over it.
+  const stand = place.room * 0.9;
+  const each = Math.max(77, stand * 0.9);
+  const room = (width: number) => Math.max(1, Math.floor(width / each));
+  const many = designs.filter((d) => d !== onBench).length > room(place.width);
   const others = designs
     .filter((d) => d !== onBench)
     .toSorted((a, b) => rank(a, business) - rank(b, business) || b.createdAt - a.createdAt)
-    .slice(0, many ? MANY : undefined);
+    .slice(0, many ? room(place.width - TAG) : undefined);
   const style = {
     left: place.left,
     width: place.width - (many ? TAG : 0),
     '--board': `${place.y}px`,
-    // The tallest phone stops short of the shelf over it.
-    '--stand': `${place.room * 0.9}px`,
+    '--stand': `${stand}px`,
+    '--each': `${each}px`,
   } as CSSProperties;
   return (
     <>
-      <ul
-        ref={row}
-        className="garage-shelf k-scroller"
-        aria-label="Your other phones"
-        style={style}
-      >
+      <ul className="garage-shelf" aria-label="Your other phones" style={style}>
         {others.map((design) => (
           <li
             key={design.id}
-            data-standing={standingOf(design, business)}
+            data-standing={shownAs(design, business)}
             data-lit={isLit(design, business) || undefined}
           >
             <button type="button" onClick={() => onTake(design)}>
@@ -88,7 +83,7 @@ export function Shelf({ designs, onBench, company, business, place, onTake }: Sh
         <button
           type="button"
           className="garage-more"
-          style={{ left: place.left + place.width - TAG, top: place.y, width: TAG }}
+          style={{ left: place.left + others.length * each, top: place.y, width: TAG }}
           aria-haspopup="dialog"
           onClick={() => {
             sound('open');

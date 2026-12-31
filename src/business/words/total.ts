@@ -1,3 +1,4 @@
+import { FIRST_YEAR } from '../../design/years';
 import { REORDER_DAYS } from '../decide';
 import { shareOf } from '../market';
 import { appealOf, priceFactor, printed } from '../points';
@@ -29,9 +30,13 @@ const LURED = 1.05;
 /** So much better or worse than the papers, in points, is worth a sentence. */
 const HEARD = 0.15;
 
-/** What the total means, in plain sentences: who buys, whether it was to be expected, and what follows. */
-export function meaningOf(product: Product): string[] {
-  const { score, word, order, year, price, fair } = product;
+/**
+ * What the total means, in plain sentences: who buys, whether it was to be expected, and what follows.
+ * `products` are all the phones of the company: the shops compare with the one before.
+ */
+export function meaningOf(product: Product, products: readonly Product[]): string[] {
+  const { score, word, order, launched, price, fair } = product;
+  const before = products.findLast((p) => p.launched < launched)?.score ?? null;
   const buy = buyersIn100(product);
   const { low, high } = order.score;
   const third = (high - low) / 3;
@@ -54,15 +59,17 @@ export function meaningOf(product: Product): string[] {
     ...(priceFactor(price, fair) >= LURED ? ['The low price brings more of them to look.'] : []),
     hoped,
     ...(heard ? [heard] : []),
-    weeksFor(score) > weeksFor(0)
-      ? `Shops keep a phone like this for ${weeksFor(score)} weeks, and make more room for your next one.`
-      : roomLine(year, score),
+    ...(weeksFor(score) > weeksFor(0)
+      ? [`Shops keep a phone like this for ${weeksFor(score)} weeks.`]
+      : []),
+    roomLine(score, before),
   ];
 }
 
-/** What the shops think of the next phone of somebody who sold them this one. */
-function roomLine(opened: number, score: number): string {
-  const more = shareOf({ opened, lastScore: score }) / shareOf({ opened, lastScore: null });
+/** What the shops think of the next phone of somebody who sold them this one, after the one before it. */
+function roomLine(score: number, before: number | null): string {
+  const roomAfter = (lastScore: number | null) => shareOf({ opened: FIRST_YEAR, lastScore });
+  const more = roomAfter(score) / Math.max(roomAfter(before), 1e-9);
   if (more > 1.02) return 'Shops will make a little more room for your next one.';
   if (more < 0.98) return 'Shops will find a little less room for your next one.';
   return 'Shops will find as much room for your next one.';
@@ -78,7 +85,8 @@ export function stockLine(
   if (doubted)
     return 'That was before anybody read what Bench Nine found out about your box. What you say to it will count.';
   const units = count(order.units);
-  if (emptyIn === week.week) return `All ${units} are gone within the week. More were wanted.`;
+  if (emptyIn === week.week)
+    return `At this pace all ${units} are gone within the week, and more people want one.`;
   if (emptyIn !== null)
     return `At this pace your ${units} are gone in week ${emptyIn}. A second order takes ${REORDER_DAYS} days.`;
   if (ahead.left === 0) return `At this pace your ${units} are just enough.`;

@@ -23,6 +23,8 @@ interface Left {
   typed: number;
 }
 const leftIn = new Map<string, Left>();
+/** The campaign that was chosen for a phone, if one was. */
+export const campaignFor = (id: string) => leftIn.get(id)?.campaign ?? null;
 const FRESH: Left = { step: 'loud', campaign: null, units: null, typed: 0 };
 
 /** The plan as it is being made: its campaign, its order, and what they come to. */

@@ -8,7 +8,8 @@ export const roundly = (n: number) => {
   return Math.round(n / step) * step;
 };
 export const crowd = (n: number) => measure(roundly(n));
-export const crowds = ({ low, high }: Range) => `${crowd(low)} to ${crowd(high)}`;
+export const crowds = ({ low, high }: Pick<Range, 'low' | 'high'>) =>
+  `${crowd(low)} to ${crowd(high)}`;
 
 /** A sum that is only expected, to the nearest thousand. */
 export const about = (cents: Cents) => dollars(Math.round(cents / 100_000) * 100_000);

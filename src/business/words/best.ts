@@ -78,7 +78,7 @@ function firsts(product: Product, design: PhoneDesign): Candidate[] {
       about: 'hours',
       strength: 9,
       shown: 'battery',
-      big: `${battery.hours} hours`,
+      big: `${battery.hours} hours of use`,
       line: 'Nothing else on sale runs as long.',
     },
     {
@@ -138,8 +138,8 @@ function strengths(product: Product, design: PhoneDesign): Candidate[] {
   const says: Record<ScoreId, Best | null> = {
     battery: {
       shown: 'battery',
-      big: `${battery.hours} hours`,
-      line: `Unplug it on Monday morning, and it runs until ${flatAt(battery.days).text}.`,
+      big: `${battery.hours} hours of use`,
+      line: `Full on Monday morning, and not flat before ${flatAt(battery.days).text}.`,
     },
     camera: {
       shown: 'lenses',
@@ -204,7 +204,7 @@ function plain(design: PhoneDesign): Candidate[] {
     {
       strength: 1.5,
       shown: 'battery',
-      big: `${battery.hours} hours`,
+      big: `${battery.hours} hours of use`,
       line: 'On one charge, if you do not talk too much.',
     },
     {

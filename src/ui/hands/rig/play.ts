@@ -33,17 +33,25 @@ export interface Stage {
   /** Leaves a mark on the phone for good. */
   leave(mark: Mesh): void;
   beat(what: Beat): void;
+  /** Turns the camera to something, such as what is left of the phone. */
+  look(view: Partial<View>): void;
 }
 /** One test in 3D: how it stands before, and what happens when it begins. */
 export interface Play {
   view: Partial<View>;
   /** Follows the dial. */
   rest(setting: RigSetting): void;
-  /** A moment of the test, `t` seconds after it began. True once it is over. */
+  /**
+   * A moment of the test, `t` seconds after it began. True once it is over. Asked for a moment long after the end,
+   * it has to leave everything as the whole film would have.
+   */
   run(t: number, dt: number, setting: RigSetting, result: RigResult): boolean;
   /** Something that moves while nothing happens. */
   idle?(dt: number): boolean;
 }
+
+/** Seconds by which every test is long over. */
+const LONG_AFTER = 60;
 
 /** The rig with a phone on it. It is a subject of the studio, and plays one test after another. */
 export class Rig {
@@ -51,6 +59,7 @@ export class Rig {
   readonly air = stillAir();
   onBeat: ((what: Beat) => void) | null = null;
   onOver: (() => void) | null = null;
+  onLook: ((view: Partial<View>) => void) | null = null;
   private play: Play;
   /** They belong to no part of the phone, so nobody else would free them. */
   private marks: Mesh[] = [];
@@ -79,6 +88,7 @@ export class Rig {
       props,
       air: this.air,
       beat: (what) => this.onBeat?.(what),
+      look: (view) => this.onLook?.(view),
     });
   }
 
@@ -105,9 +115,10 @@ export class Rig {
     }
     return true;
   }
-  /** Straight to the end of what is running. */
-  finish() {
-    while (this.running) this.tick(1 / 30);
+  /** Straight to what is left of the phone, without the film. */
+  finish(setting: RigSetting, result: RigResult) {
+    this.play.run(LONG_AFTER, 0, setting, result);
+    this.redraw();
   }
   dispose() {
     this.group.children[1]!.children.forEach(free);

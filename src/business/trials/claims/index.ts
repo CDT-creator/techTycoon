@@ -4,6 +4,7 @@ import { addSums, book, spendable } from '../../money';
 import type { Business, Cents, Product, Project } from '../../types';
 import type { PhoneDesign } from '../../../design/types';
 import { aheadOf } from '../../sale/ahead';
+import { settledAtOnce } from '../../sale/week';
 import type { Mistrust, OnTheBox, Reply } from '../types';
 import {
   type Doubt,
@@ -124,10 +125,12 @@ export function replyTo(
   const right = overOf(doubt.claim, design, business.seed) === 0;
   const outcome = outcomeOf(reply, doubt, product, lettersOf(business), right);
   if (outcome.money > spendable(business, yearToday(business))) return null;
-  const sums = { sorry: -outcome.money };
+  const { tally, sums: settled } = settledAtOnce(product, product.tally, outcome.hurt);
+  const sums = { ...settled, sorry: -outcome.money };
   const answered: Product = {
     ...product,
     hurt: outcome.hurt,
+    tally,
     claims: { ...product.claims!, doubted: { ...product.claims!.doubted!, reply } },
     sums: addSums(product.sums, sums),
   };
@@ -136,6 +139,7 @@ export function replyTo(
     business: {
       ...business,
       money: book(business, sums, design.id),
+      fans: Math.max(0, business.fans + tally.fans - product.tally.fans),
       products: business.products.map((p) => (p === product ? answered : p)),
       ...(mistrust && { mistrust }),
     },

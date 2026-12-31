@@ -20,13 +20,16 @@ export function usePricing(job: Job, choice: Choice<BuyerId>, pricing: boolean) 
   const card = cards.find((c) => c.id === group)!;
   const offer = useMemo(() => offerFor(job, group), [job, group]);
 
-  // While the dial is held the price is only tried. It is written down once the finger lifts.
+  // While the dial is held the price is only tried. It is written down once the finger lifts, and forgotten here:
+  // from then on the job says what the price is, also when another tab changes it.
   const [tried, setTried] = useState<{ group: BuyerId; dollars: number } | null>(null);
   const [held, setHeld] = useState(false);
   const price = !pricing ? offer.fair : tried?.group === group ? tried.dollars : offer.price;
   useEffect(() => {
-    if (pricing && !held && price !== offer.price) useGame.getState().setPrice(price);
-  }, [pricing, held, price, offer.price]);
+    if (!tried || held) return;
+    if (pricing && price !== offer.price) useGame.getState().setPrice(price);
+    setTried(null);
+  }, [pricing, tried, held, price, offer.price]);
 
   const now = useMemo(() => offer.answer(price), [offer, price]);
   const fair = useMemo(() => offer.answer(offer.fair), [offer]);

@@ -11,6 +11,8 @@ import { parts } from '../design/shelves';
 import type { BuyerId, Company, PhoneDesign } from '../design/types';
 import { packed } from '../business/pack';
 import { repairBusiness } from '../business/repair';
+import { ontoShelves } from '../business/standing';
+import { withoutStrayClaims } from '../business/trials/claims/kinds';
 import { readClaims } from '../business/trials/repair';
 import type { DiaryEntry, Game, SaveData, Settings } from './types';
 
@@ -132,7 +134,7 @@ export function repairDesign(raw: unknown): PhoneDesign | null {
   const own = list(raw.own).filter(
     (key): key is string => typeof key === 'string' && parts.has(key),
   );
-  return {
+  return withoutStrayClaims({
     ...design,
     aim: BUYERS.includes(design.aim) ? design.aim : usual.aim,
     stage: locked ? 'locked' : 'draft',
@@ -145,7 +147,7 @@ export function repairDesign(raw: unknown): PhoneDesign | null {
     software: { support: Math.min(mostSupport(design.year), Math.max(1, Math.round(support))) },
     camera: { ...design.camera, lenses: lenses.length ? lenses : usual.camera.lenses },
     ...(claims.length > 0 && { box: { ...design.box, claims } }),
-  };
+  });
 }
 
 function repairCompany(raw: unknown): Company | null {
@@ -174,10 +176,14 @@ export function repairGame(raw: unknown): Game | null {
   const company = repairCompany(raw.company) ?? (designs.length ? lost : null);
   if (!company) return null;
   const business = repairBusiness(raw.business, designs);
+  const diary = repairDiary(raw.diary);
+  const opening = diary.find(({ key }) => key === 'open')?.at ?? 0;
   return {
     company,
-    designs,
-    diary: repairDiary(raw.diary),
+    designs: business
+      ? designs.map((d) => ontoShelves(d, business, d.createdAt < opening))
+      : designs,
+    diary,
     ...(business && { business }),
     lastSeen: time(raw.lastSeen),
   };

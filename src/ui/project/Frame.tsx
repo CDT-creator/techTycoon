@@ -43,6 +43,8 @@ export interface StopFrameProps {
   foot?: ReactNode;
   /** More room for the question, and less for the phone. */
   wide?: boolean;
+  /** The phone is seen from so close that it keeps clear of the name and the day. */
+  close?: boolean;
   room?: RoomId;
   children?: ReactNode;
 }
@@ -52,18 +54,24 @@ export interface StopFrameProps {
  * one question on the dark side of the room.
  */
 export function StopFrame(p: StopFrameProps) {
-  const { stop, job, title, lead, aside, figures = [], days = 0, wide = false } = p;
+  const { stop, job, title, lead, aside, figures = [], days = 0, wide = false, close = false } = p;
   const { business, project, design } = job;
   useRoom(p.room ?? ROOMS[stop]);
   const root = useRef<HTMLDivElement>(null);
-  useAir(root, `${wide} ${figures.length > 0}`);
+  useAir(root, `${wide} ${close} ${figures.length > 0}`);
   const [asked, setAsked] = useState<string | null>(null);
   const story = figures.find((f) => f.id === asked)?.story?.();
   // The button that led here has gone with the last question, so keys go on from the new one.
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => focusIfLost(heading.current!), [title]);
   return (
-    <div ref={root} className="lab stop" data-stop={stop} data-wide={wide || undefined}>
+    <div
+      ref={root}
+      className="lab stop"
+      data-stop={stop}
+      data-wide={wide || undefined}
+      data-close={close || undefined}
+    >
       <Road job={job} stop={stop} days={days} />
       <header className="lab-bar">
         <IconButton label="Back to the garage" icon={ArrowLeft} word="Back" onClick={leave} />

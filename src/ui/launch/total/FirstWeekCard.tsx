@@ -1,51 +1,47 @@
 import { useMemo } from 'react';
-import { eachOf, firstWeekOf, type Product, stockLine } from '../../../business';
-import { money, signed } from '../../kit';
+import { dateText, firstWeekOf, type Product, today } from '../../../business';
+import { useGame } from '../../../state/store';
+import { measure } from '../../kit';
 import { objects } from '../../lab/objects';
+import { crowd, crowds } from '../../project/market/say';
 import { Span } from './Span';
 
-const count = (n: number) => Math.round(n).toLocaleString('en-GB');
-
-/** What the shops will have sold within a week, beside the forecast that the order was made on. */
+/**
+ * What the shops may sell within a week, by the forecast that the order was made on. How it really goes is counted
+ * a week later: nothing that has not happened yet is told as if it had.
+ */
 export function FirstWeekCard({ product }: { product: Product }) {
-  const first = useMemo(() => firstWeekOf(product), [product]);
-  const { week, fans } = first;
-  const { low, high } = week.forecast;
+  const { low, high } = useMemo(() => firstWeekOf(product).week.forecast, [product]);
+  const opened = useGame((s) => s.business!.opened);
+  const counted = today({ opened, day: product.launched + 7 });
   return (
     <div className="total-week" role="status">
       <h2 className="visually-hidden">The first week</h2>
       <ul>
         <li>
-          <img src={objects.shop} alt="" />
-          <span>
-            <b className="figure">{count(week.sold)}</b>
-            <small>sold in a week</small>
-          </span>
-        </li>
-        <li>
-          <img src={objects.cash} alt="" />
-          <span>
-            <b className="figure">{money((week.sold * eachOf(product).received) / 100)}</b>
-            <small>from the shops</small>
-          </span>
-        </li>
-        <li>
           <img src={objects.fans} alt="" />
           <span>
-            <b className="figure">{signed(fans, count)}</b>
-            <small>{fans < 0 ? 'fans lost' : 'fans won'}</small>
+            <b className="figure">{crowds({ low, high })}</b>
+            <small>may be sold in the first week</small>
+          </span>
+        </li>
+        <li>
+          <img src={objects.stock} alt="" />
+          <span>
+            <b className="figure">{measure(product.tally.stock)}</b>
+            <small>are waiting for them</small>
           </span>
         </li>
       </ul>
       <Span
         from={0}
-        to={Math.max(high * 1.25, week.wanted * 1.1)}
-        expected={week.forecast}
-        value={week.wanted}
-        label={`The forecast for this week: ${count(low)} to ${count(high)}`}
-        format={count}
+        to={high * 1.25}
+        expected={{ low, middle: (low + high) / 2, high }}
+        value={null}
+        label="The forecast for this week"
+        format={crowd}
       />
-      <p>{stockLine(first, product)}</p>
+      <p>Nobody knows yet. On {dateText(counted)} the shops count what they have sold.</p>
     </div>
   );
 }

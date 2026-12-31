@@ -198,8 +198,14 @@ function completedOn(design: PhoneDesign, { year, day }: Shelves): boolean {
 /** A signed phone that nobody has put on the bench is one that waited. */
 const mayFollow = (standing: Standing) => standing === 'signed' || standing === 'ready';
 
-/** What the player has just seen is done with, and the next thing or the clock goes on. */
-export const seen = (business: Business): Business => ({
-  ...business,
-  showing: business.showing.slice(1),
-});
+const subjectOf = (showing: Showing) =>
+  showing.kind === 'year' ? showing.year : showing.kind === 'first' ? showing.part : showing.design;
+/**
+ * What the player has just seen is done with, and the next thing or the clock goes on. The same company
+ * comes back when something else is waiting by now: another tab may have gone ahead.
+ */
+export function seen(business: Business, shown: Showing): Business {
+  const [now, ...later] = business.showing;
+  const same = now?.kind === shown.kind && subjectOf(now) === subjectOf(shown);
+  return same ? { ...business, showing: later } : business;
+}

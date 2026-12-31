@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { template } from '../../../design/templates';
 import type { Claim, PhoneDesign } from '../../../design/types';
-import { advance, seen, waitingFor } from '../../advance';
+import { advance, waitingFor } from '../../advance';
 import { yearToday } from '../../calendar';
 import { levelIn } from '../../level';
 import { totalOf } from '../../money';
@@ -12,7 +12,15 @@ import { repairBusiness } from '../../repair';
 import { reviewOf } from '../../review';
 import { soldBy } from '../../sale/week';
 import { anyPhone, dice, middle, pick, signed } from '../../testing/phones';
-import { answered, benched, benchOf, type Game, startGame, untilStop } from '../../testing/play';
+import {
+  answered,
+  benched,
+  benchOf,
+  type Game,
+  startGame,
+  untilStop,
+  seenNow,
+} from '../../testing/play';
 import type { Business, Product } from '../../types';
 import type { Reply } from '../types';
 import { withShown } from '../rig';
@@ -65,7 +73,7 @@ function sell(design: PhoneDesign, company: Business, reply: Reply = 'own'): Gam
     if (kind === 'claim')
       business = (replyTo(business, game.designs[0]!, reply) ??
         replyTo(business, game.designs[0]!, 'silent'))!.business;
-    game = { ...game, business: seen(business) };
+    game = { ...game, business: seenNow(business) };
     if (kind === 'closed') return game;
   }
   throw new Error('It never ends');
@@ -227,7 +235,7 @@ describe('honesty', () => {
     for (let i = 0; i < 400 && game.business.showing[0]?.kind !== 'claim'; i++) {
       const waiting = waitingFor(game.business);
       if (waiting?.for === 'answer') game = answered(game, waiting.stop, {});
-      else if (waiting) game = { ...game, business: seen(game.business) };
+      else if (waiting) game = { ...game, business: seenNow(game.business) };
       else game = { ...game, business: advance(game.business, game.designs).business };
     }
     const sheet = doubtSheet(game.business, game.designs[0]!)!;
@@ -240,12 +248,12 @@ describe('honesty', () => {
     for (const { profit } of sheet.answers) expect(profit).toBeLessThanOrEqual(sheet.before.profit);
     // What the card says is what happens.
     const { business } = replyTo(game.business, game.designs[0]!, 'silent')!;
-    let end = { ...game, business: seen(business) };
+    let end = { ...game, business: seenNow(business) };
     while (lastOf(end).closed === null) {
       const waits = waitingFor(end.business);
       end = {
         ...end,
-        business: waits ? seen(end.business) : advance(end.business, end.designs).business,
+        business: waits ? seenNow(end.business) : advance(end.business, end.designs).business,
       };
     }
     expect(totalOf(lastOf(end).sums)).toBe(silent!.profit);

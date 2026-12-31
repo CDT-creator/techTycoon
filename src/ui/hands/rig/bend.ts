@@ -88,14 +88,15 @@ export function bendPlay({ design, model, holder, props, leave, beat }: Stage): 
   };
   // Its screen looks up, and its long side runs across the picture.
   holder.rotation.set(-Math.PI / 2, 0, Math.PI / 2, 'XYZ');
-  let bender: Bender | null = null;
+  /** Taking a phone to pieces for it is slow, so that waits until somebody presses. */
+  let made: Bender | null = null;
+  const bender = () => (made ??= new Bender(model.group));
   let broke = false;
   const curveOf = (strain: number) => (GIVES * strain) / 10;
   const sag = (curve: number) => (1 - Math.cos(reach * 10 * curve)) / Math.max(curve, 1e-9) / 10;
   const put = (curve: number, touching: boolean) => {
-    bender ??= new Bender(model.group);
     // The rails hold its ends, so it is the middle that goes down.
-    bender.bend(curve);
+    bender().bend(curve);
     const low = curve ? sag(curve) : 0;
     holder.position.y = -low;
     if (touching) press(t2 - low);
@@ -108,20 +109,21 @@ export function bendPlay({ design, model, holder, props, leave, beat }: Stage): 
     },
     run(t, _dt, _setting, result) {
       const worst = Math.min(2.2, result.strain);
-      const push = t < DOWN ? ease(t, 0.25, DOWN) : 1;
+      const push = ease(t, 0.25, DOWN);
+      if (!broke && !result.held && worst * push >= 1) {
+        broke = true;
+        beat(result.place === 'glass' ? 'crack' : 'snap');
+        const kind = result.place === 'glass' ? 'cracks' : 'marks';
+        const it = mark(design, 'front', kind, { x: width * 0.12, y: 0, strain: worst });
+        const phone = bender();
+        leave(it);
+        phone.take(it);
+      }
       if (t < 0.25) press(t2 + 2.6 * (1 - ease(t, 0, 0.25)));
       else if (t < DOWN + STAY) {
         const now = worst * push;
         put(curveOf(now), true);
         if (now > 0.6) beat('creak');
-        if (!broke && !result.held && now >= 1) {
-          broke = true;
-          beat(result.place === 'glass' ? 'crack' : 'snap');
-          const kind = result.place === 'glass' ? 'cracks' : 'marks';
-          const it = mark(design, 'front', kind, { x: width * 0.12, y: 0, strain: worst });
-          leave(it);
-          bender!.take(it);
-        }
       } else {
         // What was not too much springs back. The rest stays as a bow.
         const up = ease(t - DOWN - STAY, 0, UP);

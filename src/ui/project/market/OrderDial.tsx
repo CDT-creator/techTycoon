@@ -7,6 +7,7 @@ import type { Axis } from './axis';
 import type { Bill } from './bill';
 import { MoneyPicture } from './MoneyPicture';
 import './order.css';
+import { RulerNumber } from './RulerNumber';
 import { about } from './say';
 
 interface OrderDialProps {
@@ -21,8 +22,8 @@ interface OrderDialProps {
   onSlide(units: number): void;
 }
 
-/** Share of the picture that the words at the turning point need before the line of the order. */
-const ROOM = 0.12;
+/** Share of the picture that the words before the turning point need. */
+const ROOM = 0.16;
 
 /**
  * The order on a ruler of phones. The picture of money out against phones sold stands on the same ruler, so
@@ -62,7 +63,7 @@ export function OrderDial(p: OrderDialProps) {
               </>
             ),
             earned: 'comes in',
-            ...(back !== null && share(order.units) - share(back) > ROOM && { back: 'money back' }),
+            ...(back !== null && share(back) > ROOM && { back: 'money back' }),
             hill: 'may be wanted',
           }}
           label={`An order of ${measure(order.units)}. ${
@@ -75,9 +76,9 @@ export function OrderDial(p: OrderDialProps) {
       <i className="market-order-line" />
       <div ref={track} className="market-order-edge">
         {numbers.map((n) => (
-          <span key={n} className="figure" style={{ left: `${share(n) * 100}%` }}>
+          <RulerNumber key={n} at={share(n)} under={[share(order.units)]}>
             {measure(n)}
-          </span>
+          </RulerNumber>
         ))}
         <i className="market-order-stop" />
       </div>

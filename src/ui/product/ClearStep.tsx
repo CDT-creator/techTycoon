@@ -37,7 +37,7 @@ export function ClearStep({ product, onDone }: StepProps) {
       onBack={onDone}
       className={difference < 0 ? 'product-step product-loss' : 'product-step'}
       foot={
-        <Press hold={difference < 0 ? HOLD : 0} onDone={clear}>
+        <Press hold={difference < 0 ? HOLD : 0} terms={`${phones} for ${cleared}`} onDone={clear}>
           {difference < 0 ? 'Hold to sell off' : 'Sell off'} {count(phones)} for {dollars(cleared)}
         </Press>
       }

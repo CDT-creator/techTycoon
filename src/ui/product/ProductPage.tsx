@@ -19,7 +19,7 @@ import { StoryPanel } from '../project/Story';
 import { NotSaved } from '../saves';
 import { usePhoneModel } from '../usePhone';
 import { type FigureId, figuresFor } from './figures';
-import { leftAt, type PageId, type StepId } from './page';
+import { leftAt, type PageId, pageNow, type StepId } from './page';
 import './product.css';
 import { Rail } from './Rail';
 import { Side } from './Side';
@@ -39,7 +39,8 @@ interface ProductPageProps {
 export function ProductPage({ product, design, business }: ProductPageProps) {
   const { id } = design;
   const closed = product.closed !== null;
-  const [page, setPage] = useState<PageId>(() => leftAt.get(id) ?? (closed ? 'end' : 'sales'));
+  const [left, setPage] = useState<PageId>(() => leftAt.get(id) ?? (closed ? 'end' : 'sales'));
+  const page = pageNow(left, product);
   const [step, setStep] = useState<StepId | null>(null);
   const [asked, setAsked] = useState<FigureId | null>(null);
   const [view, setView] = useState<ProductView>('whole');
@@ -137,9 +138,7 @@ function useEnd(product: Product, goTo: (page: PageId) => void) {
       goTo('end');
     }
     wasOver.current = over;
-    // Read afresh, so that nothing else is ever put away unseen.
-    const { business, seen } = useGame.getState();
-    if (isEndOf(business?.showing[0], design)) seen();
+    if (waits) useGame.getState().seen({ kind: 'closed', design });
   }, [waits, over, lost, design, goTo]);
 }
 const isEndOf = (showing: Showing | undefined, design: string) =>

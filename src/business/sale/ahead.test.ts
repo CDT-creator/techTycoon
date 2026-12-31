@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { advance, seen, waitingFor } from '../advance';
+import { advance, waitingFor } from '../advance';
 import { reorder } from '../decide';
 import { totalOf } from '../money';
 import { packed } from '../pack';
 import { repairBusiness } from '../repair';
 import { middle } from '../testing/phones';
-import { answered, type Game, startGame, type Style, untilStop } from '../testing/play';
+import { answered, type Game, startGame, type Style, untilStop, seenNow } from '../testing/play';
 import { aheadOf, tiedIn, weeksOf } from './ahead';
 import { reorderPlan } from './again';
 import { pageOf, prospectOf } from './page';
@@ -21,12 +21,13 @@ function launched(seed: number, style: Style, year = 2007): Game {
     const waiting = waitingFor(game.business);
     if (waiting?.for === 'answer') game = answered(game, waiting.stop, style);
   }
-  return { ...game, business: seen(game.business) };
+  return { ...game, business: seenNow(game.business) };
 }
 function days(game: Game, count: number): Game {
   let { business } = game;
   for (let i = 0; i < count; i++) {
-    while (business.showing[0] && business.showing[0].kind !== 'closed') business = seen(business);
+    while (business.showing[0] && business.showing[0].kind !== 'closed')
+      business = seenNow(business);
     business = advance(business, game.designs).business;
   }
   return { ...game, business };

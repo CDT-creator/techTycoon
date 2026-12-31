@@ -3,15 +3,16 @@ import {
   type Cents,
   claimFigure,
   type Found,
+  type Project,
   type RigResult,
   type RigSetting,
   trialsLeft,
 } from '../../../business';
 import type { PhoneDesign } from '../../../design/types';
-import { useGame } from '../../../state/store';
 import { Button } from '../../kit';
 import { objects } from '../../lab/objects';
 import { dollars } from '../../project/costs';
+import { rigShut } from '../rigDoor';
 import { verdict } from './words';
 
 interface VerdictProps {
@@ -19,6 +20,7 @@ interface VerdictProps {
   setting: RigSetting;
   result: RigResult;
   found: Found | null;
+  project: Project;
   price: Cents;
   poor: boolean;
   onAgain(): void;
@@ -26,7 +28,7 @@ interface VerdictProps {
 }
 
 const LEFT = [
-  'That was the last of your tests in this round.',
+  'That was the last of your tests. The rig is closed until the next round.',
   'One of your tests is left in this round.',
   'Two of your tests are left in this round.',
   'Three of your tests are left in this round.',
@@ -48,9 +50,9 @@ function forTheBox(setting: RigSetting, { held }: RigResult): string {
 
 /** The end of a prototype, or of the worry about it. */
 export function Verdict(p: VerdictProps) {
-  const { design, setting, result, found, price, poor } = p;
+  const { design, project, setting, result, found, price, poor } = p;
   const { title, text, limit } = verdict(design, setting, result);
-  const left = useGame((s) => (s.business?.project ? trialsLeft(s.business.project) : 0));
+  const left = trialsLeft(project);
   const box = forTheBox(setting, result);
   return (
     <>
@@ -90,9 +92,11 @@ export function Verdict(p: VerdictProps) {
         )}
       </div>
       <footer className="tries-foot">
-        <Button disabled={poor} onClick={p.onAgain}>
-          Another one, {dollars(price)}
-        </Button>
+        {!rigShut(project) && (
+          <Button disabled={poor} onClick={p.onAgain}>
+            Another one, {dollars(price)}
+          </Button>
+        )}
         <Button kind="primary" onClick={p.onDone}>
           Back to the bench
         </Button>

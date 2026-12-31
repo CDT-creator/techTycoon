@@ -10,7 +10,9 @@ import { faultName, faultPlace } from '../work/faults';
 import { totalOf } from '../money';
 import { claimLine } from '../trials/claims/kinds';
 import { replayed } from '../trials/claims/result';
-import { aheadOf } from './ahead';
+import { LEAST_REORDER, REORDER_DAYS } from '../decide';
+import { LEAST_ORDER } from '../plan';
+import { aheadOf, weeksOf } from './ahead';
 import { campaignResult } from './page';
 
 /** Something to do better next time, out of the figures of a launch that is over. */
@@ -27,6 +29,13 @@ export interface Lesson {
 
 const count = (n: number) => Math.round(n).toLocaleString('en-GB');
 const dollars = (cents: Cents) => `$${count(Math.abs(cents) / 100)}`;
+/** What a cure adds to the cost of a phone, however little that is. */
+const eachText = (cost: Cents) =>
+  cost < 0.5
+    ? 'no more money'
+    : cost < 100
+      ? `${count(cost)} ${count(cost) === '1' ? 'cent' : 'cents'} a phone`
+      : `${dollars(cost)} a phone`;
 /** Fewer phones than this are nobody's fault. */
 const NEAR = 0.04;
 
@@ -39,32 +48,61 @@ function worthOf(product: Product, points: number): Cents {
   return Math.max(0, playOut(more, start).earned - playOut({ ...product, score }, start).earned);
 }
 
+/** What a second order signed after the first week would have added, and how large it would have been. */
+function secondOrder(product: Product): { units: number; gain: Cents } {
+  const first = replayed({ ...product, made: product.order.units, coming: null });
+  const without = aheadOf(first);
+  const units = Math.max(LEAST_REORDER, Math.round(without.missed / 100) * 100);
+  const arrives = product.launched + 7 + REORDER_DAYS;
+  const cost = units * eachOf(product).reordered;
+  return { units, gain: aheadOf(first, { units, arrives }).profit - cost - without.profit };
+}
+
+function leftOverLesson(product: Product): Lesson {
+  const { made, cleared, tally, order, came } = product;
+  const cost = cleared * (product.unitCost - eachOf(product).cleared);
+  const { middle } = order.phones;
+  return {
+    id: 'stock',
+    text: `Ordered ${count(made)}, sold ${count(soldBy(tally))}. The ${count(cleared)} left over cost ${dollars(cost)} after they were sold off.`,
+    cure:
+      order.units <= LEAST_ORDER && !came?.length
+        ? `The factory makes no fewer than ${count(LEAST_ORDER)}. It takes a phone, or buyers, for whom that is not too many.`
+        : order.units > middle * 1.05
+          ? `The middle of the forecast was ${count(middle)}. A smaller order would have cost less.`
+          : came?.length
+            ? 'The second order was larger than the weeks that were left for it.'
+            : 'It was a fair bet that went the wrong way. Asking buyers first makes the forecast narrower.',
+    place: { at: 'order' },
+    worth: cost,
+  };
+}
+
+function soldOutLesson(product: Product): Lesson {
+  const { tally, came, launched } = product;
+  const worth = tally.missed * eachOf(product).margin;
+  const empty = weeksOf(product).find((w) => w.wanted > w.sold)!;
+  const second = secondOrder(product);
+  const late = came?.[0] && Math.ceil((came[0].arrives - launched) / 7);
+  return {
+    id: 'stock',
+    text: `It sold out in week ${empty.week}. ${count(tally.missed)} buyers found an empty shelf, worth ${dollars(worth)}.`,
+    cure: late
+      ? `The second order was there in week ${late}. A larger first one would have kept more of them.`
+      : second.gain > 0
+        ? `A second order of ${count(second.units)}, signed after the first week, would have brought ${dollars(second.gain)} more.`
+        : `A second order would have cost more than it brought: it takes ${REORDER_DAYS} days, and at least ${count(LEAST_REORDER)} phones. A larger first one is the cure.`,
+    place: { at: 'order' },
+    worth,
+  };
+}
+
 function stockLesson(product: Product): Lesson | null {
-  const { made, cleared, tally, order } = product;
-  const each = eachOf(product);
-  const place: Place = { at: 'order' };
-  if (cleared > made * NEAR) {
-    const cost = cleared * (product.unitCost - each.cleared);
-    return {
-      id: 'stock',
-      text: `Ordered ${count(made)}, sold ${count(soldBy(tally))}. The ${count(cleared)} left over cost ${dollars(cost)} after they were sold off.`,
-      cure:
-        order.units > order.phones.middle * 1.05
-          ? `The middle of the forecast was ${count(order.phones.middle)}. A smaller order and a second one later would have cost less.`
-          : 'It was a fair bet that went the wrong way. Asking buyers first makes the forecast narrower.',
-      place,
-      worth: cost,
-    };
-  }
-  if (tally.missed > made * NEAR)
-    return {
-      id: 'stock',
-      text: `It sold out too soon. ${count(tally.missed)} buyers found an empty shelf, worth ${dollars(tally.missed * each.margin)}.`,
-      cure: 'When the first week runs ahead of the forecast, a second order takes 20 days.',
-      place,
-      worth: tally.missed * each.margin,
-    };
-  return null;
+  const { made, cleared, tally } = product;
+  if (cleared > made * NEAR) return leftOverLesson(product);
+  // Whoever finds none of a phone that loses money on each has cost nothing.
+  const missed = tally.missed > made * NEAR && eachOf(product).margin > 0;
+  return missed ? soldOutLesson(product) : null;
 }
 
 function fitLesson(product: Product, design: PhoneDesign): Lesson | null {
@@ -77,7 +115,7 @@ function fitLesson(product: Product, design: PhoneDesign): Lesson | null {
     id: 'fit',
     text: `${people.replace(/^./, (c) => c.toUpperCase())} gave ${SCORE_WORD[worst.score]} ${worst.ours} and had asked for ${worst.wanted}. That took ${Math.abs(worst.effect).toFixed(2)} off a Fit of ${fit.value.toFixed(1)}.`,
     cure: cure
-      ? `${cure.what} would have given back ${cure.gain.toFixed(2)}, for ${cure.cost > 0 ? `${dollars(cure.cost)} a phone` : 'no more money'}.`
+      ? `${cure.what} would have given back ${cure.gain.toFixed(2)}, for ${eachText(cure.cost)}.`
       : 'Nothing on sale that year would have cured it alone. It takes another phone, or other buyers.',
     place: cure?.place ?? { at: 'lab', bench: 'core' },
     worth: worthOf(product, Math.abs(worst.effect)),
@@ -101,7 +139,7 @@ function priceLesson(product: Product): Lesson | null {
   return {
     id: 'price',
     text: `At $${price} it asked ${-by}% less than the fair $${fair}. The reviewers give nothing for that.`,
-    cure: `A low price finds more buyers, each for less. Here it gave away up to ${dollars(given)}.`,
+    cure: `A low price finds more buyers, each for less.${given >= 100_00 ? ` Here it gave away up to ${dollars(given)}.` : ''}`,
     place,
     worth: Math.round(given / 3),
   };
@@ -171,7 +209,9 @@ function claimLesson(product: Product, design: PhoneDesign): Lesson | null {
     cure:
       claim.proof === 'proved'
         ? 'It had been seen to hold. Saying so on the first day is cheaper than silence.'
-        : 'One prototype on the rig costs less than one line that does not hold.',
+        : claim.proof === 'untrue'
+          ? 'You had seen it do less before you printed that. The figure you had seen would have cost nothing.'
+          : 'Nobody had tried it before it was printed. One prototype on the rig costs less than that.',
     place: { at: 'box' },
     worth: cost,
   };
@@ -181,10 +221,14 @@ function campaignLesson(product: Product): Lesson | null {
   const result = campaignResult(product);
   if (!result || result.margin >= result.cost) return null;
   const { cost, adds, margin } = result;
+  const smallest = adds === 0 || product.order.campaign === 'small';
   return {
     id: 'campaign',
-    text: `The campaign cost ${dollars(cost)} and sold ${count(adds)} more phones, worth ${dollars(margin)}.`,
-    cure: 'A campaign multiplies what is there. A smaller one would have done.',
+    text:
+      adds === 0
+        ? `The campaign cost ${dollars(cost)} and sold no phone that would have stayed on the shelf without it.`
+        : `The campaign cost ${dollars(cost)} and sold ${count(adds)} more phones, ${margin > 0 ? `worth ${dollars(margin)}` : 'each of them for less than it had cost'}.`,
+    cure: `A campaign multiplies what is there. ${smallest ? 'Here the shops alone would have done.' : 'A smaller one would have cost less.'}`,
     place: { at: 'order' },
     worth: cost - margin,
   };
@@ -206,10 +250,11 @@ export function lessonsOf(product: Product, design: PhoneDesign): Lesson[] {
     campaignLesson(product),
   ].filter((l) => l !== null);
   if (found.length) return found.sort((a, b) => b.worth - a.worth).slice(0, MOST);
+  const profit = totalOf(product.sums);
   return [
     {
       id: 'good',
-      text: `Sold ${count(soldBy(product.tally))} of ${count(product.made)}, for ${dollars(totalOf(product.sums))} of profit.`,
+      text: `Sold ${count(soldBy(product.tally))} of ${count(product.made)}, ${profit < 0 ? 'at a loss of' : 'for a profit of'} ${dollars(profit)}.`,
       cure: 'Nothing here needs a cure. The next one only has to be as good, a year later.',
       place: { at: 'lab', bench: 'drawing' },
       worth: 0,

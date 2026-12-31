@@ -1,7 +1,10 @@
+import { useMemo } from 'react';
 import type { PhoneDesign } from '../../design/types';
+import { useGame } from '../../state/store';
 import { AboutDialog } from './AboutDialog';
 import { MenuDialog } from './MenuDialog';
 import type { EditPhone } from './panel';
+import { readyFor, shelvesOf } from './shelf';
 import { StarterDialog } from './StarterDialog';
 import type { PhoneActions } from './usePhoneActions';
 
@@ -18,6 +21,8 @@ interface DialogsProps {
 /** The dialogs of the designer, one at a time. */
 export function Dialogs({ open, setOpen, design, edit, actions }: DialogsProps) {
   const close = () => setOpen(null);
+  const business = useGame((s) => s.business);
+  const ready = useMemo(() => readyFor(design, business), [design, business]);
   switch (open) {
     case 'about':
       return <AboutDialog design={design} edit={edit} onClose={close} />;
@@ -25,6 +30,8 @@ export function Dialogs({ open, setOpen, design, edit, actions }: DialogsProps) 
       return (
         <MenuDialog
           design={design}
+          ready={ready}
+          concept={!shelvesOf(design, business)}
           {...actions}
           starters={() => setOpen('starters')}
           onClose={close}
@@ -33,6 +40,7 @@ export function Dialogs({ open, setOpen, design, edit, actions }: DialogsProps) 
     case 'starters':
       return (
         <StarterDialog
+          ready={ready}
           year={design.year}
           onPick={(starter) => {
             close();

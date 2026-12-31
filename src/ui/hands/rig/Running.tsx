@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import type { RigSetting } from '../../../business';
 import { degreesNow } from './climate';
 import { minutesAt } from './water';
@@ -30,7 +30,8 @@ const SAYS: Record<RigSetting['test'], string> = {
 
 export function Running({ setting }: { setting: RigSetting }) {
   const figure = useRef<HTMLElement>(null);
-  useEffect(() => {
+  // Laid out at once, so that no frame is left to write on a figure that has gone.
+  useLayoutEffect(() => {
     const began = performance.now();
     let raf = 0;
     const frame = (now: number) => {

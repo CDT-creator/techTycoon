@@ -60,7 +60,8 @@
     ),
     var(--panel-3);
 }
-.market-order-edge span {
+/* The numbers of both rulers, the one of the order and the one of the price. */
+.market-ruler-number {
   position: absolute;
   bottom: 5px;
   padding-left: 4px;
@@ -68,6 +69,10 @@
   color: var(--muted);
   font-size: var(--text-xs);
   line-height: 1.1;
+}
+/* Something stands on it. Its mark on the ruler stays. */
+.market-ruler-number[data-under] {
+  color: transparent;
 }
 /* From here on there is no money for it, the bank's included. */
 .market-order-stop {
@@ -169,9 +174,9 @@
 /* What the box promises, over the pile. A narrow stage has no room for it: the box has a page of its own. */
 .market-claims {
   position: absolute;
-  top: calc(8px + var(--safe-top));
-  left: calc(var(--rail) + var(--safe-left) + var(--column) + 12px);
-  right: calc(var(--side) + var(--safe-right) + 10px);
+  bottom: calc(24px + var(--safe-bottom));
+  left: calc(var(--rail) + var(--safe-left) + var(--column) + 22px);
+  right: calc(var(--side) + var(--safe-right) + 6px);
 }
 .market-claims .claims-card {
   display: grid;

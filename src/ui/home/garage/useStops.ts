@@ -1,7 +1,7 @@
 import { useCallback, useEffect } from 'react';
 import { useCovered } from '../../../app/overlay';
 import { sound } from '../../../audio';
-import { type Business, type Happening, INTEREST } from '../../../business';
+import { type Business, type Happening, INTEREST, owed } from '../../../business';
 import { useGame } from '../../../state/store';
 import { toast } from '../../kit';
 import { putOnBench } from '../starting';
@@ -25,17 +25,29 @@ export function useStops() {
         sound('error');
         toast({ text: `The last ${name(h.design)} is sold, and people still ask for it.` });
       }
-      if (h.kind === 'bank') {
-        sound('error');
-        toast({
-          text: `The money has run out, so the bank has stepped in. It wants ${INTEREST * 100}% a month.`,
-        });
-      }
       if (h.kind === 'ready') sound('reveal');
       if (h.kind === 'arrived')
         toast({ text: `${h.units.toLocaleString('en-GB')} more of ${name(h.design)} are here.` });
     }
   }, []);
+}
+
+/** The company that was last looked at, and whether it owed anything. An order is signed elsewhere. */
+let known = { seed: NaN, owes: false };
+
+/** Says once that the bank has stepped in, whether a bill of the day or an order took the last of the money. */
+export function useBank(business: Business) {
+  const { seed } = business;
+  const owes = owed(business) > 0;
+  useEffect(() => {
+    const news = known.seed === seed && owes && !known.owes;
+    known = { seed, owes };
+    if (!news) return;
+    sound('error');
+    toast({
+      text: `The money has run out, so the bank has stepped in. It wants ${INTEREST * 100}% a month.`,
+    });
+  }, [seed, owes]);
 }
 
 /** The paper comes by itself: a real first, and the news of a new year. Everything else waits for a tap. */

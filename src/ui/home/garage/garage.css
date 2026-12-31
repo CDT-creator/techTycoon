@@ -53,7 +53,7 @@
 .garage-shelf {
   position: absolute;
   top: 0;
-  gap: 3px;
+  display: flex;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -65,7 +65,7 @@
   display: grid;
   grid-template-rows: var(--board) auto;
   justify-items: center;
-  width: max(74px, calc(var(--stand) * 0.9));
+  width: var(--each);
 }
 .garage-standing {
   position: relative;
@@ -145,6 +145,17 @@
   font-weight: 550;
   line-height: 1.1;
   text-shadow: 0 1px 3px rgb(0 0 0 / 0.7);
+}
+
+/* The large button needs its room, so the keys stand closer. */
+@container app (max-width: 860px) {
+  .garage-keys {
+    gap: 2px;
+  }
+  .garage .garage-keys button {
+    min-width: 56px;
+    padding: 0 3px;
+  }
 }
 
 /* Bugs hang on the phone as tags, teal as everything of the test lab, until somebody mends them. */

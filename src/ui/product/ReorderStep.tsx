@@ -47,7 +47,12 @@ export function ReorderStep({ product, business, onDone }: StepProps) {
       onBack={onDone}
       className="product-step product-order"
       foot={
-        <Press hold={large ? HOLD : 0} disabled={!!answer.refused} onDone={order}>
+        <Press
+          hold={large ? HOLD : 0}
+          terms={`${units} for ${answer.cost}`}
+          disabled={!!answer.refused}
+          onDone={order}
+        >
           {large ? 'Hold to order' : 'Order'} {count(units)} for {dollars(answer.cost)}
         </Press>
       }

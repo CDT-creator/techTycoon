@@ -63,6 +63,7 @@ export function lineStory(line: PageLine, product: Product, opened: number): str
       return `Prototypes that were dropped, drowned and bent, so that buyers would not be the first to try.`;
     case 'campaign': {
       const { adds = 0, margin = 0 } = campaignResult(product) ?? {};
+      if (!adds) return 'It sells no phone that silence would not have sold.';
       return `It sells ${count(adds)} phones more than silence would have, worth ${exact(margin)} after what they cost to make.`;
     }
     case 'sorry':

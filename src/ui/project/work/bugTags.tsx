@@ -6,6 +6,8 @@ const TONES = { 1: undefined, 2: 'warn', 3: 'bad' } as const;
 
 interface TagsProps {
   bugs: readonly Bug[];
+  /** Those that have not got their tag yet. A place is kept for it from the start. */
+  toCome: readonly Bug[];
   /** Those that the player has found, and that are mended already. */
   own: readonly Bug[];
   chosen: Bug | null;
@@ -14,11 +16,12 @@ interface TagsProps {
 }
 
 /** Bugs by their names, each on a line to its part. A tap turns the phone to it. */
-export const tagsFor = ({ bugs, own, chosen, model, onPick }: TagsProps): Pin[] =>
+export const tagsFor = ({ bugs, toCome, own, chosen, model, onPick }: TagsProps): Pin[] =>
   bugs.map((bug, i) => ({
     id: bug.id,
     // Inside the phone the part itself has a mark, wherever it is on its way to.
     at: () => (bug === chosen && model.markedPlace()) || model.placeOf(bug, sameBefore(bugs, i)),
+    toCome: toCome.includes(bug),
     tone: own.includes(bug) ? 'good' : TONES[bug.grave],
     label: (
       <button
