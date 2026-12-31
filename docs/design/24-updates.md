@@ -6,7 +6,7 @@ After the release: a small update every four to six weeks if it can be kept up, 
 
 | Version | Theme | Holds |
 |---|---|---|
-| 1.0 | Your company | what is agreed for version 1; inventions with **happy accidents**, **taking a rival's phone apart** and **knowing when to quit** |
+| 1.0 | Your company | what is agreed for version 1; inventions with **happy accidents**, **taking a rival's phone apart** and **knowing when to quit**; the concept studio; prototypes with troubles of their own; everything in the three lists of findings |
 | 1.1 | Closer look | the microscope for chips, photo mode if it is not in 1.0 |
 | 1.2 | More rivals | some more companies and phones, without feelings yet (you) |
 | 1.3 | Two teams | two teams on one problem, more problems on the wall |
