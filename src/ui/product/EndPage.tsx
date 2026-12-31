@@ -85,6 +85,7 @@ const PICTURES: Record<Lesson['id'], ObjectId> = {
   stock: 'stock',
   fit: 'drawing',
   price: 'cost',
+  rival: 'rival',
   bugs: 'bug',
   fault: 'factory',
   box: 'carton',

@@ -36,7 +36,9 @@ export const appealOf = (score: number) => onLine(within(score, 0, 10), APPEAL);
 
 /** A price under the fair one brings half as many buyers again at most. */
 const RUSH = 1.5;
-export const priceFactor = (price: number, fair: number) => Math.min(RUSH, (fair / price) ** 2);
+/** How many more or fewer people buy at a price than at the fair one. `moves` is how much a price moves them. */
+export const priceFactor = (price: number, fair: number, moves = 2, most = RUSH) =>
+  Math.min(most, (fair / price) ** moves);
 
 const BUG = 0.1;
 /** What the bugs that are left in it take away from one whole point. */
@@ -46,7 +48,7 @@ export const testPoints = (rounds: number) => [0, 0.2, 0.4, 0.5][Math.min(3, rou
 /** What reviewers take off once a box of the same maker has promised too much. */
 export const mistrustPoints = (weight = 0) => (weight ? Math.max(0.1, tenth(weight * 0.12)) : 0);
 /** A fault from the factory that was shipped all the same. */
-export const FAULT_POINTS = 0.2;
+export const FAULT_POINTS = 0.4;
 
 const COOL = { most: 0.5, held: 0.9, skin: 38 };
 /**

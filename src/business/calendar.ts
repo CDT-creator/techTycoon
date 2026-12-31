@@ -1,4 +1,4 @@
-import { LAST_DAY, type Shelves } from '../design/days';
+import { type Arriving, FIRST_DAY, LAST_DAY, type Shelves } from '../design/days';
 import { LAST_YEAR } from '../design/years';
 import type { Business } from './types';
 
@@ -29,6 +29,9 @@ export function dateOn(opened: number, day: number): GameDate {
     weekday: WEEKDAYS[at.getUTCDay()]!,
   };
 }
+/** The same the other way round: how many days after the opening something arrives. */
+export const dayOf = (opened: number, { year, on = FIRST_DAY }: Arriving) =>
+  Math.round((Date.parse(`${year}-${on}`) - Date.UTC(opened, 0, 1)) / DAY);
 export const today = ({ opened, day }: Clock) => dateOn(opened, day);
 
 /** "2 April 2007". */

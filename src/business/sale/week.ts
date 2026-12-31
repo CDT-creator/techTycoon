@@ -51,22 +51,30 @@ export const weeksFor = (score: number) => (score >= WEEKS.from ? WEEKS.long : W
 const FIRST = (1 - KEEPS) / (1 - KEEPS ** WEEKS.usual);
 /** What one week has of the phones that are wanted in sixteen. */
 export const shareOf = (week: number) => FIRST * KEEPS ** (week - 1);
-type Wanted = Pick<Deal, 'demand' | 'score' | 'hurt'>;
-/** From this score on a phone sells for longer, and what the longer shelf life adds to the usual one. */
+type Wanted = Pick<Deal, 'demand' | 'score' | 'pace' | 'hurt'>;
+/** From this score on a phone sells for longer. */
 export const LONG_FROM = WEEKS.from;
-export const LONG_LIFE = (1 - KEEPS ** WEEKS.long) / (1 - KEEPS ** WEEKS.usual);
-/** Phones wanted over the whole shelf life. A long one adds six in a hundred. */
-export const wantedInAll = ({ demand, score }: Omit<Wanted, 'hurt'>): number =>
+/** Phones wanted over the whole shelf life, if no rival brings out anything. A long one adds six in a hundred. */
+const undisturbed = ({ demand, score }: Pick<Wanted, 'demand' | 'score'>): number =>
   whole((demand * (1 - KEEPS ** weeksFor(score))) / (1 - KEEPS ** WEEKS.usual));
+/** The same with every new phone of a rival counted in. */
+export function wantedInAll({ demand, score, pace }: Omit<Wanted, 'hurt'>): number {
+  if (!pace) return undisturbed({ demand, score });
+  let sum = 0;
+  for (let week = 1; week <= weeksFor(score); week++)
+    sum += wantedIn(week, { demand, score, pace });
+  return sum;
+}
 /** Phones wanted in one week. Weeks count from 1. */
-export function wantedIn(week: number, { demand, score, hurt }: Wanted): number {
+export function wantedIn(week: number, { demand, score, pace, hurt }: Wanted): number {
   const weeks = weeksFor(score);
-  const all = wantedInAll({ demand, score });
+  const all = undisturbed({ demand, score });
   let before = 0;
   for (let w = 1; w < week; w++) before += Math.min(all - before, whole(demand * shareOf(w)));
   // The last week takes what rounding has left over, so that all of them add up.
-  const usual =
+  const alone =
     week === weeks ? all - before : Math.min(all - before, whole(demand * shareOf(week)));
+  const usual = pace ? whole(alone * (pace[week - 1] ?? 1)) : alone;
   if (!hurt || week <= hurt.after) return usual;
   return whole(usual * hurt.keep * hurt.fades ** (week - hurt.after - 1));
 }

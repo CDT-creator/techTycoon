@@ -6,6 +6,7 @@ import { drawBugs, stillIn } from '../bugs';
 import { between, luck } from '../luck';
 import { whole, within } from '../rounding';
 import type { BugPile, Range } from '../types';
+import type { TroubleId } from './troubles/kinds';
 
 /**
  * How many bugs there are. The first round in the lab finds and names four in a plain phone, and
@@ -55,11 +56,11 @@ export function hiddenAtFirst(design: PhoneDesign): Range {
 }
 
 /** The first round: some bugs get a name, and the rest are there all the same. */
-export function firstRound(design: PhoneDesign, seed: number): BugPile {
+export function firstRound(design: PhoneDesign, seed: number, trouble?: TroubleId): BugPile {
   const usual = usualBugs(design);
   const guess = hiddenAtFirst(design);
   const hidden = between(luck(seed, design.id, 'hidden'), guess.low, guess.high);
-  const all = drawBugs(design, seed, usual + hidden);
+  const all = drawBugs(design, seed, usual + hidden, trouble);
   return { open: all.slice(0, usual), hidden: all.slice(usual), mended: 0, guess };
 }
 

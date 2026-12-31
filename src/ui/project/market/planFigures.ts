@@ -1,5 +1,6 @@
 import {
   eachOf,
+  type Job,
   LEAST_REORDER,
   type OrderAnswer,
   type Plan,
@@ -9,10 +10,12 @@ import {
 } from '../../../business';
 import { measure } from '../../kit';
 import { dollars } from '../costs';
+import { rivalLine, seenLine } from './worldWords';
 import type { Figure } from '../figures';
 import { about, changed, crowd, each } from './say';
 
 interface Tried {
+  job: Job;
   plan: Plan;
   order: OrderAnswer;
   /** What the campaign costs, and the phones that are wanted with it. */
@@ -23,7 +26,7 @@ interface Tried {
 }
 
 /** What the order comes to, beside the pile. */
-export function planFigures({ plan, order, loud, phones, was }: Tried): Figure[] {
+export function planFigures({ job, plan, order, loud, phones, was }: Tried): Figure[] {
   const { cashAfter, cost, payback, evenAt, units } = order;
   const { cash, unitCost, tooMany, tooFew, spent, price } = plan;
   const { received, reordered } = eachOf(plan);
@@ -73,7 +76,9 @@ export function planFigures({ plan, order, loud, phones, was }: Tried): Figure[]
         picture: 'forecast',
         figure: `${crowd(phones.low)} to ${crowd(phones.high)}`,
         about: 'would buy one',
-        says: 'What really happens will lie in there. It is a guess because some bugs are still hiding and nobody knows yet how its buyers will talk. Asking them, on the price screen, makes it narrower.',
+        says:
+          'What really happens will lie in there. It is a guess because some bugs are still hiding and nobody knows yet how its buyers will talk. Asking them, on the price screen, makes it narrower. ' +
+          [seenLine(plan.outlook, job), rivalLine(plan.outlook, job)].filter(Boolean).join(' '),
       }),
     },
     {

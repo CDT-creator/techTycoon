@@ -26,6 +26,7 @@ function rowOf(p: Product): unknown[] {
     tally.weeks.join(' '), tally.missed, tally.returned, tally.repaired, tally.fans,
     KINDS.map((kind) => p.sums[kind] ?? 0).join(' '), p.day,
     p.came?.map((r) => `${r.units} ${r.arrives}`).join(' '), p.claims, p.mistrust, p.hurt,
+    p.worth, p.pace?.join(' '),
   ];
 }
 
@@ -40,7 +41,7 @@ export function unpacked(saved: unknown): unknown {
     day, units, unitCost, campaign, campaignCost, reach,
     quiet, fans, low, middle, high, worst, likely, best,
     weeks, missed, returned, repaired, won,
-    sums, shopDay, came, claims, mistrust, hurt,
+    sums, shopDay, came, claims, mistrust, hurt, worth, pace,
   ] = saved as unknown[];
   const numbers = (text: unknown) =>
     typeof text === 'string' && text ? text.split(' ').map(Number) : [];
@@ -48,7 +49,7 @@ export function unpacked(saved: unknown): unknown {
   return {
     design, year, day: shopDay, launched, group, price, fair, unitCost, score, word, wear, demand, rounds,
     fault, asked, made, closed, cleared, coming: null, came: pairs(numbers(came)), reliability,
-    claims, mistrust, hurt,
+    claims, mistrust, hurt, worth, pace: numbers(pace),
     bugs: typeof bugs === 'string' && bugs ? bugs.split(' ') : [],
     parts: { fit, value, reliability, design: looks },
     order: {

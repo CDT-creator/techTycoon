@@ -6,8 +6,10 @@ import { verdictOn } from '../verdict';
 import { called } from '../words';
 import { fitFor } from '../../design/suits';
 import { eachOf, playOut, newTally, soldBy } from './week';
+import { priceLesson, rivalLesson } from './market';
 import { faultName, faultPlace } from '../work/faults';
 import { totalOf } from '../money';
+import { FAULT_POINTS } from '../points';
 import { claimLine } from '../trials/claims/kinds';
 import { replayed } from '../trials/claims/result';
 import { LEAST_REORDER, REORDER_DAYS } from '../decide';
@@ -17,7 +19,8 @@ import { campaignResult } from './page';
 
 /** Something to do better next time, out of the figures of a launch that is over. */
 export interface Lesson {
-  id: 'stock' | 'fit' | 'price' | 'bugs' | 'fault' | 'box' | 'claim' | 'campaign' | 'good';
+  id:
+    'stock' | 'fit' | 'price' | 'rival' | 'bugs' | 'fault' | 'box' | 'claim' | 'campaign' | 'good';
   /** What happened, with its number. */
   text: string;
   /** What to do about it. */
@@ -122,29 +125,6 @@ function fitLesson(product: Product, design: PhoneDesign): Lesson | null {
   };
 }
 
-function priceLesson(product: Product): Lesson | null {
-  const { price, fair, parts } = product;
-  const by = Math.round((price / fair - 1) * 100);
-  if (Math.abs(by) < 3) return null;
-  const place: Place = { at: 'price' };
-  if (by > 0)
-    return {
-      id: 'price',
-      text: `At $${price} it asked ${by}% more than the fair $${fair}. That cost ${(3 - parts.value).toFixed(1)} points, and buyers besides.`,
-      cure: 'A dear price is paid for twice: in the score, and at the till.',
-      place,
-      worth: worthOf(product, 3 - parts.value),
-    };
-  const given = soldBy(product.tally) * (fair - price) * 80;
-  return {
-    id: 'price',
-    text: `At $${price} it asked ${-by}% less than the fair $${fair}. The reviewers give nothing for that.`,
-    cure: `A low price finds more buyers, each for less.${given >= 100_00 ? ` Here it gave away up to ${dollars(given)}.` : ''}`,
-    place,
-    worth: Math.round(given / 3),
-  };
-}
-
 function bugLesson(product: Product): Lesson | null {
   const left = product.bugs.length;
   if (left < 3) return null;
@@ -165,9 +145,9 @@ function faultLesson({ fault, ...product }: Product): Lesson | null {
   return {
     id: 'fault',
     text: `It was shipped with ${faultName(fault)}, and the reviewers found it.`,
-    cure: 'Mending the line takes six days. The cause can also be designed away.',
+    cure: 'Mending the line takes four days and a bill. The cause can also be designed away, in six.',
     place: faultPlace(fault),
-    worth: worthOf({ ...product, fault }, 0.2),
+    worth: worthOf({ ...product, fault }, FAULT_POINTS),
   };
 }
 
@@ -243,6 +223,7 @@ export function lessonsOf(product: Product, design: PhoneDesign): Lesson[] {
     stockLesson(product),
     fitLesson(product, design),
     priceLesson(product),
+    rivalLesson(product),
     bugLesson(product),
     faultLesson(product),
     boxLesson(product, design),

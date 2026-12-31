@@ -94,7 +94,32 @@ The browser tests build the game first and take about three minutes. They need C
 ## Build it
 
 ```sh
-npm run build          # into dist/
+npm run build          # for the shops, into dist/, and looks that no dev mode is in it
+npm run check:shop     # only that look, at the dist/ there is
 npm run preview        # look at that build
-npm run build:preview  # one HTML file with everything in it, in dist-single/
+npm run build:preview  # one HTML file with everything in it, dev mode too, in dist-single/
 ```
+
+## Dev mode
+
+For whoever makes the game, to test any of it quickly. "Dev mode" stands at the end of the settings while
+developing (`npm run dev`) and in the file of `npm run build:preview`. The first time it offers to copy your
+company to a free place, with "(Dev)" after its name. It works on such a copy and never on a real company.
+While one is open, a small striped key hangs at the top of the screen and opens the panel; push it aside
+where it is in the way.
+
+- **Time**: skip days, go to any stop, to launch evening, to the first or last week of a sale, or to a date.
+  Every day is played by the rules, and a copy is kept before each jump.
+- **Money, parts**: cash, fans, and every part on the shelves whatever the year.
+- **Luck**: a trouble with the prototype, a number of hidden bugs, a fault of the factory, a lie that is found
+  out, a review score. What the rules do not allow is refused, with the reason.
+- **Look inside**: the figures the game does not tell, how fast it draws, and all of it as text for a report.
+
+None of it is in a build for the shops. `src/ui/dev/index.tsx` loads it behind a condition that Vite writes
+as `false` there, so it is never packed, and `npm run build` ends with `src/ui/dev/check-shop.mjs`, which
+searches the finished files for a marker and fails if it finds one. A company that came from dev mode still
+opens in the shops' version and is shown there as "Test company": `isTest` in `src/state/dev.ts` says so, and
+whatever ranks companies one day has to ask it.
+
+`PORT=5173 npm run test:e2e -- dev` tries dev mode in the game that `npm run dev` is serving. Against the
+build for the shops the same file looks that there is none.

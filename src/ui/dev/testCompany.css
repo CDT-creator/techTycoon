@@ -1,0 +1,17 @@
+/* A company that dev mode has had its hands on, in a game without dev mode. */
+.test-company {
+  position: absolute;
+  top: 0;
+  left: 47%;
+  z-index: 30;
+  margin: 0;
+  padding: 1px 8px 2px;
+  border-radius: 0 0 7px 7px;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}

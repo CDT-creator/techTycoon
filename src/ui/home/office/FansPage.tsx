@@ -22,11 +22,11 @@ export function FansPage({ onClose }: { onClose(): void }) {
       count(reached),
       fans && !reached
         ? 'of them look for a phone now. Whoever bought one within half a year is happy with it.'
-        : 'people would hear of a new phone from them. A fan takes one and talks somebody into another.',
+        : 'people would hear of a new phone from them. A fan looks for one about every nine months, and talks somebody into another. Every month 2 in 100 move on.',
     ],
     [
       'shop',
-      share(shareOf(business)),
+      share(shareOf(business, yearToday(business))),
       lastScore === null
         ? 'of the shelves in the shops. That is what a new name gets.'
         : `of the shelves in the shops, after the ${lastScore.toFixed(1)} of your last phone.`,

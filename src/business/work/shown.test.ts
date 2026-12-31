@@ -15,11 +15,15 @@ function upTo(stop: 'prototype' | 'lab'): Game {
 }
 
 describe('what a stop has to show', () => {
-  it('tries the four budgets of a prototype, the tightest last', () => {
-    const { checks, budget, real } = prototypeOf(benchOf(upTo('prototype')));
+  it('tries what this phone could have, and what is wrong comes last', () => {
+    const { checks, budget, real, ways } = prototypeOf(benchOf(upTo('prototype')));
+    expect(ways).toHaveLength(3);
     expect(checks).toHaveLength(4);
     expect(checks.map((c) => c.used)).toEqual(checks.map((c) => c.used).toSorted((a, b) => a - b));
-    expect(checks.at(-1)).toEqual({ id: budget, used: real.used });
+    expect(checks.at(-1)!.id).toBe(budget);
+    expect(checks.at(-1)!.used).toBeCloseTo(real.need / real.have, 6);
+    // All the others hold, or the list would say two things at once.
+    for (const { used } of checks.slice(0, -1)) expect(used).toBeLessThanOrEqual(1);
   });
 
   it('moves the dates exactly as the answer will', () => {

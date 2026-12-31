@@ -161,31 +161,60 @@ be wrong.
   times a year a `first`, which stops the clock. `cardsSoFar` and `newSoFar` list the year up to today, and
   `newsOf(year)` is the page of 1 January: what buyers now expect and what parts now cost.
 - **Level.** `levelIn(year)` is the cost of the middle phone over that of 2007. Start money, pay and every bill
-  grow with it, so that the first launch is as large a bet in any year.
+  grow with it, so that the first launch is as large a bet in any year. Pay, tools and tests follow a flatter line of
+  their own (`billsIn` in `level.ts`), as what is left on a phone does not grow with its parts.
 - **Luck** (`luck.ts`) follows from the company, the phone and the question. Going back to a copy meets the same
   luck.
 - **Two things are unknown before a launch,** and every range is made of them: how many bugs still hide, and what
-  buyers will say about the phone beside the reviewers (`word`, up to 0.3 either way). Test rounds narrow the
-  first, asking buyers the second. What really happens lies inside the range, always. A test holds that.
+  buyers will say about the phone beside the reviewers (`word`). How far the word can go is `unsureOf` in
+  `price/unsure.ts`. Test rounds narrow the first, asking buyers the second. What really happens lies inside the
+  range, as the new phones of rivals are counted in from the start. Only a doubt about the box can leave it, and it is
+  kept on the product as `hurt`. A test holds that.
+- **Two prices.** `fairFor` is what the reviewers go by. `worthOf` in `price/worth.ts` is what the buyers would really
+  pay: it moves with their word, with a strong point, and with a better phone beside it. `buyingShare` in
+  `price/temper.ts` is the one place where a price becomes buyers, for the forecast and for the launch, and has the
+  temper of each group. Everyday buyers are the measure, and the tables of section 8 are theirs.
+- **The first plain phone** of a company is spared three things: `worthOf` never lies below the fair price,
+  `newcomersFor` is empty, and `monthlyOf` is the garage alone. That is the kindness for a beginner, and what keeps the
+  worked launch to the cent.
+- **Rivals** (`rivalry.ts`) come out on their days. `newcomersFor` lists those that a sale meets, and `paceOf` what they
+  leave of each week. It is saved on the product as `pace`, and `wantedIn` reads it. `heardOf` is what people know
+  already, two months ahead: a maker and a day, never the phone.
+- **Seen before** (`seenBefore.ts`) compares a phone with those that the same people had from the company in two years.
+  A `Job` holds `designs` for that.
+- **The monthly figure** is `monthlyOf` in `crew.ts`, and nothing else is taken by the month but interest.
 - **The fair price** is what a group pays for a Fit, but never more than phones as good as this one sell for,
   whoever buys them (`aislePrice`). It never depends on what the phone cost. Without that rule a plain phone that
   happens to suit an office would have sold for four times its cost.
-- **Reach** (`market.ts`) is the share of the shops, the campaign and the fans. Four things keep it honest: every
-  day later than planned costs 0.8% of the shops, whoever bought a phone within half a year is not looking for
-  another, buyers of an older phone of yours are not there for the new one, and nobody reaches more than two in
-  five of a group. Take one away and `balance.test.ts` finds the trick it was there for.
+- **Reach** (`market.ts`) is the share of the shops, the campaign and the fans. Six things keep it honest: days late
+  cost room in the shops (`lateShare`), the share goes by the year of today, fans look for a phone about every nine months and
+  never within half a year, buyers of an older phone of yours are not there for the new one, whoever has seen the
+  phone before walks past, and nobody reaches more than two in five of a group. Take one away and `balance.test.ts`
+  or `hard.test.ts` finds the trick it was there for.
 - **Promised money.** The campaign of an order is paid later, so `spendable` leaves it out until then.
 - **Whole phones.** A week sells whole phones, and what comes back or has to be mended is counted on everything
   sold so far, less what was counted before. So the end is right to the last phone and the last cent.
 
 The worked launch of the design is a test (`worked.test.ts`), played through the same functions as the game.
 `balance.test.ts` tries the tricks that would spoil the game, and `player.test.ts` presses every button in any
-order and plays a company to 2031.
+order and plays a company to 2031. `hard.test.ts` says how hard the game is: three players (`testing/players.ts`,
+`testing/thoughtful.ts`) go through years with only what the screens show, and their losses and their growth have to
+stay within bounds.
+
+### The prototype
+
+`work/troubles/` has one entry for each kind of trouble: how the phone stands on paper, by how much the real one slips,
+its sentence, and what is worth trying. `troubleOf` takes the worst, but not the kind of the last phone
+(`business.trouble`) while another is nearly as bad, and keeps only ways that really cure it and bring nothing else.
+Once it is answered the project remembers it (`project.trouble`), and `TOLD` in `work/faults.ts` and `bugs/index.ts`
+leaves out what would tell the same story again. A new kind needs its entry, its words in
+`ui/project/work/prototypeWords.ts`, and its view and place in `troublePlaces.ts`. The type check points at them.
 
 ### Changing the balance
 
 Prices of 2007 stand in `level.ts`, points of the score in `points.ts`, reach in `market.ts`, the weekly curve and
-the cost of returns in `sale/week.ts`, bugs in `work/bugCount.ts`. Change one there and run
+the cost of returns in `sale/week.ts`, bugs in `work/bugCount.ts`, the monthly figure in `crew.ts`, the tempers of the
+groups in `price/temper.ts`. Change one there and run
 `npx vitest run src/business`: the tests say whether the worked launch still holds, whether a first launch still
 earns in every year, and whether a trick has begun to pay.
 
@@ -210,7 +239,8 @@ for the player gets a case in both, and the type check points at them.
 
 **Cards on the wall** are worked out by `goingOn` (`going.ts`) from the company and the calendar, never from what a day
 returned. So a reload shows the same wall, and nothing has to be saved or taken down. The calendar behind the date is
-`comingUp` (`coming.ts`), which knows only what is agreed. It never says what will arrive in the shops.
+`comingUp` (`coming.ts`), which knows what is agreed, and the day on which a rival brings something out. It never says
+what that is, or which parts will arrive in the shops.
 
 **The bench.** `onTheBench` chooses the phone under the lamp, and `useWorkbench` shows it. While a phone is in
 development `progressOf(job).shows` says how far it is, and `model.built` on the 3D phone (`three/phone/built.ts`) leaves

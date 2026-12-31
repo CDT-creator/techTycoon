@@ -14,10 +14,19 @@ const PER_FAN = 2;
 /** Days in which nobody who has just bought a phone looks for another. */
 const HAPPY = 182;
 /**
- * Share of the shelves lost for every day after the launch that was planned. Shops had cleared a
- * place, and somebody else fills it. A phone that is early finds a little more room.
+ * Share of the shelves lost for every day after the launch that was planned. Shops had cleared a place, and hold
+ * it for a few days. After that somebody else fills it, and every further day costs more. A phone that is early
+ * has the window to itself.
  */
-const LATE = 0.008;
+const LATE = { day: 0.008, held: 5, after: 0.02, most: 0.6, early: 0.014 };
+/** The share that is lost for so many days late, or won, below zero, for days early. */
+export const lateShare = (days: number) =>
+  days < 0
+    ? LATE.early * days
+    : Math.min(
+        LATE.most,
+        LATE.day * Math.min(days, LATE.held) + LATE.after * Math.max(0, days - LATE.held),
+      );
 
 /**
  * The share a new brand gets in a year. The market grows and there are more brands to choose
@@ -61,21 +70,45 @@ export const CAMPAIGN_REACH: Record<CampaignId, number> = {
   large: 0.3,
 };
 
-type Brand = Pick<
-  Business,
-  'opened' | 'day' | 'fans' | 'lastScore' | 'products' | 'project' | 'mistrust'
->;
+/** How well advertising works on a group. Some hear the radio, and some have read everything before. */
+const HEARS: Record<BuyerId, number> = {
+  students: 1.1,
+  everyday: 1,
+  creators: 0.5,
+  power: 0.4,
+  business: 0.3,
+};
+/** And how much better with one thing that a poster can say. */
+const TO_TELL = 1.7;
+/** `seen` is the share of them who know this phone already. No poster makes it new. */
+export const loudFor = (group: BuyerId, strong: boolean, seen: number) =>
+  HEARS[group] * (strong ? TO_TELL : 1) * (1 - seen);
+
+const BY_NAME: Partial<Record<BuyerId, string>> = {
+  creators: 'Creators have',
+  power: 'Power users have',
+  business: 'Firms have',
+};
+/** Why advertising does more or less than usual for a phone. Empty where it does as much as usual. */
+export function whyLoud(group: BuyerId, strong: boolean, seen: number): string {
+  if (seen >= 0.2) return 'They have seen much of this phone before. No poster makes it new.';
+  if (BY_NAME[group]) return `${BY_NAME[group]} read about it already. A poster tells them little.`;
+  return strong ? 'It has one thing to say that fits on a poster.' : '';
+}
+
+type Brand = Pick<Business, 'day' | 'fans' | 'lastScore' | 'products' | 'project' | 'mistrust'>;
 
 /** Share of its place that a brand loses in the shops while they mistrust its boxes. */
 const MISTRUST = 0.12;
 
-/** The share of all shelves this company gets: what it began with, by the score of its last phone. */
-export const shareOf = ({
-  opened,
-  lastScore,
-  mistrust,
-}: Pick<Brand, 'opened' | 'lastScore' | 'mistrust'>) =>
-  newShare(opened) * ((lastScore ?? SOUND) / SOUND) * (1 - MISTRUST * (mistrust?.weight ?? 0));
+/**
+ * The share of all shelves this company gets in a year: what any small maker gets, by the score of its last phone.
+ * There are more buyers every year, and as many more shelves to fill, so nobody grows by waiting.
+ */
+export const shareOf = (
+  { lastScore, mistrust }: Pick<Brand, 'lastScore' | 'mistrust'>,
+  year: number,
+) => newShare(year) * ((lastScore ?? SOUND) / SOUND) * (1 - MISTRUST * (mistrust?.weight ?? 0));
 
 /**
  * Phones for the same people that the company still has in the shops, as far as they would sell
@@ -95,13 +128,19 @@ function ownStillWanted({ products, project, day }: Brand, group: BuyerId): numb
     .reduce((sum, p) => sum + ahead(p), 0);
 }
 
-/** Fans who have had their phone for a while. The others are happy with the one they have. */
+/** A fan looks for a new phone about once in so many days, however many come out. */
+const LOOKS_AGAIN = 270;
+/**
+ * Fans who are looking for a phone. Those who have just bought one are happy with it, and of the others only as
+ * many are looking as have begun to since the last launch.
+ */
 function readyFans({ fans, products, project, day }: Brand): number {
-  const from = (project?.stops.launch ?? day) - HAPPY;
+  const launch = project?.stops.launch ?? day;
   const happy = products
-    .filter((p) => p.launched > from)
+    .filter((p) => p.launched > launch - HAPPY)
     .reduce((sum, p) => sum + Math.max(0, p.tally.fans), 0);
-  return Math.max(0, fans - happy);
+  const since = launch - Math.max(...products.map((p) => p.launched), -Infinity);
+  return Math.max(0, fans - happy) * Math.min(1, since / LOOKS_AGAIN);
 }
 
 /** However loud and however loved a maker is, others are in the shops too. */
@@ -121,18 +160,35 @@ export interface Reach {
   fans: number;
   /** People who will still buy an older phone of this company instead. */
   own: number;
+  /** People who walk past, because they have seen this phone before. */
+  seen: number;
   /** All of them without those, but never more than two in five of the group. */
   total: number;
 }
-export function reachOf(brand: Brand, group: BuyerId, year: number, campaign: CampaignId): Reach {
+/** What a phone itself does to the people who see it. Without it, it is a new one with nothing special to tell. */
+export interface Draw {
+  /** Share of them who have seen it before, and walk past. */
+  seen: number;
+  /** How well a campaign works for it, 1 for the usual. */
+  loud: number;
+}
+export function reachOf(
+  brand: Brand,
+  group: BuyerId,
+  year: number,
+  campaign: CampaignId,
+  { seen: known, loud }: Draw = { seen: 0, loud: 1 },
+): Reach {
   const { people } = marketOf(group, year);
-  const share = shareOf(brand) * opennessOf(group, year);
+  const share = shareOf(brand, year) * opennessOf(group, year);
   const shops = people * share;
   const { project } = brand;
-  const late = project ? shops * LATE * (project.promised - project.stops.launch) : 0;
-  const extra = (shops + late) * CAMPAIGN_REACH[campaign];
+  const late = project ? -shops * lateShare(project.stops.launch - project.promised) : 0;
+  const extra = (shops + late) * CAMPAIGN_REACH[campaign] * loud;
   const fans = readyFans(brand) * PER_FAN;
   const own = ownStillWanted(brand, group);
-  const total = Math.min(people * MOST_OF_A_GROUP, Math.max(0, shops + late + extra + fans - own));
-  return { people, share, shops, late, campaign: extra, fans, own, total };
+  const seen = (shops + late + extra + fans) * known;
+  const all = Math.max(0, shops + late + extra + fans - own - seen);
+  const total = Math.min(people * MOST_OF_A_GROUP, all);
+  return { people, share, shops, late, campaign: extra, fans, own, seen, total };
 }

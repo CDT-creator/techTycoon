@@ -3,6 +3,7 @@ import type { PhoneDesign } from '../design/types';
 import { partsIn } from '../design/worked';
 import { LAST_YEAR } from '../design/years';
 import { isMonthEnd, isNewYear, shelvesToday, today, yearToday } from './calendar';
+import { lessFans, monthlyOf } from './crew';
 import { clear, jobOf } from './decide';
 import { launch, payCampaign } from './launch';
 import { priceOf } from './level';
@@ -153,7 +154,7 @@ function benchDay(business: Business, designs: readonly PhoneDesign[], tell: Tel
     // Later rounds were paid for, and drawn, when they were asked for.
     if (project.rounds) return stop('lab');
     const tested = payFor(business, { test: -priceOf('test', project.year) });
-    const bugs = firstRound(design, business.seed);
+    const bugs = firstRound(design, business.seed, project.trouble);
     return stop('lab', { ...tested, project: { ...tested.project!, rounds: 1, bugs } });
   }
   if (reached('sample')) {
@@ -171,8 +172,8 @@ function benchDay(business: Business, designs: readonly PhoneDesign[], tell: Tel
 
 function monthEnd(business: Business, tell: Tell): Business {
   const { year, month } = today(business);
-  const pay = priceOf('pay', yearToday(business));
-  const after = { ...business, money: book(business, { pay: -pay }) };
+  const pay = monthlyOf(business).total;
+  const after = { ...business, fans: lessFans(business), money: book(business, { pay: -pay }) };
   const interest: Cents = whole(owed(after) * INTEREST);
   const paid = pay + interest;
   tell({ kind: 'month', year, month, paid, stops: false });

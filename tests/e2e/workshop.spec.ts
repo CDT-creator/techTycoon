@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
-import { button, expect, type Finger, goTo, middleOf, panel, step, test, toTheLab } from './play';
+import { openWith, savedAt } from './company';
+import { button, expect, type Finger, middleOf, step, test } from './play';
 
 /** At four times the speed a day takes half a second. Here it passes in a blink, and nothing else is hurried. */
 const hurry = (page: Page) =>
@@ -61,15 +62,11 @@ test('a phone goes through the workshop: a tight place, the lab, and the first o
 }) => {
   test.setTimeout(240_000);
   await hurry(page);
-  await toTheLab(page);
-  await goTo(page, 'Sign off');
-  await panel(page).getByRole('tab', { name: 'Sign' }).tap();
-  await button(page, 'Write my name').tap();
-  await button(page, 'Lock the design').tap();
-  await step(button(page, 'Start development'), garage(page));
+  // What is wrong with a prototype follows from the phone and from luck, so this one is too thick.
+  await openWith(page, savedAt('prototype', { trouble: 'thickness' }));
 
   await test.step('the prototype has three ways out, and resting on one only shows it', async () => {
-    await toTheNextStop(page);
+    await expect(side(page)).toBeVisible();
     await pastTheFilm(page);
     await expect(title(page, 'It works. Almost.')).toBeVisible();
     await expect(answers(page)).toHaveCount(3);
@@ -136,9 +133,9 @@ test('a phone goes through the workshop: a tight place, the lab, and the first o
     await pastTheFilm(page);
     if (await title(page, 'Something is off').isVisible()) {
       await answers(page).filter({ hasText: 'Set the line up again' }).tap();
-      await expect(launchDay(page)).toContainText('+6 days');
+      await expect(launchDay(page)).toContainText('+4 days');
       await button(page, 'Set it up again').tap();
-    } else await button(page, 'On to the price').tap();
+    } else await step(button(page, 'On to the price'), garage(page));
     await expect(garage(page)).toBeVisible();
   });
 });

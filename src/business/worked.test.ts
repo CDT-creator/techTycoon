@@ -20,6 +20,7 @@ import type { Deal } from './types';
 import { wordOf } from './outlook';
 import { firstRound } from './work/bugCount';
 import { firstSample } from './work/sample';
+import { troubleOf } from './work/troubles';
 
 /** The worked launch of docs/GAME_DESIGN.md, section 8: Model One, $120.00 to make. */
 const MODEL_ONE: Deal = {
@@ -45,10 +46,14 @@ function modelOne(): PhoneDesign {
   }
   throw new Error('No box brings it to $120.00');
 }
-/** Four bugs that hide, nothing wrong at the factory, and buyers who agree with the reviewers. */
-const ordinaryLuck = (design: PhoneDesign) =>
+/**
+ * A prototype that works, or one with something wrong, then four bugs that hide, nothing wrong at the factory, and
+ * buyers who agree with the reviewers.
+ */
+const ordinaryLuck = (design: PhoneDesign, works: boolean) =>
   seedWhere(
     (seed) =>
+      !troubleOf(design, seed) === works &&
       firstRound(design, seed).hidden.length === 4 &&
       firstSample(design, { seed }).answer === 'clean' &&
       wordOf({ seed }, design, 'everyday') === 0,
@@ -72,7 +77,7 @@ describe('the worked launch, with its own round figures', () => {
 
   it('comes out to the cent when it is played from the opening to the last week', () => {
     const design = modelOne();
-    let game = startGame(design, ordinaryLuck(design));
+    let game = startGame(design, ordinaryLuck(design, true));
     const at: Record<string, number> = {};
     const stopAt = (stop: Parameters<typeof answered>[1]) => {
       game = untilStop(game);
@@ -143,7 +148,7 @@ describe('the worked launch, with its own round figures', () => {
     // The product's profit less five months of pay and rent, which are the company's.
     expect(game.business.money.cash).toBe(2_848_449_10);
     expect(game.business.fans).toBe(1161);
-    expect(shareOf(game.business)).toBeCloseTo(0.0507, 4);
+    expect(shareOf(game.business, 2007)).toBeCloseTo(0.0507, 4);
   });
 });
 
@@ -225,7 +230,7 @@ function sellAll(deal: Deal) {
 describe('the real middle phone of 2007', () => {
   it('scores 7.1 on plan, at the fair price, with four bugs left', () => {
     const design = middle(2007);
-    const seed = ordinaryLuck(design);
+    const seed = ordinaryLuck(design, false);
     let game: Game = startGame(design, seed);
     for (let i = 0; i < 8 && !game.business.products.length; i++) {
       game = untilStop(game);
@@ -254,7 +259,7 @@ describe('the real middle phone of 2007', () => {
 
   it('says 6.6 to 7.6 in the lab, and rushing or testing again moves that', () => {
     const design = middle(2007);
-    let game = startGame(design, ordinaryLuck(design));
+    let game = startGame(design, ordinaryLuck(design, false));
     game = answered(untilStop(game), 'prototype', { prototype: 'pay' });
     game = untilStop(game);
     const outlook = outlookOf(benchOf(take(game, answerLab(benchOf(game), 'plan'))));

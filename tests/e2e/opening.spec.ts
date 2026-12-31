@@ -73,8 +73,7 @@ test('behind the small door a phone of any year can be drawn, and it waits on th
   await button(page, 'Write my name').tap();
   await button(page, 'Lock the design').tap();
   await expect(page.getByRole('heading', { name: 'Model One is a concept' })).toBeVisible();
-  await button(page, 'Put it on the shelf').tap();
-  await expect(page.getByText(/^waits for “/)).toBeVisible();
+  await step(button(page, 'Put it on the shelf'), page.getByText(/^waits for “/));
   // Nothing nags: the way on is a phone that can be built.
   await expect(button(page, 'Start on A new phone')).toBeVisible();
 });

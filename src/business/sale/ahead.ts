@@ -4,7 +4,6 @@ import {
   eachOf,
   type Ending,
   LONG_FROM,
-  LONG_LIFE,
   sellWeek,
   shareOf,
   soldBy,
@@ -100,11 +99,15 @@ export function weeksOf(product: Product): SaleWeek[] {
  * its forecast counts them in, so they have to come off before a week takes its share. Where only one end of
  * the forecast is that good the band is drawn a little too wide, and what really happens still lies in it.
  */
-function weeklyForecast({ order: { phones, score } }: Product) {
+function weeklyForecast({ order: { phones, score }, pace = [] }: Product) {
   const { low, middle, high } = phones;
-  const life = score.middle >= LONG_FROM ? LONG_LIFE : 1;
+  const weeks = weeksFor(score.middle >= LONG_FROM ? LONG_FROM : 0);
+  // The new phones of rivals were in the forecast, so they are in its weeks as well.
+  const part = (week: number) => shareOf(week) * (pace[week - 1] ?? 1);
+  let life = 0;
+  for (let week = 1; week <= weeks; week++) life += part(week);
   return (week: number): Range => {
-    const share = shareOf(week) / life;
+    const share = part(week) / life;
     return { low: low * share, middle: middle * share, high: high * share };
   };
 }

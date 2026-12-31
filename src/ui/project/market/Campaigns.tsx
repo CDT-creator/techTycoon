@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { type CampaignId, campaigns, type Plan } from '../../../business';
+import { type CampaignId, campaigns, type Plan, whyLoud } from '../../../business';
 import { sound } from '../../../audio';
 import { usePeek } from '../../kit';
 import { objects } from '../../lab/objects';
@@ -16,7 +16,12 @@ const WORDS: Record<CampaignId, { name: string; says: string }> = {
   medium: { name: 'Medium', says: 'Radio, buses, and a stand in the shops.' },
   large: { name: 'Large', says: 'Television, every evening, until they hum it.' },
 };
-export const saysOf = (id: CampaignId) => WORDS[id].says;
+/** What a campaign is, and why it does more or less than usual for this phone. */
+export function saysOf(id: CampaignId, { outlook }: Plan): string {
+  const { group, worth, seen } = outlook;
+  if (id === 'none') return WORDS.none.says;
+  return whyLoud(group, !!worth.strong, seen.share) || WORDS[id].says;
+}
 /** How loud: the size of the megaphone. */
 const SIZE: Record<CampaignId, number> = { none: 0.8, small: 0.62, medium: 0.8, large: 1 };
 

@@ -1,60 +1,54 @@
 import { catalog, priceIn } from '../../design/catalog';
 import { isOut } from '../../design/days';
 import type { Facts } from '../../design/engineering';
-import { type BudgetId, thickestNeed, tightnessOf } from '../../design/engineering/budgets';
+import { thickestNeed } from '../../design/engineering/budgets';
 import { coolingName, inline, mAh, mm } from '../../design/engineering/words';
 import { leastFor } from '../../design/selwick';
 import type { PhoneDesign } from '../../design/types';
-import { factsOf } from '../../design/worked';
-import { both, buildable, type Change, onDial, set } from './change';
-import { REAL } from './prototype';
+import { both, type Change, onDial, set } from './change';
 
-/** A way to put a budget right by giving something up. */
+/** A way to put a trouble right by giving something up. */
 export interface Way {
   /** Ways that give up the same thing are one way. */
-  gives: 'battery' | 'body' | 'size' | 'speed' | 'light' | 'part' | 'weight';
+  gives:
+    | 'battery'
+    | 'body'
+    | 'size'
+    | 'speed'
+    | 'light'
+    | 'part'
+    | 'weight'
+    | 'back'
+    | 'frame'
+    | 'lens'
+    | 'radio'
+    | 'speaker'
+    | 'seal'
+    | 'keys';
   what: string;
   keeps: string;
   change: Change;
 }
+/** Ever larger changes of one kind. The first that is enough is the one to propose. */
+export type Row = (Way | null)[];
 
-const usedOf = (d: PhoneDesign, id: BudgetId) =>
-  tightnessOf(factsOf(d)).find((t) => t.id === id)!.used;
+export const steps = (count: number) => Array.from({ length: count }, (_, i) => i + 1);
+const bodyOf = (d: PhoneDesign) => `The body of ${mm(d.body.thickness)}`;
 
-/**
- * Whether a change puts the budget right for good: it holds in the real phone, or, where the
- * player had chosen a hot chip or a short day all along, it is no worse than it was drawn.
- */
-function cures(before: PhoneDesign, after: PhoneDesign, id: BudgetId): boolean {
-  const drawn = usedOf(before, id);
-  if (usedOf(after, id) * REAL > Math.max(1, drawn) + 1e-9) return false;
-  if (!factsOf(after).fits || !buildable(before, after)) return false;
-  // It must not hand the same question on to another budget.
-  const others = tightnessOf(factsOf(after)).filter((t) => t.id !== id);
-  return others.every((t) => t.used * REAL <= Math.max(1, usedOf(before, t.id) * REAL) + 1e-9);
-}
-
-/** The first of a row of ever larger changes that is enough. */
-const enough = (d: PhoneDesign, id: BudgetId, tries: (Way | null)[]): Way[] => {
-  const way = tries.find((t) => t && cures(d, t.change(d), id));
-  return way ? [way] : [];
-};
-const steps = (count: number) => Array.from({ length: count }, (_, i) => i + 1);
-
-const smallerBattery = (d: PhoneDesign): (Way | null)[] =>
+export const smallerBattery = (d: PhoneDesign): Row =>
   steps(40).map((n) => {
     const battery = onDial('battery', d.inside.battery - n * 50);
     return battery < d.inside.battery
       ? {
           gives: 'battery',
           what: `A battery of ${mAh(battery)}`,
-          keeps: `The body of ${mm(d.body.thickness)}`,
+          keeps: bodyOf(d),
           change: set('inside', { battery }),
         }
       : null;
   });
 
-const thickerBody = (d: PhoneDesign, more = 0): (Way | null)[] =>
+export const thickerBody = (d: PhoneDesign, more = 0): Row =>
   steps(45).map((n) => {
     const thickness = onDial('thickness', d.body.thickness + n * 0.1);
     const battery = onDial('battery', d.inside.battery + n * more);
@@ -70,7 +64,7 @@ const thickerBody = (d: PhoneDesign, more = 0): (Way | null)[] =>
   });
 
 /** A little wider and taller, which spreads the same parts out. */
-const largerBody = (d: PhoneDesign, more = 0): (Way | null)[] =>
+export const largerBody = (d: PhoneDesign, more = 0): Row =>
   steps(24).map((n) => {
     const width = onDial('width', d.body.width + n * 0.5);
     const height = onDial('height', d.body.height + n);
@@ -84,15 +78,27 @@ const largerBody = (d: PhoneDesign, more = 0): (Way | null)[] =>
     };
   });
 
+/** The same phone, a little less tall, which bends less. */
+export const shorterBody = (d: PhoneDesign): Row =>
+  steps(20).map((n) => {
+    const height = onDial('height', d.body.height - n);
+    return {
+      gives: 'size',
+      what: `${mm(d.body.height - height)} shorter`,
+      keeps: bodyOf(d),
+      change: set('body', { height }),
+    };
+  });
+
 /** What stands in the way of a thin body can sometimes simply go, or be a flatter one. */
-function flatterPart(d: PhoneDesign, f: Facts): (Way | null)[] {
+export function flatterPart(d: PhoneDesign, f: Facts): Row {
   const part = (what: string, keeps: string, change: Change): Way => ({
     gives: 'part',
     what,
     keeps,
     change,
   });
-  const body = `The body of ${mm(d.body.thickness)}`;
+  const body = bodyOf(d);
   switch (thickestNeed(f)) {
     case 'socket':
       return [part('No headphone socket', body, (p) => details(p, { headphone: false }))];
@@ -130,7 +136,7 @@ const details = (d: PhoneDesign, values: Partial<PhoneDesign['details']>): Phone
   details: { ...d.details, ...values },
 });
 
-function cooler(f: Facts): (Way | null)[] {
+export function cooler(f: Facts): Row {
   return catalog.coolings
     .filter((c) => isOut(c, f.d) && c.watts > f.cooling.watts && c.id !== 'fan')
     .sort((a, b) => priceIn(a, f.year) - priceIn(b, f.year))
@@ -143,7 +149,7 @@ function cooler(f: Facts): (Way | null)[] {
 }
 /** A dearer chip is nothing to give up, so only slower ones for about the same money count. */
 const SAME_MONEY = 1.15;
-function slowerChip(d: PhoneDesign, { chip, year }: Facts): (Way | null)[] {
+export function slowerChip(d: PhoneDesign, { chip, year }: Facts): Row {
   return catalog.chips
     .filter((c) => isOut(c, d) && c.year > year - 5 && c.power < chip.power)
     .filter((c) => c.single <= chip.single && c.maxRam >= leastFor(d).ram)
@@ -152,48 +158,27 @@ function slowerChip(d: PhoneDesign, { chip, year }: Facts): (Way | null)[] {
     .map((c) => ({
       gives: 'speed',
       what: `The ${c.name}, which runs cooler`,
-      keeps: `The body of ${mm(d.body.thickness)}`,
+      keeps: bodyOf(d),
       change: set('inside', { chip: c.id, ram: Math.min(d.inside.ram, c.maxRam) }),
     }));
 }
-const dimmer = (d: PhoneDesign): (Way | null)[] =>
+export const dimmer = (d: PhoneDesign): Row =>
   steps(12).map((n) => {
     const brightness = onDial('brightness', d.display.brightness * (1 - n * 0.05));
     return {
       gives: 'light',
       what: `A screen of ${brightness} nits`,
-      keeps: `The body of ${mm(d.body.thickness)}`,
+      keeps: bodyOf(d),
       change: set('display', { brightness }),
     };
   });
-const biggerBattery = (d: PhoneDesign): (Way | null)[] =>
+export const biggerBattery = (d: PhoneDesign): Row =>
   steps(20).map((n) => {
     const battery = onDial('battery', d.inside.battery + n * 50);
     return {
       gives: 'weight',
       what: `A battery of ${mAh(battery)}`,
-      keeps: `The body of ${mm(d.body.thickness)}`,
+      keeps: bodyOf(d),
       change: set('inside', { battery }),
     };
   });
-
-/** Everything worth trying for a budget, the likeliest first. Only what really cures it is kept. */
-const tries: Record<BudgetId, (d: PhoneDesign, f: Facts) => (Way | null)[][]> = {
-  space: (d) => [smallerBattery(d), thickerBody(d), largerBody(d), thickerBody(d, 10)],
-  thickness: (d, f) => [
-    flatterPart(d, f),
-    smallerBattery(d),
-    thickerBody(d),
-    largerBody(d),
-    thickerBody(d, 10),
-  ],
-  heat: (d, f) => [cooler(f), slowerChip(d, f), thickerBody(d), largerBody(d), thickerBody(d, 10)],
-  hours: (d) => [biggerBattery(d), dimmer(d), thickerBody(d, 50), largerBody(d, 100)],
-};
-
-/** Two ways to put the tightest budget right by giving a little of one thing or of another. */
-export function waysOut(design: PhoneDesign, id: BudgetId): Way[] {
-  const f = factsOf(design);
-  const found = tries[id](design, f).flatMap((row) => enough(design, id, row));
-  return found.filter((w, i) => found.findIndex((o) => o.gives === w.gives) === i).slice(0, 2);
-}

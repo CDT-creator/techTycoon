@@ -1,7 +1,7 @@
 import type { Day } from '../design/days';
-import type { BudgetId } from '../design/engineering/budgets';
 import type { StationId } from '../design/stations';
 import type { BuyerId, PhoneDesign } from '../design/types';
+import type { TroubleId } from './work/troubles/kinds';
 import type { Hurt, Mistrust, OnTheBox, Trials } from './trials/types';
 
 /** Money is always whole cents. Only a price in the shop is written in dollars. */
@@ -116,8 +116,8 @@ export interface Project {
   promised: number;
   /** The stop whose question waits for an answer. Until then no day passes. */
   waits: StopId | null;
-  /** The budget that money kept as drawn, instead of the design giving way. */
-  cured: BudgetId | null;
+  /** What was wrong with its prototype, once that has been answered. Nothing where it passed. */
+  trouble?: TroubleId;
   /** Rounds in the test lab, 0 to 3. */
   rounds: number;
   rushed: boolean;
@@ -160,6 +160,8 @@ export interface Deal {
   wear: number;
   /** Phones the buyers would take in the first sixteen weeks. */
   demand: number;
+  /** Share of each week's buyers that the new phones of rivals leave. None where they take nobody. */
+  pace?: number[];
   /** What a claim did to the sale once somebody had said that it was not true. */
   hurt?: Hurt;
 }
@@ -197,6 +199,8 @@ export interface Product extends Deal {
   parts: ScoreParts;
   /** How much better or worse than the reviewers its buyers rate it. */
   word: number;
+  /** What its buyers would have paid, where that was not the fair price. */
+  worth?: number;
   rounds: number;
   /** Bugs that were left in it, by id. */
   bugs: string[];
@@ -250,6 +254,8 @@ export interface Business {
   products: Product[];
   /** The first one is on the screen, and the clock stands still for it. */
   showing: Showing[];
+  /** What was wrong with the last prototype, so that the next one is not wrong in the same way. */
+  trouble?: TroubleId;
   /** Shops and reviewers look twice, since a box of this company promised too much. */
   mistrust?: Mistrust;
 }
@@ -290,6 +296,8 @@ export interface Job {
   business: Business;
   project: Project;
   design: PhoneDesign;
+  /** Every phone of the company, for those it sold before. */
+  designs: readonly PhoneDesign[];
 }
 
 /** What a day brought, for the garage to show. Those marked `stops` hold the clock. */

@@ -1,19 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { newPhone } from '../design/defaults';
+import { template } from '../design/templates';
 import type { BuyerId, PhoneDesign } from '../design/types';
 import { FIRST_YEAR } from '../design/years';
 import { advance, isStuck, waitingFor } from './advance';
-import { today, yearToday } from './calendar';
+import { shelvesToday, today, yearToday } from './calendar';
 import * as decide from './decide';
-import { creditOf, totalOf } from './money';
+import { book, creditOf, totalOf } from './money';
 import { opened } from './open';
 import { packed } from './pack';
 import { campaigns, largestOrder, planOf, suitingOrder } from './plan';
 import { repairBusiness } from './repair';
 import { pageOf, prospectOf } from './sale/page';
-import { soldBy } from './sale/week';
+import { soldBy, wantedInAll } from './sale/week';
 import { freedomOf, mayDevelop, standingOf } from './standing';
-import { anyPhone, dice, middle, pick, signed } from './testing/phones';
+import { anyPhone, dice, pick, signed } from './testing/phones';
 import { playThrough, seenNow } from './testing/play';
 import type { Business, Product } from './types';
 
@@ -91,11 +92,13 @@ function check({ business, designs }: Company) {
     if (closed !== null) expect(tally.stock + (product.coming ? 1 : 0)).toBe(0);
     expect(designs.some((d) => d.id === product.design)).toBe(true);
     // What the reviewers and the buyers said lies in what was foretold.
-    const { score, order, demand } = product;
+    const { score, order } = product;
+    const { hurt: _hurt, ...calm } = product;
+    const wanted = wantedInAll(calm);
     expect(score).toBeGreaterThanOrEqual(order.score.low - 1e-9);
     expect(score).toBeLessThanOrEqual(order.score.high + 1e-9);
-    expect(demand).toBeLessThanOrEqual(order.phones.high);
-    expect(demand * 1.07).toBeGreaterThanOrEqual(order.phones.low);
+    expect(wanted).toBeLessThanOrEqual(order.phones.high);
+    expect(wanted).toBeGreaterThanOrEqual(order.phones.low);
   }
   if (project) {
     const { stops, waits, order } = project;
@@ -158,8 +161,16 @@ function sameMoneyWhenDone({ business }: Company) {
 }
 
 describe('a company up to 2031', () => {
-  let company: Company = { business: opened(FIRST_YEAR, 9), designs: [] };
-  /** A steady maker: one sound phone after another, ordered to the middle of the forecast. */
+  // This is about the record and not about the money, so the maker has a rich aunt.
+  const poor = opened(FIRST_YEAR, 9);
+  const aunt = { opening: 100_000_000_00 };
+  let company: Company = { business: { ...poor, money: book(poor, aunt) }, designs: [] };
+  const AISLES = [
+    ['middle', 'everyday'],
+    ['top', 'power'],
+    ['middle', 'business'],
+  ] as const;
+  /** A steady maker: one sound phone after another, each for other people, ordered to the middle of the forecast. */
   function steady(): void {
     const { business, designs } = company;
     const waiting = waitingFor(business);
@@ -195,11 +206,10 @@ describe('a company up to 2031', () => {
       }
       return;
     }
-    if (
-      !business.project &&
-      !business.products.some((p) => p.closed === null && p.tally.weeks.length < 8)
-    ) {
-      const design = signed(middle(yearToday(business)), `made-${business.day}`);
+    if (!business.project && business.products.every((p) => p.closed !== null)) {
+      const { year, day } = shelvesToday(business);
+      const [klass, aim] = AISLES[business.products.length % AISLES.length]!;
+      const design = signed({ ...template(year, klass, day), aim }, `made-${business.day}`);
       if (mayDevelop(design, business).ok) {
         const begun = decide.develop(business, design)!;
         company = { business: begun.business, designs: [...designs, design] };

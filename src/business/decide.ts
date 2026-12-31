@@ -33,7 +33,7 @@ export function jobOf(
 ): Job | null {
   const project = business?.project;
   const design = project && designs.find((d) => d.id === project.design);
-  return design ? { business: business!, project, design } : null;
+  return design ? { business: business!, project, design, designs } : null;
 }
 
 const withProject = (business: Business, change: Partial<Project>): Business => ({
@@ -53,7 +53,6 @@ export function develop(business: Business, signed: PhoneDesign): Decision {
     stops,
     promised: stops.launch,
     waits: null,
-    cured: null,
     rounds: 0,
     rushed: false,
     bugs: noBugs(design),
@@ -77,17 +76,18 @@ export function shelve(business: Business): Decision {
 export function answerPrototype(job: Job, id: WayOut['id'] | 'ok'): Decision {
   const { business, project } = job;
   if (project.waits !== 'prototype') return null;
-  const { ways, budget } = prototypeOf(job);
+  const { ways, budget: trouble } = prototypeOf(job);
   if (id === 'ok') return ways.length ? null : { business: withProject(business, { waits: null }) };
   const way = ways.find((w) => w.id === id);
   if (!way || way.money > spendable(business, yearToday(business))) return null;
   const next = withProject(business, {
     waits: null,
-    cured: id === 'pay' ? budget : null,
+    trouble,
     stops: delayed(project.stops, business.day, way.days),
   });
+  const known = { ...next, trouble };
   return {
-    business: way.money ? payFor(next, { cure: -way.money }) : next,
+    business: way.money ? payFor(known, { cure: -way.money }) : known,
     ...(way.design !== job.design && { design: way.design }),
   };
 }

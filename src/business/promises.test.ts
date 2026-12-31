@@ -30,13 +30,14 @@ describe('money that is promised to a campaign', () => {
   game = take(game, order(benchOf(game), 1000, 'medium'));
   while (!game.business.products.length) game = untilStop(game);
   while (game.business.showing.length) game = { ...game, business: seenNow(game.business) };
-  const second = model('model2', '03-16');
+  // For others, as the first buyers would walk past a phone they have seen already.
+  const second = signed({ ...template(2007, 'top', '03-16'), aim: 'business' }, 'model2');
   const begun = develop(game.business, second)!;
   game = toPlan({ ...game, business: begun.business, designs: [...game.designs, second] });
-  game = take(game, setPrice(benchOf(game), 240));
+  game = take(game, setPrice(benchOf(game), 400));
   const { unitCost, campaigns, purse } = planOf(benchOf(game));
   const { cost } = campaigns.large;
-  const units = Math.floor((purse - cost - 10_000_000) / unitCost);
+  const units = Math.floor((purse - cost - 17_000_000) / unitCost);
   game = take(game, order(benchOf(game), units, 'large'));
 
   it('cannot be spent on anything else until its bill has come', () => {

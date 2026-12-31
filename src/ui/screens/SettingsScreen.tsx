@@ -4,6 +4,7 @@ import { useAppSize } from '../../app/turn';
 import { sound } from '../../audio';
 import type { Company } from '../../design/types';
 import { useGame } from '../../state/store';
+import { DevEntry } from '../dev';
 import { blankPhone, LAST_YEAR } from '../home/blank';
 import { floorShadow } from '../home/floorShadow';
 import { benchView, overBench } from '../home/garage/bench';
@@ -95,6 +96,7 @@ function Main({ company, onEdit }: { company: Company | null; onEdit(): void }) 
         <MusicSettings />
         <UnitSettings />
         <SaveSettings />
+        <DevEntry />
         <p className="k-hint">Tech Tycoon {version}. Step two of eight: one launch.</p>
       </div>
     </Stage>

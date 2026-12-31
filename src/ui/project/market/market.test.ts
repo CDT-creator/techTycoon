@@ -46,24 +46,30 @@ describe('what a price brings', () => {
     }
   });
 
-  it('has one best place, and dearer and cheaper both bring less', () => {
+  it('lies between its worst and its best at every price, and no price is marked as the right one', () => {
     for (const year of YEARS)
       for (const { id } of groupCards(atThePrice(year))) {
-        const { answer, dial } = offerFor(atThePrice(year), id);
-        const { spots, best } = hillOf(answer, dial);
-        const most = Math.max(...spots.map((s) => s.profit.middle));
-        expect(best.profit.middle).toBeGreaterThanOrEqual(most);
-        for (const by of [-1, 1]) {
-          const beside = answer(Math.min(dial.max, Math.max(dial.min, best.price + by)));
-          expect(beside.profit.middle).toBeLessThanOrEqual(best.profit.middle);
+        const { answer, dial, outlook } = offerFor(atThePrice(year), id);
+        const { spots } = hillOf(answer, dial);
+        expect(spots[0]!.price).toBe(dial.min);
+        expect(spots.at(-1)!.price).toBe(dial.max);
+        for (const { profit, phones } of spots) {
+          expect(phones.low).toBeLessThanOrEqual(phones.middle);
+          expect(phones.middle).toBeLessThanOrEqual(phones.high);
+          expect(profit.low).toBeLessThanOrEqual(Math.max(0, profit.high));
         }
+        // What the buyers may pay can be seen on the dial.
+        expect(outlook.willPay.low).toBeGreaterThanOrEqual(dial.min);
+        expect(outlook.willPay.high).toBeLessThanOrEqual(dial.max);
       }
   });
 
   it('is told beside the fair price', () => {
-    const { answer, fair, dial } = offerFor(atThePrice(2007), 'everyday');
-    const says = (price: number) => whyPrice(answer(price), answer(fair), answer(dial.min));
-    expect(says(fair)).toContain('The fair price');
+    const job = atThePrice(2007);
+    const { answer, fair, dial, outlook } = offerFor(job, 'everyday');
+    const says = (price: number) =>
+      whyPrice(answer(price), answer(fair), answer(dial.min), outlook, job);
+    expect(says(fair)).toContain('Nobody knows your name');
     expect(says(fair * 1.1)).toMatch(
       /^10% over the fair price: 0\.6 off the score, and \d+% fewer/,
     );

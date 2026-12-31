@@ -3,13 +3,19 @@ import { askingOf, priceOf, type Range, spendable, wordKnown, yearToday } from '
 import { sound } from '../../../audio';
 import { buyerBy } from '../../../design/buyers';
 import { useGame } from '../../../state/store';
-import { Button, Dialog } from '../../kit';
+import { Button, Dialog, measure } from '../../kit';
 import { Face } from '../../lab/sheet/Face';
 import { called } from '../../lab/sheet/people';
 import { dollars } from '../costs';
 import { meaningOf, replyOf } from './reply';
-import { crowd, marks } from './say';
+import { crowd } from './say';
 import { type Offer, offerFor } from './sums';
+
+/** What an answer of the buyers narrows. */
+interface Told {
+  phones: Range;
+  pays: Range;
+}
 
 interface AskingProps {
   offer: Offer;
@@ -29,9 +35,10 @@ export function Asking({ offer, price, onClose }: AskingProps) {
   const asked = job.project.asked === group;
   const [before, after] = useMemo(() => {
     const forecast = askingOf(job);
-    return [forecast.before, forecast.after].map((outlook) =>
-      offerFor(job, group, outlook).answer(price),
-    ) as [ReturnType<Offer['answer']>, ReturnType<Offer['answer']>];
+    return [forecast.before, forecast.after].map((outlook) => ({
+      phones: offerFor(job, group, outlook).answer(price).phones,
+      pays: outlook.willPay,
+    })) as [Told, Told];
   }, [job, group, price]);
   const word = wordKnown(job);
   return (
@@ -79,10 +86,10 @@ export function Asking({ offer, price, onClose }: AskingProps) {
           asked={asked}
         />
         <Narrower
-          label="Score"
-          before={before.score}
-          after={after.score}
-          say={marks}
+          label="May pay"
+          before={before.pays}
+          after={after.pays}
+          say={(n) => `$${measure(Math.round(n))}`}
           asked={asked}
         />
       </div>

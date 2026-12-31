@@ -16,7 +16,7 @@ import { reviewOf } from './review';
 import { campaignResult, pageOf, prospectOf } from './sale/page';
 import { eachOf } from './sale/week';
 import { freedomOf, mayDevelop, mayScrap, modernised, standingOf, whyFrozen } from './standing';
-import { middle, signed } from './testing/phones';
+import { middle, signed, seedWhere } from './testing/phones';
 import {
   answerOnce,
   benchOf,
@@ -27,6 +27,7 @@ import {
   seenNow,
 } from './testing/play';
 import type { Business } from './types';
+import { troubleOf } from './work/troubles';
 
 describe('the calendar', () => {
   it('is the real one, leap years included', () => {
@@ -167,7 +168,10 @@ describe('what a design is to the company', () => {
 
 describe('the bench and the shops', () => {
   it('tell the garage what comes next', () => {
-    let game = startGame(middle(2007), 13);
+    const design = middle(2007);
+    // One that is too thick, so that a thicker body is an answer.
+    const thick = seedWhere((s) => troubleOf(design, s)?.found.kind.id === 'thickness');
+    let game = startGame(design, thick);
     expect(progressOf(benchOf(game))).toMatchObject({
       next: 'prototype',
       days: 10,

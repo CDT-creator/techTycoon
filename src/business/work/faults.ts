@@ -8,6 +8,7 @@ import type { FrontButton, PhoneDesign } from '../../design/types';
 import { factsOf } from '../../design/worked';
 import type { Place, Project } from '../types';
 import { wearOf } from './bugCount';
+import type { TroubleId } from './troubles/kinds';
 import { buildable, type Change, onDial, otherFinish, remake, set } from './change';
 
 /** Another way to make the phone that takes the cause away, and what goes with it. */
@@ -229,6 +230,16 @@ const rows: FaultRow[] = [
     round: () => ({ what: 'A printed logo', change: set('brand', { finish: 'print' }) }),
   },
 ];
+/** Faults that would tell the story of a trouble of the prototype once more. */
+const TOLD: Partial<Record<TroubleId, readonly string[]>> = {
+  thickness: ['seam'],
+  space: ['bulge', 'seam'],
+  frame: ['bend'],
+  lens: ['crooked', 'rail'],
+  keys: ['key'],
+  buttons: ['key', 'ball'],
+  light: ['line'],
+};
 const rowBy = new Map(rows.map((row) => [row.id, row]));
 
 export const isFault = (id: string) => rowBy.has(id);
@@ -269,11 +280,16 @@ export function wayRound(id: string, design: PhoneDesign): WayRound | null {
   return way && buildable(design, way.change(design)) ? way : null;
 }
 
-/** What may go wrong at the factory with this very phone. The sheet can say so before anybody pays. */
-export function factoryRisk(design: PhoneDesign): FactoryRisk {
+/**
+ * What may go wrong at the factory with this very phone. The sheet can say so before anybody pays. What was wrong
+ * with its prototype has been looked at by everybody, so it does not happen again.
+ */
+export function factoryRisk(design: PhoneDesign, trouble?: TroubleId): FactoryRisk {
   const f = factsOf(design);
   const busy = Math.max(0.5, 1 + BY_WEAR * wearOf(design));
+  const told = (trouble && TOLD[trouble]) ?? [];
   const risks = rows
+    .filter(({ id }) => !told.includes(id))
     .map(({ id, name, why, place, chance }) => ({ id, name, why, place, weight: chance(f) * busy }))
     .filter(({ weight }) => weight > 0.005)
     // A question needs three answers, so a fault that could not be designed away is not asked about.

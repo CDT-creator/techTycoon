@@ -72,10 +72,10 @@ export function launchFigure({ business, project }: Job, days = 0): Figure {
       about: 'launch day',
       says:
         late > 0
-          ? `That is ${late} ${late === 1 ? 'day' : 'days'} later than planned. Every day late costs a little of the room that shops give it.`
+          ? `That is ${late} ${late === 1 ? 'day' : 'days'} later than planned. The shops hold its place for five days. After that every day costs 2% of the room they give it.`
           : late < 0
-            ? `That is ${-late} ${late === -1 ? 'day' : 'days'} sooner than planned. Every day early wins a little more room in the shops.`
-            : 'Just as planned. Every day later would cost a little of the room that shops give it.',
+            ? `That is ${-late} ${late === -1 ? 'day' : 'days'} sooner than planned. Every day early wins 1.4% more room in the shops.`
+            : 'Just as planned. The shops would hold its place for five days more. After that every day costs 2% of the room they give it.',
     }),
   };
 }

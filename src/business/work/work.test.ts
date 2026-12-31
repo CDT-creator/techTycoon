@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { tightnessOf } from '../../design/engineering/budgets';
 import { template } from '../../design/templates';
 import type { PhoneDesign } from '../../design/types';
 import { factsOf, stopsOf } from '../../design/worked';
@@ -13,29 +12,29 @@ import type { Job } from '../types';
 import { firstRound, nextRound, tangleOf } from './bugCount';
 import { factoryRisk, faultName, wayRound } from './faults';
 import { labSheetOf } from './lab';
-import { prototypeOf, REAL } from './prototype';
+import { prototypeOf } from './prototype';
 import { sampleOf } from './sample';
 import { daysFor, delayed, hurried, scheduleFrom } from './schedule';
+import { foundIn, kinds, type TroubleId, troubleOf } from './troubles';
 
 const roll = dice(20_070_101);
 const phones = Array.from({ length: 240 }, () => anyPhone(roll));
 const jobFor = (design: PhoneDesign, seed = 5): Job => benchOf(startGame(design, seed));
 
 describe('the prototype', () => {
-  it('asks about the tightest budget, and every way out really cures it', () => {
+  it('asks about what is wrong, and every way out really cures it', () => {
     let asked = 0;
+    const met = new Set<TroubleId>();
     for (const drawn of phones) {
       const job = jobFor(drawn);
-      const { design } = job;
-      const { ways, budget, says } = prototypeOf(job);
-      const [tightest] = tightnessOf(factsOf(design));
-      expect(budget).toBe(tightest!.id);
+      const { design, business } = job;
+      const { ways, budget, says, amiss, real } = prototypeOf(job);
       expect(says).toMatch(/\.$/);
-      if (!ways.length) {
-        expect(tightest!.used * REAL).toBeLessThanOrEqual(1 + 1e-6);
-        continue;
-      }
+      if (!ways.length) continue;
       asked++;
+      met.add(budget);
+      expect(real.need, says).toBeGreaterThan(real.have);
+      expect(amiss).toBeGreaterThan(0);
       expect(
         ways.map((w) => w.id),
         says,
@@ -44,40 +43,84 @@ describe('the prototype', () => {
       expect(new Set(ways.map((w) => w.what)).size).toBe(3);
       expect(pay).toMatchObject({ design, days: 5 });
       expect(pay!.money).toBeGreaterThan(0);
+      const before = foundIn(design, business.seed);
+      const usedIn = (list: typeof before, id: TroubleId) =>
+        list.find((t) => t.kind.id === id)?.used ?? 0;
+      const paper = before.find((t) => t.kind.id === budget)!.drawn;
       for (const way of [first!, second!]) {
-        const after = tightnessOf(factsOf(way.design)).find((t) => t.id === budget)!;
-        // Where the player chose a hot chip or a short day, it only has to be as drawn.
-        expect(after.used * REAL, way.what).toBeLessThanOrEqual(Math.max(1, tightest!.used) + 1e-6);
+        const after = foundIn(way.design, business.seed);
+        // Where the player chose a hot chip or a heavy body, it only has to be as drawn.
+        const most = Math.max(1, paper.need / paper.have);
+        expect(usedIn(after, budget), way.what).toBeLessThanOrEqual(most + 1e-6);
+        // And it does not hand the same question on.
+        for (const { kind, used } of after)
+          if (kind.id !== budget)
+            expect(used, `${way.what}: ${kind.id}`).toBeLessThanOrEqual(
+              Math.max(1, usedIn(before, kind.id)) + 1e-6,
+            );
         expect(factsOf(way.design).fits).toBe(true);
         expect(stopsOf(way.design).length).toBeLessThanOrEqual(stopsOf(design).length);
         // Parts are changed overnight, and a shell takes a new mould.
-        const sameBody = way.design.body === design.body;
-        expect(way).toMatchObject({ days: sameBody ? 0 : 6, money: 0 });
-        // Nothing but the phone itself changes.
-        expect({ ...way.design, body: 0, inside: 0, display: 0, camera: 0, details: 0 }).toEqual({
-          ...design,
-          body: 0,
-          inside: 0,
-          display: 0,
-          camera: 0,
-          details: 0,
-        });
+        const sameShell = (['body', 'frame', 'back'] as const).every(
+          (p) => way.design[p] === design[p],
+        );
+        expect(way).toMatchObject({ days: sameShell ? 0 : 6, money: 0 });
       }
     }
-    // Most phones are drawn tight, but modest ones pass with a tick.
-    expect(asked).toBeGreaterThan(phones.length * 0.5);
-    expect(asked).toBeLessThan(phones.length);
-  }, 30_000);
+    expect(asked).toBeGreaterThan(phones.length * 0.4);
+    expect(asked).toBeLessThan(phones.length * 0.9);
+    expect(met.size).toBeGreaterThanOrEqual(8);
+  }, 40_000);
+
+  it('is wrong in many ways, by the phone and its year, and no way is the usual one', () => {
+    const census = YEARS.flatMap((year) =>
+      (['entry', 'middle', 'top'] as const).flatMap((klass) =>
+        [1, 2, 3, 4].map((n) => {
+          const design = signed(template(year, klass, '06-01'), `${klass}${n}`);
+          return { klass, id: troubleOf(design, n * 97)?.found.kind.id ?? 'passes' };
+        }),
+      ),
+    );
+    const share = (id: string, of = census) => of.filter((c) => c.id === id).length / of.length;
+    for (const { id } of kinds) expect(share(id), id).toBeLessThan(0.25);
+    expect(new Set(census.map((c) => c.id)).size).toBeGreaterThanOrEqual(10);
+    // A plain phone passes more often than a daring one.
+    const passing = (klass: string) =>
+      share(
+        'passes',
+        census.filter((c) => c.klass === klass),
+      );
+    expect(passing('entry')).toBeGreaterThan(passing('top'));
+    expect(passing('top')).toBeGreaterThan(0.1);
+  }, 40_000);
+
+  it('is not wrong in the same way twice running while another is nearly as bad', () => {
+    let changed = 0;
+    for (const design of phones.slice(0, 80)) {
+      const one = troubleOf(design, 5);
+      const next = one && troubleOf(design, 5, one.found.kind.id);
+      if (!one || !next) continue;
+      if (next.found.kind.id !== one.found.kind.id) changed++;
+    }
+    expect(changed).toBeGreaterThan(8);
+  }, 40_000);
+
+  it('does not tell its story again in the lab or at the factory', () => {
+    for (const design of phones) {
+      const bugs = bugsIn(firstRound(design, 5, 'signal').hidden, design).map((b) => b.id);
+      expect(bugs).not.toContain('handSignal');
+      expect(factoryRisk(design, 'keys').risks.map((r) => r.id)).not.toContain('key');
+    }
+  });
 
   it('lets a phone with room to spare pass', () => {
     const phone = middle(2007);
-    const roomy = { ...phone, body: { ...phone.body, thickness: phone.body.thickness + 1 } };
-    expect(prototypeOf(jobFor(roomy)).ways).toEqual([]);
-    // The middle phone itself is a little too tight, as in the worked launch.
-    expect(prototypeOf(jobFor(phone))).toMatchObject({
-      budget: 'thickness',
-      says: expect.stringMatching(/thicker than drawn/),
-    });
+    const roomy = {
+      ...phone,
+      body: { ...phone.body, thickness: phone.body.thickness + 1 },
+      front: { ...phone.front, button: 'round' as const },
+    };
+    for (const seed of [1, 2, 3, 4, 5]) expect(prototypeOf(jobFor(roomy, seed)).ways).toEqual([]);
   });
 });
 

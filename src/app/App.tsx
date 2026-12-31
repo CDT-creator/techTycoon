@@ -3,6 +3,7 @@ import { music, setSounds } from '../audio';
 import { type Screen, useGame } from '../state/store';
 import { clearToast, toast, ToastHost, wearAccent } from '../ui/kit';
 import { focusIfLost } from '../ui/kit/shared';
+import { DevMode } from '../ui/dev';
 import { Backroom } from '../ui/lab/Backroom';
 import { ClaimsScreen, DoubtScreen, HandsScreen } from '../ui/hands/screens';
 import { NewsScreen } from '../ui/home/news/NewsScreen';
@@ -36,6 +37,7 @@ export function App() {
           <NoPicture />
           <ToastHost />
           <SaveNotices />
+          <DevMode />
         </StudioProvider>
       </Frame>
     </Guard>

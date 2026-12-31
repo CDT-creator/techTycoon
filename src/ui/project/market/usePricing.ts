@@ -59,7 +59,7 @@ export function usePricing(job: Job, choice: Choice<BuyerId>, pricing: boolean) 
     setHeld,
     /** What the figures are held against while something is tried. */
     was: trying ? (pricing ? fair : chosen) : null,
-    why: whyPrice(now, fair, cheapest),
+    why: whyPrice(now, fair, cheapest, offer.outlook, job),
     set: (dollars: number) =>
       setTried({ group, dollars: snapTo(dollars, offer.dial.min, offer.dial.max, 1) }),
   };

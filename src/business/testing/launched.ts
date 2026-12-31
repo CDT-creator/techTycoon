@@ -2,8 +2,9 @@
 import type { PhoneDesign } from '../../design/types';
 import { drawBugs } from '../bugs';
 import { shopsOn } from '../calendar';
-import { appealOf, priceFactor, scoreOf } from '../points';
+import { scoreOf } from '../points';
 import { fairFor } from '../price/fair';
+import { demandFor } from '../price/temper';
 import { whole } from '../rounding';
 import { newTally } from '../sale/week';
 import { kinds } from '../trials/claims/kinds';
@@ -72,7 +73,8 @@ export function comesOut(business: Business, design: PhoneDesign, luck: Luck): B
     }).parts,
   );
   const score = scoreOf(parts);
-  const demand = whole(REACH * priceFactor(price, fair) * appealOf(score));
+  const offered = { group: design.aim, price, fair, worth: fair, score, word: 0 };
+  const demand = demandFor(REACH, offered);
   const units = Math.max(1000, demand);
   const near = { low: score - 0.5, middle: score, high: score + 0.5 };
   const product: Product = {

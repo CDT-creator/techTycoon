@@ -26,7 +26,7 @@ export function Checks({ lines, label }: { lines: readonly CheckLine[]; label: s
           <i>{passed !== null && <Icon of={passed ? Check : X} size={15} />}</i>
           <span>{text}</span>
           {used !== undefined && passed !== null && (
-            <b className="figure">{Math.round(used * 100)}% used</b>
+            <b className="figure">{Math.max(0, 100 - Math.round(used * 100))}% to spare</b>
           )}
         </li>
       ))}

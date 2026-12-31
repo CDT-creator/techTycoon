@@ -6,11 +6,16 @@ import type { Business, Cents, FactoryFault, Job, Place } from '../types';
 import { factoryRisk, faultName, faultPlace, type Risk, wayRound } from './faults';
 
 /** Days it takes to take a fault out of the line. */
-const FIX_DAYS = 6;
+const FIX_DAYS = 4;
+/** Days until another part is there, and the papers say so. */
+const CHANGE_DAYS = 6;
 
 /** The first phones off the line, well made or not. Drawn once, when they arrive. */
-export function firstSample(design: PhoneDesign, { seed }: Pick<Business, 'seed'>): FactoryFault {
-  const { chance, risks } = factoryRisk(design);
+export function firstSample(
+  design: PhoneDesign,
+  { seed, project }: Pick<Business, 'seed'> & Partial<Pick<Business, 'project'>>,
+): FactoryFault {
+  const { chance, risks } = factoryRisk(design, project?.trouble);
   const fault = luck(seed, design.id, 'sample fault') < chance;
   const one = fault ? drawn(risks, luck(seed, design.id, 'which fault')) : null;
   return one ? { id: one.id, answer: 'open' } : { id: '', answer: 'clean' };
@@ -46,7 +51,7 @@ export interface Sample {
 const NUMBERS = ['six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen'];
 
 export function sampleOf({ business, project, design }: Job): Sample {
-  const { chance, risks } = factoryRisk(design);
+  const { chance, risks } = factoryRisk(design, project.trouble);
   const { fault } = project;
   if (!fault || fault.answer !== 'open') return { chance, risks, fault: null, answers: [] };
   const { id } = fault;
@@ -73,8 +78,8 @@ export function sampleOf({ business, project, design }: Job): Sample {
     !!way && {
       id: 'change',
       what: way.what,
-      days: 0,
-      money: 0,
+      days: CHANGE_DAYS,
+      money: priceOf('papers', project.year),
       points: 0,
       design: way.change(design),
     },

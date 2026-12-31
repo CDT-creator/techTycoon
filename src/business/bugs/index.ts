@@ -2,6 +2,7 @@ import type { StationId } from '../../design/stations';
 import type { PhoneDesign } from '../../design/types';
 import { factsOf } from '../../design/worked';
 import { luck, shuffled } from '../luck';
+import type { TroubleId } from '../work/troubles/kinds';
 import type { Bug, BugRow } from './bug';
 import { features } from './features';
 import { inside } from './inside';
@@ -46,10 +47,26 @@ export function stillIn(ids: readonly string[], design: PhoneDesign): string[] {
   return ids.filter((id) => possible.has(id));
 }
 
+/** Bugs that would tell the story of a trouble of the prototype once more. */
+const TOLD: Partial<Record<TroubleId, readonly string[]>> = {
+  signal: ['liftDrop', 'handSignal', 'networkFlaps'],
+  lens: ['steadyTick', 'focusHunt', 'irisSticks'],
+  light: ['sunDim', 'autoBright'],
+  heat: ['warmSlow', 'hotDownload'],
+  hours: ['suddenOff', 'coreAwake'],
+};
+
 /** So many bugs for this phone, in the order in which they are found. */
-export function drawBugs(design: PhoneDesign, seed: number, count: number): string[] {
+export function drawBugs(
+  design: PhoneDesign,
+  seed: number,
+  count: number,
+  trouble?: TroubleId,
+): string[] {
   const roll = ({ id }: { id: string }) => luck(seed, design.id, 'bug', id);
-  return shuffled(chancesOf(design), roll, ({ weight }) => weight)
+  const told = (trouble && TOLD[trouble]) ?? [];
+  const possible = chancesOf(design).filter(({ id }) => !told.includes(id));
+  return shuffled(possible, roll, ({ weight }) => weight)
     .slice(0, count)
     .map(({ id }) => id);
 }

@@ -1,9 +1,9 @@
 import { shopsOn } from './calendar';
 import { payFor } from './money';
-import { wordOf } from './outlook';
-import { appealOf, priceFactor, scoreOf } from './points';
+import { outlookOf, wordOf } from './outlook';
+import { scoreOf } from './points';
 import { fairFor } from './price/fair';
-import { whole, within } from './rounding';
+import { demandFor } from './price/temper';
 import { newTally } from './sale/week';
 import { boxAtLaunch, oneLaunchLess } from './trials/claims';
 import type { Business, Job, Product } from './types';
@@ -39,6 +39,9 @@ export function launch(job: Job): Business | null {
   );
   const score = scoreOf(parts);
   const word = wordOf(business, design, design.aim);
+  // Today is the day that the forecast looked at, so what it knew of rivals and buyers still holds.
+  const { worth: willing, pace } = outlookOf(job);
+  const worth = willing.at(word);
   const claims = boxAtLaunch(design, project, business.seed);
   const doubted = claims?.doubted && { kind: 'claim' as const, design: design.id };
   const product: Product = {
@@ -54,7 +57,9 @@ export function launch(job: Job): Business | null {
     reliability: parts.reliability,
     word,
     wear: wearOf(design),
-    demand: whole(order.reach * priceFactor(price, fair) * appealOf(within(score + word, 0, 10))),
+    demand: demandFor(order.reach, { group: design.aim, price, fair, worth, score, word }),
+    ...(worth !== fair && { worth }),
+    ...(pace && { pace }),
     rounds,
     bugs,
     fault,

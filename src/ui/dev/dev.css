@@ -1,0 +1,178 @@
+/* Dev mode is not part of the game, and one striped edge says so. */
+.dev-key > span,
+.k-dialog:has(.dev-panel)::before {
+  --stripes: repeating-linear-gradient(-45deg, #f5c518 0 6px, #1a1a1a 6px 12px);
+}
+.dev-key {
+  position: absolute;
+  top: 0;
+  z-index: 30;
+  width: 52px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: translateX(-50%);
+  touch-action: none;
+}
+.dev-key > span {
+  position: absolute;
+  inset: 0 4px auto;
+  border-bottom: 3px solid;
+  border-image: var(--stripes) 3;
+  background: rgb(20 20 20 / 0.82);
+  color: #f7f3ec;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 16px;
+}
+.k-dialog:has(.dev-panel) {
+  position: relative;
+  overflow: hidden;
+  max-width: 860px;
+  border-radius: var(--radius-s);
+}
+.k-dialog:has(.dev-pages) {
+  height: 100%;
+  max-height: 460px;
+}
+.k-dialog-back:has(.dev-panel) {
+  padding: calc(6px + var(--safe-top)) calc(12px + var(--safe-right)) calc(6px + var(--safe-bottom))
+    calc(12px + var(--safe-left));
+}
+.k-dialog:has(.dev-panel)::before {
+  content: '';
+  flex: none;
+  height: 4px;
+  background: var(--stripes);
+}
+.k-dialog:has(.dev-panel) > header {
+  padding: 0 6px 0 14px;
+}
+.k-dialog:has(.dev-panel) > header h2 {
+  font-size: var(--text-m);
+}
+.k-dialog:has(.dev-pages) > .k-dialog-body {
+  display: flex;
+  overflow: hidden;
+  padding: 0;
+}
+.dev-offer {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  max-width: 520px;
+}
+.dev-pages {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.dev-pages > nav {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 2px;
+  width: 118px;
+  padding: 0 6px 8px;
+}
+.dev-pages > nav button {
+  min-height: 42px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font-size: var(--text-s);
+  font-weight: 550;
+  text-align: left;
+}
+.dev-pages > nav button[aria-current] {
+  background: var(--panel-3);
+  color: var(--ink);
+}
+.dev-page {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 14px 16px 8px;
+  touch-action: var(--pan-y);
+}
+.dev-page > .k-hint {
+  padding-bottom: 8px;
+}
+.dev-row {
+  display: flex;
+  gap: 10px;
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+}
+.dev-row:first-child {
+  border-top: 0;
+}
+.dev-row > h3 {
+  flex: none;
+  width: 92px;
+  padding-top: 11px;
+  font-size: var(--text-s);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.dev-row > div {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.dev-row .k-hint {
+  flex-basis: 100%;
+}
+.dev-page .k-btn {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  font-size: var(--text-s);
+}
+.dev-amount {
+  display: flex;
+  gap: 4px;
+}
+.dev-amount input {
+  width: 112px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--panel-2);
+  /* Smaller letters would make some phones enlarge the page. */
+  font-size: 16px;
+}
+.dev-facts {
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.dev-facts h3 {
+  font-size: var(--text-s);
+  font-weight: 600;
+}
+.dev-facts dl {
+  margin: 4px 0 0;
+}
+.dev-facts dl > div {
+  display: flex;
+  gap: 10px;
+  padding: 1px 0;
+  font-size: var(--text-s);
+  line-height: 1.35;
+}
+.dev-facts dt {
+  flex: none;
+  width: 116px;
+  color: var(--muted);
+}
+.dev-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

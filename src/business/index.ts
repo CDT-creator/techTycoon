@@ -15,7 +15,7 @@
  * | Screen         | Ask                                                         | Answer in the store          |
  * | -------------- | ----------------------------------------------------------- | ---------------------------- |
  * | Garage         | `today`, `progressOf`, `onSale`, `pulseOf`, `mayDevelop`     | `develop`, `tick`, `setSpeed` |
- * | Prototype      | `prototypeOf(job)`: the budget and three ways out            | `answerPrototype`            |
+ * | Prototype      | `prototypeOf(job)`: the trouble and three ways out           | `answerPrototype`            |
  * | Test lab       | `labSheetOf(job)`: figures, bugs, when is it ready?          | `answerLab`                  |
  * | Factory sample | `sampleOf(job)`: the fault and three answers                 | `answerSample`               |
  * | Price          | `groupCards(job)`, `answersFor(job)`, then its result(price) | `aimAt`, `setPrice`, …       |
@@ -77,7 +77,8 @@ export {
   shelve,
 } from './decide';
 export { levelIn, priceOf } from './level';
-export { newShare, type Reach, reachOf, shareOf } from './market';
+export { type Monthly, monthlyOf } from './crew';
+export { newShare, type Reach, reachOf, shareOf, whyLoud } from './market';
 export { addSums, creditOf, INTEREST, owed, promised, spendable, totalOf } from './money';
 export {
   type Arrival,
@@ -120,10 +121,13 @@ export {
   spentSoFar,
   unitCostOf,
 } from './price/answers';
+export { temperOf } from './price/temper';
 export { aislePrice, type Fair, fairFor, groupPrice } from './price/fair';
 export { type Neighbour, neighboursFor, type OnSale, rivalsOnSale } from './price/rivals';
 export { repairBusiness } from './repair';
 export { type Review, reviewOf } from './review';
+export { HEARD, heardOf, type Newcomer } from './rivalry';
+export type { SeenBefore } from './seenBefore';
 export { type Ahead, aheadOf, type SaleWeek, type Tied, tiedIn, weeksOf } from './sale/ahead';
 export { type ReorderAnswer, type ReorderPlan, reorderPlan } from './sale/again';
 export { type FirstWeek, firstWeekOf } from './sale/firstWeek';
@@ -219,5 +223,6 @@ export { type Beginning, beginningOf, waitsUntil } from './work/begin';
 export { factoryRisk, type FactoryRisk, faultName } from './work/faults';
 export { type LabChoice, type LabSheet, labSheetOf, type Measured } from './work/lab';
 export { type Prototype, prototypeOf, type WayOut } from './work/prototype';
+export { type TroubleId, troubleOf } from './work/troubles';
 export { type Sample, type SampleAnswer, sampleOf } from './work/sample';
 export { moved } from './work/schedule';

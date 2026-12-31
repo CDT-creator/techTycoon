@@ -96,6 +96,7 @@ export function PlanStop({ job }: StopProps) {
       title={many ? 'How many?' : 'How loudly?'}
       aside={many ? number : price}
       figures={planFigures({
+        job,
         plan,
         order,
         loud: loud.cost,
@@ -137,7 +138,7 @@ export function PlanStop({ job }: StopProps) {
               scale={axis}
               profit={order.ends.middle.profit}
               when={o.moved ? `with ${measure(units)} phones` : 'with just the right order'}
-              says={saysOf(campaign)}
+              says={saysOf(campaign, plan)}
               story={() =>
                 profitStory({
                   made: units,

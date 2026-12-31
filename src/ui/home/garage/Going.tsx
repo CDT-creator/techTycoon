@@ -1,10 +1,11 @@
 import { memo, useMemo, useState } from 'react';
 import { sound } from '../../../audio';
-import { type Business, INTEREST, monthName } from '../../../business';
+import { type Business, INTEREST, monthlyOf, monthName } from '../../../business';
 import type { PhoneDesign } from '../../../design/types';
 import { useGame } from '../../../state/store';
 import { type ObjectId, objects } from '../../lab/objects';
 import { dollars } from '../../project/costs';
+import { DatePage } from '../office/DatePage';
 import { MoneyPage } from '../office/MoneyPage';
 import { Photo, standing } from '../Photo';
 import { putOnBench } from '../starting';
@@ -23,6 +24,7 @@ interface GoingProps {
 export function GoingOn({ business, designs, onJob }: GoingProps) {
   const cards = useMemo(() => goingOn(business, designs), [business, designs]);
   const [month, setMonth] = useState<string | null>(null);
+  const [rival, setRival] = useState(false);
   if (!cards.length) return null;
   const open = (card: Going) => {
     switch (card.kind) {
@@ -38,6 +40,9 @@ export function GoingOn({ business, designs, onJob }: GoingProps) {
         return putOnBench(card.design.id);
       case 'news':
         return go({ name: 'news', year: card.card.year });
+      case 'rival':
+        sound('open');
+        return setRival(true);
       case 'bank':
         sound('open');
         return setMonth('');
@@ -57,11 +62,12 @@ export function GoingOn({ business, designs, onJob }: GoingProps) {
               data-waits={(card.kind === 'job' && card.waits) || undefined}
               onClick={() => open(card)}
             >
-              <Card card={card} />
+              <Card card={card} business={business} />
             </button>
           </li>
         ))}
       </ul>
+      {rival && <DatePage onClose={() => setRival(false)} />}
       {month !== null && <MoneyPage month={month} onClose={() => setMonth(null)} />}
     </>
   );
@@ -78,7 +84,7 @@ const keyOf = (card: Going) =>
 
 const count = (n: number) => n.toLocaleString('en-GB');
 
-function Card({ card }: { card: Going }) {
+function Card({ card, business }: { card: Going; business: Business }) {
   switch (card.kind) {
     case 'job': {
       const { next, days, share } = card.progress;
@@ -137,18 +143,27 @@ function Card({ card }: { card: Going }) {
       );
     case 'month': {
       const paid = card.period.sums.pay ?? 0;
+      const { hired } = monthlyOf(business);
       return (
         <>
           <Picture of="calendar" />
           <b>{monthName(card.period.month!)} is paid for</b>
           <span className="figure">
             {card.change === paid
-              ? `Pay and rent ${dollars(paid)}`
+              ? `Pay and rent ${dollars(paid)}${hired ? `, with ${hired} hired` : ''}`
               : `${card.change > 0 ? '+' : ''}${dollars(card.change)} in all`}
           </span>
         </>
       );
     }
+    case 'rival':
+      return (
+        <>
+          <Picture of="rival" />
+          <b>{card.maker}</b>
+          <span>a new phone {inDays(card.day - business.day)}</span>
+        </>
+      );
     case 'news': {
       const [first, ...more] = card.card.arrivals;
       return (

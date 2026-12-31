@@ -7,7 +7,7 @@ import { eachOf, type Ending, evenAfter, newTally, playOut } from './sale/week';
 import type { CampaignId, Cents, Job, Range } from './types';
 
 /** What a campaign costs, as a share of the money the forecast expects. */
-const RATE: Record<CampaignId, number> = { none: 0, small: 0.015, medium: 0.035, large: 0.08 };
+const RATE: Record<CampaignId, number> = { none: 0, small: 0.015, medium: 0.035, large: 0.065 };
 export const campaigns: CampaignId[] = ['none', 'small', 'medium', 'large'];
 
 /** Advertising is sold in round sums. */

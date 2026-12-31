@@ -2,10 +2,11 @@ import {
   type Business,
   type Cents,
   dateOn,
+  heardOf,
+  monthlyOf,
   priceOf,
   pulseOf,
   type StopId,
-  yearToday,
 } from '../../../business';
 import type { PhoneDesign } from '../../../design/types';
 import type { ObjectId } from '../../lab/objects';
@@ -36,18 +37,30 @@ export const STOPS: Record<StopId | 'launch', { name: string; picture: ObjectId 
 /** How far ahead the calendar looks. */
 const AHEAD = 92;
 
-/** What is coming, the nearest first. Only what is agreed: the calendar knows no news beforehand. */
+/**
+ * What is coming, the nearest first: what is agreed, and the phones of rivals that people have heard of. Nothing says
+ * what those will be like, and parts are never news beforehand.
+ */
 export function comingUp(business: Business, designs: readonly PhoneDesign[]): Coming[] {
   const { day, project, products } = business;
   const name = (id: string) => designs.find((d) => d.id === id)?.name ?? '';
-  const year = yearToday(business);
+  const { total, hired } = monthlyOf(business);
   const list: Coming[] = monthEnds(business).map((at) => ({
     key: `pay ${at}`,
     day: at,
     picture: 'cash',
     what: 'Pay and rent',
-    costs: priceOf('pay', year),
+    ...(hired && { about: `with ${hired} hired` }),
+    costs: total,
   }));
+  for (const { rival, day: at } of heardOf(business))
+    list.push({
+      key: `rival ${rival.design.id}`,
+      day: at,
+      picture: 'rival',
+      what: `${rival.company.name} has something new`,
+      about: 'People will talk of nothing else for a while.',
+    });
   if (project) {
     const about = name(project.design);
     const bills: Partial<Record<StopId | 'launch', Cents>> = {

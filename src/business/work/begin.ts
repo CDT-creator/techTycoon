@@ -1,6 +1,7 @@
 import { isOut } from '../../design/days';
 import type { PhoneDesign } from '../../design/types';
 import { figuresOf, partsIn } from '../../design/worked';
+import { monthlyOf, nextModelCosts } from '../crew';
 import { isMonthEnd, shelvesToday, yearToday } from '../calendar';
 import { priceOf } from '../level';
 import { cents } from '../rounding';
@@ -16,6 +17,8 @@ export interface Beginning {
   tooling: Cents;
   /** Pay and rent at the month ends on the way. */
   pay: Cents;
+  /** What looking after one more model adds to every month, for two years. */
+  after: Cents;
   /** Making one phone. */
   each: Cents;
   /** Phones that the money in hand would still buy after all that, without the bank. */
@@ -31,7 +34,7 @@ export function beginningOf(design: PhoneDesign, business: Business): Beginning 
   const [test, tooling, pay] = [
     priceOf('test', year),
     priceOf('tooling', year),
-    months * priceOf('pay', year),
+    months * monthlyOf(business).total,
   ];
   const each = cents(figuresOf(design).cost.total);
   const left = money.cash - test - tooling - pay;
@@ -41,6 +44,7 @@ export function beginningOf(design: PhoneDesign, business: Business): Beginning 
     test,
     tooling,
     pay,
+    after: nextModelCosts(business),
     each,
     phones: Math.max(0, Math.floor(left / each)),
   };

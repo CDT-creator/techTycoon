@@ -6,21 +6,18 @@ export interface Spot {
   phones: Range;
   profit: Range;
 }
-/** Every price on the dial at a glance: a hill of profit with one highest place. */
+/** Every price on the dial at a glance: what it would bring at worst and at best. */
 export interface Hill {
   min: number;
   max: number;
   /** From the cheapest to the dearest. */
   spots: Spot[];
-  /** The price with the most profit, to the dollar. It may still be a loss. */
-  best: Spot;
 }
 
 /** Enough places for a smooth line. */
 const PLACES = 60;
 
 const spotOf = ({ price, phones, profit }: PriceAnswer): Spot => ({ price, phones, profit });
-const better = (a: Spot, b: Spot) => (b.profit.middle > a.profit.middle ? b : a);
 
 /** Asks for enough prices to draw the whole dial. Once for a phone and a group: a held dial only moves over it. */
 export function hillOf(
@@ -28,17 +25,11 @@ export function hillOf(
   { min, max }: { min: number; max: number },
 ): Hill {
   const step = (max - min) / PLACES;
-  // Shops write prices in whole dollars, so no other one can be the best.
+  // Shops write prices in whole dollars.
   const spots = Array.from({ length: PLACES + 1 }, (_, i) =>
     spotOf(answer(Math.round(min + i * step))),
   );
-  const near = spots.reduce(better).price;
-  // Every whole dollar round the highest of them.
-  const [from, to] = [Math.max(min, near - step), Math.min(max, near + step)];
-  let best = spotOf(answer(Math.ceil(from)));
-  for (let price = Math.ceil(from) + 1; price <= to; price++)
-    best = better(best, spotOf(answer(price)));
-  return { min, max, spots, best };
+  return { min, max, spots };
 }
 
 /** The money that lies at the lower and the upper edge of the picture. */
@@ -48,12 +39,12 @@ export interface Sky {
 }
 /** A deep hole at the cheap end may not press the hill flat, so it runs out of the picture. */
 const DEEPEST = 0.5;
-/** Room above the highest place, for its flag. */
+/** Room above the highest place, for the words. */
 const ABOVE = 1.16;
 
-export function skyOver({ spots, best }: Hill): Sky {
+export function skyOver({ spots }: Hill): Sky {
   const least = Math.min(0, ...spots.map((s) => s.profit.low));
-  const most = Math.max(...spots.map((s) => s.profit.high), best.profit.high);
+  const most = Math.max(...spots.map((s) => s.profit.high));
   // Where every price loses money, the line of no profit is the upper edge.
   if (most <= 0) return { low: least, high: -least * 0.12 };
   return { low: Math.max(least, -DEEPEST * most), high: most * ABOVE };

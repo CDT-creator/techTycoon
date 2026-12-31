@@ -34,6 +34,8 @@ export interface PriceAnswer {
   phones: Range;
   /** Money in less every cost, if exactly the phones that are wanted were ordered. */
   profit: Range;
+  /** Fans won in the middle of the forecast, or lost when it is below zero. */
+  fans: number;
 }
 
 /** The campaign that is counted with until one is chosen. */
@@ -54,6 +56,7 @@ export function dealAt(
     reliability: outlook.reliability[at],
     wear: outlook.wear,
     demand: outlook.demand(price, campaign)[at],
+    ...(outlook.pace && { pace: outlook.pace }),
   };
 }
 
@@ -65,12 +68,14 @@ export function answersFor(job: Job, outlook: Outlook = outlookOf(job), campaign
     const { received, margin } = eachOf({ price, unitCost });
     const phones = outlook.phones(price, campaign);
     /** What the phones bring that are made for one end of the forecast, less what they cost. */
-    const leftAt = (at: keyof Range) => {
-      const units = phones[at];
-      const deal = dealAt(outlook, unitCost, price, campaign, at);
-      return playOut(deal, newTally(units)).earned - units * unitCost;
+    const endAt = (at: keyof Range) =>
+      playOut(dealAt(outlook, unitCost, price, campaign, at), newTally(phones[at]));
+    const [low, middle, high] = [endAt('low'), endAt('middle'), endAt('high')];
+    const left = {
+      low: low.earned - phones.low * unitCost,
+      middle: middle.earned - phones.middle * unitCost,
+      high: high.earned - phones.high * unitCost,
     };
-    const left = { low: leftAt('low'), middle: leftAt('middle'), high: leftAt('high') };
     return {
       price,
       against: price / outlook.fair.price - 1,
@@ -82,6 +87,7 @@ export function answersFor(job: Job, outlook: Outlook = outlookOf(job), campaign
       score: outlook.score(price),
       phones,
       profit: { low: left.low - spent, middle: left.middle - spent, high: left.high - spent },
+      fans: middle.fans,
     };
   };
 }

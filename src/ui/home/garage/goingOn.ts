@@ -3,6 +3,7 @@ import {
   type Card,
   cardsSoFar,
   dateOn,
+  heardOf,
   onSale,
   owed,
   type Period,
@@ -30,7 +31,9 @@ export type Going =
   | { kind: 'doubt'; design: PhoneDesign; reply: Reply; hurt: Hurt }
   /** What a month came to, without the money the company began with. */
   | { kind: 'month'; period: Period; change: Cents }
-  | { kind: 'news'; card: Card };
+  | { kind: 'news'; card: Card }
+  /** A rival is about to bring something out, and everybody has heard. What it is nobody knows. */
+  | { kind: 'rival'; maker: string; day: number };
 
 /** Days that the outcome of a doubt hangs there. */
 const TALKED_OF = 14;
@@ -44,6 +47,7 @@ export function goingOn(business: Business, designs: readonly PhoneDesign[]): Go
   const debt = owed(business);
   const month = lastMonth(business);
   const news = freshNews(business);
+  const [next] = heardOf(business);
   return [
     ...(job && project
       ? [
@@ -72,6 +76,7 @@ export function goingOn(business: Business, designs: readonly PhoneDesign[]): Go
       .filter((d) => isLit(d, business))
       .map((design) => ({ kind: 'ready' as const, design })),
     ...(debt ? [{ kind: 'bank' as const, owed: debt }] : []),
+    ...(next ? [{ kind: 'rival' as const, maker: next.rival.company.name, day: next.day }] : []),
     ...(month
       ? [
           {

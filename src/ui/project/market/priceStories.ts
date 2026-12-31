@@ -1,9 +1,11 @@
-import { type GroupCard, MOST_POINTS, type PriceAnswer } from '../../../business';
+import { type GroupCard, MOST_POINTS, type PriceAnswer, temperOf } from '../../../business';
 import { measure } from '../../kit';
 import { called, capital } from '../../lab/sheet/people';
 import type { Story } from '../Story';
 import { crowd, crowds, each, marks } from './say';
 import type { Offer } from './sums';
+import { whyThey } from './why';
+import { rivalLine, seenLine } from './worldWords';
 
 const dollars = (n: number) => `$${measure(n)}`;
 
@@ -31,6 +33,51 @@ export function fairStory({ fair, job }: Offer, group: GroupCard): Story {
           text: dollars(worthTo),
           kind: 'rest' as const,
         })),
+    ],
+  };
+}
+
+/** What these buyers would really pay, as far as anybody knows, and what a price does to them. */
+export function worthStory({ fair, group, outlook, job }: Offer): Story {
+  const { low, middle, high } = outlook.willPay;
+  const [least, most] = [dollars(low), dollars(high)];
+  return {
+    picture: 'fans',
+    figure: low === high ? least : `${least} to ${most}`,
+    about: `is where ${called(group)} may stop`,
+    says: `${whyThey(outlook, job)} Up to that price nobody is lost. Beyond it they walk. ${temperOf(group).says} The reviewers go by the fair price, whatever buyers do.`,
+    heading: 'What they may pay',
+    lines: [
+      { label: 'If they like it less', amount: low, text: least },
+      { label: 'As far as anybody knows', amount: middle, text: dollars(middle) },
+      { label: 'If they like it more', amount: high, text: most },
+      { label: 'The fair price', amount: fair, text: dollars(fair), kind: 'limit' },
+    ],
+  };
+}
+
+/** What a price does to the next phone: fans, and the room in the shops that follows the score. */
+export function fansStory({ outlook }: Offer, now: PriceAnswer): Story {
+  const { score, fans } = now;
+  const best = outlook.score(outlook.fair.price).middle;
+  return {
+    picture: 'fans',
+    figure: `${fans < 0 ? '\u2212' : '+'}${crowd(Math.abs(fans))}`,
+    about: fans < 0 ? 'fans lost' : 'fans won',
+    says: 'Fans look for a new phone about every nine months, and bring somebody along. The shops give your next phone room by the score of this one. A dear price costs both, and a low one buys fans.',
+    heading: 'For the next phone',
+    lines: [
+      {
+        label: 'Room in the shops, of what a 7 gets',
+        amount: score.middle,
+        text: `${Math.round((score.middle / 7) * 100)}%`,
+      },
+      {
+        label: 'The same at the fair price',
+        amount: best,
+        text: `${Math.round((best / 7) * 100)}%`,
+        kind: 'rest',
+      },
     ],
   };
 }
@@ -64,7 +111,14 @@ export function wantedStory(offer: Offer, group: GroupCard, { phones }: PriceAns
     picture: 'fans',
     figure: crowds(phones),
     about: 'would buy one',
-    says: `Without any advertising, which comes with the launch plan. ${open}`.trim(),
+    says: [
+      'Without any advertising, which comes with the launch plan.',
+      open,
+      seenLine(offer.outlook, offer.job),
+      rivalLine(offer.outlook, offer.job),
+    ]
+      .filter(Boolean)
+      .join(' '),
     heading: 'From everybody to the till',
     lines: [
       {

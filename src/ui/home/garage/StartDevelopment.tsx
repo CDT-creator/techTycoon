@@ -17,7 +17,13 @@ export function DevelopFacts({ design, business }: { design: PhoneDesign; busine
       `out on ${dateText(dateOn(business.opened, begin.stops.launch))}`,
     ],
     ['factory', dollars(begin.test + begin.tooling), 'for the lab and the tools'],
-    ['cash', dollars(begin.pay), 'pay and rent until then'],
+    [
+      'cash',
+      dollars(begin.pay),
+      begin.after
+        ? `pay and rent until then, and ${dollars(begin.after)} more a month after it`
+        : 'pay and rent until then',
+    ],
     ['stock', roomFor(begin), `phones could still be paid for, at ${price(begin)} each`],
   ];
   return (

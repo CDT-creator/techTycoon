@@ -34,6 +34,7 @@ import type {
 import { isFault } from './work/faults';
 import { claimsIn, mistrustIn, trialsIn } from './trials/repair';
 import { milestones } from './work/schedule';
+import { isTrouble } from './work/troubles';
 
 type Raw = Record<string, unknown>;
 const isObject = (v: unknown): v is Raw => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -128,7 +129,7 @@ function projectOf(raw: unknown, day: number, designs: readonly PhoneDesign[]): 
     stops: Object.fromEntries(milestones.map((m) => [m, whole(stops[m])])) as Project['stops'],
     promised: whole(raw.promised, whole(stops.launch)),
     waits: oneOf(raw.waits, STOPS),
-    cured: oneOf(raw.cured, ['space', 'thickness', 'heat', 'hours'] as const),
+    ...(isTrouble(raw.trouble) && { trouble: raw.trouble }),
     rounds: whole(raw.rounds, 0, 0, 3),
     rushed: raw.rushed === true,
     bugs: {
@@ -165,6 +166,12 @@ function onTime(project: Project, day: number): Project | null {
     plan: false,
   };
   return missed && !asked[missed] ? { ...project, waits: missed } : project;
+}
+
+/** Shares of the weeks that rivals left. Weeks that cannot be read were left whole. */
+function paceIn(raw: unknown): Pick<Product, 'pace'> {
+  const pace = list(raw).map((share) => number(share, 1, 0, 1));
+  return pace.length ? { pace } : {};
 }
 
 function productOf(saved: unknown, day: number, designs: readonly PhoneDesign[]): Product | null {
@@ -215,6 +222,8 @@ function productOf(saved: unknown, day: number, designs: readonly PhoneDesign[])
     score,
     reliability: number(raw.reliability, scoreParts.reliability, 0, 2),
     word: number(raw.word, 0, -1, 1),
+    ...(isNumber(raw.worth) && { worth: whole(raw.worth, 1, 1) }),
+    ...paceIn(raw.pace),
     wear: number(raw.wear, 0, -1, 1),
     demand: whole(raw.demand),
     rounds: whole(raw.rounds, 1, 0, 3),
@@ -272,6 +281,7 @@ export function repairBusiness(
     project: project && products.some((p) => p.design === project.design) ? null : project,
     products,
     showing,
+    ...(isTrouble(raw.trouble) && { trouble: raw.trouble }),
     ...mistrustIn(raw.mistrust),
   };
 }

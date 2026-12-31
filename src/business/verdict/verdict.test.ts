@@ -76,7 +76,7 @@ describe('the verdict', () => {
   it('is worse for bugs, heat, a shipped fault and a dear price, and never for more tests', () => {
     const score = (over: Partial<Reviewed>) => verdictOn(reviewed(middle(2007), over)).score;
     expect(score({ bugs: 6 })).toBeCloseTo(6.9, 6);
-    expect(score({ fault: 'seam' })).toBeCloseTo(6.9, 6);
+    expect(score({ fault: 'seam' })).toBeCloseTo(6.7, 6);
     expect(score({ price: 264 })).toBeCloseTo(6.5, 6);
     expect(score({ price: 200 })).toBe(7.1);
     expect(score({ rounds: 3 })).toBeCloseTo(7.4, 6);

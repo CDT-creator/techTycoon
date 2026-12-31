@@ -25,18 +25,16 @@
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
-.market-price-wall .market-price-won {
-  fill: color-mix(in srgb, var(--glow), transparent 76%);
+/* What the buyers may be ready to pay. */
+.market-price-pays {
+  fill: color-mix(in srgb, var(--ink), transparent 86%);
 }
 .market-price-wall .market-price-lost {
   fill: color-mix(in srgb, var(--bad), transparent 62%);
 }
+/* From the worst that a price can bring to the best. */
 .market-price-wall .market-price-unsure {
-  fill: color-mix(in srgb, var(--glow), transparent 82%);
-}
-.market-price-profit {
-  stroke: var(--glow);
-  stroke-width: 2.5;
+  fill: color-mix(in srgb, var(--glow), transparent 58%);
 }
 .market-price-ground {
   stroke: color-mix(in srgb, var(--ink), transparent 62%);
@@ -49,7 +47,7 @@
   stroke-dasharray: 5 4;
 }
 .market-price-word,
-.market-price-best {
+.market-price-may {
   position: absolute;
   font-size: var(--text-xs);
   line-height: 1.1;
@@ -62,23 +60,10 @@
   left: 5px;
   color: var(--muted);
 }
-.market-price-best {
-  /* A low hill lies behind the phones. Its words may not. */
-  z-index: 1;
-  transform: translate(13px, -14px);
-}
-.market-price-best > i {
-  position: absolute;
-  top: 9px;
-  left: -18px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--glow);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--panel), transparent 25%);
-}
-.market-price-best b {
-  font-size: var(--text-s);
+.market-price-may {
+  top: 3px;
+  color: var(--ink);
+  transform: translateX(-50%);
 }
 
 /* The edge of the shelf is the ruler. Past the fair price it warms up, until no points for value are left. */

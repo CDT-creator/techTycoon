@@ -1,7 +1,8 @@
 import type { Page } from '@playwright/test';
-import type { StopId } from '../../src/business';
+import type { StopId, TroubleId } from '../../src/business';
 import { answerOnce, type Game, untilStop } from '../../src/business/testing/play';
-import { middle } from '../../src/business/testing/phones';
+import { middle, seedWhere } from '../../src/business/testing/phones';
+import { troubleOf } from '../../src/business/work/troubles';
 import type { Claim, Company } from '../../src/design/types';
 import { FakeDrawer } from '../../src/state/fakes';
 import { openGame } from '../../src/state/store';
@@ -18,12 +19,17 @@ interface Past {
   claims?: Claim[];
   /** Decides who and what is drawn by lot, for a test that needs its luck. */
   seed?: number;
+  /** What is wrong with the prototype of the last phone, for a test that is about that. */
+  trouble?: TroubleId;
   /** How many phones it makes. The moment belongs to the last of them. */
   phones?: 1 | 2;
 }
 
 /** A company of 2007 at that moment, as the browser keeps it. */
-export function savedAt(at: Moment, { claims, seed, phones = 1 }: Past = {}): [string, string][] {
+export function savedAt(
+  at: Moment,
+  { claims, seed, trouble, phones = 1 }: Past = {},
+): [string, string][] {
   const drawer = new FakeDrawer();
   const { useGame } = openGame(drawer);
   const game = useGame.getState;
@@ -37,6 +43,11 @@ export function savedAt(at: Moment, { claims, seed, phones = 1 }: Past = {}): [s
     const id = game().start({ ...phone, box, name, stage: 'draft' });
     game().lock(id);
     game().develop(id);
+    if (trouble) {
+      const design = game().designs.find((d) => d.id === id)!;
+      const lucky = seedWhere((s) => troubleOf(design, s)?.found.kind.id === trouble);
+      useGame.setState({ business: { ...game().business!, seed: lucky } });
+    }
     const play: Game = { business: game().business!, designs: game().designs, happenings: [] };
     const { business, designs } = playedTo(play, nth === phones ? at : 'launch', id);
     // The evening of an earlier phone is over by the time the next one is drawn.

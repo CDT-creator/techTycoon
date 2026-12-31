@@ -28,7 +28,7 @@ export interface OnSale {
 const asked = new Map<string, OnSale>();
 
 /** A phone as it is sold in a year, which is the same on every day of it. */
-function soldIn({ company, design }: Rival, year: number): OnSale {
+export function soldIn({ company, design }: Rival, year: number): OnSale {
   const key = `${design.id} ${year}`;
   const known = asked.get(key);
   if (known) return known;

@@ -1022,6 +1022,34 @@ Eight steps (mine), each ending with something you can play and judge. The proto
 | 7 The test lab | a lab sheet and a choice of when it is ready | also: hold the phone yourself, use it, and break prototypes on the rig. Claims on the box, proved or not, and people who try them | Your ideas. `docs/design/16-hands-on-testing.md` and `17-claims-and-creators.md` |
 | 14 Build order | One year is step 3 | inventions and concept phones are step 3, straight after the first launch. The other steps follow in their order, and step 4 keeps staff and offices | It is what makes this game its own |
 
+### A harder game
+
+31 December 2026. You asked for a harder game, "like an actual game". The reviews had shown that sensible play never lost money, that the fair price was the best price nearly always, and that a lazy company grew into hundreds of millions. Every new cause can be seen before the decision, is explained by a tap, and has an answer. Nothing is taken in secret, and nobody is helped in secret either.
+
+| Section | Before | In the game now | Why |
+|---|---|---|---|
+| 8 What buyers pay | the fair price, for everybody | the reviewers go by the fair price. Buyers have a price of their own: 6% higher or lower for every tenth of a point by which they like the phone more or less. Until you ask them you only see from where to where it may lie | The price is a decision, and asking them tells you something |
+| 8 A strong point | only the score | if nothing in the shops is better at what a group cares about most, its people go 8% higher | Dearer is right for a phone that has earned it |
+| 8 A better phone beside it | shown for comparison | where a rival does more for a group and costs little more, or less, few pay beyond its price | Cheaper is right beside a good neighbour |
+| 11 Groups and prices | all alike | students flee from a dear price and run to a cheap one. Creators, power users and firms forgive more and are not drawn by a bargain. Everyday buyers are as they were | People differ |
+| 8 The first phone | like any other | a plain first phone is held against its rivals and nothing else, so at a fair price nobody turns away, and no new phone of a rival takes buyers from it. A daring first phone has no such luck | Nobody expects anything of a new name. This is the kindness for a beginner, and it can be told |
+| 8 How sure a forecast is | the same for every phone | wider for a phone with four new parts or more, narrower for people who have had three phones of yours. Tests and asking narrow it, as before | A bet on something new is a bet |
+| 11 Rivals | stood in the shops | their phones come out on their days and take up to half of a group in the first week, less every week, for eight weeks. Two months before, a card in the garage and the calendar name the maker and the day. The forecast counts them in from the start | Time, haste and price have a meaning |
+| 9 The same phone again | sold as well as the first | people compare it with your phones of the last two years. With nothing new 60% walk past, with six new things nobody does. The price screen says what is new | A lazy copy is not a launch |
+| 8 Room in the shops | froze at the share of the opening year, while the market grew 20% a year | the share goes by today's year: more buyers, and as many more shelves to fill | This was most of the way to hundreds of millions |
+| 8 Fans | all of them came to every launch | a fan looks for a phone about every nine months, so a launch meets those who began to look since the last one. Every month 2 in 100 move on | Launching every seven weeks sold each fan several phones a year |
+| 3 Pay and rent | one figure for ever | the garage looks after its first model and 15,000 phones by itself. Every further model, and every further 10,000 phones, takes one person for two years, at $10,000 a month in 2007. The start of a development says so, and the calendar shows the new sum | Growth has its price, in one plain figure |
+| 3 Bills in later years | grew as fast as the cost of a phone | pay, tools and tests grow more slowly: 1.3 times by 2012, 1.7 times from 2018 | What is left on a phone does not grow with its parts, and all opening years should be alike |
+| 7 A late launch | 0.8% of the shops a day | the same for five days, then 2% a day. A day early wins 1.4% | Shops hold a place for a while. A rush and "on plan" have their day now |
+| 7 A campaign | worked alike for every phone | everyday buyers and students hear it, others have read about the phone already. It does more for a phone with a strong point, and little for one that people have seen. A large one costs 6.5% of the forecast, not 8% | None, small, medium and large are each right somewhere |
+| 7 A fault at the factory | shipping cost 0.2 points, mending 6 days and $30,000, changing the cause nothing | shipping costs 0.4 points, mending 4 days and $30,000, changing the cause 6 days and $10,000 for new papers | Changing was right nearly always, because it was free |
+| 7 The prototype | the tightest of four budgets, always 4% too tight | twelve kinds of trouble: too much inside, too thick, too warm, too short a day, a weak signal behind metal, a camera that rattles, a screen dimmer than promised, stiff keys at the side, stiff buttons under the screen, a speaker that buzzes, too heavy, a frame that bends. How bad it is follows from the phone: what is new, dense, thin or fancy brings more. One phone in three passes | You read "0.5 mm thicker" nearly every time |
+| 7 The same story twice | could happen | the next prototype has another trouble if one is nearly as bad, and neither the bugs nor the factory repeat what the prototype has shown | A story is told once |
+
+The worked launch of section 8 holds to the cent. It is the first plain phone of a company, so none of this touches it.
+
+Measured with players who know only what the screens show, over four opening years. Whoever accepts everything loses money on about one phone in four. After three years about three in four still have money of their own, and after five the bank has stopped them all. Whoever wants everything at once owes the bank within two years. Whoever reads every screen and works out the best of it seldom loses, about one phone in sixty, has four to five times the money after three years and ten to thirty times after ten. `hard.test.ts` keeps it so.
+
 How step 2 fills the gaps in sections 2, 7 and 8 is in `docs/design/13-step-2-one-launch.md`.
 
 ### Order agreed on 29 December 2026

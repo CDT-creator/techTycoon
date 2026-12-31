@@ -23,6 +23,8 @@ export interface Cure {
   /** What it adds to the cost of a phone, with everything it brings along. */
   cost: Cents;
   place: Place;
+  /** The phone with it. */
+  change: Change;
 }
 
 type Group = 'inside' | 'display' | 'camera' | 'body' | 'frame' | 'back' | 'front' | 'details';
@@ -129,7 +131,9 @@ export function cureFor(design: PhoneDesign, group: BuyerId, score: ScoreId): Cu
     if (stopsOf(after).length || !factsOf(after).fits) return [];
     const gain = hundredth(fitFor(after, group).exact - before);
     const cost = Math.round((figuresOf(after).cost.total - total) * 100);
-    return gain >= WORTH ? [{ what, gain, cost, place: place ?? PLACE_OF[score] }] : [];
+    return gain >= WORTH
+      ? [{ what, gain, cost, place: place ?? PLACE_OF[score], change: () => after }]
+      : [];
   });
   const point = DEAR * levelIn(design.year);
   const worth = ({ gain, cost }: Cure) => gain * point - Math.max(cost, 0) / 100;

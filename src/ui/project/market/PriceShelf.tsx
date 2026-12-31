@@ -51,7 +51,8 @@ export function PriceShelf(p: PriceShelfProps) {
     set: p.onSlide,
   });
   useEffect(() => onHeld(held), [held, onHeld]);
-  useClicks(price, held, [offer.fair, hill.best.price, ...rivals.map((r) => r.price)]);
+  const { willPay } = offer.outlook;
+  useClicks(price, held, [offer.fair, willPay.low, willPay.high, ...rivals.map((r) => r.price)]);
 
   // What costs more than the dial goes to waits at its end, with an arrow.
   const share = (dollars: number) =>
@@ -71,7 +72,7 @@ export function PriceShelf(p: PriceShelfProps) {
   } as CSSProperties;
   return (
     <div className="market-price-shelf" data-held={held || undefined} style={style} {...area}>
-      <Wall hill={hill} />
+      <Wall hill={hill} willPay={willPay} />
       <div ref={track} className="market-price-edge">
         {numbersIn(min, max).map((n) => (
           <RulerNumber key={n} at={share(n)} under={[share(price), share(offer.fair), ...places]}>

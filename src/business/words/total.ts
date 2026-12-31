@@ -1,8 +1,8 @@
 import { FIRST_YEAR } from '../../design/years';
 import { REORDER_DAYS } from '../decide';
 import { shareOf } from '../market';
-import { appealOf, priceFactor, printed } from '../points';
-import { within } from '../rounding';
+import { printed } from '../points';
+import { buyingShare } from '../price/temper';
 import type { FirstWeek } from '../sale/firstWeek';
 import { weeksFor } from '../sale/week';
 import type { Product } from '../types';
@@ -20,12 +20,12 @@ const CALLED: readonly (readonly [least: number, title: string])[] = [
 ];
 export const titleOf = (score: number) => CALLED.find(([least]) => printed(score) >= least)![1];
 
-type Sold = Pick<Product, 'score' | 'word' | 'price' | 'fair'>;
+type Sold = Pick<Product, 'group' | 'score' | 'word' | 'price' | 'fair' | 'worth'>;
 /** Of a hundred people who see it, so many buy one. A price above the fair one sends some of them away. */
-export const buyersIn100 = ({ score, word, price, fair }: Sold) =>
-  Math.round(100 * appealOf(within(score + word, 0, 10)) * Math.min(1, priceFactor(price, fair)));
+export const buyersIn100 = (sold: Sold) =>
+  Math.min(100, Math.round(100 * buyingShare({ ...sold, worth: sold.worth ?? sold.fair })));
 /** A price below it does not make a phone better. It brings more people to the shop. */
-const LURED = 1.05;
+const LURED = 1.025;
 
 /** So much better or worse than the papers, in points, is worth a sentence. */
 const HEARD = 0.15;
@@ -35,7 +35,7 @@ const HEARD = 0.15;
  * `products` are all the phones of the company: the shops compare with the one before.
  */
 export function meaningOf(product: Product, products: readonly Product[]): string[] {
-  const { score, word, order, launched, price, fair } = product;
+  const { score, word, order, launched, price, fair, worth } = product;
   const before = products.findLast((p) => p.launched < launched)?.score ?? null;
   const buy = buyersIn100(product);
   const { low, high } = order.score;
@@ -56,7 +56,10 @@ export function meaningOf(product: Product, products: readonly Product[]): strin
     buy
       ? `Of 100 people who see it, ${buy} will buy one.`
       : 'Hardly anybody who sees it will buy one.',
-    ...(priceFactor(price, fair) >= LURED ? ['The low price brings more of them to look.'] : []),
+    ...(price * LURED <= fair ? ['The low price brings more of them to look.'] : []),
+    ...(worth && price > worth
+      ? [`They would have gone to $${count(worth)}, and no further.`]
+      : []),
     hoped,
     ...(heard ? [heard] : []),
     ...(weeksFor(score) > weeksFor(0)
@@ -68,7 +71,7 @@ export function meaningOf(product: Product, products: readonly Product[]): strin
 
 /** What the shops think of the next phone of somebody who sold them this one, after the one before it. */
 function roomLine(score: number, before: number | null): string {
-  const roomAfter = (lastScore: number | null) => shareOf({ opened: FIRST_YEAR, lastScore });
+  const roomAfter = (lastScore: number | null) => shareOf({ lastScore }, FIRST_YEAR);
   const more = roomAfter(score) / Math.max(roomAfter(before), 1e-9);
   if (more > 1.02) return 'Shops will make a little more room for your next one.';
   if (more < 0.98) return 'Shops will find a little less room for your next one.';

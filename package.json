@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "tsc && vite build && npm run check:shop",
+    "check:shop": "node src/ui/dev/check-shop.mjs",
     "build:preview": "tsc && vite build --mode single --outDir dist-single",
     "preview": "vite preview",
     "typecheck": "tsc",
