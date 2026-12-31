@@ -1,0 +1,8 @@
+# What the player found
+
+31 December 2026, after a full run. For job 1.
+
+1. **must** Ordinary phones can use parts of the future. Doors known: More, Ready-made in the lab (`usePhoneActions.startFrom`: the finished phone brings its own year and no day); Name and year (`AboutDialog`: any later year); drafts from before the calendar. See `docs/design/27-concept-studio.md`.
+2. **must** Bugs page of the test lab (video): while the phone turns, the name tags jump from one side to the other, change places and flicker, also when it is nearly at rest. `Pins` picks the side anew for each picture. Cure: a tag keeps its side and its place in the row while the page is open, only the line follows the phone; a point on the far side is shown pale. Change sides only once the phone rests, and gently.
+3. **must** "0 left" and the tests go on. `Bench.tsx` means it as play without effect and says so in one small line. Cure: with no test left, the rig is closed for this round and says when it opens again; using the phone in the hand stays possible under its own button, plainly as play.
+4. **should** The prototype says "0.5 mm thicker" nearly every time. `prototype.ts` makes every budget 4% tighter, always takes the tightest, and in ordinary phones that is the thickness: 4% of 12.9 mm. Cure: the trouble follows from this very phone and varies: how much depends on what is new, dense or hard to make; a second kind of trouble when it is close to the first; never the same kind twice running when another is nearly as tight; and new kinds beside the four (heat, room, hours, thickness), such as weak signal behind metal, a camera that rattles, a screen dimmer than promised, keys too stiff, too heavy. A well-made phone still passes.
