@@ -61,9 +61,12 @@ it('leaves room for a ring or a planet under the words, on tall and on squat scr
 });
 
 it('hangs every ribbon inside the glass, with room left to pull it', () => {
+  // Every letter as wide as a figure of the typeface, at the size that is set.
   const c = {
     font: '',
-    measureText: (words: string) => ({ width: words.length * 58 }),
+    measureText(words: string) {
+      return { width: words.length * 0.58 * Number(/([\d.]+)px/.exec(this.font)![1]) };
+    },
   } as unknown as CanvasRenderingContext2D;
   const w = 100;
   for (const h of [140, 178, 215])
