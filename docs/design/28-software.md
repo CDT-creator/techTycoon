@@ -25,14 +25,14 @@
 
 ## Contracts (you)
 
-- **Others ask for what is yours:** a studio for your game engine, another maker for your processor or your system. An offer lies on the desk, and you accept it or not. It brings some money.
+- **Others ask for what is yours:** a studio for your game engine, any company for your processor or your system, whether it is a rival or not. An offer lies on the desk, and you accept it or not. It brings some money.
 - **Studios and consoles:** a contract for a game to come out on your console.
 
 How (mine, not agreed yet):
 
 - One kind of paper for all of them, the same that partners sign for inventions in version 1 (`15-inventions.md`): who, what, for how long, how much, and one line that hurts.
-- The price of saying yes: a rival with your processor makes phones as quick as yours. A studio with your engine brings you a share of every game, and its complaints when the engine breaks.
-- The price of saying no: they go to somebody else, and from 2.0 on they remember it.
+- The price of saying yes: a company that makes phones too is then as quick as you are, with your own processor. A studio with your engine brings you a share of every game, and its complaints when the engine breaks.
+- **Saying no is only business (you).** Nobody is offended by it, also when companies have feelings. They go to somebody else, and that is all you lose.
 - It goes both ways. You may ask them as well.
 - A game only for your console costs more than one for all of them, and sells consoles.
 

@@ -13,6 +13,8 @@ The idea is the player's (you): not every company is a rival from the start. Som
 
 - **One word, not a number:** friendly, polite, cool, hostile. A tap shows the last three things that made it so, in plain words. Nothing moves without a reason that can be seen.
 - **What moves it:** papers kept or broken, bills paid, help in a bad year, copying them, taking their buyers, buying a company they wanted, a lie found out.
+- **What you say in the press (you):** praising your own company and putting another one down costs you with that one. Praising yourself alone does not.
+- **What does not move it (you):** simply saying no to an offer, such as letting somebody use your processor. That is business, and nobody is offended.
 - **What it changes:** whether they will sit down, what they ask for, whether they leak, and whether they answer your launches. It never makes your own phone better or worse.
 - **Character first:** each is proud, greedy, loyal, jealous or calm, so the same act pleases one and annoys another. Jealousy is a character, and shows when you win.
 - **Friends are still competitors.** They make better deals and do not stop competing. Helping one can annoy another, so nobody can be friends with all.

@@ -10,4 +10,4 @@ Agreed on 29 December 2026. Version 1 is finished and on sale first.
 
 New large ideas go on this list, unless version 1 cannot do without them.
 
-**After that, a big step of its own:** your own AI and devices for the home (`23-assistants-and-home.md`) (you). Agreed as **version 3, "The digital age"** (you), together with more kinds of devices: tablets, computers, consoles, speakers, displays and TVs. The AI as an app on phones may come earlier if version 2 goes quickly.
+**After that:** one kind of device for each large version, and smaller themes between them. Your own AI and the devices for the home (`23-assistants-and-home.md`) (you) come towards the end. The order since 1 January 2027 is in `24-updates.md`.
