@@ -212,6 +212,7 @@ What the thirteen there are, from the left: saves and names of companies, resear
 **Mobiles Tycoon, one picture:** thirteen coloured squares in one rounded bar, like the apps of a phone. The player likes it: one understands what each is, and "you don't forget it. It needs to be something you remember" (you).
 
 - Why one remembers it (mine): each has a colour of its own, and **the page behind it has the same colour.** People are yellow and their page is yellow, the office is purple, the achievements orange, the speed test blue.
+- **One button, and the rest along the top of its page** (you, liked): behind one square lie the office, new industries, the factory and the shops, each on a screen of its own. So the bar stays short, and no screen is full.
 - In its trailer the bar begins with six squares and has thirteen later. So buttons that come with time work there as well.
 - Pause, play and fast stand at the top right, always.
 - Weak (mine): red dots and bubbles on the bar call one to the shop.
@@ -507,15 +508,32 @@ For ours (mine, not agreed yet):
 - **The ranking begins with you:** who is just above, who is just below, and how far it is. One swipe to the giants. An arrow for who rose and who fell.
 - Our own names for all companies, as ever. Nothing in the game is worth diamonds.
 
+## A new industry (one picture seen)
+
+In Mobiles Tycoon one **buys** it: $150 million and 150 research, press Open, and one makes operating systems. The same for processors and tablets. The player likes that one can grow into them, and finds the buying not realistic. **Ours is to be more like life** (you).
+
+Proposal (mine, not agreed yet): **nobody sells an industry. One grows into it, in steps one can see,** and each step is something that is done and not paid for with points:
+
+1. **People who can do it.** The first designer of chips wants a good reason to come to a maker of phones.
+2. **Somebody to do it with.** A factory that makes the chips, a maker of large screens, one's first programmers of a system. That is a talk at the table and a paper to sign.
+3. **A first try, and it is allowed to be bad.** A chip that gets too hot, a system for one phone only. It lies on the bench, and one decides whether it is good enough.
+4. **The first product.** Few buyers, hard tests, and the others have been at it for ten years.
+
+There are two short cuts, and both have a price: **build on what somebody else has made,** and pay for each one sold, or **buy a small company that can do it already,** with its people and its debts.
+
+When the first step is done, a new room lights up in the building and a new button comes to the bar. So the bar tells what the company has become.
+
+What belongs to which version stands in `24-updates.md`: phones only in 1.0, and one's own chips, tablets and systems after that.
+
 ## Rewards for every day (one picture seen)
 
-Mobiles Tycoon gives something on each day one comes back, up to 50 diamonds on the tenth. Diamonds turn into money and research, and can be bought for real money (you).
+Mobiles Tycoon gives something on each day one comes back, up to 50 diamonds on the tenth. Diamonds turn into money and research. They can be bought for real money, and are also earned: by coming back, and by quests, small tasks one does (you).
 
 **This goes against what the player decided for ours** (`26-money-and-leaderboards.md`): nothing that is paid for changes how a company does, and no more than one or two things to buy. So no diamonds, and no second money (mine, to be confirmed).
 
 **The player made more of it:** the parcels become the way in which all events arrive, good and bad, see `19-events.md`.
 
-What was proposed first: **a parcel at the garage door** now and then, when one comes back. There is a sticker in it, a colour, a place for photographs, or a letter from somebody who loves an old phone. Never money and never research. It waits until one comes, and nothing is lost by staying away.
+What was proposed first: **a parcel at the garage door** now and then, when one comes back. There is a sticker in it, a colour, a place for photographs, or a letter from somebody who loves an old phone. Never money and never research. It waits until one comes, and nothing is lost by staying away. **Small tasks give stickers** (mine), as the achievements do, in place of diamonds.
 
 ## A system of one's own
 
