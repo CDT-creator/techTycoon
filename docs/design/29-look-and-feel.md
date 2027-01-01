@@ -265,6 +265,25 @@ For ours:
 - **Breaking news** that pops up, less plain than there (you): a front page for a large story, a ticker for a small one (call).
 - **The news page** must be more than a list of text, and have something useful in it (you): sorted by weight, with pictures and logos, for all or for one company (call).
 
+## News (three pictures seen, Mobiles Tycoon)
+
+The player finds this much better than the other game's, because it is not only text (call):
+
+- **A card for each story,** with a picture, a colour for the kind of thing (violet for phones, blue for chips, orange for tablets), the company and the date.
+- **A filter:** all, phones, tablets, chips, systems.
+- **From the story to the phone:** a tap shows what was presented, $368 and 7.4 stars, and another tap all its figures.
+- **Only who holds a presentation is in the news.** A phone that comes out quietly is not (call).
+
+Weak (mine, from the pictures): every headline is "… presentation", so nobody knows why one should read it. All phones have the same picture, and it is not the phone. A system of one company has the window of another behind it. Between March and June there are six stories, and all six are presentations. The words run over the pictures.
+
+For ours (mine, not agreed yet):
+
+- **The picture is the very phone,** taken from its 3D model, for one's own and for everybody else's.
+- **The headline says what happened:** "Halvard's new phone lasts two days", "Kumquat cuts its price by $60". And a small line under it says what that means for you: "Yours costs $40 more now."
+- **The larger the story, the larger the card.** A front page for a large one, one line for a small one. Filters for me, rivals, parts and the world.
+- **An evening on the stage brings a headline,** and a large hall a large one (the player's rule). A phone without one is a short line, unless it turns out to be wonderful or terrible.
+- **One can do something from it:** open the phone beside one's own, or answer it.
+
 ## Contracts
 
 - A desk, a sheet of paper, and beside it what the company makes (you).
