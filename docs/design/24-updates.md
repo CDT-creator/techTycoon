@@ -15,3 +15,5 @@ After the release: a small update every four to six weeks if it can be kept up, 
 | 3.0 | The digital age | your own AI, tablets, computers, consoles, home devices, the quantum chip |
 
 What players ask for after 1.0 may change the order of everything below it.
+
+**Proposed on 1 January 2027, number and place still open:** an update of its own for **network companies** (you): partners for exclusive phones, and perhaps SIM cards and a network of your own. It needs companies that remember how they were treated, so it comes after 2.0 at the earliest (mine).
