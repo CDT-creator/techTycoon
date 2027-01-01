@@ -902,7 +902,7 @@ The new tension is own it or buy it: an own part pays only at volume, and a riva
 | Buying companies (you, review) | A target's page lists what is yours the next day: brand, fans, patents, people, factory, stores and debts. Offer at visible odds; rivals bid too. Then absorb it, keep it as a second brand, or sell its parts | Buy or build: each purchase takes 30 to 60% of cash, and pays back in 3 to 5 years only with a named synergy |
 | Factories (you, review) | Build an assembly plant and set its lines: about 4% off unit cost, re-orders in 10 days | Steady volume: a line pays only above about 60% use |
 | Playable launch events (you; study) | Pick three headline claims, a venue and the moment to show the price; then answer a journalist | Words become promises: bold claims raise the bar reviewers hold the phone to |
-| Loans and shares (mine) | A fixed loan at 0.5 to 0.8% a month; later sell 10 to 40% of the company | Money now, freedom later: shareholders set a profit target |
+| Loans and shares (mine) | A fixed loan at 0.5 to 0.8% a month; later sell 10 to 40% of the company | Money now, less of the profit later. Nobody has a say in the company (changed by the player, 1 January 2027) |
 | A 1980 start (mine, after the study) | Begin with home computers: 50 game years, about ten hours of clock | Your past holds you back: by 2007 you are the old giant |
 
 Each new device adds one mechanic no other has:

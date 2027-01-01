@@ -122,6 +122,8 @@ Take a fixed loan of two to five years at 0.5 to 0.8% a month, secured on a stor
 
 **New tension: money now, freedom later.** Shareholders set a yearly profit target. Miss it twice and the board caps your largest spend.
 
+**Changed by the player on 1 January 2027:** nobody tells the player what to do, so there is no target and no board that caps anything, for now. Whoever puts money in gets a share of the profit (`19-events.md`). The price of selling a part is that less of what one earns is one's own.
+
 **Changes.** The credit line stays as the floor. Company value becomes a share price.
 
 ### 11 A 1980 start
