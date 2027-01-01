@@ -484,6 +484,19 @@ What is weak there (mine, from the pictures):
 - **The shape of a pen or a sticker is research,** the same as a new processor.
 - **A company with $302 billion in the bank has 7 points.** Money of the company cannot buy any. They come from people at work (a later picture shows +1 rising over the designers; from 7 to 145 while one phone was made), from adverts and for real money.
 
+**The same in Mobiles Tycoon (one picture seen):**
+
+- Cards in three rows over a blurred blue picture, four fields (screen, camera, inside, box), and points and money at the bottom. Bland as well, mostly words, though the picture behind makes it a bit nicer (call).
+- Good (mine): **green is what one can pay for and red is not,** for points and money apart. What needs something else first is dark. One puts several into a basket and does them together.
+- Each step costs points and money, so a rich company still has to choose.
+- Weak (mine): no card says what the thing does, or what it needs first. Everything is there the moment it is paid. And it does not know what year it is: in June 2012 one can work on LPDDR4, which came in phones in 2015, and on Spatial audio, and Face ID stands two steps on.
+
+For ours (mine, not agreed yet):
+
+- **The place is the picture behind it.** One stands at the bench, and what one works on lies there and changes: loose wires and a board at first, then something that nearly works, then a part as small as a nail. No blur, and no wall of cards.
+- **Each idea is a thing one can see,** with one line on what it would do for a phone: "Opens in the dark, and with wet fingers."
+- **Green and red are kept:** money, people and weeks, each by itself. And a dark one says what is missing: "First a better sensor."
+
 For ours the plan stands, `15-inventions.md`, and these pictures speak for it: problems and not parts, experiments that may fail, a machine that shrinks on the bench. To add (mine, agreed by the player):
 
 - The six fields stand at the left and never scroll away, each with what the company is known for in it.
