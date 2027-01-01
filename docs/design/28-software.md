@@ -23,6 +23,39 @@
 - **The grave bug** is a decision against the clock. Mend it tonight and perhaps break something else, test it for some days while the papers write, or take the app down until it is right. What was tested well before has fewer of them.
 - It uses the same people as the next phone. That is the price of everything here.
 
+## Your own system (seventeen pictures from the player, 1 January)
+
+The player sent these without words, so what they like about them is still to be asked. The plan for ours is in `12-later-modules.md`, section 2.
+
+What is there:
+
+- Four doors: create, update, rating, info. One system each for phones with tablets, for laptops, for watches. A logo with a colour, a name, and a version in free words.
+- An update is a board of eleven tiles with a picture, a level and a price each: design, animations, app store, battery life, functions, languages and so on.
+- Three licences: **free for all, for your own company only, or sold to other companies, paid once or by the month.** That is what the player asked for above.
+- **From which phone on it gets the update.** From the newest on 3% of the users have it, from a middle one on 55%, from the very first on 100%.
+- After that a page of what is new, the rating going up, somebody in a suit, and breaking news.
+- A page with a bar of users for each version.
+
+What is worth learning from (mine):
+
+- **The question of who is left behind.** One line through the row of one's own phones, and the share of people moves with it.
+- The page of what is new reads like a real one.
+- The bars of versions show that people stay on old ones.
+
+What is weak there (mine, from the pictures):
+
+- **The line through the phones costs nothing.** 3% and 100% are both $45,585,000, so there is one right answer.
+- All eleven tiles together are 0.015% of the money in hand. One takes them all.
+- The news says "The fans are delighted, everyone is rapidly installing a new update!" in 2059 and again in 2061, word for word.
+- The bars are not to scale: 7% is more than half as long as 67%.
+
+For ours (mine, not agreed yet):
+
+- **Every older phone in the line costs something real:** days of testing, and an old chip gets slower from a new system. Leaving it out costs its owners. Both can be seen: the row is the one from the history of phones, and any of them can be taken into the hand with the new system on it.
+- **An update has room for three things,** not for all. What was left out is what the reviews ask for.
+- **One sees it on the phone** while choosing, not on tiles: the lock screen changes, the letters change, the battery lasts longer.
+- The news tells what was in this update, and who did not get it.
+
 ## Contracts (you)
 
 - **Others ask for what is yours:** a studio for your game engine, any company for your processor or your system, whether it is a rival or not. An offer lies on the desk, and you accept it or not. It brings some money.

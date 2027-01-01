@@ -47,7 +47,7 @@ What is worth learning from (mine):
 
 What is weak there (mine, from the pictures):
 
-- The office is the same picture to the last cup in 2060, 2061 and 2062. Nothing in it says how the company is doing. Ours can: trophies on the shelf, the phones one has made, cartons by the door, night and weather at the window.
+- The founder's room is the same picture to the last cup in 2060, 2061 and 2062. (The rooms of the departments do change with their level, see below.) Nothing in it says how the company is doing. Ours can: trophies on the shelf, the phones one has made, cartons by the door, night and weather at the window.
 - Thirteen signs without a word.
 - The end of a sale, after months, is one sentence. Ours has a page for it; it deserves a moment as well.
 - The triangle does not say what is wrong before one has found it.
@@ -120,6 +120,10 @@ For version 4.0, with computers and consoles (mine; the call said the same).
 - **The reviews point back to what was chosen** (call, liked by the player): somebody misses the lights, because they were left off. The reason was that the lights had **not been researched yet** (you).
 - **The score is a moment:** a large figure, and stars burst out of it (call).
 - **What can be built comes from research, not from the date** (you): a screen of its own, where one develops things oneself. Ours goes by real dates, with inventions on top (`15-inventions.md`). Whether any of theirs is wanted here is open. The player will show that screen.
+
+## A system of one's own
+
+In `28-software.md`.
 
 ## Still to come
 
