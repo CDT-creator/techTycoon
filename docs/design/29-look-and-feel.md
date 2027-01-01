@@ -1,0 +1,54 @@
+# The look: what the player likes in two other games
+
+1 January 2027, talked through on a voice call while the player went through screenshots of Devices Tycoon and Mobiles Tycoon.
+
+**How far to trust this.** A speech recognizer wrote the call down, and nobody has checked it. The pictures went to the call and not to this project. So every line is to be confirmed by the player before anything is built. What the call assistant proposed is marked (call), and was liked there unless it says otherwise. We learn from these games and copy no screen, name or picture. What an earlier study found in them is in `research_notes/Tycoon review digest/`.
+
+## The aim, in the player's words
+
+**Hands-on.** It has to stand out, "not just plain, not basic, something you never get used to": not boring after the tenth time. And at times **simpler**: ours has a lot of text everywhere. The detail and the realism are loved and stay.
+
+## Designing a device (the highlight)
+
+- **Few choices on a page, and next to no scrolling** (you).
+- **The steps are always in sight,** as numbered dots at the top right. In ours the small tabs (front camera, back camera) scroll away, so a step gets missed (you). Dots fill as steps are done, and the last tick points at whatever was left out (call).
+- **Every choice moves something** (you, loved most): water rises round the phone for its rating, a SIM card pops out, a finger presses the reader, a charger charges. 
+- **Bars at the left go up and down** with each change, the sound for one (you). A ghost of the old choice stays behind them (call).
+- **Materials that look very different,** not only by name (you). They also decide how it takes a fall or a bend (call; ours do already).
+- **Special designs for the back** (you, said twice). To be shown again in the history of phones.
+- **A logo for each line:** flagship, standard and budget with one of their own, like a rebranding (you).
+- **The processor page** is liked, and could be better (you): the chip drops onto the real board in the 3D phone, and heat and battery answer (call).
+- Weak there: on later pages everything can be switched on for a dollar or two, so nothing is chosen (call).
+- **The box:** customised, things pop up beside it, reviews arrive one by one (you). Ours is 3D, so it can be opened (call; ours can already).
+
+## While it is being made
+
+- **Progress one can watch, live** (you). There, employees fill bubbles with their work, and the bubbles travel to the large ones for programming, design and engineering, and to the bugs. Waiting is not only waiting.
+- **Each department has a room and a colour.** That is the "each screen for its purpose" of `../REVIEW_FINDINGS_4.md` (call).
+- **The office grows** from the garage, looks different at each size, and holds more people (you). Whether the founder works as well does not matter (you); at first yes, later less (call).
+
+## Moments
+
+- **The yearly awards:** the build-up is loved most, "who will win", then the stage, then the news. The shelf of trophies is a keepsake (you).
+- **Breaking news** that pops up, less plain than there (you): a front page for a large story, a ticker for a small one (call).
+- **The news page** must be more than a list of text, and have something useful in it (you): sorted by weight, with pictures and logos, for all or for one company (call).
+
+## Contracts
+
+- A desk, a sheet of paper, and beside it what the company makes (you).
+- Its value is not known until it is looked into. That costs **money**, not an advert, and gives a guess such as "about so much" (you; an adviser: call).
+- Then one haggles. Too low, and they say so (you).
+- The dial there is a share of one's own money, so somebody rich cannot offer little. Ours goes by what the company is worth, from half to double (call). The same for how many phones are made: in phones, never in a share of the money (call; ours is so already).
+
+## Apps
+
+- Many kinds: browser, antivirus, VPN. They earn money and belong to one's own system as well (you). A good one lifts the whole phone in the reviews (call).
+- The page for making one is too plain there (you). Draw its screens or pick what it can do, in place of a name and a number (call).
+
+## Graphics cards
+
+The player likes that one can make them. They belong to version 4.0, with computers and consoles (mine).
+
+## Still to come
+
+The history of phones, and whatever else the player has.
