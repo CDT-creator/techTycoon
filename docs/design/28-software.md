@@ -25,7 +25,18 @@
 
 ## Your own system (seventeen pictures from the player, 1 January)
 
-The player sent these without words, so what they like about them is still to be asked. The plan for ours is in `12-later-modules.md`, section 2.
+What the player likes, said on the call (you):
+
+- It shows how many use the newest version, and how many are still on an old one. And how one's own system stands against the others.
+- **Each tile lights up with a picture of its own** when it is chosen.
+- The licence: free, one's own, or for sale, once or by the month.
+
+What they do not like (you):
+
+- The table of systems is bland, and its heading says "Budget" where the score stands.
+- The others hardly update theirs, so one wins by far. **In ours they keep up** (call, agreed by the player).
+
+The call proposed a crowd of phones that light up as people update, in place of a table. The plan for ours is in `12-later-modules.md`, section 2.
 
 What is there:
 

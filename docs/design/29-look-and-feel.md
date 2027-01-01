@@ -121,10 +121,50 @@ For version 4.0, with computers and consoles (mine; the call said the same).
 - **The score is a moment:** a large figure, and stars burst out of it (call).
 - **What can be built comes from research, not from the date** (you): a screen of its own, where one develops things oneself. Ours goes by real dates, with inventions on top (`15-inventions.md`). Whether any of theirs is wanted here is open. The player will show that screen.
 
+## The history of phones (twenty pictures seen, thirteen to come)
+
+The screen the player looks forward to most.
+
+What is there:
+
+- First a page that counts: 63 devices, of them 37 phones, 3 laptops, 5 tablets and so on. Then one release to a page, with arrows to the next.
+- The device large at the left, its edge beside it, and a button that turns it round. Laptops have four views: screen, keyboard, edge, lid.
+- At the right seven pages, one above the other, with dots: how it did, screen, cameras, power, sound, what else it has, what was in the box.
+- Phones that came out together share a page, with up to three names along the top.
+
+What the player likes (you, said on the call):
+
+- **Designs on the back.** One phone with large floating shapes across its back "really outstands".
+- **Materials that can be told apart,** and glass that is matt or glossy, with a reflection that runs over the edge of the screen.
+- **Wallpapers,** a different one for each phone.
+- **The screen of an old phone looks old:** one can see the coarse pixels of the first, and how much finer the next one is.
+- **Budget, standard and top model side by side.**
+- That it is "almost detailed": everything about the phone is there, and one scrolls only if one wants to know.
+
+What is weak there (mine, from the pictures):
+
+- **Nothing tells the story of a phone.** No review, no award, no fault, nobody who loved it. Popularity is 0% for every one.
+- **The profit is not one.** In five of six it is exactly the price times the number sold, so nothing was ever paid for making them.
+- 113,938 were made of one phone and 73,123 sold. That 40,815 were left over is not said.
+- The rating of a tablet shows its profit, and a laptop came out on day "0".
+- Thirty-four pages, one after the other. All of one's phones cannot be seen at once.
+- Flat pictures, and the middle of the screen is empty.
+
+Ours has already: coarse pixels and pale colours on old screens, twelve patterns for the back, twelve wallpapers, matt and glossy, the box, holding it, comparing. They are only scattered over five buttons.
+
+Proposal (mine):
+
+- **One wall with every phone in 3D, year by year.** One sees at a glance how they grew up, from the first to the newest. Those that came out together stand together.
+- **A tap takes one from the wall,** and it can be turned with a finger. The pages stand at the right, with dots that are always in sight, and a word on each.
+- **The phone joins in:** at the cameras it turns its back, at the battery it opens, at the box the box stands beside it.
+- **The first page is its story:** score, sold and left over, what it really earned, the best line of a review, its trophy. The worst fault is not on it (the player's rule for old phones).
+- Hold it, Its box, Compare and Its job sheet are in here, and no longer at home.
+- **Large designs for the back,** drawn by us, in place of small patterns only. They run round the camera and over the edge, and every material takes them in its own way: printed under glass, cut into metal, pressed into leather.
+
 ## A system of one's own
 
 In `28-software.md`.
 
 ## Still to come
 
-The history of phones, the research screen, and whatever else the player has.
+Thirteen more pictures of the history of phones, the research screen, and whatever else the player has.
