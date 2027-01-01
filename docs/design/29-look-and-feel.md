@@ -107,6 +107,27 @@ For ours:
 - Then one haggles. Too low, and they say so (you).
 - The dial there is a share of one's own money, so somebody rich cannot offer little. Ours goes by what the company is worth, from half to double (call). The same for how many phones are made: in phones, never in a share of the money (call; ours is so already).
 
+Six pictures seen since, of the purchase of a maker of headphones:
+
+- On the sheet: what the company is worth ($498,000,000), what it earns a month ($4,150,000), its price "???", a signature and the button for the talks. There are 83 to turn over. Once it is bought, a green stamp says APPROVED, and its income is added to that of the others.
+- The talks are a dark figure with two lines to say: "I am interested", "I am ready to listen". Then one dial, one answer, and the news with both signs side by side. The player likes the news.
+
+What the figures say (mine):
+
+- **The dial begins at $1,433,244,526,** almost three times what the company is worth. A fair price cannot even be offered. This is what the call suspected of the dial.
+- **$1,677,006,632 was paid, 3.4 times the value.** At $4,150,000 a month that comes back after 34 years. The answer was "A decent offer, suits us".
+- From the pictures, a month's income is all one gets. Nothing of the headphones comes into one's own phones.
+- The figure has no face and no name, and everybody signs alike: the people on the CVs and the owner of the company have one and the same signature.
+- "Success analysis" is an advert.
+
+For ours (mine, not agreed yet), on top of `12-later-modules.md` section 7 (planned for 2.0):
+
+- **Somebody one knows sits at the table,** with a face, a name and a mood. What one did to them before counts, as in `20-more-rivals.md`.
+- **They say what they care about:** that the name lives on, that nobody loses their work, or only the money. So a lower offer can win with the right promise, and the promise is kept or broken later.
+- **Before signing, one line says what it means:** "At this price it pays for itself in 34 years."
+- **The next day something has changed:** their sound is in your next phone, their people have desks, their sign hangs in the hall.
+- **One signs by hand,** with a finger, and one's own signature is used from then on.
+
 ## Apps
 
 - Many kinds: browser, antivirus, VPN. They earn money and belong to one's own system as well (you). A good one lifts the whole phone in the reviews (call).
@@ -297,4 +318,4 @@ In `28-software.md`.
 
 ## Still to come
 
-Whatever else the player has; making a phone comes at the end (you). Told on the call but not seen here yet: making a phone, graphics cards, contracts.
+Whatever else the player has; making a phone comes at the end (you). Told on the call but not seen here yet: making a phone, graphics cards.
