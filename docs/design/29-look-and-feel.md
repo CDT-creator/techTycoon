@@ -2,7 +2,7 @@
 
 1 January 2027, talked through on a voice call while the player went through screenshots of Devices Tycoon and Mobiles Tycoon.
 
-**How far to trust this.** A speech recognizer wrote the call down, and nobody has checked it. The pictures went to the call and not to this project. So every line is to be confirmed by the player before anything is built. What the call assistant proposed is marked (call), and was liked there unless it says otherwise. We learn from these games and copy no screen, name or picture. What an earlier study found in them is in `research_notes/Tycoon review digest/`.
+**How far to trust this.** A speech recognizer wrote the call down, and nobody has checked it. The pictures went to the call and not to this project, except where it says "seen". So every line is to be confirmed by the player before anything is built. What the call assistant proposed is marked (call), and was liked there unless it says otherwise. We learn from these games and copy no screen, name or picture. What an earlier study found in them is in `research_notes/Tycoon review digest/`.
 
 ## The aim, in the player's words
 
@@ -26,6 +26,29 @@
 - **Progress one can watch, live** (you). There, employees fill bubbles with their work, and the bubbles travel to the large ones for programming, design and engineering, and to the bugs. Waiting is not only waiting.
 - **Each department has a room and a colour.** That is the "each screen for its purpose" of `../REVIEW_FINDINGS_4.md` (call).
 - **The office grows** from the garage, looks different at each size, and holds more people (you). Whether the founder works as well does not matter (you); at first yes, later less (call).
+
+## People and offices (five pictures seen)
+
+What is there:
+
+- Three departments (designers, programmers, engineers), each with a colour, a sign and an office with a level of its own. Level 4 seats 12, level 2 seats 6, so three for each level.
+- An office is a cutaway drawing of its rooms, seen from above at a corner. The engineers have machines, a packing belt and drawing boards, so one can tell at a glance who works there. The next level is shown before it can be had, with one part in the dark.
+- Somebody new is a CV on a wooden desk: face, name, country, age, experience, rating out of 100, pay, signature, one button. Somewhere about fifty wait in each department, one to a page.
+
+What the player likes: a larger office holds more people, and looks different. Each department is raised on its own, so one chooses where to grow (call). Paper on a desk here as with the contracts (call).
+
+What is weak there (mine, from the pictures):
+
+- Pay says nothing about skill. A programmer of 26 asks $5,278, a designer of 67 asks $4,020. So one only looks for the best figure.
+- Nobody is anybody: every CV has the same signature.
+- Fifty people are turned over one by one.
+
+For ours:
+
+- **Traits** in place of one figure: quick but careless, slow but thorough, and they get better with your phones (call, agreed by the player). In `GAME_DESIGN.md` section 10 already as a quirk, a plus with a minus.
+- Four or five good candidates at a time, with one sentence on what each would do for the phone in work (`GAME_DESIGN.md` section 10).
+- Faces of our own, no photographs of real people.
+- **Open:** one building that grows in six levels (`GAME_DESIGN.md` section 10), or an office for each department as there. Proposal (mine): one building in real 3D, cut open to look into, in which every department has a room that grows by itself. The people are seen at work in it, and that is the live progress from above.
 
 ## Moments
 
