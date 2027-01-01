@@ -23,7 +23,7 @@
 
 ## While it is being made
 
-- **Progress one can watch, live** (you; seen above under Home). There, employees fill bubbles with their work, and the bubbles travel to the large ones for programming, design and engineering, and to the bugs. Waiting is not only waiting.
+- **Progress one can watch, live** (you; seen above under Home). There, employees fill bubbles with their work, and the bubbles travel to the large ones for programming, design and engineering, and to the bugs. Waiting is not only waiting. `05-development-to-launch.md` says "no bubbles and no rising counters"; the player's wish goes before that.
 - **Each department has a room and a colour.** That is the "each screen for its purpose" of `../REVIEW_FINDINGS_4.md` (call).
 - **The office grows** from the garage, looks different at each size, and holds more people (you). Whether the founder works as well does not matter (you); at first yes, later less (call).
 
@@ -121,6 +121,39 @@ For version 4.0, with computers and consoles (mine; the call said the same).
 - **The score is a moment:** a large figure, and stars burst out of it (call).
 - **What can be built comes from research, not from the date** (you): a screen of its own, where one develops things oneself. Ours goes by real dates, with inventions on top (`15-inventions.md`). Whether any of theirs is wanted here is open. The player will show that screen.
 
+## The evening a phone is shown (twenty-five pictures seen)
+
+"You can really see how quite nice it is" (you). Pictures do not show that it moves, and it is the movement the player likes.
+
+What is there:
+
+- Somebody in a suit asks whether one wants a presentation. One gives it a name, then a size for $1, 3 or 10 million, then a city and its hall: Los Angeles, $38 million more.
+- A dark stage with lights along its edge. "Welcome to", "presents for you", the name of the phone.
+- Then a hand holds the phone, and **every feature has its own little scene:** the lenses of the camera float apart with light running through them, a finger comes to the screen, two SIM cards slide out, a watch is charged on it, sound dances across it, the face scan, the pen.
+- **The light on the stage changes with the subject:** orange for the screen, violet and red for the cameras, green for the rest.
+- At the end the price, then the people who watched, and the new fans counting up to 5,433.
+
+What is weak there (mine, from the pictures):
+
+- **Only the name, the size and the hall are chosen.** After that one watches. Nothing can go well or badly.
+- **Everything is shown**, down to Bluetooth and a list of five small things. So nothing is the one thing people remember.
+- **Nobody is there.** No speaker, no audience, in a hall that costs $38 million.
+- 41,359 people watched, of almost 15 million fans. At $48 million each new fan cost about $8,800.
+
+Ours has already, from the first version on: a hall in real 3D, phones in the dark that flash, three close looks at what the phone does best, the box, the name. One beat to a tap. What it lacks is a scene for each feature, and something to decide.
+
+Proposal (mine), from `12-later-modules.md` section 9, which the player asked for earlier:
+
+- **You choose three things to show, and their order.** Each of them gets a scene of its own, in 3D, with your phone: the camera comes apart, water runs over it, it falls and is picked up again.
+- **You choose when the price comes.** Early, and nobody is frightened later. Last, and the hall holds its breath.
+- **The hall answers.** Cheers, flashes, a cough, somebody who walks out. A price that is too high makes it quiet.
+- **What you say there is a promise.** The reviews look at just those three.
+- **The hall grows with the company:** the back room of a café, a theatre, an arena. It is full or half empty, according to the fans one has.
+- Now and then something goes wrong with a phone that was not tested well, in front of everybody.
+- **The same things keep their colour and their scene** in the lab, on the stage and in the history of phones.
+
+Open: how much of it is for 1.0. Proposal: the scenes, the three things and the moment of the price in 1.0, as the hall is there already. Cities and mishaps later.
+
 ## The history of phones (thirty-three pictures seen)
 
 The screen the player looks forward to most.
@@ -181,4 +214,4 @@ In `28-software.md`.
 
 ## Still to come
 
-The research screen, and whatever else the player has. Told on the call but not seen here: making a phone, graphics cards, contracts, apps, the awards.
+The research screen, and whatever else the player has. Told on the call but not seen here yet: making a phone, graphics cards, contracts, apps, the awards.
