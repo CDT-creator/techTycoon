@@ -110,6 +110,7 @@ For ours:
 ## Apps
 
 - Many kinds: browser, antivirus, VPN. They earn money and belong to one's own system as well (you). A good one lifts the whole phone in the reviews (call).
+- One picture seen, a VPN: a name, a version, and a choice of phone, laptop, watch or the web. That is the whole page.
 - The page for making one is too plain there (you). Draw its screens or pick what it can do, in place of a name and a number (call).
 
 ## Graphics cards
@@ -208,6 +209,29 @@ For ours (mine, not agreed yet):
 - **Straps and cases are for fun as well:** one watch, many straps, and each in the same materials as the phones.
 - **Open: which version?** `24-updates.md` names none of the three. Proposal: watches and earbuds with the tablets in 3.0, as they belong to a phone. Scooters only if the player still wants them after that.
 
+## The evening of the awards (five pictures seen)
+
+The build-up is what the player loves most here.
+
+What is there: breaking news, "The ceremony is approaching... Who will be the winner?". Then a red carpet, a stand for three, spotlights, a cup and confetti. Then the news who won. And shelves with a cup for every year one has won, with the year above it.
+
+What is weak there (mine, from the pictures):
+
+- **One prize,** for the best company, and no word on why. The second and third get a name on a step.
+- **The build-up is one sentence.** It is the best part, and it is over in a moment.
+- White names on pale grey, which can hardly be read. Confetti lies over them as well.
+- Nine cups on the shelf, and all nine are the same.
+
+Ours is planned in `10-events-awards-look-sound.md`: seven prizes with printed rules, three named for each in December, lines of light that climb and stop one after the other, and a sentence for each winner that says why. None of it is built.
+
+To add (mine, not agreed yet):
+
+- **The build-up takes the whole of December.** An invitation lies on the desk. The papers guess, and sometimes they are wrong. The shelf in the garage gets a free place with the lamp on it.
+- **Somebody opens an envelope,** the music stops, and only then the last line climbs.
+- **Losing is a moment too:** the camera is on you while another name is read.
+- **The cup is carried home.** One sets it on the shelf oneself, with what it was for and the year on the edge (you, for the plate).
+- Each prize has a shape of its own, so nine of them are nine things to tell about.
+
 ## Research (ten pictures seen)
 
 What is there:
@@ -273,4 +297,4 @@ In `28-software.md`.
 
 ## Still to come
 
-Whatever else the player has; making a phone comes at the end (you). Told on the call but not seen here yet: making a phone, graphics cards, contracts, apps, the awards.
+Whatever else the player has; making a phone comes at the end (you). Told on the call but not seen here yet: making a phone, graphics cards, contracts.
