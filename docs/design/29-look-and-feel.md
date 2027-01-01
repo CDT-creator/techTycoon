@@ -23,6 +23,7 @@ Proposal (mine, the steps are not agreed yet), **three dials, each with three pl
 | The other companies | cold: they trust nobody new, answer quickly and hold a grudge | as today | kind: they talk to you from the first day, and forgive more |
 
 - **One sees it.** The garage in 3D gets its bench, its lamp and its machines as one turns the dials, and a line underneath says how hard that is, all together.
+- **Feelings of companies are planned for 2.0 and not built** (`24-updates.md`). So in 1.0 the third dial sets how quickly the others answer and how easily partners say yes, and friendships and grudges join it in 2.0 (mine).
 - Whoever does not care presses "Usual" once, and is in.
 - **The opening that the player loves stays exactly as it is.** This is a page before it, or behind a small button.
 - **The leaderboard shows the start beside the name,** as it shows the adverts (`26-money-and-leaderboards.md`), so that everybody can judge.
@@ -182,6 +183,7 @@ Proposal (mine, not agreed yet):
 For ours (mine, not agreed yet):
 
 - **One makes the advert oneself,** with the photo mode (`18-photo-mode.md`): the picture, a line, the name. Then it hangs on the billboard, lies in the magazine, runs on TV. And one sees it again, in the street outside the garage.
+- **Photo mode stays a pleasure and never a duty** (the player's rule in `18-photo-mode.md`): the game makes a good advert by itself. What counts is where it runs and what it promises, and never how pretty it is.
 - **Every place reaches other people:** the magazine those who read tests, TV everybody and dearly, the internet the young, and hardly anybody in 2007. So the right place depends on whom the phone is for.
 - **An advert promises something.** What it says is looked at by the reviews, as with the evening on the stage.
 - **In place of an upgrade with a button,** a place gets better by being used well (mine): a good advert gets talked about, the same one for too long is no longer seen, and a magazine that trusts you gives you its front page.
@@ -634,4 +636,4 @@ In `28-software.md`.
 
 ## Still to come
 
-Everything that was told on the call has now been seen here as well. Whatever else the player has.
+Nothing: these were the last pictures (you). The short list to check is `30-the-list.md`.
