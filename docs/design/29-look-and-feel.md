@@ -27,6 +27,39 @@
 - **Each department has a room and a colour.** That is the "each screen for its purpose" of `../REVIEW_FINDINGS_4.md` (call).
 - **The office grows** from the garage, looks different at each size, and holds more people (you). Whether the founder works as well does not matter (you); at first yes, later less (call).
 
+### The three rooms (three pictures seen)
+
+One phone goes through three rooms, and the scene changes with it: **design** (orange, 22.7% on 24 November), **programming** (blue, 16.1% on 17 December, and red for 155 bugs), **creating copies** (green, 9.8% on 9 January). It is on sale by February. Marks rise from the people and fly into the disc. Each room is built for its work: drawing boards, a server room, machines with cartons along the wall.
+
+Worth learning from (mine): one always knows where the phone is, by colour alone. Good and bad come from the same desks, as with the blue and the red marks.
+
+Weak (mine, from the pictures):
+
+- Nobody works **on the phone.** It cannot be seen in any of the three rooms.
+- All marks are alike. A mark says that something was done, and never what.
+- 155 bugs are a number. None of them has a name.
+- Six people and two machines make over 73 million phones in a month.
+
+For ours (mine, not agreed yet):
+
+- **The phone travels through the rooms and grows:** a drawing, a bare board with cables, a phone with its back, a stack of boxes. That is what the bench in the garage shows today.
+- **Marks that say something, now and then:** "the camera no longer hums", with a face, from the person who did it. Small ones are only light.
+- **A bug is a thing one can find in this very phone,** as `../REVIEW_FINDINGS_4.md` asks for. Some fly off by themselves, when somebody is good at it. The stubborn ones wait for you.
+- In the garage all three rooms are one table and a few people. Every room one adds later is felt.
+
+### Reviews (one picture seen)
+
+Posts with a face, hearts, comments, shares and ten stars, and a score at the top that is their mean (8, 2, 8 and 9 make 7). The player likes that they look like posts (call).
+
+Weak (mine): no names. "This CPU is not intended for gaming at all" gets two stars, for a phone whose chip is as good as research can make it. The one with the most hearts does not count for more.
+
+For ours (mine, not agreed yet):
+
+- **The four papers stay, and say why.** They come first, as they do today. **Then come the people who bought it,** as posts.
+- **Posts are about this phone** and about what was chosen, with the same causes as the papers.
+- **They look like their time:** a forum in 2007, short posts some years later, little videos after that. Names and looks of our own.
+- **A post can take off.** One with a great many hearts brings buyers, or frightens them away, and one may answer it. What one says is remembered.
+
 ## Home (eleven pictures seen)
 
 What is there:
@@ -268,7 +301,7 @@ What is weak there (mine, from the pictures):
 - **It is a shopping list.** No picture, no word on what a card does, no people, no days, no risk. One pays and has it.
 - **Most of it is the same card again and again.** To have all the camera shapes takes 138 more steps and 4,220 points, which is 141 adverts.
 - **The shape of a pen or a sticker is research,** the same as a new processor.
-- **A company with $302 billion in the bank has 7 points.** Money cannot help, only an advert or real money, or waiting.
+- **A company with $302 billion in the bank has 7 points.** Money of the company cannot buy any. They come from people at work (a later picture shows +1 rising over the designers; from 7 to 145 while one phone was made), from adverts and for real money.
 
 For ours the plan stands, `15-inventions.md`, and these pictures speak for it: problems and not parts, experiments that may fail, a machine that shrinks on the bench. To add (mine, agreed by the player):
 
