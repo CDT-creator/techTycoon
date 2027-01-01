@@ -1,6 +1,7 @@
 import { ArrowLeft, House } from 'lucide-react';
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { useBack } from '../../app/back';
+import { IN_APP } from '../../app/device';
 import { isLying, useAppSize, useUpright } from '../../app/turn';
 import { sound } from '../../audio';
 import type { Found, HandTrial } from '../../business';
@@ -11,7 +12,7 @@ import { useRoom } from '../lab/Backroom';
 import { Cable } from './Cable';
 import { FoundDialog } from './FoundDialog';
 import { Feelings } from './Feelings';
-import { appFor, type Report } from './hold/apps';
+import { appFor, apps, type Report } from './hold/apps';
 import { Held } from './hold/Held';
 import type { Machine } from './hold/machine';
 import { homeKeys } from './hold/stand';
@@ -45,7 +46,8 @@ export function InHand({ design, trial, toBench, onDone }: InHandProps) {
   const wait = useRef(0);
   useEffect(() => () => clearTimeout(wait.current), []);
   useBack(onDone);
-  useUpright();
+  // Before there is a phone to ask, what it is opened with says it.
+  useUpright(machine.current?.mayLie ?? (trial !== null && !!apps[appFor(trial)].lies));
   const size = useAppSize();
 
   const done = useCallback(
@@ -117,7 +119,7 @@ export function InHand({ design, trial, toBench, onDone }: InHandProps) {
         machine.current && <Feelings design={design} machine={machine.current} />
       )}
       {says && <p className="hands-says">{says}</p>}
-      {isLying(size) && !lies && machine.current && <TurnIt />}
+      {isLying(size) && !lies && machine.current && !IN_APP && <TurnIt />}
       {result && <FoundDialog {...result} onClose={() => setResult(null)} onBench={onDone} />}
     </div>
   );

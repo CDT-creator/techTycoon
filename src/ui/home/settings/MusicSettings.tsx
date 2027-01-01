@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { buzz, canBuzz, setBuzzing } from '../../../app/buzz';
 import { music, sound } from '../../../audio';
 import { type Settings, useGame } from '../../../state/store';
 import { SectionHeading, Slider, Toggle } from '../../kit';
@@ -15,7 +16,7 @@ const percent = (v: number) => `${Math.round(v * 100)}%`;
 const set = (s: Partial<Settings>) => useGame.getState().setSettings(s);
 
 export function MusicSettings() {
-  const { music: on, musicVolume, track, sounds } = useGame((s) => s.settings);
+  const { music: on, musicVolume, track, sounds, buzzes } = useGame((s) => s.settings);
   return (
     <section>
       <SectionHeading title="Sound" />
@@ -49,6 +50,18 @@ export function MusicSettings() {
           if (checked) setTimeout(() => sound('pick'));
         }}
       />
+      {canBuzz() && (
+        <Toggle
+          label="Buzzing"
+          hint="Your own phone feels what yours in the game goes through."
+          checked={buzzes}
+          onChange={(checked) => {
+            set({ buzzes: checked });
+            setBuzzing(checked);
+            buzz('ring');
+          }}
+        />
+      )}
     </section>
   );
 }

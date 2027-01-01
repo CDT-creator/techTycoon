@@ -44,6 +44,22 @@ describe('the Back button', () => {
     expect(log).toEqual(['dialog closed', 'garage', 'left the game']);
   });
 
+  it('works by itself where the button can be heard, and says when there is nothing to do', () => {
+    const log: string[] = [];
+    const back = openBack({ add: () => false, take: () => log.push('a step') });
+    back.screen(() => {
+      log.push('garage');
+      back.screen(null);
+    });
+    const closed = back.opened(() => {
+      log.push('dialog closed');
+      closed();
+    });
+    back.settle();
+    expect([back.press(), back.press(), back.press()]).toEqual([true, true, false]);
+    expect(log).toEqual(['dialog closed', 'garage']);
+  });
+
   it('keeps no step behind for something that was closed by its own button', () => {
     const { back, log, press, steps } = browser();
     const closed = back.opened(() => log.push('closed twice'));

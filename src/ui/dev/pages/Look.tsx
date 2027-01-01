@@ -21,7 +21,7 @@ export function Look() {
     ? `${result.fps} frames a second, slowest ${result.slowest}, ${result.triangles.toLocaleString('en-GB')} triangles in ${result.calls} draws`
     : 'not counted';
   const report: Facts[] = [
-    { title: `Tech Tycoon ${version}`, lines: [['Speed', speed]] },
+    { title: `Tech Dynasty ${version}`, lines: [['Speed', speed]] },
     ...facts,
   ];
   return (

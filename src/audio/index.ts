@@ -23,7 +23,16 @@ const made = (): Effects | null => {
   return (effects ??= new Effects(rig.ctx, rig.desk.sounds));
 };
 
+let along: ((name: SoundName) => void) | null = null;
+/** For whatever goes along with the sounds, also while they are off. */
+export function withSounds(does: ((name: SoundName) => void) | null) {
+  along = does;
+}
+
 /** Plays a small interface sound. Call it from a tap or a key press. */
-export const sound = (name: SoundName) => made()?.play(name, music.tonic);
+export function sound(name: SoundName) {
+  along?.(name);
+  made()?.play(name, music.tonic);
+}
 /** Makes a long sound while nothing moves, so that it comes at once when it is needed. */
 export const prepareSound = (name: SoundName) => void made()?.prepare(name);

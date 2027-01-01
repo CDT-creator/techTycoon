@@ -8,9 +8,11 @@ import './testCompany.css';
  * for the shops: Vite writes the condition as `false` there, and what nobody asks for is not packed.
  * `check-shop.mjs` looks whether that worked. The condition has to stay here, beside the imports.
  *
- * It is there while developing, in tests, and in the preview that `npm run build:preview` makes.
+ * It is there while developing, in tests, in the preview that `npm run build:preview` makes, and in the
+ * Android app for the maker (`npm run android:test`).
  */
-const HERE = import.meta.env.DEV || import.meta.env.MODE === 'single';
+const HERE =
+  import.meta.env.DEV || import.meta.env.MODE === 'single' || import.meta.env.MODE === 'app-test';
 const Tools = HERE ? lazy(() => import('./Tools')) : null;
 const Entry = HERE ? lazy(() => import('./Entry')) : null;
 

@@ -63,7 +63,7 @@ const tidy = (n: number) => Number(n.toFixed(2));
 
 export function speedLine(r: SpeedResult, version: string): string {
   return [
-    `Tech Tycoon ${version}`,
+    `Tech Dynasty ${version}`,
     `${r.fps} fps, slowest ${r.slowest}`,
     `sharpness ${tidy(r.sharpness)} of ${tidy(r.screenSharpness)}`,
     `quality ${r.quality}`,

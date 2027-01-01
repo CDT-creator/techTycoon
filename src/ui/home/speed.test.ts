@@ -46,7 +46,7 @@ describe('speed check', () => {
       '0.1.0',
     );
     expect(line).toBe(
-      'Tech Tycoon 0.1.0 | 58 fps, slowest 41 | sharpness 2 of 2.63 | quality auto | 412x915 | 84k triangles in 61 draws | Adreno 740 | Android 15, Chrome 143',
+      'Tech Dynasty 0.1.0 | 58 fps, slowest 41 | sharpness 2 of 2.63 | quality auto | 412x915 | 84k triangles in 61 draws | Adreno 740 | Android 15, Chrome 143',
     );
   });
 });

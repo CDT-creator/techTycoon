@@ -53,7 +53,7 @@ export function Copyable({ label, text, rows, action }: CopyableProps) {
       </Button>
       {told === 'refused' && (
         <p className="k-hint" role="alert">
-          This browser would not copy it. Hold the text to copy it.
+          It could not be copied by itself. Hold the text to copy it.
         </p>
       )}
     </div>

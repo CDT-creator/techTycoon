@@ -1,11 +1,12 @@
-# Tech Tycoon
+# Tech Dynasty
 
 A game about designing technology products. You start in a garage in 2007, design phones in real-time
 3D, and in time grow a company. Every choice costs something: space, heat, weight, hours of use or
 money. Every brand, phone and person in it is invented.
 
-It is made for a phone held sideways, and also runs in a browser on a computer. There are no adverts
-and nothing to buy inside. "Tech Tycoon" is a working title.
+It is made for a phone held sideways, as an Android app, and also runs in a browser on a computer. There are no
+adverts and nothing to buy inside. Until 2027 it was called "Tech Tycoon", and the places where it keeps its saves
+still are: another name there would lose every company.
 
 The whole plan is in [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md), with a list at its end of what has changed
 since it was approved. How the code is put together is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
@@ -42,13 +43,13 @@ What is there:
 - A comparison with your other phones and those of invented rivals.
 - Five places for companies, each with three automatic copies and three that you name.
 - Seven tunes, made in code like every other sound.
+- A first Android app: full screen, with real buzzing, and a picture that turns by itself.
 
 What is not there yet:
 
 - The company. No staff, research, patches, price cuts, events, contracts or awards. Home is one garage.
 - Rivals that act. Their phones arrive and stay in the shops, but nobody answers yours.
 - Processors of your own.
-- The Android app. For now the game is a web page.
 
 ## What comes next
 
@@ -61,11 +62,11 @@ What is not there yet:
 | 5 A world that moves      | Rivals that answer, events, and the years up to 2030                                             |
 | 6 Awards and sound        | The yearly awards night and three eras of music                                                  |
 | 7 Own processors          | Design the chip as well                                                                          |
-| 8 Release                 | Balance, and the Android app                                                                     |
+| 8 Release                 | Balance, and the app in the Play Store                                                           |
 
 ## Run it
 
-You need Node 22 or newer.
+You need Node 22 or newer, and Node 24 for the Android app.
 
 ```sh
 npm install
@@ -78,6 +79,39 @@ to draw itself turned.
 
 The game saves in the browser as you go. "Save code" in the list of companies, behind the sign on the
 garage wall, moves a company to another device.
+
+## The Android app
+
+The app is the same game in a window of its own, made with [Capacitor](https://capacitorjs.com). You need Node 24 and
+Android Studio, which brings Java and the Android SDK. Give its folder to Gradle once, in `android/local.properties`:
+Android Studio writes that file by itself the first time it opens the project.
+
+```sh
+npm install
+npm run android:test     # the game with dev mode, put into the app
+npm run android:open     # opens Android Studio; press the green arrow there, with a phone on the cable
+```
+
+Without Android Studio, `cd android` and `./gradlew assembleDebug` make `app/build/outputs/apk/debug/app-debug.apk`.
+
+There are two apps, and both may be on one phone.
+
+|             | Test app                                     | App for the shop                             |
+| ----------- | -------------------------------------------- | -------------------------------------------- |
+| Called      | Dynasty Test                                 | Tech Dynasty                                 |
+| ID          | `com.cdtstudios.techdynasty.test`            | `com.cdtstudios.techdynasty`                 |
+| Dev mode    | yes                                          | no, and Gradle refuses to build it with it   |
+| Put in by   | `npm run android:test`                       | `npm run android:shop`                       |
+| Signed with | `android/app/test.keystore`, which is public | a key that only the maker's own computer has |
+
+For the shop: `npm run android:shop`, then in Android Studio "Build", "Generate Signed App Bundle". **The key it asks for
+never goes into this repository, or to anybody.** Whoever loses it has to ask Google for a new one. Each upload needs a
+higher `version` in `package.json`. 1.2.3 becomes the number 10203.
+
+- What only the app can do is in `src/app/native.ts` and `DevicePlugin.java`: turning the picture, buzzing, the back
+  gesture. `device()` in `src/app/device.ts` is null on a web page, and nothing of it is packed there.
+- The icon is drawn by `node scripts/icon/draw.mjs`.
+- `android/app/src/main/assets/public` is a copy that `cap sync` makes. Change the game in `src/`.
 
 ## Check it
 

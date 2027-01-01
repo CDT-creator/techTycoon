@@ -1,6 +1,6 @@
-# Tech Tycoon: game design
+# Tech Dynasty: game design
 
-Working title: **Tech Tycoon**. Better original names to consider: "Designed By", "Garage to Giant", "Warm Solder", "Bench and Box" (mine; each needs a check that nobody else uses it).
+Its name is **Tech Dynasty** (yours, 1 January 2027), and in the Play Store "Tech Dynasty: Phone Tycoon". Before it was "Tech Tycoon". Before the launch the name still needs a look at a trademark register.
 
 This is the plan for the game: what you do in it, how it answers you, and the order to build it in. It replaces the earlier design note. The twelve working papers behind it, with fuller detail, are in `docs/design/`.
 
@@ -987,7 +987,7 @@ Eight steps (mine), each ending with something you can play and judge. The proto
 
 | Question | Recommendation |
 |---|---|
-| 1 The name | Keep "Tech Tycoon" as the working title until step 3 is playable, then choose from the list at the top |
+| 1 The name | Settled: Tech Dynasty, `com.cdtstudios.techdynasty` |
 | 2 Is the first version the right size? | Judge at step 5. If it must shrink, move the special edition, the recall and the benchmark table to Later first |
 | 3 What follows first: the parts workshop or your own operating system? | The parts workshop, because it reuses the chip designer and gives you RAM quickly |
 | 4 Real events on their real dates (the 2008 crisis)? | Yes for technology and world-wide shifts; invented places for disasters |

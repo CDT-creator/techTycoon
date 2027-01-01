@@ -1,4 +1,5 @@
-import { useLayoutEffect, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useSyncExternalStore } from 'react';
+import { device } from './device';
 
 /**
  * The game is played with the phone held sideways. On a phone that will not turn
@@ -73,12 +74,18 @@ const stand = (by: 1 | -1) => {
   watchers.forEach((fn) => fn());
 };
 export const useMayStand = () => useSyncExternalStore(watchRoom, () => standing > 0);
-/** While a screen that calls this is open, nobody is asked to turn an upright phone, and nothing is drawn turned. */
-export const useUpright = () =>
+/**
+ * While a screen that calls this is open, nobody is asked to turn an upright phone, and nothing is drawn turned. The
+ * app turns its picture upright by itself, or lets it follow the player's hand as long as `free` says so.
+ */
+export function useUpright(free: boolean) {
   useLayoutEffect(() => {
     stand(1);
     return () => stand(-1);
   }, []);
+  useEffect(() => device()?.hold(free ? 'free' : 'upright'), [free]);
+  useEffect(() => () => device()?.hold('sideways'), []);
+}
 
 export const useAppRoom = () => useSyncExternalStore(watchRoom, appRoom);
 export const useAppSize = (): Size => useAppRoom();

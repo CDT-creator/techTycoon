@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useStable } from '../ui/kit/shared';
+import { IN_APP } from './device';
 
 /** The part of the browser's history that is needed here, so it can be tested. */
 export interface Steps {
@@ -13,6 +14,7 @@ export interface Steps {
  * The Back button of a phone closes what is open, then goes back one screen, and
  * leaves the game only when nothing is left. Browsers call it going back in the
  * history, so there is one spare step on top for as long as Back has something to do.
+ * The app hears of the button itself, and needs no steps.
  */
 export function openBack(steps: Steps) {
   const open: (() => void)[] = [];
@@ -41,6 +43,12 @@ export function openBack(steps: Steps) {
       open.push(close);
       return () => void open.splice(open.lastIndexOf(close), 1);
     },
+    /** The button itself was pressed. False when there was nothing for it to do. */
+    press(): boolean {
+      const way = open.at(-1) ?? leave;
+      way?.();
+      return !!way;
+    },
     /** The history went back a step. */
     went() {
       if (own) own -= 1;
@@ -54,6 +62,7 @@ export function openBack(steps: Steps) {
 
 const back = openBack({
   add() {
+    if (IN_APP) return false;
     try {
       history.pushState(history.state, '');
       return true;
@@ -64,6 +73,8 @@ const back = openBack({
   },
   take: () => history.back(),
 });
+
+export const pressBack = () => back.press();
 
 let waiting = 0;
 /** One thing often closes as another opens, so look once both are done. */

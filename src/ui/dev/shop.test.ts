@@ -22,6 +22,11 @@ function passes(folder: string, ...mode: string[]): boolean {
 describe('a build', () => {
   it('for the shops has no trace of dev mode', () => expect(passes('shop')).toBe(true), 60_000);
   it(
+    'of the app for the shops has none either',
+    () => expect(passes('app', '--mode', 'app')).toBe(true),
+    60_000,
+  );
+  it(
     'for the maker has it, so the check does see it',
     () => expect(passes('single', '--mode', 'single')).toBe(false),
     60_000,

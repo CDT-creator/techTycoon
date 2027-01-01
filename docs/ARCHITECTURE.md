@@ -323,6 +323,19 @@ part in `design/catalog/`, reasons in `design/engineering/scores/`, troubles and
   phone suits other buyers clearly better (`betterFor` in `ui/lab/sheet/people.ts`).
 - Parts of a sum go through `addUp` in `design/engineering/rounding.ts`, so that they add up as they are written.
 
+## The app
+
+The Android app is the same build in a window of its own (`capacitor.config.ts`, `android/`). Three things differ, and all
+of them go through `src/app/device.ts`. `IN_APP` is known while building, so a web page carries none of it.
+
+- **Turning.** `useUpright(free)` turns the picture upright, or lets it follow the hand while a game or the camera runs.
+  The phone's own setting for turning does not matter.
+- **Buzzing.** `buzz('crash')` for something that happens to a phone, and `buzzWith` for what goes along with a sound.
+- **Back.** The app hears of the button itself and calls `pressBack()`. When nothing is open the game steps aside.
+
+Saves stay in the storage of the page, which in an app nobody clears but the player. Its names still begin with
+`tech-tycoon`, the old name of the game. They have to stay, or every company would be lost.
+
 ## The frame and the fingers
 
 `app/Frame.tsx` measures the window and draws the whole game inside one element. On a phone that stays

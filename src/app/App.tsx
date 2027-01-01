@@ -1,5 +1,5 @@
 import { Component, type ReactNode, useEffect, useLayoutEffect, useRef } from 'react';
-import { music, setSounds } from '../audio';
+import { music, setSounds, withSounds } from '../audio';
 import { type Screen, useGame } from '../state/store';
 import { clearToast, toast, ToastHost, wearAccent } from '../ui/kit';
 import { focusIfLost } from '../ui/kit/shared';
@@ -21,6 +21,7 @@ import { WelcomeScreen } from '../ui/screens/WelcomeScreen';
 import { SaveNotices } from '../ui/saves';
 import { useBackButton } from './back';
 import { Broken } from './Broken';
+import { buzzWith, setBuzzing } from './buzz';
 import { stopWhenLeaving } from './clock';
 import { Frame } from './Frame';
 import { NoPicture } from './NoPicture';
@@ -132,7 +133,7 @@ function Look() {
   useEffect(() => {
     if (saveFailed)
       toast({
-        text: 'This browser is not storing the game, so it will be lost when you close it.',
+        text: 'Nothing can be stored here, so the game will be lost when you close it.',
       });
   }, [saveFailed]);
   return null;
@@ -140,8 +141,10 @@ function Look() {
 
 /** Browsers only allow sound after a tap, so music waits for the first one. */
 function Sound() {
-  const { music: on, musicVolume, track, sounds } = useGame((s) => s.settings);
+  const { music: on, musicVolume, track, sounds, buzzes } = useGame((s) => s.settings);
   useEffect(() => setSounds(sounds), [sounds]);
+  useEffect(() => setBuzzing(buzzes), [buzzes]);
+  useEffect(() => withSounds(buzzWith), []);
   useEffect(() => music.setVolume(musicVolume), [musicVolume]);
   useEffect(() => {
     if (!on) {

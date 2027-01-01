@@ -1,0 +1,71 @@
+apply plugin: 'com.android.application'
+
+// One number for the whole game: the version in package.json. 1.2.3 becomes 10203, so a later one is always higher.
+def gameVersion = new groovy.json.JsonSlurper().parse(rootProject.file('../package.json')).version as String
+def (major, minor, patch) = gameVersion.tokenize('.')*.toInteger()
+
+def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
+def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
+def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
+
+android {
+    namespace = "com.cdtstudios.techdynasty"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "com.cdtstudios.techdynasty"
+        minSdkVersion rootProject.ext.minSdkVersion
+        versionCode major * 10000 + minor * 100 + patch
+        versionName gameVersion
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    signingConfigs {
+        // For the test app only, and no secret. Every build of it is signed alike, so a new one goes over the old one and
+        // the companies in it stay. The key for the shop is another one. It lives on the maker's computer and nowhere else.
+        debug {
+            storeFile file('test.keystore')
+            storePassword 'android'
+            keyAlias 'test'
+            keyPassword 'android'
+        }
+    }
+    buildTypes {
+        // The test app stands beside the one from the shop, with a name and companies of its own.
+        debug {
+            applicationIdSuffix '.test'
+            versionNameSuffix '-test'
+        }
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+}
+
+apply from: 'capacitor.build.gradle'
+
+// What goes to the shop may not have dev mode in it. `npm run android:shop` leaves it out.
+def marker = (rootProject.file('../src/ui/dev/marker.ts').text =~ /MARKER = '([^']+)'/)[0][1]
+def packed = file('src/main/assets/public')
+tasks.register('checkShop') {
+    doLast {
+        if (!new File(packed, 'index.html').exists())
+            throw new GradleException('The game is not in the app yet. Run: npm run android:shop')
+        packed.eachFileRecurse { f ->
+            if (f.name.endsWith('.js') && f.text.contains(marker))
+                throw new GradleException('Dev mode is in this game, so it must not go to the shop. Run: npm run android:shop')
+        }
+    }
+}
+tasks.matching { it.name == 'preReleaseBuild' }.configureEach { dependsOn 'checkShop' }

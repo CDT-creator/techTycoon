@@ -97,7 +97,7 @@ function Main({ company, onEdit }: { company: Company | null; onEdit(): void }) 
         <UnitSettings />
         <SaveSettings />
         <DevEntry />
-        <p className="k-hint">Tech Tycoon {version}. Step two of eight: one launch.</p>
+        <p className="k-hint">Tech Dynasty {version}. Step two of eight: one launch.</p>
       </div>
     </Stage>
   );

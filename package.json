@@ -1,7 +1,7 @@
 {
-  "name": "tech-tycoon",
+  "name": "tech-dynasty",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.3.0",
   "description": "Design devices in 3D and grow a garage start-up into a global tech company.",
   "type": "module",
   "scripts": {
@@ -9,6 +9,9 @@
     "build": "tsc && vite build && npm run check:shop",
     "check:shop": "node src/ui/dev/check-shop.mjs",
     "build:preview": "tsc && vite build --mode single --outDir dist-single",
+    "android:test": "tsc && vite build --mode app-test --outDir dist-app && cap sync android",
+    "android:shop": "tsc && vite build --mode app --outDir dist-app && npm run check:shop -- dist-app && cap sync android",
+    "android:open": "cap open android",
     "preview": "vite preview",
     "typecheck": "tsc",
     "lint": "oxlint src tests",
@@ -17,6 +20,8 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
     "@fontsource-variable/instrument-sans": "^6.0.0",
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",
@@ -25,6 +30,7 @@
     "zustand": "^5.1.1"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
     "@playwright/test": "^1.63.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",

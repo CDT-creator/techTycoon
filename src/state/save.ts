@@ -21,6 +21,7 @@ export const defaultSettings: Settings = {
   musicVolume: 0.6,
   track: 'auto',
   sounds: true,
+  buzzes: true,
   quality: 'auto',
   units: 'metric',
 };

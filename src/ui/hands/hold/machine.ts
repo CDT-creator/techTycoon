@@ -124,6 +124,10 @@ export class Machine {
   get lies() {
     return this.phone.lies;
   }
+  /** Whether what runs on it would lie down with the player's phone. */
+  get mayLie() {
+    return !!appOf(this.at)?.lies;
+  }
   /** What is to be plugged in, or is. */
   get cable() {
     return this.opening ? undefined : this.app.cable;
@@ -175,9 +179,8 @@ export class Machine {
   /** Lays the phone down or stands it up, for what is on it. What runs on it goes on. */
   private lay() {
     const { design, lies: before } = this.phone;
-    const app = this.at;
     const tall = this.canvas.height >= TALL * this.canvas.width;
-    const lies = this.sideways && tall && app in apps && !!apps[app as AppId].lies;
+    const lies = this.sideways && tall && this.mayLie;
     if (lies === before) return;
     Object.assign(this.phone, sheetOf(this.canvas, design, lies), { lies });
     this.queue = [];
@@ -347,6 +350,9 @@ export class Machine {
     });
   }
 }
+
+/** What is open, if that is an app. */
+const appOf = (at: Place) => (at in apps ? apps[at as AppId] : null);
 
 /** The room on the glass, upright or on its side. */
 function sheetOf({ width, height }: HTMLCanvasElement, design: PhoneDesign, lies: boolean) {

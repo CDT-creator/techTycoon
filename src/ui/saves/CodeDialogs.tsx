@@ -21,7 +21,7 @@ export function CodeDialog({ slot, onClose }: { slot?: number; onClose(): void }
     <Dialog open title={`Save code of ${save?.company?.name}`} onClose={onClose}>
       <div className="saves-ask">
         <p className="home-say">
-          {lost && 'This browser forgets the game when you close it. '}
+          {lost && 'Nothing is kept here once you close the game. '}
           The company, every phone and your settings, squeezed into one long word. Keep it in a note
           or send it to yourself.
         </p>

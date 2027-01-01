@@ -41,6 +41,8 @@ export interface Settings {
   musicVolume: number;
   track: string;
   sounds: boolean;
+  /** The player's own phone buzzes along. */
+  buzzes: boolean;
   quality: Quality;
   units: 'metric' | 'imperial';
 }

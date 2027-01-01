@@ -224,7 +224,7 @@ export class Keeper implements Host {
     if (this.shelf.thinned) {
       this.shelf.thinned = false;
       this.refresh();
-      this.tell('This browser is nearly full, so the oldest automatic copies made way.', 'note');
+      this.tell('There is little room left here, so the oldest automatic copies made way.', 'note');
     }
     this.sync?.soon(slot);
     return true;
@@ -250,9 +250,7 @@ export class Keeper implements Host {
     this.set({ saveNews: { tone, text } });
   }
   private noRoom() {
-    this.tell(
-      'There is no room for that in this browser. Delete a copy or a company you no longer need.',
-    );
+    this.tell('There is no room for that here. Delete a copy or a company you no longer need.');
   }
   private refresh() {
     const slots = SLOTS.map((slot) => ({
@@ -465,7 +463,7 @@ export class Keeper implements Host {
     const { slot } = this.state;
     if (!this.shelf.secure(slot, `${BEFORE_ORDER} ${order}`, now.head, now.game)) {
       this.tell(
-        'Nothing was ordered. This browser has no room for a copy from before the order, and without one ' +
+        'Nothing was ordered. There is no room here for a copy from before the order, and without one ' +
           'there would be no way back. Delete a copy or a company you no longer need, and order again.',
       );
       return false;

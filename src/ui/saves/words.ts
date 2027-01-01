@@ -41,8 +41,8 @@ export function whereKept({ cloud, saveFailed }: Pick<GameState, 'cloud' | 'save
     case 'looking':
       return 'Saved as you go. Looking for your private store.';
     case 'trouble':
-      return 'Saved in this browser as you go. Your private store cannot be reached, so it will catch up later.';
+      return 'Saved on this device as you go. Your private store cannot be reached, so it will catch up later.';
     case 'off':
-      return 'Saved in this browser as you go. A save code moves a company to another device.';
+      return 'Saved on this device as you go. A save code moves a company to another device.';
   }
 }
