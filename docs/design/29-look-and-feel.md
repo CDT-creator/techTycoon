@@ -234,6 +234,39 @@ For ours the plan stands, `15-inventions.md`, and these pictures speak for it: p
 
 **Agreed by the player on 1 January 2027:** ordinary parts come on their real dates, and an invention of one's own gets there first. Looks are never research, and research never needs an advert.
 
+## Achievements, figures and rankings (seven pictures seen)
+
+These look like the other of the two games, Mobiles Tycoon.
+
+What is there:
+
+- **Fifty achievements** in a list, each with a cup, a ring that shows how far one is, and a few diamonds as the reward. One is "Spend 10 hours in the game", another is a billion earned.
+- **Figures on three pages:** rings for what the month cost, brought in and sold; a page for the whole career (hours, phones sold, earned, spent, technologies, 3% of the game); and a curve over ten weeks or five months of whatever one picks.
+- **Rankings of all companies** as bars, by value, income a year, income a month, or fans. They are to scale, so one sees at once how large the largest is.
+- **A page for each company:** its sign, where it comes from, four figures, and two buttons: buy it, or see what it makes.
+
+What is worth learning from (mine):
+
+- The ring of what the month cost. The largest slice was the search for staff, 3.01 of 5.66 million, almost six times what all the salaries cost. One would not have known.
+- The curve, where one chooses what it shows.
+- From a name in the ranking to the company, and from there to its phones.
+
+What is weak there (mine, from the pictures):
+
+- **The figures never say what they mean.** The month cost 5.66 million and brought 5.15. That is a loss of half a million, and no page says so. Over the whole career it is four million.
+- **Achievements for waiting.** Ten hours in the game is not something one has done. All fifty look alike.
+- One's own company, worth $64 million, cannot be seen in a ranking that starts with hundreds of billions.
+- The curve has no dates, and nothing on it says why it jumped from 30 to 62 million.
+
+For ours (mine, not agreed yet):
+
+- **One line on top, in plain words:** "You lost $510,000 this month. Looking for staff cost the most." Then the ring, and a tap on a slice tells the rest.
+- **The curve with the phones on it.** Every launch is a small phone on the line, so one sees what it did to the company. That is the growth screen the player thought the fourth button was, and it goes under Money.
+- **Achievements are stories of something done,** not hours or sums: sell the last one of a phone, mend a grave bug in one night, beat a giant with a phone for $99, be first with something. A few are secret (the bar of 2010 is one already, `19-events.md`).
+- **Small ones are stickers, large ones are trophies.** Only what was won on the evening of the awards stands on the shelf. The stickers go on the lid of the toolbox in the garage, and can be stuck on as one likes.
+- **The ranking begins with you:** who is just above, who is just below, and how far it is. One swipe to the giants. An arrow for who rose and who fell.
+- Our own names for all companies, as ever. Nothing in the game is worth diamonds.
+
 ## A system of one's own
 
 In `28-software.md`.
