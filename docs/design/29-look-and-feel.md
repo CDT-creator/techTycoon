@@ -111,6 +111,36 @@ For ours (mine, not agreed yet):
 - **A bug is a thing one can find in this very phone,** as `../REVIEW_FINDINGS_4.md` asks for. Some fly off by themselves, when somebody is good at it. The stubborn ones wait for you.
 - In the garage all three rooms are one table and a few people. Every room one adds later is felt.
 
+### The factory (one picture seen, and the player's own idea)
+
+In Mobiles Tycoon it is one sheet: a factory for $25 million, built in 50 days, makes phones 25% cheaper to produce and costs $500,000 a month.
+
+**The player's idea (you): a button along the bottom leads to the factory, and it is a real place in 3D that works.** One watches the line with one's own phones on it, can change things there, and improves the factory there. It is also one of the reasons for clearing the row at the bottom: every button is for something different and useful.
+
+Proposal (mine, not agreed yet):
+
+- **The line is a row of stations:** board, battery, screen, closing, test, box. The phones on it are yours, in their colours, and a counter turns with every box.
+- **The slowest station sets the pace,** and one sees it: phones queue up in front of it. So one knows what to improve, and needs no list. A second press for the screens, and the queue moves on to the next station.
+- **One handle for the speed.** Faster is cheaper, and more phones go wrong. One sees them drop into the red box.
+- **Take any phone off the line and look at it.** That is where the broken connectors of `../REVIEW_FINDINGS_4.md` are found, before a hundred thousand of them are in the shops.
+- **Every station can be improved by itself,** and looks different afterwards: a person with a screwdriver, then a machine, then an arm.
+- Night shift when much has been ordered, and dust on the covers when nothing is made.
+- In the garage one has no factory. It is somebody else's, and one may visit it. One's own comes later, as in `12-later-modules.md` section 8, with its question: it costs the same when it stands idle.
+
+Open: which version. Proposal: visiting the line, its speed and taking phones off it in 1.0, as it mends the findings about faults. One's own factory with improvements after that.
+
+### Using one's own phone
+
+The player likes that one can use the phone one has made, and remembers a test in which one plays a game on a laptop, sets the quality, and sees the frames a second that its parts can do. **It was not found:** the trailer of PC Tycoon 2, by the same makers, shows a system one can open and use, with a clock and windows, and no game. It may have come later, or be in another game.
+
+Ours has the heart of it. Under "Hold it" there are Buttonhole, a game that is easier on a quick phone, and Measure. The frames in games are worked out for each phone, and how far they fall when it is hot.
+
+Proposal (mine, not agreed yet):
+
+- **A switch for the quality, low to very high, and the frames beside it,** in Buttonhole or in a game with a real 3D world. One sees and feels the difference at once.
+- After some minutes it grows warm, and the figure falls. In the lab one can ask for the same game while one chooses the chip.
+- It is easy to miss today. With the history of phones and a tap on the phone on the bench it has a place where one finds it.
+
 ### Reviews (one picture seen)
 
 Posts with a face, hearts, comments, shares and ten stars, and a score at the top that is their mean (8, 2, 8 and 9 make 7). The player likes that they look like posts (call).
@@ -164,7 +194,7 @@ What the thirteen there are, from the left: saves and names of companies, resear
 Proposal (mine):
 
 - **Each with a word under its sign.** Ours have that, theirs do not.
-- **A button comes when there is something behind it.** In the garage of 2007 there are few: Phones, News, Money. Research comes with the first invention, People with the first one hired, Awards with the first evening. So the row tells how far one has come, and nothing ever says "not yet".
+- **A button comes when there is something behind it.** In the garage of 2007 there are few: Phones, Factory, News, Money. Research comes with the first invention, People with the first one hired, Awards with the first evening. So the row tells how far one has come, and nothing ever says "not yet".
 - **The shelf is empty at first,** with one small lamp over it, so that one wants to fill it. A tap on a trophy takes it into the hand, and shows the phone it was won with. Once the shelf is full the player chooses which stand there, and the others are under Awards. Each kind has a shape of its own, so that a full shelf can be read from afar.
 - **What is on the bench is reached by touching it.** Its job sheet, holding it, its box: a tap on the phone itself, not a row of buttons.
 
