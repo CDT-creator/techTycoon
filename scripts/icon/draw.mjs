@@ -71,7 +71,13 @@ async function png(picture, size, file) {
   );
   writeFileSync(file, await page.screenshot({ omitBackground: true }));
 }
-for (const [name, scale] of Object.entries({ mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 })) {
+for (const [name, scale] of Object.entries({
+  mdpi: 1,
+  hdpi: 1.5,
+  xhdpi: 2,
+  xxhdpi: 3,
+  xxxhdpi: 4,
+})) {
   const folder = `${RES}mipmap-${name}/`;
   mkdirSync(folder, { recursive: true });
   await png(svg(crown(colours)), 108 * scale, `${folder}ic_launcher_foreground.png`);
