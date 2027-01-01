@@ -287,7 +287,7 @@ For ours (mine, not agreed yet):
 - **One line on top, in plain words:** "You lost $510,000 this month. Looking for staff cost the most." Then the ring, and a tap on a slice tells the rest.
 - **The curve with the phones on it.** Every launch is a small phone on the line, so one sees what it did to the company. That is the growth screen the player thought the fourth button was, and it goes under Money.
 - **Achievements are stories of something done,** not hours or sums: sell the last one of a phone, mend a grave bug in one night, beat a giant with a phone for $99, be first with something. A few are secret (the bar of 2010 is one already, `19-events.md`).
-- **Small ones are stickers, large ones are trophies.** Only what was won on the evening of the awards stands on the shelf. The stickers go on the lid of the toolbox in the garage, and can be stuck on as one likes.
+- **Small ones are stickers, large ones are trophies** (agreed by the player: "if every achievement is a trophy, then that kind of ruins the rarity"). Only what was won on the evening of the awards stands on the shelf. The stickers go on the lid of the toolbox in the garage, and can be stuck on as one likes.
 - **The ranking begins with you:** who is just above, who is just below, and how far it is. One swipe to the giants. An arrow for who rose and who fell.
 - Our own names for all companies, as ever. Nothing in the game is worth diamonds.
 
