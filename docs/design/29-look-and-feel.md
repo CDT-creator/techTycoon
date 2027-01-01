@@ -131,7 +131,7 @@ Open: which version. Proposal: visiting the line, its speed and taking phones of
 
 ### Using one's own phone
 
-The player likes that one can use the phone one has made, and remembers a test in which one plays a game on a laptop, sets the quality, and sees the frames a second that its parts can do. **It was not found:** the trailer of PC Tycoon 2, by the same makers, shows a system one can open and use, with a clock and windows, and no game. It may have come later, or be in another game.
+The player likes that one can use the phone one has made, and remembers a test in which one plays a game on a laptop, sets the quality, and sees the frames a second that its parts can do. **It was not found:** the trailer of PC Tycoon 2, by the same makers, shows a system one can open and use, with a clock and windows, and no game. It may have come later, or be in another game. The player also remembers one where the phone itself can be used so well that it is "mesmerizing", and thinks it was not Mobiles Tycoon (you). There every phone in the history has a button that switches it on. What happens then was not seen.
 
 Ours has the heart of it. Under "Hold it" there are Buttonhole, a game that is easier on a quick phone, and Measure. The frames in games are worked out for each phone, and how far they fall when it is hot.
 
@@ -411,6 +411,25 @@ Proposal (mine):
 - **Good for its time?** Beside each part stands a small bar that says so (the player's wish, seen in Mobiles Tycoon, "that makes it really perfect"). Ours can show both (mine): how it stood on the day it came out, and how it stands now. So one can be proud of a camera that looks poor today.
 - Hold it, Its box, Compare and Its job sheet are in here, and no longer at home.
 - **Large designs for the back,** drawn by us, in place of small patterns only. They run round the camera and over the edge, and every material takes them in its own way: printed under glass, cut into metal, pressed into leather.
+
+### The same in Mobiles Tycoon (six pictures seen)
+
+The player finds it "pretty nice".
+
+- **Five signs down the left side,** always in the same place: how it did, the phone, its chip, its system, its money. The phone stands at the right on all of them, with front and edge, and four small buttons for front, back, box and **on**.
+- **The picture on the phone follows the page:** at the chip the chip lies on its screen, with its price, at the system its lock screen.
+- **The small bar at every line** and beside the name: green and full, yellow and half, red and nearly empty. One looks down the edge and sees where the phone was weak, without reading a number.
+- **Somebody else's phone has the same pages, but no money** (the player thought so, and the picture shows it).
+- Weak (you): **the phones are flat pictures.**
+- Weak (mine): "Smartphone width: 1" tells nobody how wide it is. The profit of $2,472,715 is only price less making, 46,655 times $53. Wages, adverts and the search for people are not taken off, and at $420,000 and $670,000 a week they eat it in little more than two weeks. Why it got 5.2, one learns for an advert or ten diamonds.
+
+For ours, added to the proposal above (mine, not agreed yet):
+
+- **The signs stay where they are, and every line has its bar.** Lines that are fine are quiet, and the weakest and the best stand at the top.
+- **A rival's phone opens in the same way.** Its money is a guess, "about 40,000 sold", and it gets better with what one learns about them.
+- **What it earned is what was left of it:** price, making, adverts, wages while it was made, repairs. A bar that shrinks step by step, until the real figure stands there.
+- **Why it got its score is always told,** and free.
+- **On** really switches it on, see "Using one's own phone".
 
 ### Other devices in it
 
