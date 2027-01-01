@@ -56,6 +56,35 @@ For ours (mine, not agreed yet):
 - **Large designs for the back** and **stone** as a material: marble is missing among our 37.
 - Names in place of numbers, everywhere. Colours never cost anything.
 
+### How Mobiles Tycoon does it
+
+From the official trailer on its Steam page (2 minutes, looked at frame by frame), its store pages, and the three launches played for `research_notes/Tycoon review digest/phones.md`. YouTube asks for proof that one is not a robot, so no video there was watched.
+
+- Eight places along the top with 24 pages, **never more than five rows on a page, and nothing scrolls.** The place one is in unfolds into its numbers, so one always sees "3 of 4".
+- **Behind every row stands how it compares with the market today:** a small bar and a figure, red at 0%, yellow at 33%, green from 100%. So one knows at once whether 90 Hz is good.
+- Blue for the technical pages, green for looks, and the phone beside the rows. With the pen switched on, a pen draws a heart on the dark screen. At the end everything else fades away, and the phone stands there alone, large, and is switched on.
+- Two figures at the bottom: how advanced it is, and what it costs.
+- Weak (mine): one design for the back costs 35 diamonds. A row at "998%" says no more than one at 200%.
+- For ours (mine, not agreed yet): **the comparison with the market goes onto each choice,** as one small mark and not as a figure: behind, level, ahead. **And when the phone is finished, all buttons go, and it stands there alone** to be turned and switched on.
+
+### The speed test (the ring)
+
+The player likes this very much, and asked for it to be looked up. It comes after the reviews, and is called Benchmarks.
+
+- A dark blue page, and for each new product a card with a thin grey ring and three dots in it.
+- The ring fills from the bottom, up the left side, over the top and down the right, in about a second in the trailer. **The number in the middle counts along with it,** to 43,597 there.
+- **When it is full, "#1" appears in the corner.** How far it gets is how near one has come to the best (you).
+- Afterwards the table of the ten best can be opened at any time. **The others bring out better phones all the time, so a place is hard to win and hard to keep, and that is why it is exciting** (you).
+- Weak (mine): one only watches. Nobody can tell what was measured, or why one is sixth. In the earlier study a better phone once fell from 3,618 to 1,940, and no reason was found.
+
+For ours (mine, not agreed yet):
+
+- **The phone really runs something:** a small world is drawn on its screen, and it stutters on a slow chip and flows on a fast one.
+- **The ring has the others on it.** Small marks with their signs stand around it, and one sees oneself pass them, one by one, with a tick in the hand for each. The last one is the slowest.
+- **Then it is run again, hot.** A phone that cannot get rid of its heat falls back behind two it had passed. The lab knows this figure already ("speed held").
+- One line says why: "Sixth. The chip is fast, but it has too little memory."
+- **A place can be lost.** "Halvard has passed you" comes as news, and the ring in the history of the phone shows where it stands now.
+
 ## While it is being made
 
 - **Progress one can watch, live** (you; seen above under Home). There, employees fill bubbles with their work, and the bubbles travel to the large ones for programming, design and engineering, and to the bugs. Waiting is not only waiting. `05-development-to-launch.md` says "no bubbles and no rising counters"; the player's wish goes before that.
@@ -155,8 +184,20 @@ What is weak there (mine, from the pictures):
 - Nobody is anybody: every CV has the same signature.
 - Fifty people are turned over one by one.
 
+**Mobiles Tycoon, three pictures, explained by the player:**
+
+- A resume with age, pay, and two bars, development and research. **The grey part of a bar is how far somebody can still get.** A button with a graduate's hat trains them until it is full (you, liked most).
+- **Specialists:** a phone and "+36%" means that this one is that much quicker with phones.
+- **Energy** as a small ring. They tire, and go on holiday (you).
+- **Looking for people is a campaign:** the more one pays a week, the better it works (you). $670,000 a week is 72%.
+- **The next office before one buys it,** with what changes in brackets: 8 seats (+4), $1 million a month (+$750,000), $10 million and 25 research.
+
+Weak there (mine, from the figures): the search runs on at $670,000 a week while all four seats are taken, and has found nobody. That is the $3 million in the ring of expenses. One has $10.9 million, and nothing warns that the office would leave less than its first month costs. A seat costs twice as much there as in the small one. The pay of the specialist rose by 45% through one event, from $161,000 to $233,450.
+
 For ours:
 
+- **The grey part, training, energy and specialists come in** (the player's wish; energy and holidays are in `GAME_DESIGN.md` section 10 already). Training takes somebody away from the phone for some weeks, and that is its price (mine).
+- **Nobody pays for a search without a free desk,** and the office says before one buys: "Enough for three weeks of rent" (mine).
 - **Traits** in place of one figure: quick but careless, slow but thorough, and they get better with your phones (call, agreed by the player). In `GAME_DESIGN.md` section 10 already as a quirk, a plus with a minus.
 - Four or five good candidates at a time, with one sentence on what each would do for the phone in work (`GAME_DESIGN.md` section 10).
 - Faces of our own, no photographs of real people.
