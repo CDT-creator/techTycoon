@@ -20,4 +20,4 @@ Tested on a computer, in dev mode. Nothing here is built yet: the player has one
 
 ## For a later version (you)
 
-8. **Network companies:** partners for exclusive phones, and perhaps SIM cards of your own. An update of its own, not the first version. See `design/24-updates.md`. Open: whether tablets are meant to come sooner than version 3.
+8. **Network companies:** partners for exclusive phones, and perhaps SIM cards of your own. An update of its own, not the first version. See `design/24-updates.md`. Settled: version 1 is phones only.

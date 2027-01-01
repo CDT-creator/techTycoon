@@ -12,8 +12,15 @@ After the release: a small update every four to six weeks if it can be kept up, 
 | 1.3 | Two teams | two teams on one problem, more problems on the wall |
 | 2.0 | Living industry | feelings, friends and grudges, buying companies, bankruptcy |
 | 2.1 | Into the unknown | quantum laboratory, expeditions, the microscope for everything |
-| 3.0 | The digital age | your own AI, tablets, computers, consoles, home devices, the quantum chip |
+| 2.5 | SIM companies | partners for exclusive phones, perhaps a SIM and a network of your own (you) |
+| 3.0 | Tablets | the lab, with larger screens |
+| 3.5 | Apps and your own system | for phones and tablets |
+| 4.0 | Laptops, PCs, consoles and games | consoles come with games, because they are nothing without; **servers** (below) |
+| 4.5 | Assistants and home | digital assistants, devices for the home |
+| 5.0 | The digital age | your own AI, the quantum chip |
+
+Agreed on 1 January 2027: version 1 is phones only, each kind of device has a large version of its own, and smaller themes come between them (you; the numbers and the order are mine). 4.0 is the largest by far and may be cut in two.
+
+**Servers (you, for 4.0):** a game that is to be played by several people needs servers. Build your own or rent them; without them the game is for one player. In the game only: the players on them are buyers in the story, and no real servers are meant. Proposal (mine): rented ones cost more each month and grow in a day, your own cost a lot at first and take weeks. Too few on launch day and nobody gets in, which the papers enjoy. Later they carry the AI of 5.0 as well.
 
 What players ask for after 1.0 may change the order of everything below it.
-
-**Proposed on 1 January 2027, number and place still open:** an update of its own for **network companies** (you): partners for exclusive phones, and perhaps SIM cards and a network of your own. It needs companies that remember how they were treated, so it comes after 2.0 at the earliest (mine).
