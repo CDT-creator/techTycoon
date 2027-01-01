@@ -208,10 +208,36 @@ For ours (mine, not agreed yet):
 - **Straps and cases are for fun as well:** one watch, many straps, and each in the same materials as the phones.
 - **Open: which version?** `24-updates.md` names none of the three. Proposal: watches and earbuds with the tablets in 3.0, as they belong to a phone. Scooters only if the player still wants them after that.
 
+## Research (ten pictures seen)
+
+What is there:
+
+- A list of fields at the left, always in sight: outside, screen, camera, processor, functions, graphics card, sound, box, one for each kind of device, and so on.
+- At the right cards with a name, a price in points and how far one has got: 9 of 79. What is finished turns dark and says MAX.
+- One kind of points for everything. At the top, on every page, 30 more for watching an advert.
+
+What is worth learning from (mine): the fields stay in view, one sees at a glance how far one has got in each, and something new is marked.
+
+What is weak there (mine, from the pictures):
+
+- **It is a shopping list.** No picture, no word on what a card does, no people, no days, no risk. One pays and has it.
+- **Most of it is the same card again and again.** To have all the camera shapes takes 138 more steps and 4,220 points, which is 141 adverts.
+- **The shape of a pen or a sticker is research,** the same as a new processor.
+- **A company with $302 billion in the bank has 7 points.** Money cannot help, only an advert or real money, or waiting.
+
+For ours the plan stands, `15-inventions.md`, and these pictures speak for it: problems and not parts, experiments that may fail, a machine that shrinks on the bench. To add (mine, not agreed yet):
+
+- The six fields stand at the left and never scroll away, each with what the company is known for in it.
+- **Looks are never research.** Shapes, straps, pens and colours are free to play with from the day they exist.
+- **Never an advert for research.** A small reward elsewhere, by choice, as in `26-money.md`.
+- The map that draws itself is the place to be proud of how far one has come, in place of "9 of 79".
+
+**Open, for the player:** there, nothing depends on the date (you). Ours has parts on their real dates, and inventions that come before them. Is that still what is wanted?
+
 ## A system of one's own
 
 In `28-software.md`.
 
 ## Still to come
 
-The research screen, and whatever else the player has. Told on the call but not seen here yet: making a phone, graphics cards, contracts, apps, the awards.
+Whatever else the player has; making a phone comes at the end (you). Told on the call but not seen here yet: making a phone, graphics cards, contracts, apps, the awards.
