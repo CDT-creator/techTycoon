@@ -513,7 +513,9 @@ Mobiles Tycoon gives something on each day one comes back, up to 50 diamonds on 
 
 **This goes against what the player decided for ours** (`26-money-and-leaderboards.md`): nothing that is paid for changes how a company does, and no more than one or two things to buy. So no diamonds, and no second money (mine, to be confirmed).
 
-What could be kept of it (mine, not agreed yet): **a parcel at the garage door** now and then, when one comes back. There is a sticker in it, a colour, a place for photographs, or a letter from somebody who loves an old phone. Never money and never research. It waits until one comes, and nothing is lost by staying away.
+**The player made more of it:** the parcels become the way in which all events arrive, good and bad, see `19-events.md`.
+
+What was proposed first: **a parcel at the garage door** now and then, when one comes back. There is a sticker in it, a colour, a place for photographs, or a letter from somebody who loves an old phone. Never money and never research. It waits until one comes, and nothing is lost by staying away.
 
 ## A system of one's own
 

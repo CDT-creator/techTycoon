@@ -2,6 +2,30 @@
 
 29 December 2026. Agreed with the player; not built yet. (you) marks the player's own ideas.
 
+## What lies at the door (1 January 2027)
+
+The player's idea (you): chances that come now and then, such as **an investor who pays a bit more for you.** Nobody can buy them, so nobody pays to win. **They are not only good: there are bad ones as well.** And they come as the parcels that were proposed for the garage door in `29-look-and-feel.md`.
+
+How (mine, not agreed yet):
+
+- **Something lies at the garage door, or somebody knocks.** From outside one can guess a little: a parcel, a letter in an official envelope, a telegram of a supplier, a stranger in a good coat. What it is one knows when it is open.
+- **It comes by the calendar of the game,** and not for coming back on a real day. Nothing is missed by staying away, and it waits a few weeks for an answer.
+- **Each leaves a choice, and every choice costs something,** the good ones too:
+
+| At the door | One way | Another way |
+|---|---|---|
+| An investor likes your last phone | money now, for a tenth of what you earn for three years | no, and everything stays yours |
+| A shop wants 20,000 phones at once | sell them cheaper, and the shelves elsewhere are empty | no, and a rival gets the shelf |
+| A famous person was seen with your phone | pay them to go on | be glad of it, and leave it there |
+| A supplier of screens has burnt down | buy elsewhere, and dearer | wait, and come out later |
+| A letter from a lawyer: somebody else's patent | pay for it | fight it, and perhaps lose more |
+| A parcel full of phones that came back | mend them, and say so | mend them quietly, and hope |
+| A small parcel: a sticker, a colour, a letter from somebody who loves an old phone | only to be glad of | |
+
+- **Good and bad keep each other in balance,** and what one did counts: whoever tests well gets fewer phones back, and whoever pays their bills hears early that a supplier is in trouble.
+- The leaks and the old phones below come in the same way.
+- The rules of "The setting" at the end hold for all of them: often, now and then or off, always a choice, and none can ruin a company by itself.
+
 ## Old phones come back (parked)
 
 Only a sketch. The player is not sure of it and wants to think it over; perhaps for version 2 (you).

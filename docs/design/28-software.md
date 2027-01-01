@@ -53,6 +53,8 @@ What is worth learning from (mine):
 - The page of what is new reads like a real one.
 - The bars of versions show that people stay on old ones.
 
+In Mobiles Tycoon (one picture) a system has to be opened first, for $150 million and 150 research, and one honest line says that it is dear to keep, earns by itself later, and is not for the beginning. Such a line before a large decision is worth having (mine).
+
 What is weak there (mine, from the pictures):
 
 - **The line through the phones costs nothing.** 3% and 100% are both $45,585,000, so there is one right answer.
