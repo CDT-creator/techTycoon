@@ -52,6 +52,23 @@ What is weak there (mine, from the pictures):
 - The end of a sale, after months, is one sentence. Ours has a page for it; it deserves a moment as well.
 - The triangle does not say what is wrong before one has found it.
 
+## The row of buttons at home
+
+The key idea of the player here (you): **every button along the bottom leads somewhere of its own.** Ours are Job sheet, Hold it, Its page, Its box and Compare, and all five are about the same phone.
+
+- Those go together behind **one button, the history of phones** (you).
+- The old phones on the shelf go there as well, so the background is calmer (you).
+- The room this leaves is for places that are really different, and each adds something to the game (you).
+- Signs are small, simple and all unlike each other (you).
+
+What the thirteen there are, from the left: saves and names of companies, research, hiring, marketing, history of devices, ratings, finances, news, companies and contracts, shops, a shop for real money, offices, awards. (The player was not sure of the fourth; the earlier study has it as marketing.) The names of companies can be changed there, which the player likes. Ours has that planned in `20-more-rivals.md`.
+
+Proposal (mine):
+
+- **Each with a word under its sign.** Ours have that, theirs do not.
+- **A button comes when there is something behind it.** In the garage of 2007 there are few: Phones, News, Money. Research comes with the first invention, People with the first one hired, Awards with the first evening. So the row tells how far one has come, and nothing ever says "not yet".
+- **What is on the bench is reached by touching it.** Its job sheet, holding it, its box: a tap on the phone itself, not a row of buttons.
+
 ## People and offices (five pictures seen)
 
 What is there:
