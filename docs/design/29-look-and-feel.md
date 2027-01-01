@@ -622,7 +622,7 @@ Three pages, and the last has a field for a promo code.
 - **The best one brings the phone out of the video.** Whoever watches types its name and has that very phone on the bench, to turn it, hold it and compare it with their own.
 - Words one can remember and type, such as GARAGE07, and not rows of letters. Each works once for each player, and says until when.
 - **No server is needed:** the codes of a version are inside the game, so new ones come with an update. Everybody will pass them on, and that is the point.
-- Later each person who makes videos about the game can have one of their own (`17-claims-and-creators.md`).
+- Later each person who makes videos about the game can have one of their own.
 - The field is in the settings, and no shop is built round it.
 - To look up before the iPhone: Apple is strict about codes that unlock something inside an app.
 
