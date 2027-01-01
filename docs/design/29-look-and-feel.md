@@ -21,6 +21,41 @@
 - Weak there: on later pages everything can be switched on for a dollar or two, so nothing is chosen (call).
 - **The box:** customised, things pop up beside it, reviews arrive one by one (you). Ours is 3D, so it can be opened (call; ours can already).
 
+### Seen in seventy-two pictures: one phone from the first page to the last
+
+Nine places along the bottom: shape, colours, screen, cameras, looks, chip, what else it can do, sound, box. Each has one to six steps, as numbers at the top right: **37 small pages, and not one of them scrolls.** A page has two to six choices, or one grid to pick from, and some ten to twenty-five words. Name and cost stand at the top on every page.
+
+**Ours, measured the same day** (947x332, the phone of the player): 35 pages, so nearly as many. But the side panel has **147 words on average, is three screens high, and all 35 scroll.** The longest is the lenses, with 341 words and seven screens. Around it stand nine places, seven figures, seven buttons for the view and a switch for simple, full and expert. So the parts of the lab are right, and there is too much on each page.
+
+What is worth learning from (mine):
+
+- **The phone itself answers.** With a coarse screen the wallpaper breaks into squares, with a better panel its colours glow, and a magnifying glass comes for the pixels. The camera shows a person by a lake, and in portrait mode the lake goes soft.
+- **The best of all is the water:** it rises over the whole page, buttons and all.
+- **While one thing is moved, all the others fade.** One drags the camera on the back itself.
+- **Each place has a background of its own:** blueprint paper for the shape, the lake for the cameras, copper tracks for the chip.
+- Six large designs for the back, and eight materials (glass, marble, leather, brushed metal and others).
+- Things one adds to the box appear beside it.
+
+What is weak there (mine, from the pictures):
+
+- **The right arrow is always right.** Almost every arrow is pressed until it turns grey. Nothing gets worse when something gets better.
+- **Thirteen extras for $24 together,** so all are switched on: fingerprint at the side, fingerprint in the screen, face and eye.
+- **Numbers that say nothing:** "Material 4", "Style 6", "Display width 5". Nothing says that 4 is leather.
+- **Things that cannot be.** 8K at 700 pixels an inch would be a screen of 12.6 inches. A memory card of 256 GB goes into a phone with 64 TB. "Water permeability" means that it lets water in.
+- **A colour for one's own logo costs an advert,** and for the words, the stripe and the fingerprint reader as well. One shape of the screen is for real money.
+- **The smallest order is a fifth of all one's money:** 76,401,416 phones for $60.7 billion. One cannot make fewer. The phone cost $794 and sold for $994, so it really earned about $12.7 billion, where the game says $73 billion.
+
+For ours (mine, not agreed yet):
+
+- **One question to a page.** Our 35 pages stay, with numbered dots that never scroll away. On each there is one choice, or two, and no page scrolls.
+- **The phone in the middle and larger.** Left: only the three or four bars that this page can change, with a ghost of where they were. Right: the choice.
+- **Words only when asked for.** A name, a price and one short line. The rest is behind a small "i", so the detail that is loved stays.
+- **Simple, full and expert go away.** What they hide is behind the "i".
+- **A bar goes down whenever another goes up,** and one sees it move. That is the difference to the other game, and ours has it already.
+- **Each choice acts on the phone in 3D,** as on the stage and in the history: water rises over the page, the chip drops onto the board, a light runs over the metal.
+- **Large designs for the back** and **stone** as a material: marble is missing among our 37.
+- Names in place of numbers, everywhere. Colours never cost anything.
+
 ## While it is being made
 
 - **Progress one can watch, live** (you; seen above under Home). There, employees fill bubbles with their work, and the bubbles travel to the large ones for programming, design and engineering, and to the bugs. Waiting is not only waiting. `05-development-to-launch.md` says "no bubbles and no rising counters"; the player's wish goes before that.
@@ -51,7 +86,7 @@ For ours (mine, not agreed yet):
 
 Posts with a face, hearts, comments, shares and ten stars, and a score at the top that is their mean (8, 2, 8 and 9 make 7). The player likes that they look like posts (call).
 
-Weak (mine): no names. "This CPU is not intended for gaming at all" gets two stars, for a phone whose chip is as good as research can make it. The one with the most hearts does not count for more.
+Weak (mine): no names. "This CPU is not intended for gaming at all" gets two stars, for a phone whose bar for gaming was full to the end. The one with the most hearts does not count for more.
 
 For ours (mine, not agreed yet):
 
@@ -175,6 +210,12 @@ For version 4.0, with computers and consoles (mine; the call said the same).
 - **The reviews point back to what was chosen** (call, liked by the player): somebody misses the lights, because they were left off. The reason was that the lights had **not been researched yet** (you).
 - **The score is a moment:** a large figure, and stars burst out of it (call).
 - **What can be built comes from research, not from the date** (you): a screen of its own, where one develops things oneself. Ours goes by real dates, with inventions on top (`15-inventions.md`). Whether any of theirs is wanted here is open. The player will show that screen.
+
+Eleven pictures seen since. Two places (looks and chip) with seven pages: how many fans, the style of the cover and the fans, lights, a logo on the fans, then eighteen figures. Four bars below.
+
+- Good (mine): the card with its glowing fans looks like something one wants to have. Four reviews and then a large 7 of 10 with stars bursting out of it.
+- Weak (mine): nineteen arrows, all of them pressed to the end. The card looks the same at $293 and at $938: no more memory on it, no larger cooler. Somebody misses lights on a card that glows red and yellow. Three fans are for real money.
+- For ours (mine, not agreed yet, for 4.0): **one builds it with one's hands.** Chips of memory go onto the board and can be counted, the cooler grows with the heat, and a third fan makes the card so long that it no longer fits into small computers. Then it runs a game, one turns it up, and hears the fans. Five or six choices in place of nineteen.
 
 ## The evening a phone is shown (twenty-five pictures seen)
 
@@ -312,7 +353,7 @@ For ours the plan stands, `15-inventions.md`, and these pictures speak for it: p
 
 **Agreed by the player on 1 January 2027:** ordinary parts come on their real dates, and an invention of one's own gets there first. Looks are never research, and research never needs an advert.
 
-## Achievements, figures and rankings (seven pictures seen)
+## Achievements, figures and rankings (eight pictures seen)
 
 These are from Mobiles Tycoon (you). All the pictures before them are from Devices Tycoon.
 
@@ -321,6 +362,7 @@ What is there:
 - **Fifty achievements** in a list, each with a cup, a ring that shows how far one is, and a few diamonds as the reward. One is "Spend 10 hours in the game", another is a billion earned.
 - **Figures on three pages:** rings for what the month cost, brought in and sold; a page for the whole career (hours, phones sold, earned, spent, technologies, 3% of the game); and a curve over ten weeks or five months of whatever one picks.
 - **Rankings of all companies** as bars, by value, income a year, income a month, or fans. They are to scale, so one sees at once how large the largest is.
+- **A table of the ten best phones,** with a dot beside one's own, and the same for tablets, chips and systems. A large number stands behind each, and nothing says what it counts.
 - **A page for each company:** its sign, where it comes from, four figures, and two buttons: buy it, or see what it makes.
 
 What is worth learning from (mine):
@@ -342,6 +384,7 @@ For ours (mine, not agreed yet):
 - **The curve with the phones on it.** Every launch is a small phone on the line, so one sees what it did to the company. That is the growth screen the player thought the fourth button was, and it goes under Money.
 - **Achievements are stories of something done,** not hours or sums: sell the last one of a phone, mend a grave bug in one night, beat a giant with a phone for $99, be first with something. A few are secret (the bar of 2010 is one already, `19-events.md`).
 - **Small ones are stickers, large ones are trophies** (agreed by the player: "if every achievement is a trophy, then that kind of ruins the rarity"). Only what was won on the evening of the awards stands on the shelf. The stickers go on the lid of the toolbox in the garage, and can be stuck on as one likes.
+- **The best phones of the month stand in a row in 3D,** and not in a table. A tap puts yours beside the one above it, and says in one line why it is ahead.
 - **The ranking begins with you:** who is just above, who is just below, and how far it is. One swipe to the giants. An arrow for who rose and who fell.
 - Our own names for all companies, as ever. Nothing in the game is worth diamonds.
 
@@ -351,4 +394,4 @@ In `28-software.md`.
 
 ## Still to come
 
-Whatever else the player has; making a phone comes at the end (you). Told on the call but not seen here yet: making a phone, graphics cards.
+Everything that was told on the call has now been seen here as well. Whatever else the player has.
