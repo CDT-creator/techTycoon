@@ -14,8 +14,8 @@ After the release: a small update every four to six weeks if it can be kept up, 
 | 2.1 | Into the unknown | quantum laboratory, expeditions, the microscope for everything |
 | 2.5 | SIM companies | partners for exclusive phones, perhaps a SIM and a network of your own (you) |
 | 3.0 | Tablets | the lab, with larger screens |
-| 3.5 | Apps and your own system | for phones and tablets |
-| 4.0 | Laptops, PCs, consoles and games | consoles come with games, because they are nothing without; **servers** (below) |
+| 3.5 | Apps and your own system | for phones and tablets; free, paid or by subscription, and kept up to date (`28-software.md`) |
+| 4.0 | Laptops, PCs, consoles and games | consoles come with games, because they are nothing without; game engines; **servers** (below) |
 | 4.5 | Assistants and home | digital assistants, devices for the home |
 | 5.0 | The digital age | your own AI, the quantum chip |
 
