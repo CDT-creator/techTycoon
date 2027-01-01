@@ -144,7 +144,9 @@ Proposal (mine, not agreed yet):
 ### Marketing (three pictures seen, Mobiles Tycoon)
 
 - A page with one ring, 23% effective for $420,000 a week. A page with a map, where each part of the world has a dial of its own: $245,000 for North America is 50%, $100,000 for Europe 30%, $75,000 for Asia 30%, and the map grows bluer with it. A page with billboards, internet, TV and magazines, each to be raised by 5%.
-- Good (mine): the map answers at once, and the things look like what they are.
+- **The player likes the map:** white where nothing is spent and blue where much is, so one sees at once where one's money goes (you).
+- **The player finds the upgrades bland,** and wants them done another way. And a part of the world must matter: there Asia is only a little cheaper than North America (you).
+- Good (mine): the things look like what they are.
 - Weak (mine): the billboard, the TV, the phones and the magazine all show **an advert for another game of the makers,** and not one's own phone. All four do the same, +5%. What the 23% are of, nobody says.
 
 For ours (mine, not agreed yet):
@@ -152,7 +154,10 @@ For ours (mine, not agreed yet):
 - **One makes the advert oneself,** with the photo mode (`18-photo-mode.md`): the picture, a line, the name. Then it hangs on the billboard, lies in the magazine, runs on TV. And one sees it again, in the street outside the garage.
 - **Every place reaches other people:** the magazine those who read tests, TV everybody and dearly, the internet the young, and hardly anybody in 2007. So the right place depends on whom the phone is for.
 - **An advert promises something.** What it says is looked at by the reviews, as with the evening on the stage.
-- The map comes with the regions, later. Until then there is one country and four places.
+- **In place of an upgrade with a button,** a place gets better by being used well (mine): a good advert gets talked about, the same one for too long is no longer seen, and a magazine that trusts you gives you its front page.
+- **The map, with an effect (the player's wish; how is mine):** each part of the world wants something else of a phone, and one learns it from what sells there. Where it is hot, a phone that stays cool counts for more. Where people have two numbers, two SIM cards do. Where the net is slow, a good aerial does, and elsewhere the price. So an advert in the wrong place for this phone is money lost, and the map shows it: **blue is what one spends, and a ring round it is what comes back.** A large blue patch with a small ring is a mistake one can see.
+- Every rival has a home where it is hard to beat.
+- Open: whether a first, small map comes into 1.0, with three parts of the world, or all of it with the regions (`12-later-modules.md` section 6).
 
 ### Reviews (one picture seen)
 
