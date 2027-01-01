@@ -12,13 +12,15 @@
 
 **From a racing game in which one opens a team of one's own (you):** in place of easy, medium or hard one sets several things, each by itself. How much money one has at the start, what equipment, and one thing more that the player does not remember. "Maybe you want a bit more money, but still the same starting equipment." It is a difficulty, and more refined.
 
-Proposal (mine, not agreed yet), **three dials, each with three places:**
+**The third is agreed by the player on 1 January 2027: how kind the other companies are to you,** their relations and not only how hard they compete (the wording is the player's).
+
+Proposal (mine, the steps are not agreed yet), **three dials, each with three places:**
 
 | Dial | Lean | Usual | Comfortable |
 |---|---|---|---|
 | Money | savings, and a worried bank | $2.5 million, as today | somebody rich believes in you |
 | The garage | a soldering iron and a borrowed microscope: tests take longer | as today | a small lab of one's own: one round of tests more |
-| The others | sharp: they answer quickly and watch your prices | as today | slow: they are busy with each other |
+| The other companies | cold: they trust nobody new, answer quickly and hold a grudge | as today | kind: they talk to you from the first day, and forgive more |
 
 - **One sees it.** The garage in 3D gets its bench, its lamp and its machines as one turns the dials, and a line underneath says how hard that is, all together.
 - Whoever does not care presses "Usual" once, and is in.
