@@ -214,8 +214,8 @@ For version 4.0, with computers and consoles (mine; the call said the same).
 Eleven pictures seen since. Two places (looks and chip) with seven pages: how many fans, the style of the cover and the fans, lights, a logo on the fans, then eighteen figures. Four bars below.
 
 - Good (mine): the card with its glowing fans looks like something one wants to have. Four reviews and then a large 7 of 10 with stars bursting out of it.
-- Weak (mine): nineteen arrows, all of them pressed to the end. The card looks the same at $293 and at $938: no more memory on it, no larger cooler. Somebody misses lights on a card that glows red and yellow. Three fans are for real money.
-- For ours (mine, not agreed yet, for 4.0): **one builds it with one's hands.** Chips of memory go onto the board and can be counted, the cooler grows with the heat, and a third fan makes the card so long that it no longer fits into small computers. Then it runs a game, one turns it up, and hears the fans. Five or six choices in place of nineteen.
+- Weak (mine): eighteen arrows for the chip alone, all of them pressed to the end. The card looks the same at $293 and at $938: no more memory on it, no larger cooler. Somebody misses lights on a card that glows red and yellow. Three fans are for real money.
+- For ours (mine, not agreed yet, for 4.0): **one builds it with one's hands.** Chips of memory go onto the board and can be counted, the cooler grows with the heat, and a third fan makes the card so long that it no longer fits into small computers. Then it runs a game, one turns it up, and hears the fans. Five or six choices in place of eighteen.
 
 ## The evening a phone is shown (twenty-five pictures seen)
 
