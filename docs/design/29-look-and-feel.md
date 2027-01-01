@@ -229,7 +229,7 @@ For ours the plan stands, `15-inventions.md`, and these pictures speak for it: p
 
 - The six fields stand at the left and never scroll away, each with what the company is known for in it.
 - **Looks are never research.** Shapes, straps, pens and colours are free to play with from the day they exist.
-- **Never an advert for research.** A small reward elsewhere, by choice, as in `26-money.md`.
+- **Never an advert for research.** A small reward elsewhere, by choice, as in `26-money-and-leaderboards.md`.
 - The map that draws itself is the place to be proud of how far one has come, in place of "9 of 79".
 
 **Open, for the player:** there, nothing depends on the date (you). Ours has parts on their real dates, and inventions that come before them. Is that still what is wanted?
