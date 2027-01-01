@@ -236,7 +236,7 @@ For ours the plan stands, `15-inventions.md`, and these pictures speak for it: p
 
 ## Achievements, figures and rankings (seven pictures seen)
 
-These look like the other of the two games, Mobiles Tycoon.
+These are from Mobiles Tycoon (you). All the pictures before them are from Devices Tycoon.
 
 What is there:
 
