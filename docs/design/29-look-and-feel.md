@@ -213,6 +213,7 @@ What the thirteen there are, from the left: saves and names of companies, resear
 
 - Why one remembers it (mine): each has a colour of its own, and **the page behind it has the same colour.** People are yellow and their page is yellow, the office is purple, the achievements orange, the speed test blue.
 - **One button, and the rest along the top of its page** (you, liked): behind one square lie the office, new industries, the factory and the shops, each on a screen of its own. So the bar stays short, and no screen is full.
+- **What one has stands at the top of every page where one spends it** (you): there money, research and diamonds. For ours money, and whatever else that page uses up (mine).
 - In its trailer the bar begins with six squares and has thirteen later. So buttons that come with time work there as well.
 - Pause, play and fast stand at the top right, always.
 - Weak (mine): red dots and bubbles on the bar call one to the shop.
