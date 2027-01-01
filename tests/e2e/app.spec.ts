@@ -10,6 +10,8 @@ import { button, expect, firstPlace, openDoors, step, test } from './play';
  * what it is asked for, and a back button. What the phone then does is up to `DevicePlugin.java`.
  */
 test.use({ viewport: { width: 947, height: 332 } });
+// One after another, because the app is built once for both.
+test.describe.configure({ mode: 'serial' });
 
 const BUILT = 'node_modules/.app-check';
 const HOME = 'http://app.test/';
