@@ -486,7 +486,7 @@ What is weak there (mine, from the pictures):
 
 **The same in Mobiles Tycoon (one picture seen):**
 
-- Cards in three rows over a blurred blue picture, four fields (screen, camera, inside, box), and points and money at the bottom. Bland as well, mostly words, though the picture behind makes it a bit nicer (call).
+- Cards in three rows over a blurred blue picture, four fields (screen, camera, inside, box), and points and money at the bottom. Bland as well, mostly words, though the picture behind makes it a bit nicer (you).
 - Good (mine): **green is what one can pay for and red is not,** for points and money apart. What needs something else first is dark. One puts several into a basket and does them together.
 - Each step costs points and money, so a rich company still has to choose.
 - Weak (mine): no card says what the thing does, or what it needs first. Everything is there the moment it is paid. And it does not know what year it is: in June 2012 one can work on LPDDR4, which came in phones in 2015, and on Spatial audio, and Face ID stands two steps on.

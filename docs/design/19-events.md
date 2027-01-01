@@ -22,6 +22,7 @@ How (mine, not agreed yet):
 | A parcel full of phones that came back | mend them, and say so | mend them quietly, and hope |
 | A small parcel: a sticker, a colour, a letter from somebody who loves an old phone | only to be glad of | |
 
+- **Agreed by the player on 1 January 2027: an investor takes a share of the profit for some years, and never tells you what to do.** "You want full freedom with the thing if you're playing the game." Owners with a say would be more like life, and are left out for now.
 - **Good and bad keep each other in balance,** and what one did counts: whoever tests well gets fewer phones back, and whoever pays their bills hears early that a supplier is in trouble.
 - The leaks and the old phones below come in the same way.
 - The rules of "The setting" at the end hold for all of them: often, now and then or off, always a choice, and none can ruin a company by itself.
