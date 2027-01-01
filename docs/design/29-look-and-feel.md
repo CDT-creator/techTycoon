@@ -614,7 +614,17 @@ Ours are planned for later, `../GAME_DESIGN.md`: three places in the window, a d
 
 ## Their shop, for real money (one picture seen)
 
-Three pages, and the last has a field for a code. For ours (mine, not agreed yet): **codes that people who make videos can give away,** for a sticker or a wallpaper with their sign (`17`, the work with them after the launch). Only for looks, and never money or research.
+Three pages, and the last has a field for a promo code.
+
+**The player asks whether ours should have codes** (you), and thinks of the new YouTube channel: short videos that give one away. Proposal (mine, not agreed yet): **yes, and small.**
+
+- **They bring looks only:** a sticker, a wallpaper, a colour, a light for the photo mode. Never money or research, the same rule as for everything else.
+- **The best one brings the phone out of the video.** Whoever watches types its name and has that very phone on the bench, to turn it, hold it and compare it with their own.
+- Words one can remember and type, such as GARAGE07, and not rows of letters. Each works once for each player, and says until when.
+- **No server is needed:** the codes of a version are inside the game, so new ones come with an update. Everybody will pass them on, and that is the point.
+- Later each person who makes videos about the game can have one of their own (`17-claims-and-creators.md`).
+- The field is in the settings, and no shop is built round it.
+- To look up before the iPhone: Apple is strict about codes that unlock something inside an app.
 
 ## A system of one's own
 
