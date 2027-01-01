@@ -8,6 +8,24 @@
 
 **Hands-on.** It has to stand out, "not just plain, not basic, something you never get used to": not boring after the tenth time. And at times **simpler**: ours has a lot of text everywhere. The detail and the realism are loved and stay.
 
+## The start of a company (the player's idea)
+
+**From a racing game in which one opens a team of one's own (you):** in place of easy, medium or hard one sets several things, each by itself. How much money one has at the start, what equipment, and one thing more that the player does not remember. "Maybe you want a bit more money, but still the same starting equipment." It is a difficulty, and more refined.
+
+Proposal (mine, not agreed yet), **three dials, each with three places:**
+
+| Dial | Lean | Usual | Comfortable |
+|---|---|---|---|
+| Money | savings, and a worried bank | $2.5 million, as today | somebody rich believes in you |
+| The garage | a soldering iron and a borrowed microscope: tests take longer | as today | a small lab of one's own: one round of tests more |
+| The others | sharp: they answer quickly and watch your prices | as today | slow: they are busy with each other |
+
+- **One sees it.** The garage in 3D gets its bench, its lamp and its machines as one turns the dials, and a line underneath says how hard that is, all together.
+- Whoever does not care presses "Usual" once, and is in.
+- **The opening that the player loves stays exactly as it is.** This is a page before it, or behind a small button.
+- **The leaderboard shows the start beside the name,** as it shows the adverts (`26-money-and-leaderboards.md`), so that everybody can judge.
+- It takes the place of the modes Easy, Normal and Hard in `../GAME_DESIGN.md` section 8, which were only an idea of mine.
+
 ## Designing a device (the highlight)
 
 - **Few choices on a page, and next to no scrolling** (you).
@@ -127,16 +145,26 @@ Proposal (mine, not agreed yet):
 - Night shift when much has been ordered, and dust on the covers when nothing is made.
 - In the garage one has no factory. It is somebody else's, and one may visit it. One's own comes later, as in `12-later-modules.md` section 8, with its question: it costs the same when it stands idle.
 
-Open: which version. Proposal: visiting the line, its speed and taking phones off it in 1.0, as it mends the findings about faults. One's own factory with improvements after that.
+**Agreed by the player on 1 January 2027:** in the first release one visits the line, which belongs to somebody else, sets its speed and takes phones off it. One's own factory, with improvements, comes later.
 
 ### Using one's own phone
 
-The player likes that one can use the phone one has made, and remembers a test in which one plays a game on a laptop, sets the quality, and sees the frames a second that its parts can do. **It was not found:** the trailer of PC Tycoon 2, by the same makers, shows a system one can open and use, with a clock and windows, and no game. It may have come later, or be in another game. The player also remembers one where the phone itself can be used so well that it is "mesmerizing", and thinks it was not Mobiles Tycoon (you). There every phone in the history has a button that switches it on. What happens then was not seen.
+The player likes that one can use the phone one has made, and remembered a test in which one plays a game on a laptop, sets the quality, and sees the frames a second that its parts can do. **Both were found,** in two games of the same makers:
+
+- **PC Tycoon 2 has the test.** It came in April 2024 with version 1.2 ("Game testing", "Benchmarks"). In the cover picture of the makers' own video a famous game fills the screen. In the corner stand the frames now (60), on average (55.9), and how busy the chip (45%) and the graphics card (100%) are, and a ring shows how far the test has got. Afterwards a card gives the average, the lowest and the highest of each.
+- Good (mine): **45% and 100% tell one what to do next.** The chip is waiting for the graphics card.
+- New games come out there as time goes on, with a sheet of their own, so an old computer has something new to fail at.
+- Its laptops can be switched on, and have a clock and a player for music in windows.
+- **Mobiles Tycoon has the phone that one switches on.** In its trailer the screen goes black, the lock screen lights up with its messages, a finger pushes it away, and there are the apps. All of it is the system one has designed oneself. Whether an app opens was not to be seen.
+- Not seen: the videos themselves, as YouTube asks for proof that one is not a robot. Nothing says whether one plays the game in the test or watches it, and it looks like watching.
 
 Ours has the heart of it. Under "Hold it" there are Buttonhole, a game that is easier on a quick phone, and Measure. The frames in games are worked out for each phone, and how far they fall when it is hot.
 
 Proposal (mine, not agreed yet):
 
+- **What is busy, and what waits:** the chip, the graphics, the memory and the heat, each with a bar, and one line: "The graphics are the slow part."
+- **New games come out over the years,** invented ones, and each asks more. So the phone of 2009 struggles in 2012, as they do.
+- **Switching it on is a moment:** black, the sign of the company, the lock screen, a finger, the apps. Quick on a quick phone, and on the first one it takes its time.
 - **A switch for the quality, low to very high, and the frames beside it,** in Buttonhole or in a game with a real 3D world. One sees and feels the difference at once.
 - After some minutes it grows warm, and the figure falls. In the lab one can ask for the same game while one chooses the chip.
 - It is easy to miss today. With the history of phones and a tap on the phone on the bench it has a place where one finds it.
@@ -562,11 +590,31 @@ What belongs to which version stands in `24-updates.md`: phones only in 1.0, and
 
 Mobiles Tycoon gives something on each day one comes back, up to 50 diamonds on the tenth. Diamonds turn into money and research. They can be bought for real money, and are also earned: by coming back, and by quests, small tasks one does (you).
 
-**This goes against what the player decided for ours** (`26-money-and-leaderboards.md`): nothing that is paid for changes how a company does, and no more than one or two things to buy. So no diamonds, and no second money (mine, to be confirmed).
+**This goes against what the player decided for ours** (`26-money-and-leaderboards.md`): nothing that is paid for changes how a company does, and no more than one or two things to buy. **Agreed by the player on 1 January 2027: no diamonds, and no second money. Quests stay, and give stickers.**
 
 **The player made more of it:** the parcels become the way in which all events arrive, good and bad, see `19-events.md`.
 
-What was proposed first: **a parcel at the garage door** now and then, when one comes back. There is a sticker in it, a colour, a place for photographs, or a letter from somebody who loves an old phone. Never money and never research. It waits until one comes, and nothing is lost by staying away. **Small tasks give stickers** (mine), as the achievements do, in place of diamonds.
+What was proposed first: **a parcel at the garage door** now and then, when one comes back. There is a sticker in it, a colour, a place for photographs, or a letter from somebody who loves an old phone. Never money and never research. It waits until one comes, and nothing is lost by staying away. **Small tasks give stickers,** as the achievements do, in place of diamonds (agreed).
+
+**Its quests (one picture seen):** ten a day. Seven products, 140 days, 25 minutes in the game, 100 points spent, two deals, an office, a score of 8, two gifts from the shop, five times the lottery and four times the slot machine. Together they bring 21 diamonds, and whoever does **all ten** gets 50 more.
+
+- Weak (mine): so the large prize is only for those who **gamble.** In PC Tycoon 2 the same makers took the lottery and the slot machine out in May 2024, "at the request of the players". And most of them are chores: they count what one does anyway, and have nothing to do with phones.
+
+For ours (mine, not agreed yet):
+
+- **A quest is a dare about a phone:** "Under $150, and it lasts two days", "A phone that opens with one screwdriver", "Something in yellow that the firms buy all the same". One makes something one would not have made.
+- Three at a time, pinned up in the garage, and as long as one likes. They do not go by the real day, and nothing is lost by staying away.
+- **The harder the dare, the rarer the sticker.** Never a quest for time spent, for adverts or for the shop, and never any gambling.
+
+## Shops of one's own (one picture seen)
+
+In Mobiles Tycoon one unlocks them for $100 million and 100 research. One sentence says that they bring sales and fans, and cost much to open and to keep. Behind it lies a dark photograph of a shop.
+
+Ours are planned for later, `../GAME_DESIGN.md`: three places in the window, a desk for repairs, and one large shop for each part of the world, where phones are presented. **To add (mine, not agreed yet):** one goes inside in 3D, puts one's own phones into the window by hand, and sees people stop at one and walk past another.
+
+## Their shop, for real money (one picture seen)
+
+Three pages, and the last has a field for a code. For ours (mine, not agreed yet): **codes that people who make videos can give away,** for a sticker or a wallpaper with their sign (`17`, the work with them after the launch). Only for looks, and never money or research.
 
 ## A system of one's own
 
