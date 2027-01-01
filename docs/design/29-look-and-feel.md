@@ -23,9 +23,34 @@
 
 ## While it is being made
 
-- **Progress one can watch, live** (you). There, employees fill bubbles with their work, and the bubbles travel to the large ones for programming, design and engineering, and to the bugs. Waiting is not only waiting.
+- **Progress one can watch, live** (you; seen above under Home). There, employees fill bubbles with their work, and the bubbles travel to the large ones for programming, design and engineering, and to the bugs. Waiting is not only waiting.
 - **Each department has a room and a colour.** That is the "each screen for its purpose" of `../REVIEW_FINDINGS_4.md` (call).
 - **The office grows** from the garage, looks different at each size, and holds more people (you). Whether the founder works as well does not matter (you); at first yes, later less (call).
+
+## Home (eleven pictures seen)
+
+What is there:
+
+- The founder alone at a desk in an office of their own, cut open and floating on blue. Five figures along the top, thirteen signs without words along the bottom.
+- **A card for what is on sale,** at the left: one bar more every few days, the money so far, and how much of the stock has gone.
+- **Money comes and goes in sight:** a name and an amount fade in at the lower right, green or red. Taxes and salary, contracts, stores, software, the system.
+- **One red plus** opens a ring of eleven things to make. **A yellow triangle** sits on the plus, and in the ring on the apps: one of them has become too old. This is the picture the player announced for "new versions break old apps".
+- **While something is designed** the scene changes to the room of the designers: a dozen people at drawing boards and desks, orange marks rising from them, and a large disc that counts up, 51%. The light of the whole screen changes with the department.
+- At the end of a sale somebody in a suit says how many were sold and for how much, and there is an OK.
+- The news page: dates and sentences on a map of the world. Three stories, two of them about one or two new shops.
+
+What is worth learning from (mine):
+
+- The home screen is a place and not a menu, and work is seen in it.
+- Small, regular sums with a name. Ours says it once a month on a card.
+- One triangle that leads all the way to the thing that needs help.
+
+What is weak there (mine, from the pictures):
+
+- The office is the same picture to the last cup in 2060, 2061 and 2062. Nothing in it says how the company is doing. Ours can: trophies on the shelf, the phones one has made, cartons by the door, night and weather at the window.
+- Thirteen signs without a word.
+- The end of a sale, after months, is one sentence. Ours has a page for it; it deserves a moment as well.
+- The triangle does not say what is wrong before one has found it.
 
 ## People and offices (five pictures seen)
 

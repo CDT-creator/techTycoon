@@ -5,7 +5,7 @@
 ## What the player said
 
 - A game engine, an app or a system of your own can be **free, paid once, or a subscription** (you).
-- Apps **get out of date** like everything else (you).
+- Apps **get out of date** like everything else (you). Something at home shows it, and leads to the app in two taps (from the player's picture of another game).
 - A **grave bug may turn up** in one that is already out, and it has to be mended at once (you).
 
 ## Proposals (mine)
