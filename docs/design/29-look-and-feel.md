@@ -47,8 +47,13 @@
 
 ## Graphics cards
 
-The player likes that one can make them. They belong to version 4.0, with computers and consoles (mine).
+For version 4.0, with computers and consoles (mine; the call said the same).
+
+- The player showed how one is made there, and likes it.
+- **The reviews point back to what was chosen** (call, liked by the player): somebody misses the lights, because they were left off. The reason was that the lights had **not been researched yet** (you).
+- **The score is a moment:** a large figure, and stars burst out of it (call).
+- **What can be built comes from research, not from the date** (you): a screen of its own, where one develops things oneself. Ours goes by real dates, with inventions on top (`15-inventions.md`). Whether any of theirs is wanted here is open. The player will show that screen.
 
 ## Still to come
 
-The history of phones, and whatever else the player has.
+The history of phones, the research screen, and whatever else the player has.
