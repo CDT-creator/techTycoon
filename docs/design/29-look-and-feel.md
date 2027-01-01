@@ -141,6 +141,19 @@ Proposal (mine, not agreed yet):
 - After some minutes it grows warm, and the figure falls. In the lab one can ask for the same game while one chooses the chip.
 - It is easy to miss today. With the history of phones and a tap on the phone on the bench it has a place where one finds it.
 
+### Marketing (three pictures seen, Mobiles Tycoon)
+
+- A page with one ring, 23% effective for $420,000 a week. A page with a map, where each part of the world has a dial of its own: $245,000 for North America is 50%, $100,000 for Europe 30%, $75,000 for Asia 30%, and the map grows bluer with it. A page with billboards, internet, TV and magazines, each to be raised by 5%.
+- Good (mine): the map answers at once, and the things look like what they are.
+- Weak (mine): the billboard, the TV, the phones and the magazine all show **an advert for another game of the makers,** and not one's own phone. All four do the same, +5%. What the 23% are of, nobody says.
+
+For ours (mine, not agreed yet):
+
+- **One makes the advert oneself,** with the photo mode (`18-photo-mode.md`): the picture, a line, the name. Then it hangs on the billboard, lies in the magazine, runs on TV. And one sees it again, in the street outside the garage.
+- **Every place reaches other people:** the magazine those who read tests, TV everybody and dearly, the internet the young, and hardly anybody in 2007. So the right place depends on whom the phone is for.
+- **An advert promises something.** What it says is looked at by the reviews, as with the evening on the stage.
+- The map comes with the regions, later. Until then there is one country and four places.
+
 ### Reviews (one picture seen)
 
 Posts with a face, hearts, comments, shares and ten stars, and a score at the top that is their mean (8, 2, 8 and 9 make 7). The player likes that they look like posts (call).
