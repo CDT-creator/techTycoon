@@ -267,14 +267,16 @@ For ours:
 
 ## News (three pictures seen, Mobiles Tycoon)
 
-The player finds this much better than the other game's, because it is not only text (call):
+The player finds this much better than the other game's, because it is not only text (you):
 
 - **A card for each story,** with a picture, a colour for the kind of thing (violet for phones, blue for chips, orange for tablets), the company and the date.
 - **A filter:** all, phones, tablets, chips, systems.
 - **From the story to the phone:** a tap shows what was presented, $368 and 7.4 stars, and another tap all its figures.
-- **Only who holds a presentation is in the news.** A phone that comes out quietly is not (call).
+- **Only who holds a presentation is in the news.** A phone that comes out quietly is not (you).
 
 Weak (mine, from the pictures): every headline is "… presentation", so nobody knows why one should read it. All phones have the same picture, and it is not the phone. A system of one company has the window of another behind it. Between March and June there are six stories, and all six are presentations. The words run over the pictures.
+
+Ours has already: the new part or the phone of a rival in 3D, in the light, one dry sentence, and what it would do to a phone of yours. There are no filters, and it is one page after the other.
 
 For ours (mine, not agreed yet):
 
@@ -404,6 +406,7 @@ Proposal (mine):
 - **A tap takes one from the wall,** and it can be turned with a finger. The pages stand at the right, with dots that are always in sight, and a word on each.
 - **The phone joins in:** at the cameras it turns its back, at the battery it opens, at the box the box stands beside it.
 - **The first page is its story:** score, sold and left over, what it really earned, the best line of a review, its trophy. The worst fault is not on it (the player's rule for old phones).
+- **Good for its time?** Beside each part stands a small bar that says so (the player's wish, seen in Mobiles Tycoon, "that makes it really perfect"). Ours can show both (mine): how it stood on the day it came out, and how it stands now. So one can be proud of a camera that looks poor today.
 - Hold it, Its box, Compare and Its job sheet are in here, and no longer at home.
 - **Large designs for the back,** drawn by us, in place of small patterns only. They run round the camera and over the edge, and every material takes them in its own way: printed under glass, cut into metal, pressed into leather.
 
