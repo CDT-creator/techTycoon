@@ -157,7 +157,7 @@ For ours (mine, not agreed yet):
 - **In place of an upgrade with a button,** a place gets better by being used well (mine): a good advert gets talked about, the same one for too long is no longer seen, and a magazine that trusts you gives you its front page.
 - **The map, with an effect (the player's wish; how is mine):** each part of the world wants something else of a phone, and one learns it from what sells there. Where it is hot, a phone that stays cool counts for more. Where people have two numbers, two SIM cards do. Where the net is slow, a good aerial does, and elsewhere the price. So an advert in the wrong place for this phone is money lost, and the map shows it: **blue is what one spends, and a ring round it is what comes back.** A large blue patch with a small ring is a mistake one can see.
 - Every rival has a home where it is hard to beat.
-- Open: whether a first, small map comes into 1.0, with three parts of the world, or all of it with the regions (`12-later-modules.md` section 6).
+- **Agreed by the player on 1 January 2027:** one home region at first, and the others open later, one by one (`12-later-modules.md` section 6). Making one's own adverts is in 1.0.
 
 ### Reviews (one picture seen)
 
@@ -209,8 +209,16 @@ The key idea of the player here (you): **every button along the bottom leads som
 
 What the thirteen there are, from the left: saves and names of companies, research, hiring, marketing, history of devices, ratings, finances, news, companies and contracts, shops, a shop for real money, offices, awards. (The player was not sure of the fourth; the earlier study has it as marketing.) The names of companies can be changed there, which the player likes. Ours has that planned in `20-more-rivals.md`.
 
+**Mobiles Tycoon, one picture:** thirteen coloured squares in one rounded bar, like the apps of a phone. The player likes it: one understands what each is, and "you don't forget it. It needs to be something you remember" (you).
+
+- Why one remembers it (mine): each has a colour of its own, and **the page behind it has the same colour.** People are yellow and their page is yellow, the office is purple, the achievements orange, the speed test blue.
+- In its trailer the bar begins with six squares and has thirteen later. So buttons that come with time work there as well.
+- Pause, play and fast stand at the top right, always.
+- Weak (mine): red dots and bubbles on the bar call one to the shop.
+
 Proposal (mine):
 
+- **Each place has a colour, a sign and a word, and keeps all three:** on its button, on its page, in the news about it. That is the "each screen for its purpose" of `../REVIEW_FINDINGS_4.md`, and the bar teaches it.
 - **Each with a word under its sign.** Ours have that, theirs do not.
 - **A button comes when there is something behind it.** In the garage of 2007 there are few: Phones, Factory, News, Money. Research comes with the first invention, People with the first one hired, Awards with the first evening. So the row tells how far one has come, and nothing ever says "not yet".
 - **The shelf is empty at first,** with one small lamp over it, so that one wants to fill it. A tap on a trophy takes it into the hand, and shows the phone it was won with. Once the shelf is full the player chooses which stand there, and the others are under Awards. Each kind has a shape of its own, so that a full shelf can be read from afar.
@@ -476,6 +484,14 @@ For ours (mine, not agreed yet):
 - **The best phones of the month stand in a row in 3D,** and not in a table. A tap puts yours beside the one above it, and says in one line why it is ahead.
 - **The ranking begins with you:** who is just above, who is just below, and how far it is. One swipe to the giants. An arrow for who rose and who fell.
 - Our own names for all companies, as ever. Nothing in the game is worth diamonds.
+
+## Rewards for every day (one picture seen)
+
+Mobiles Tycoon gives something on each day one comes back, up to 50 diamonds on the tenth. Diamonds turn into money and research, and can be bought for real money (you).
+
+**This goes against what the player decided for ours** (`26-money-and-leaderboards.md`): nothing that is paid for changes how a company does, and no more than one or two things to buy. So no diamonds, and no second money (mine, to be confirmed).
+
+What could be kept of it (mine, not agreed yet): **a parcel at the garage door** now and then, when one comes back. There is a sticker in it, a colour, a place for photographs, or a letter from somebody who loves an old phone. Never money and never research. It waits until one comes, and nothing is lost by staying away.
 
 ## A system of one's own
 
