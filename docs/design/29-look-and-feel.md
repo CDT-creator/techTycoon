@@ -121,7 +121,7 @@ For version 4.0, with computers and consoles (mine; the call said the same).
 - **The score is a moment:** a large figure, and stars burst out of it (call).
 - **What can be built comes from research, not from the date** (you): a screen of its own, where one develops things oneself. Ours goes by real dates, with inventions on top (`15-inventions.md`). Whether any of theirs is wanted here is open. The player will show that screen.
 
-## The history of phones (twenty pictures seen, thirteen to come)
+## The history of phones (thirty-three pictures seen)
 
 The screen the player looks forward to most.
 
@@ -144,13 +144,14 @@ What the player likes (you, said on the call):
 What is weak there (mine, from the pictures):
 
 - **Nothing tells the story of a phone.** No review, no award, no fault, nobody who loved it. Popularity is 0% for every one.
-- **The profit is not one.** In five of six it is exactly the price times the number sold, so nothing was ever paid for making them.
+- **The profit is not one.** In eight of ten devices it is exactly the price times the number sold, so nothing was ever paid for making them.
 - 113,938 were made of one phone and 73,123 sold. That 40,815 were left over is not said.
-- The rating of a tablet shows its profit, and a laptop came out on day "0".
+- One pair of earbuds sold 4,028,363 times, and only 3,470,243 were ever made.
+- The rating of two tablets shows their profit, and a laptop and the earbuds came out on day "0".
 - Thirty-four pages, one after the other. All of one's phones cannot be seen at once.
 - Flat pictures, and the middle of the screen is empty.
 
-Ours has already: coarse pixels and pale colours on old screens, twelve patterns for the back, twelve wallpapers, matt and glossy, the box, holding it, comparing. They are only scattered over five buttons.
+Ours has already: coarse pixels and pale colours on old screens, twelve patterns for the back, twelve wallpapers, 37 materials (four of them leathers and suede, six metals, soft-touch plastic), matt and glossy, the box, holding it, comparing. They are only scattered over five buttons.
 
 Proposal (mine):
 
@@ -161,10 +162,23 @@ Proposal (mine):
 - Hold it, Its box, Compare and Its job sheet are in here, and no longer at home.
 - **Large designs for the back,** drawn by us, in place of small patterns only. They run round the camera and over the edge, and every material takes them in its own way: printed under glass, cut into metal, pressed into leather.
 
+### Other devices in it
+
+- **Tablets:** one back of brushed metal, where the light lies in bands, and one with a fine grain. The player likes both and could not name the second ("rubbery"); it looks like leather.
+- **Watches:** round or square, with a camera, and the strap can be changed (you, liked). Straps there are leather or steel.
+- **Earbuds:** a logo on the case, a small screen in it, many kinds of sound (you, liked).
+- **Scooters:** new there, and the player has not done much with them. Three scooters are one drawing with another pattern, and one of them has a seat. They have Face ID, Touch ID and an eSIM, copied from the phones.
+
+For ours (mine, not agreed yet):
+
+- **Every kind of device needs something only it has.** `12-later-modules.md`, section 4, has one for each: days between charges for the watch, how it sits in the ear for the earbuds, range against weight for the scooter.
+- **Straps and cases are for fun as well:** one watch, many straps, and each in the same materials as the phones.
+- **Open: which version?** `24-updates.md` names none of the three. Proposal: watches and earbuds with the tablets in 3.0, as they belong to a phone. Scooters only if the player still wants them after that.
+
 ## A system of one's own
 
 In `28-software.md`.
 
 ## Still to come
 
-Thirteen more pictures of the history of phones, the research screen, and whatever else the player has.
+The research screen, and whatever else the player has. Told on the call but not seen here: making a phone, graphics cards, contracts, apps, the awards.
