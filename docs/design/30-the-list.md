@@ -25,7 +25,7 @@
 6. ✔ One **Phone History** button replaces Job sheet, Hold it, Its page, Its box, Compare and the old phones.
 7. ✔ Every place has its own colour, picture and word, and keeps them everywhere.
 8. ✔ Places that belong together share one button, with tabs along the top. Your money always shows where you spend it.
-9. ★ Buttons turn up when there is something behind them, so the menu grows with your company. ✎ It has to be clear that a new one was added, and what it was earned with.
+9. ★ Buttons turn up when there is something behind them, so the menu grows with your company. ✎ It has to be clear that a new one was added, and what it was earned with. The first to turn up is **Inventions**.
 10. ★ Tap the phone on your bench to hold it, open its box or read its job sheet.
 11. ★ Money coming in or going out fades in with its name, like "Rent, $4,000".
 
@@ -43,7 +43,7 @@
 20. ✔ No more one-tap fixes. You fix it yourself.
 21. ★ When you finish, all the buttons disappear and your phone stands there alone for you to turn and switch on.
 
-21a. ✔ New on 2 January 2027, the player's ideas (how they work is in `31-new-screens.md`, and not agreed yet): **buttons that one adds and drags to where one likes; a shell with a covering over it, such as leather; a back design that one makes oneself; a case for the box that one designs.**
+21a. ✔ New on 2 January 2027, the player's ideas (how they work is in `31-new-screens.md`): **buttons that one adds and drags to where one likes,** and **a back design that one makes oneself.** Both are in the first game. **A shell with a covering over it, such as leather,** and **a case for the box that one designs** come in 1.1 (you). The backs of leather, wood and cloth that the game has today stay in the first game.
 
 ## Making it
 
@@ -69,7 +69,7 @@
 
 ## Phone History
 
-35. ★ A wall of your phones in 3D, year by year. A switch shows your rivals' phones too.
+35. ★ A gallery of your phones in 3D, year by year. A switch shows your rivals' phones too.
 36. ★ The first page tells its story: the score, how many sold, its best review, its trophy and what you **really** earned.
 37. ✔ A small bar shows if each part was good for its time. ★ You see how good it was then, and how good it is now.
 38. ✔ Press the power button on any phone you made and use it. ★ Old ones are slow and blocky, new ones are smooth.
@@ -90,7 +90,7 @@
 47. ★ You stand at a real bench. Your idea starts as loose wires and ends as a tiny part.
 48. ★ Green means you can afford it, red means you can't, and locked ideas say what is missing.
 
-48a. ✔ The wall is a screen of its own, on the bottom row at home, apart from designing a phone. There you pick a problem and build your own answer early (you, 2 January 2027).
+48a. ✔ The wall is a screen of its own, on the bottom row at home, apart from designing a phone. There you pick a problem and build your own answer early. Its button is called **Inventions** (you, 2 January 2027). "The wall" means this wall only: the place in the phone designer is called Features.
 
 ## News, money and rankings
 
@@ -126,9 +126,10 @@
 
 | Version | What comes |
 |---|---|
-| 1.1 | the microscope for chips |
+| 1.1 | the microscope for chips, a covering over the shell, a case you design |
 | 1.2 | more rival companies |
 | 1.3 | two teams at once |
+| 1.5 | your own processors (you, 2 January 2027) |
 | 2.0 | friendships and grudges, buying companies with real haggling |
 | 2.1 | the quantum laboratory |
 | 2.2 ★ | the world map with regions, your own factory, your own stores |
@@ -150,19 +151,21 @@
 
 - ✔ Diamonds, or any second kind of money
 - ✔ Anything you can buy that helps your company
-- ✔ Adverts that pop up, or adverts for research
+- ✔ Adverts that pop up, or adverts for research. The Android game is free, and an advert only ever plays because you chose to watch it (`26-money-and-leaderboards.md`)
 - ★ Gambling of any kind (69)
 - ★ Paying or watching an advert to learn why you got your score (70)
 
 ---
 
-# Part 4: The order I'd build it in ★ (71)
+# Part 4: The order to build it in (71)
+
+✎ Changed by the player on 2 January 2027: inventions come second, straight after the look, since their button stands on the new bottom row.
 
 You get a version to play after every step, so you can change your mind early.
 
 1. **The look:** the garage, the menu, designing a phone, and the repairs
-2. **Phone History** and using your phone
-3. **The launch:** the show, the reviews and the speed test
-4. **Making it:** the rooms, finding faults, the factory, your people
-5. **Research:** inventions, partners and the papers you sign
+2. **Inventions:** the wall, the bench, the safe, partners and the papers you sign
+3. **Phone History** and using your phone
+4. **The launch:** the show, the reviews and the speed test
+5. **Making it:** the rooms, finding faults, the factory, your people
 6. **The world around you:** news, adverts, the garage door, quests, awards and the start of a company

@@ -1,5 +1,7 @@
 ## From locked design to launch day
 
+**Read this first.** This paper belongs to the plan as it was first approved. What has changed since stands in section 15 of `docs/GAME_DESIGN.md` and in `30-the-list.md`, and those count where they differ. Changed most: the launch is a show, the factory can be visited, and a fault is found by looking at the parts.
+
 Signing the pre-flight sheet locks the design and starts the work. A first phone takes 60 game days, two minutes at normal speed; later phones take 45 to 75. Five stops interrupt those days. Each stops the clock and asks a different kind of question that comes from the player's own design. The chain is the review's idea 7 (review); the stops and their small figures are ours (mine). Examples: the worked launch, Model One. Everything is **First** unless marked.
 
 ### The chain at a glance

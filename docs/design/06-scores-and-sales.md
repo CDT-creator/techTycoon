@@ -1,5 +1,7 @@
 ## How scores and sales are worked out
 
+**Read this first.** This paper belongs to the plan as it was first approved. What has changed since stands in section 15 of `docs/GAME_DESIGN.md` and in `30-the-list.md`, and those count where they differ.
+
 One score from 0.0 to 10.0, built from four named parts, drives sales. Reviews say why, a bad score keeps costing after launch, and every figure adds up by hand (review weaknesses 1, 2 and 4). All **First** unless marked **Later**; the finer splits are (mine).
 
 ### The four parts of the score

@@ -1,5 +1,7 @@
 ## The screens and the office
 
+**Read this first.** This paper belongs to the plan as it was first approved. What has changed since stands in section 15 of `docs/GAME_DESIGN.md` and in `30-the-list.md`, and those count where they differ. Changed most: the dock of six buttons is a row along the bottom that grows, with one Phone History button and one for Inventions, and there are no research points.
+
 Everything here is **First** unless marked **Later**. No screen has a shop button: no adverts, nothing to buy. (you)
 
 ### The home screen is your office

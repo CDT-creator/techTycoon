@@ -1,5 +1,7 @@
 ## Market, rivals and contracts
 
+**Read this first.** This paper belongs to the plan as it was first approved. What has changed since stands in section 15 of `docs/GAME_DESIGN.md` and in `30-the-list.md`, and those count where they differ.
+
 The world outside the office moves, by rules the player can read: the answer to the review's weakness 7, a world that stands still (review). Everything is **First** unless marked **Later**.
 
 ### Buyers

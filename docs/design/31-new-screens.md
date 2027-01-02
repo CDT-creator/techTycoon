@@ -74,7 +74,7 @@ The figures in the pictures are the game's own where it has them (chips and thei
 
 ## Four ideas of the player's (2 January 2027)
 
-All four are the player's (you). How each works is proposed (mine, not agreed yet). Each is drawn on the board, pictures 10 to 13.
+All four are the player's (you). **Decided by the player on 2 January 2027: buttons that one drags and a back that one makes oneself are in the first game,** since they matter most for design. **The covering and the case come in 1.1.** How each works is proposed (mine). Each is drawn on the board, pictures 10 to 13.
 
 ### Buttons where one likes
 
@@ -114,13 +114,13 @@ All four are the player's (you). How each works is proposed (mine, not agreed ye
 
 **Proposal (mine): all four, and both the covering and the case,** as they do different things. The covering is part of the phone and is judged in the reviews. The case is an extra in the box.
 
-Open: which of them are in 1.0. Proposal: buttons, the covering and the case in 1.0, as the game has most of their parts. "Make your own" in 1.0 with shapes, lines and patterns, and words, stamps and drawing after that.
+In the first game: the buttons, and "make your own" with shapes, lines and patterns; words, stamps and free drawing may follow. In 1.1: the shell with a covering, and the case. Until then the backs of leather, wood and cloth stay as the game has them, and a plain case stays among the things in the box.
 
 ## The back room (2 January 2027)
 
 The player, on the redrawn features page: that is not what the wall was. **The wall is "almost like our research screen, but with a feature so we can create and prototype things ourselves early", a screen of its own on the bottom row, apart from designing a phone** (you). That is the back room of `15-inventions.md`. Five pictures, in the board's first page, "The back room":
 
-- **A. The garage.** The game's own garage, with a row of places along the bottom: Phones, Factory, News, Money, and new, the **Back room**. A lit door stands at the back of the picture. The new button is ringed, carries "new", and a line says what it was earned with (point 9 of the list). The row and its names are mine, an example.
+- **A. The garage.** The game's own garage, with a row of places along the bottom: Phones, Factory, News, Money, and new, **Inventions**. A lit door stands at the back of the picture. The new button is ringed, carries "new", and a line says what it was earned with (point 9 of the list). The row and its names are mine, an example.
 - **B. The wall.** Twelve notes pinned to brick under six fields: Silicon, Radio, Display, Optics, Power and heat, Body. Each is somebody grumbling, with a first name. No names of parts, no years, no locks. A note can say "on your bench", "1 try failed" or "new".
 - **C. A problem pulled down.** "A page takes as long as the bus." Three ways to go at it, none of them the answer: send more at once (tried, and it failed with a reason), send it smarter (about 1 in 3), stand closer (about 1 in 10). A failure makes a neighbouring way more likely. One button takes it to the bench, another asks a partner at the table.
 - **D. The bench.** The machine itself, as a suitcase with an aerial, wired to a box. Below it the four stages: it works, it moves, it fits, it is good. At the right the next experiment as a quick try, a proper trial or all in, each with its cost, its time and its odds in plain words. Under them what makes the odds, what to work on (smaller, cheaper, cooler, surer) with what that costs, the last failure in its own words, and one rumour about a rival.
@@ -128,7 +128,7 @@ The player, on the redrawn features page: that is not what the wall was. **The w
 
 All names, prices, odds and dates in these five pictures are examples. The notes on the wall are the plan's own where it has them, and the rest are mine in the same voice.
 
-**What is mine and not agreed:** the name "Back room" on the button (the plan says "research comes with the first invention"; it could as well be called Research, or The wall), when it turns up (drawn: after the first launch), four places along the top (the plan has three, and partners behind a door; "The table" is drawn as the fourth), and the stage shown as a strip under the machine.
+**The button is called Inventions** (you, the same day). **What is mine and not agreed:** the other names on the row, when the button turns up (drawn: after the first launch), four places along the top (the plan has three, and partners behind a door; "The table" is drawn as the fourth), and the stage shown as a strip under the machine.
 
 **Not drawn yet:** the table with a partner and the paper one signs, the book of firsts, the map that draws itself, and the concept studio of `27-concept-studio.md`.
 

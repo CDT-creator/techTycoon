@@ -1,5 +1,7 @@
 ## The core loop and the first 30 minutes
 
+**Read this first.** This paper belongs to the plan as it was first approved. What has changed since stands in section 15 of `docs/GAME_DESIGN.md` and in `30-the-list.md`, and those count where they differ. Changed most: the start has three settings, and there are no research points.
+
 Everything here is **First**. Numbers are canon unless marked (mine).
 
 ### The core loop

@@ -1,5 +1,7 @@
 ## After launch: the product control room
 
+**Read this first.** This paper belongs to the plan as it was first approved. What has changed since stands in section 15 of `docs/GAME_DESIGN.md` and in `30-the-list.md`, and those count where they differ.
+
 The benchmark game's archive is lovely, but nothing in it can be done (review). Ours keeps the archive and gives every product a job list (you).
 
 ### The shelf

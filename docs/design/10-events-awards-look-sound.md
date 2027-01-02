@@ -1,5 +1,7 @@
 ## Events
 
+**Read this first.** This paper belongs to the plan as it was first approved. What has changed since stands in section 15 of `docs/GAME_DESIGN.md` and in `30-the-list.md`, and those count where they differ. Changed most: events come to the garage door (`19-events.md`), and trophies are for awards night only.
+
 The studied games mostly sent notices to close (review). You want choices, and to help after a disaster (you). Three to five events come each year, by four rules, all **First**:
 
 - **A warning:** 30 to 60 days ahead where the world would know. (review)

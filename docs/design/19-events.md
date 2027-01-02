@@ -6,7 +6,7 @@
 
 The player's idea (you): chances that come now and then, such as **an investor who pays a bit more for you.** Nobody can buy them, so nobody pays to win. **They are not only good: there are bad ones as well.** And they come as the parcels that were proposed for the garage door in `29-look-and-feel.md`.
 
-How (mine, not agreed yet):
+How (mine). The outline was agreed with the list on 2 January 2027 (`30-the-list.md`, 57 and 58); the examples in the table are still only examples:
 
 - **Something lies at the garage door, or somebody knocks.** From outside one can guess a little: a parcel, a letter in an official envelope, a telegram of a supplier, a stranger in a good coat. What it is one knows when it is open.
 - **It comes by the calendar of the game,** and not for coming back on a real day. Nothing is missed by staying away, and it waits a few weeks for an answer.

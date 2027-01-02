@@ -1,5 +1,7 @@
 ## Packaging: the packing line
 
+**Read this first.** This paper belongs to the plan as it was first approved. What has changed since stands in section 15 of `docs/GAME_DESIGN.md` and in `30-the-list.md`, and those count where they differ.
+
 You want to customise everything about packaging (you). In the studied games the box never opens and no effect is stated (review). Ours is the last station of the phone lab, built on the prototype's 3D box studio. It opens with the factory sample, stops the clock, and can be reopened until the stock order is signed. Everything is **First** unless marked. Figures are (mine), re-tuned from the prototype's prices.
 
 ### The box strip

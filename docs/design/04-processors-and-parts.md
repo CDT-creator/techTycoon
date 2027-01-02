@@ -1,5 +1,7 @@
 ## Designing your own processor, and buying parts
 
+**Read this first.** This paper belongs to the plan as it was first approved. What has changed since stands in section 15 of `docs/GAME_DESIGN.md` and in `30-the-list.md`, and those count where they differ. Changed most: one's own processors come in version 1.5, not in the first game.
+
 You can buy a chip or, from the workshop stage, design your own. Buying is quick and safe. Making is slow and dear, and pays only at volume.
 
 ### Part A: buying parts

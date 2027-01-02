@@ -2,7 +2,14 @@
 
 Its name is **Tech Dynasty** (yours, 1 January 2027), and in the Play Store "Tech Dynasty: Phone Tycoon". Before it was "Tech Tycoon". Before the launch the name still needs a look at a trademark register.
 
-This is the plan for the game: what you do in it, how it answers you, and the order to build it in. It replaces the earlier design note. The twelve working papers behind it, with fuller detail, are in `docs/design/`.
+This is the plan for the game: what you do in it, how it answers you, and the order to build it in. It replaces the earlier design note. The working papers behind it, with fuller detail, are in `docs/design/`.
+
+**Which page counts.** Sections 1 to 14 are the plan as it was first approved, and papers 01 to 12 are their detail. Much has been agreed since. Where two pages differ, the newer one counts, in this order:
+
+1. `docs/design/30-the-list.md`, which you checked on 2 January 2027.
+2. Papers 13 to 31, each on one subject. `24-updates.md` says what comes in which version.
+3. Section 15 here, which lists every change to the approved text.
+4. Sections 1 to 14, and papers 01 to 12.
 
 ## Contents
 
@@ -1065,6 +1072,42 @@ Photo mode (`docs/design/18-photo-mode.md`) comes after the Android app, as an e
 Old phones that come back, leaks and the setting for surprises are in `docs/design/19-events.md`. Leaks come with the inventions; old phones are parked, perhaps for version 2. More rivals and their feelings are the heart of version 2: `docs/design/20-more-rivals.md` and `docs/design/21-version-2.md`.
 
 Android comes out first, then Steam, and iPhone once the game earns its yearly fee. There is one code for all of them. You already have a Google developer account and have made other games and apps.
+
+**Since 2 January 2027.** Jobs 1 and 2 are done, and the first Android app of job 3 is built and waits for your word on it. What follows is built in this order, which you chose: the new look (the garage, the row of buttons, designing a phone, the repairs), then inventions, which are job 4, then Phone History, the launch show, making it, and the world around you. It is Part 4 of `docs/design/30-the-list.md`. Job 5 keeps its place.
+
+### Agreed on 1 and 2 January 2027
+
+None of this is built yet. The new screens are drawn as pictures first and talked through with you (`docs/design/31-new-screens.md`), and only then built. The full list, which you checked line by line, is `docs/design/30-the-list.md`.
+
+| Section | Approved | Agreed now | Written in |
+|---|---|---|---|
+| 1, 14 What the first game holds | phones and your own processors | phones only. Your own processors come in version 1.5 | `24-updates.md` |
+| 1, 14 How it is paid for | pay once, no ads, ever | the Android game is free. An advert only plays because you chose to watch it, for a small reward. None pops up, none is needed for research, and nothing that helps a company can be bought. Whether there is one purchase for good, and what Steam costs, is open | `26-money-and-leaderboards.md` |
+| 2 The start | $2,500,000 and one way to begin | three settings, with three options each: money, equipment, and how kind the other companies are. And a hardcore start with an achievement of its own | the list, 1 to 3 |
+| 14 Difficulty modes | Later | they are those three settings, in the first game | the list, 1 |
+| 3 The dock | six buttons in a column at the right: Create, Products, Research, Team, Market, Company | a row along the bottom that grows. A button turns up when there is something behind it, and says what it was earned with. Places that belong together share a button, with tabs along the top | the list, 5 to 9 |
+| 3, 9 One phone's pages | Job sheet, Hold it, Its page, Its box and Compare, each a button | one Phone History button: a gallery of your phones in 3D, year by year, where any of them can be switched on and used | the list, 6 and 35 to 39 |
+| 3, 10, 12 Research points | in the top bar, paid for cards, given by awards | there are none. Inventions cost money, people and weeks | `15-inventions.md` |
+| 10 Where inventing happens | six research benches | a screen of its own behind a button called **Inventions**: the wall of problems, the bench and the safe. It is apart from designing a phone | `15-inventions.md`, the list, 48a |
+| 4 The features place | Features wall | Features. "The wall" means the wall of problems only. This one is built: the name is changed in the game | `31-new-screens.md` |
+| 4 The sheet's warnings | each with a one-tap fix | no one-tap fixes. You fix it yourself | the list, 20 |
+| 4 The consequence strip | exact figures that flash after every input | while you choose, estimates in real units, give or take a little, and for the battery by use: left alone, a normal day, flat out. No bars that rise live. The exact figures come with the prototype | the list, 15 |
+| 4 The market band | on every dial while designing | in the prototype phase: each part is behind, level with or ahead of the phones in the shops | the list, 16 |
+| 4 Three depths | Simple, Full, Expert | the switch goes, and everything is as in Full | the list, 14 |
+| 4 Pages and text | every spec in sight | few choices on a page, things that belong together on one, a name, a price and one line, and an "i" for the rest. What a choice does shows on the phone for a moment | the list, 12 to 14 |
+| 4 Looks | patterns, one logo | big designs for the back, stone as a material, a logo for each line, buttons that you drag to where you like, and a back that you make yourself. A covering over the shell and a case that you design come in 1.1 | the list, 17, 18 and 21a |
+| 7 The factory sample | a card with three answers | you look at the parts one by one and find the cause, which is really there in that phone. Then you mend it by hand, send the batch back or find another supplier | the list, 23 and 24 |
+| 7, 13 The factory | your own, Later | you visit somebody else's in 3D in the first game: set the speed, take phones off the line, and choose quick, balanced or thorough testing. Your own comes in 2.2 | the list, 25 and 26 |
+| 7, 13 Launch day | a reveal that you watch; a playable show Later | a show in the first game: three things to show and their order, and when to reveal the price. What you say is a promise. Cities and things going wrong on stage come later | the list, 28 to 30 and 68 |
+| 7 The campaign | none, small, medium or large | you make your own adverts, or the game makes a good one. TV, magazines, billboards and the internet reach different people, and the same advert wears out | the list, 54 to 56 |
+| 10 Staff | courses and specialities Later | training and specialities in the first game. Training takes a person off the phone for some weeks | the list, 40 to 42 |
+| 10 The office | six levels that you move between | one building in 3D, cut open, with a room for each team that grows by itself. How seats and rent follow from that is open | the list, 43 |
+| 11 News | alerts in words | news with pictures and filters. It shows the real phone and says what it means for you | the list, 49 and 50 |
+| 12 Events | three to five a year, as notices | they come to the garage door, good and bad, always with a choice, and can be set to often, now and then or off. An investor takes a share of the profit and never tells you what to do | `19-events.md` |
+| 12 The awards night | lines of light; lamps on the shelf | it builds up all through December. Somebody opens an envelope, you give a short speech, and you put the trophy on the shelf yourself. Trophies are for awards night only. Small achievements and quests give stickers | the list, 59 to 61 |
+| 13 When each module arrives | by the five growth stages | by version, one kind of device to each large one | `24-updates.md` |
+
+What we leave out for good: diamonds or any second kind of money, anything to buy that helps a company, adverts that pop up, gambling, and paying to learn why a score is what it is.
 
 ### Figures
 

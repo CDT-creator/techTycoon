@@ -1,5 +1,7 @@
 ## Research, staff and office
 
+**Read this first.** This paper belongs to the plan as it was first approved. What has changed since stands in section 15 of `docs/GAME_DESIGN.md` and in `30-the-list.md`, and those count where they differ. Changed most: the research map, its cards and the research points gave way to inventions (`15-inventions.md`), and the office is one building with a room for each team.
+
 Everything here is **First** unless marked **Later**.
 
 ### Research

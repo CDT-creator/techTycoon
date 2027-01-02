@@ -2,6 +2,12 @@
 
 Everything here is **Later**, in the order to add it. Each block: what you do, the one new tension, what changes. New figures are suggestions (mine), most from the economy summary.
 
+**Changed since (2 January 2027).** The order is by version now, and stands in `24-updates.md`. Three things moved:
+
+- **Block 9, the launch show,** is in the first game in a small form: three things to show, their order, and when to reveal the price (`30-the-list.md`, 28 to 30). Its cities, the things that go wrong on stage and the interview stay later.
+- **Block 8, factories:** somebody else's factory can be visited in the first game. One's own comes in 2.2, with the regions of block 6 and the stores of block 5.
+- **One's own processors,** which the first plan had in the first game, come in 1.5. The parts workshop of block 1 builds on them and follows after that.
+
 ### 1 The parts workshop
 
 Design parts in the chip designer's frame. Own RAM comes first, in five pages. (you, review)

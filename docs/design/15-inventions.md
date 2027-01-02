@@ -12,6 +12,8 @@
 
 ## The back room
 
+**Its button at home is called Inventions** (you, 2 January 2027). It turns up on the bottom row when there is something behind it.
+
 A door at the back of the garage. It opens on one long bench with a machine under a cloth. Three places, one swipe apart:
 
 | Place | What is there |
@@ -28,7 +30,7 @@ The player wants a screen for research and development (you). The back room is t
 - **The map that draws itself.** It begins empty, with the parts the company uses today. Every success, failure and dead end is added and joined to what it came from. So there is a tree to be proud of, and never a list of what is still locked.
 - Doors to the wall, the safe, the partners and their papers.
 
-**2 January 2027.** The player: the wall is its own screen, reached from the bottom row of the garage, apart from designing a phone. It is where one researches and builds one's own things early (you). Drawn as five pictures: the garage with its new button, the wall, a problem pulled down, the bench and the safe. See `31-new-screens.md`, "The back room".
+**2 January 2027.** The player: the wall is its own screen, reached from the bottom row of the garage, apart from designing a phone. It is where one researches and builds one's own things early (you). Drawn as five pictures: the garage with its new button, the wall, a problem pulled down, the bench and the safe. See `31-new-screens.md`, "The back room". It is built second, straight after the new look (you).
 
 ## From a problem to an invention
 
@@ -156,7 +158,7 @@ A concept is designed in the lab like any phone, with two freedoms: parts of its
 ## What changes in the plan
 
 - This takes the place of the research map planned for step 4, with its ghost outlines and year tags. The six fields stay. Ordinary new parts need no research: they come into the shops on their day, for everybody.
-- It needs the clock, the money, the launch stage and the dates of step 2, so it can come straight after it.
+- It needs the clock, the money, the launch stage and the dates of step 2, all of which are built. Since 2 January 2027 it comes second in the order of `30-the-list.md`, Part 4.
 - Researchers join the back room when staff arrive, and speed it up. Rivals who plan for themselves make the race sharper later on. Both improve it, and it works without them.
 - The parts of the game learn now, in step 2, that a company may have a part before the shops do.
 

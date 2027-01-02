@@ -1,5 +1,7 @@
 ## Creating a phone, step by step
 
+**Read this first.** This paper belongs to the plan as it was first approved. What has changed since stands in section 15 of `docs/GAME_DESIGN.md` and in `30-the-list.md`, and those count where they differ. Changed most: estimates while one chooses and no bars that rise live, the market band only in the prototype phase, no three depths, no one-tap fixes, and the features place is called Features.
+
 The benchmark is the Devices Tycoon phone editor, whose menus you want us to beat (you). It has 139 controls on 37 pages, every dial starts at the bottom, a top phone takes about 400 taps, and only the unit cost reacts (review). Our phone lab has fewer controls, and every one pushes back. Everything here is **First** and (mine) unless marked.
 
 ### From "new phone" to "lock the design"
