@@ -1,11 +1,12 @@
 # The list
 
-1 January 2027. Everything from the pictures and our talks, for you to check.
+1 January 2027. Everything from the pictures and our talks. **Checked by the player on 2 January 2027: "Everything else seems perfecto to me!!"** So every line counts as agreed, the ones with a star as well, and the player's changes are written into the lines below.
 
-- ✔ = you asked for it or said yes
-- ★ = my idea, and it needs your yes
+- ✔ = the player's own idea, or agreed before
+- ★ = my idea, agreed on 2 January 2027
+- ✎ = changed by the player on 2 January 2027
 
-**How to answer:** "all good", or "all good except 14 and 31". Nothing gets built before that.
+**Next:** all screens are designed as pictures first and talked through with the player. Only then are they built into the game.
 
 ---
 
@@ -13,10 +14,10 @@
 
 ## Starting a company
 
-1. ✔ You set three things separately: **money, equipment, and how kind the other companies are.**
-2. ★ Each has three steps, and your garage changes in 3D as you choose. One button picks "usual" for all three.
+1. ✎ You set three things separately, with three options each: **money** (budget, standard, wealthy), **equipment** (the same three), **and how kind the other companies are.** On top of that there is a **hardcore** start, a really hard one, with an achievement of its own to try for.
+2. ★ Your garage changes in 3D as you choose. One button picks "standard" for all three.
 3. ★ In the first game, "kind" means how quickly companies answer you and how easily partners say yes. Real friendships and grudges come in 2.0.
-4. ✔ The opening you love stays exactly as it is.
+4. ✎ The idea of the opening stays, as it is very good. It may be improved (it no longer has to stay exactly as it is).
 
 ## The garage and the menu
 
@@ -24,19 +25,19 @@
 6. ✔ One **Phone History** button replaces Job sheet, Hold it, Its page, Its box, Compare and the old phones.
 7. ✔ Every place has its own colour, picture and word, and keeps them everywhere.
 8. ✔ Places that belong together share one button, with tabs along the top. Your money always shows where you spend it.
-9. ★ Buttons turn up when there is something behind them, so the menu grows with your company.
+9. ★ Buttons turn up when there is something behind them, so the menu grows with your company. ✎ It has to be clear that a new one was added, and what it was earned with.
 10. ★ Tap the phone on your bench to hold it, open its box or read its job sheet.
 11. ★ Money coming in or going out fades in with its name, like "Rent, $4,000".
 
 ## Designing a phone
 
-12. ✔ Few choices on a page, and the steps always stay in sight. ★ One question per page, and no page ever scrolls.
-13. ✔ Every choice does something to the 3D phone: water rises, the SIM slides out, the chip drops onto the board.
-14. ★ Less text: a name, a price and one short line. Tap a small "i" for the rest. The Simple, Full and Expert switch goes.
-15. ★ The phone is bigger, and you only see the bars this page can change.
-16. ★ Each choice shows if it is behind, level with or ahead of the phones in the shops today.
+12. ✔ Few choices on a page, and the steps always stay in sight. ✎ Several things that belong together may share a page. A page with nothing but the number of speakers is too little. Some scrolling is fine, and only too much of it is not. What counts is that it is easy.
+13. ✔ Every choice does something to the 3D phone: water rises, the SIM slides out, the chip drops onto the board. ✎ Only for a moment, and then it is gone.
+14. ★ Less text: a name, a price and one short line. Tap a small "i" for the rest. ✎ The Simple, Full and Expert switch goes, and everything is as in Full, which is what the player uses.
+15. ✎ The phone is bigger. **The bars that go up live while one chooses are in question:** the player finds them unrealistic. They are drawn with and without, and then talked through.
+16. ✎ **In the prototype phase,** and not while designing, you see if each part is behind, level with or ahead of the phones in the shops today.
 17. ✔ Big designs for the back. ★ Stone as a new material, such as marble.
-18. ✔ A logo for each line: flagship, standard and budget.
+18. ✎ A logo for each line: flagship, standard and budget. The player picks which one each line has, from many designs that are all different and unique.
 19. ★ Every page has its own background, so they stop looking alike.
 20. ✔ No more one-tap fixes. You fix it yourself.
 21. ★ When you finish, all the buttons disappear and your phone stands there alone for you to turn and switch on.
@@ -46,7 +47,7 @@
 22. ✔ You watch the work happen live. ★ Your phone moves through the rooms and grows: a drawing, a bare board, a finished phone, a stack of boxes.
 23. ✔ You look at the parts one by one and find what went wrong. ★ The cause is always really there in that phone, never luck.
 24. ★ Then you choose: mend it by hand, send the batch back, or find another supplier. Each has a price.
-25. ✔ You visit the factory in 3D, set the speed and take phones off the line to check them. It belongs to somebody else.
+25. ✔ You visit the factory in 3D, set the speed and take phones off the line to check them. It belongs to somebody else. ✎ How thoroughly the line tests is a setting: **quick** (sooner done, and more phones with a fault reach the shops), **balanced** or **thorough.**
 26. ★ Phones pile up at the slowest station. Going faster is cheaper, but more come out faulty.
 27. ★ The loose wires lead to a small test box you can tap.
 
@@ -98,7 +99,7 @@
 
 54. ✔ You make your own adverts. ★ You then see them in the street outside your garage.
 55. ★ If you don't feel like it, the game makes a good one for you. Where it runs and what it promises matters, never how pretty it is.
-56. ★ TV, magazines, billboards and the internet each reach different people. Run the same advert too long and nobody notices it.
+56. ★ TV, magazines, billboards and the internet each reach different people. ✎ Use the same advert again and again and people get bored of it: they still see it, and it works less and less.
 
 ## Surprises, quests and awards
 

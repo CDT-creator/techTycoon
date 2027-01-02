@@ -1,5 +1,7 @@
 # The look: what the player likes in two other games
 
+**What was decided in the end stands in `30-the-list.md`, checked by the player on 2 January 2027. Where the two differ, the list counts.**
+
 1 January 2027, talked through on a voice call while the player went through screenshots of Devices Tycoon and Mobiles Tycoon.
 
 **How far to trust this.** A speech recognizer wrote the call down, and nobody has checked it. The pictures went to the call and not to this project, except where it says "seen". So every line is to be confirmed by the player before anything is built. What the call assistant proposed is marked (call), and was liked there unless it says otherwise. We learn from these games and copy no screen, name or picture. What an earlier study found in them is in `research_notes/Tycoon review digest/`.
@@ -186,7 +188,7 @@ For ours (mine, not agreed yet):
 - **Photo mode stays a pleasure and never a duty** (the player's rule in `18-photo-mode.md`): the game makes a good advert by itself. What counts is where it runs and what it promises, and never how pretty it is.
 - **Every place reaches other people:** the magazine those who read tests, TV everybody and dearly, the internet the young, and hardly anybody in 2007. So the right place depends on whom the phone is for.
 - **An advert promises something.** What it says is looked at by the reviews, as with the evening on the stage.
-- **In place of an upgrade with a button,** a place gets better by being used well (mine): a good advert gets talked about, the same one for too long is no longer seen, and a magazine that trusts you gives you its front page.
+- **In place of an upgrade with a button,** a place gets better by being used well (mine): a good advert gets talked about, the same one again and again bores people and works less (they still see it), and a magazine that trusts you gives you its front page.
 - **The map, with an effect (the player's wish; how is mine):** each part of the world wants something else of a phone, and one learns it from what sells there. Where it is hot, a phone that stays cool counts for more. Where people have two numbers, two SIM cards do. Where the net is slow, a good aerial does, and elsewhere the price. So an advert in the wrong place for this phone is money lost, and the map shows it: **blue is what one spends, and a ring round it is what comes back.** A large blue patch with a small ring is a mistake one can see.
 - Every rival has a home where it is hard to beat.
 - **Agreed by the player on 1 January 2027:** one home region at first, and the others open later, one by one (`12-later-modules.md` section 6). Making one's own adverts is in 1.0.
