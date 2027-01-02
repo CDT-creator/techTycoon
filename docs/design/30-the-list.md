@@ -43,6 +43,8 @@
 20. ✔ No more one-tap fixes. You fix it yourself.
 21. ★ When you finish, all the buttons disappear and your phone stands there alone for you to turn and switch on.
 
+21a. ✔ New on 2 January 2027, the player's ideas (how they work is in `31-new-screens.md`, and not agreed yet): **buttons that one adds and drags to where one likes; a shell with a covering over it, such as leather; a back design that one makes oneself; a case for the box that one designs.**
+
 ## Making it
 
 22. ✔ You watch the work happen live. ★ Your phone moves through the rooms and grows: a drawing, a bare board, a finished phone, a stack of boxes.

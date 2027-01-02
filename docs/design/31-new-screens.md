@@ -56,7 +56,51 @@ Drawn, all for a phone of 2019 unless it says otherwise:
 
 The figures in the pictures are the game's own where it has them (chips and their prices, frames, seconds, degrees, lenses). The three battery estimates, the charger and the days of development are examples.
 
-**Not checked by the player yet.**
+**The player, on seeing them: "Quite nice!"** Four ideas came with it, below.
+
+## Four ideas of the player's (2 January 2027)
+
+All four are the player's (you). How each works is proposed (mine, not agreed yet). Each is drawn on the board, pictures 10 to 13.
+
+### Buttons where one likes
+
+"Add extra buttons and customise where each button is on the phone, e.g. power button, volumes" (you).
+
+- The phone lies on its side, so its long edges run across the screen. **One drags a button along the edge.** More can be added: a camera key, a mute switch, an action key, and volume as two keys.
+- **A shaded stretch shows where thumb and fingers rest** when it is held upright. A button in it is easy to reach, one far from it is a stretch.
+- What it costs: each button is one more opening to seal against water, a day, and a few cents. Volume opposite power gets squeezed by mistake. Reviews say so.
+- **"Try it in your own hand":** the game can show the phone in its real size on the player's own phone (`16-hands-on-testing.md`), and one presses where the button sits.
+
+### A shell and a covering
+
+"Make it a certain material but add an extra layer to the back, being comfy, like leather ... and still care for materials used" (you).
+
+- Today the back has one material. It becomes two choices: **the shell,** which takes the knocks, carries the heat and lets the signal through or not, and **the covering,** which is what the hand feels.
+- The game has the coverings already, as backs of their own: three leathers, suede, four fabrics, four woods and cork, soft paint. Each goes over any shell.
+- What it costs: about half a millimetre and some grams, and it runs a little warmer. It grips, is warm to hold, and **wears in with the years,** which the old phones in the history can show.
+- Charging on a pad is blocked by a metal shell, and not by the leather. So the shell still matters.
+
+### Make your own design
+
+"Not just a premade one, add a logo, colour, voilà. But rather you could also design your own one! Like lots of options" (you).
+
+- Beside the ready designs there is **"Make your own":** shapes, lines, patterns, words, stamps and drawing with a finger. Pieces are dragged on the phone itself, turned and sized with two fingers, and put in order.
+- Colours of one's own, and how each piece is made: printed, glossy, foil or etched.
+- What it costs: every colour is one more pass at the printer. A covering limits it: leather is pressed and cannot be printed finely.
+- **It can be kept and used again** on the next phones, so a company gets a look that people know.
+- A picture of such a design was rendered on the phone by the game's own 3D renderer, so it can be built.
+
+### A case in the box
+
+"Or we could make it so we design a phone case for it too, in packaging" (you).
+
+- The box can hold a case already (`../GAME_DESIGN.md`, section 6). New: **one chooses its kind** (clear, soft, with one's own design printed on it), its colour, and a window for the logo.
+- What it costs: some cents a box and a thicker box. Fewer phones come back with cracked glass, and buyers of cheap phones like it. **It hides the back one designed.**
+- Later: cases sold by themselves beside the phones.
+
+**Proposal (mine): all four, and both the covering and the case,** as they do different things. The covering is part of the phone and is judged in the reviews. The case is an extra in the box.
+
+Open: which of them are in 1.0. Proposal: buttons, the covering and the case in 1.0, as the game has most of their parts. "Make your own" in 1.0 with shapes, lines and patterns, and words, stamps and drawing after that.
 
 ## Still to draw
 
