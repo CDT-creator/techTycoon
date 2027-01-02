@@ -50,19 +50,21 @@ Drawn, all for a phone of 2019 unless it says otherwise:
 4. **Battery.** A slider, with the part that does not fit this body hatched. Left alone, a normal day, flat out. Monday to Tuesday along the bottom. What drinks it, the charger, and charging without a cable.
 5. **Screen.** The game's own magnifying glass, sharpness, smooth scrolling, and the panels by family.
 6. **Cameras.** The test shot as the large picture, the three lenses, and a shelf to swap one.
-7. **Features, the wall.** Redrawn on 2 January 2027, see below.
-8. **Features, water.** The tile opened: the tank, four choices, and how many openings there are to seal.
-9. **The same wall in 2007.** Thirteen tiles, a phone with call keys, and no water.
+7. **Features.** Redrawn on 2 January 2027, see below.
+8. **Features, water.** Opened from that page: the tank, four choices, and how many openings there are to seal.
+9. **Features in 2007.** Eleven parts, a phone with call keys, and no water.
 
-### The wall, redrawn
+### The features page, redrawn
 
-The first wall was fifteen tiles in a grid. Asked what the builder thought of it: the weakest of the new screens. It read like a menu, every tile weighed the same, several pictures looked alike, nothing showed what a feature takes, and the phone only stood beside it. The player asked for it to be redrawn as proposed (you).
+**A mistake of mine, put right.** This page was first written up here as "the wall", and the player was told that the two were the same. They are not. **The wall is the wall of problems in the back room** (`15-inventions.md`), a screen by itself, drawn below under "The back room". This page is only where the features of one phone are chosen, inside the phone designer. The mix-up has a cause: the game calls this station "Features wall" today. Mine: rename it to plain **Features** when it is rebuilt, so that "the wall" means one thing only.
 
-- **The parts themselves hang on the wall,** on hooks: a fingerprint reader, seals, a speaker, keys, a buzz motor, a socket, a radio chip, a pen, a coil for paying, a SIM tray, a card slot, a light for the TV. Drawn for this game.
-- **The phone lies taken apart on the bench beside it,** from the game's own view of its inside. One picks a part off the wall and drops it in.
+The first version was fifteen tiles in a grid. Asked what the builder thought of it: the weakest of the new screens. It read like a menu, every tile weighed the same, several pictures looked alike, nothing showed what a feature takes, and the phone only stood beside it. The player asked for it to be redrawn as proposed (you).
+
+- **The parts themselves hang on hooks,** on a board: a fingerprint reader, seals, a speaker, keys, a buzz motor, a socket, a radio chip, a pen, a coil for paying, a SIM tray, a card slot, a light for the TV. Drawn for this game.
+- **The phone lies taken apart on the bench beside it,** from the game's own view of its inside. One picks a part off its hook and drops it in.
 - **The room inside is a bar that fills up.** The game counts it already: 51.2 of 52.8 cm³. A pen needs 2.4, so it does not fit, and the page says so and offers two ways out: what could come out, or 0.3 mm thicker.
 - **A part in the phone shows what it does when tapped:** speakers play, the motor shakes the phone, the tank fills for the seals.
-- Four large places for what matters most, and one row for the small parts. A dark tag with a tick means that it is in the phone, a light one that it hangs on the wall, with its price.
+- Four large places for what matters most, and one row for the small parts. A dark tag with a tick means that it is in the phone, a light one that it is not fitted, with its price.
 - Speaker holes and antenna lines are no longer here. They are part of the body.
 - In 2007 there are eleven parts, and no fingerprint reader and no seals.
 
@@ -114,6 +116,22 @@ All four are the player's (you). How each works is proposed (mine, not agreed ye
 
 Open: which of them are in 1.0. Proposal: buttons, the covering and the case in 1.0, as the game has most of their parts. "Make your own" in 1.0 with shapes, lines and patterns, and words, stamps and drawing after that.
 
+## The back room (2 January 2027)
+
+The player, on the redrawn features page: that is not what the wall was. **The wall is "almost like our research screen, but with a feature so we can create and prototype things ourselves early", a screen of its own on the bottom row, apart from designing a phone** (you). That is the back room of `15-inventions.md`. Five pictures, in the board's first page, "The back room":
+
+- **A. The garage.** The game's own garage, with a row of places along the bottom: Phones, Factory, News, Money, and new, the **Back room**. A lit door stands at the back of the picture. The new button is ringed, carries "new", and a line says what it was earned with (point 9 of the list). The row and its names are mine, an example.
+- **B. The wall.** Twelve notes pinned to brick under six fields: Silicon, Radio, Display, Optics, Power and heat, Body. Each is somebody grumbling, with a first name. No names of parts, no years, no locks. A note can say "on your bench", "1 try failed" or "new".
+- **C. A problem pulled down.** "A page takes as long as the bus." Three ways to go at it, none of them the answer: send more at once (tried, and it failed with a reason), send it smarter (about 1 in 3), stand closer (about 1 in 10). A failure makes a neighbouring way more likely. One button takes it to the bench, another asks a partner at the table.
+- **D. The bench.** The machine itself, as a suitcase with an aerial, wired to a box. Below it the four stages: it works, it moves, it fits, it is good. At the right the next experiment as a quick try, a proper trial or all in, each with its cost, its time and its odds in plain words. Under them what makes the odds, what to work on (smaller, cheaper, cooler, surer) with what that costs, the last failure in its own words, and one rumour about a rival.
+- **E. The safe.** A finished invention with the name the player gave it, marked "Nobody knows". Three ways out, each with one gain and one price: a concept phone, straight into a phone, patent and license. Beside them a signed paper with a partner, what another company pays for an older invention, and the book of firsts.
+
+All names, prices, odds and dates in these five pictures are examples. The notes on the wall are the plan's own where it has them, and the rest are mine in the same voice.
+
+**What is mine and not agreed:** the name "Back room" on the button (the plan says "research comes with the first invention"; it could as well be called Research, or The wall), when it turns up (drawn: after the first launch), four places along the top (the plan has three, and partners behind a door; "The table" is drawn as the fourth), and the stage shown as a strip under the machine.
+
+**Not drawn yet:** the table with a partner and the paper one signs, the book of firsts, the map that draws itself, and the concept studio of `27-concept-studio.md`.
+
 ## Still to draw
 
-Shape, Body, System, Sign off, and the other steps of each place. The prototype and the finished phone again, in this style. Then the garage and the rest of `30-the-list.md`.
+The rest of the back room, above. Shape, Body, System, Sign off, and the other steps of each place. The prototype and the finished phone again, in this style. Then the garage and the rest of `30-the-list.md`.

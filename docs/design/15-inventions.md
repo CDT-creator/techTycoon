@@ -28,6 +28,8 @@ The player wants a screen for research and development (you). The back room is t
 - **The map that draws itself.** It begins empty, with the parts the company uses today. Every success, failure and dead end is added and joined to what it came from. So there is a tree to be proud of, and never a list of what is still locked.
 - Doors to the wall, the safe, the partners and their papers.
 
+**2 January 2027.** The player: the wall is its own screen, reached from the bottom row of the garage, apart from designing a phone. It is where one researches and builds one's own things early (you). Drawn as five pictures: the garage with its new button, the wall, a problem pulled down, the bench and the safe. See `31-new-screens.md`, "The back room".
+
 ## From a problem to an invention
 
 "Could a phone know its owner's finger?" gives the answer away (you). The wall says what is wrong with phones, and the player and their people find out what to do about it.

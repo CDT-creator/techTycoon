@@ -90,6 +90,8 @@
 47. ★ You stand at a real bench. Your idea starts as loose wires and ends as a tiny part.
 48. ★ Green means you can afford it, red means you can't, and locked ideas say what is missing.
 
+48a. ✔ The wall is a screen of its own, on the bottom row at home, apart from designing a phone. There you pick a problem and build your own answer early (you, 2 January 2027).
+
 ## News, money and rankings
 
 49. ✔ News with pictures and filters, not just text. ★ It shows the real phone, says what happened, and what it means for you.
