@@ -50,9 +50,21 @@ Drawn, all for a phone of 2019 unless it says otherwise:
 4. **Battery.** A slider, with the part that does not fit this body hatched. Left alone, a normal day, flat out. Monday to Tuesday along the bottom. What drinks it, the charger, and charging without a cable.
 5. **Screen.** The game's own magnifying glass, sharpness, smooth scrolling, and the panels by family.
 6. **Cameras.** The test shot as the large picture, the three lenses, and a shelf to swap one.
-7. **Features, the wall.** All fifteen on one page, each a tile with its picture. The phone shows the one that is tapped.
+7. **Features, the wall.** Redrawn on 2 January 2027, see below.
 8. **Features, water.** The tile opened: the tank, four choices, and how many openings there are to seal.
 9. **The same wall in 2007.** Thirteen tiles, a phone with call keys, and no water.
+
+### The wall, redrawn
+
+The first wall was fifteen tiles in a grid. Asked what the builder thought of it: the weakest of the new screens. It read like a menu, every tile weighed the same, several pictures looked alike, nothing showed what a feature takes, and the phone only stood beside it. The player asked for it to be redrawn as proposed (you).
+
+- **The parts themselves hang on the wall,** on hooks: a fingerprint reader, seals, a speaker, keys, a buzz motor, a socket, a radio chip, a pen, a coil for paying, a SIM tray, a card slot, a light for the TV. Drawn for this game.
+- **The phone lies taken apart on the bench beside it,** from the game's own view of its inside. One picks a part off the wall and drops it in.
+- **The room inside is a bar that fills up.** The game counts it already: 51.2 of 52.8 cm³. A pen needs 2.4, so it does not fit, and the page says so and offers two ways out: what could come out, or 0.3 mm thicker.
+- **A part in the phone shows what it does when tapped:** speakers play, the motor shakes the phone, the tank fills for the seals.
+- Four large places for what matters most, and one row for the small parts. A dark tag with a tick means that it is in the phone, a light one that it hangs on the wall, with its price.
+- Speaker holes and antenna lines are no longer here. They are part of the body.
+- In 2007 there are eleven parts, and no fingerprint reader and no seals.
 
 The figures in the pictures are the game's own where it has them (chips and their prices, frames, seconds, degrees, lenses). The three battery estimates, the charger and the days of development are examples.
 
