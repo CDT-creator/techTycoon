@@ -32,9 +32,10 @@
 ## Designing a phone
 
 12. ✔ Few choices on a page, and the steps always stay in sight. ✎ Several things that belong together may share a page. A page with nothing but the number of speakers is too little. Some scrolling is fine, and only too much of it is not. What counts is that it is easy.
+12a. ✎ After the first pictures (2 January 2027): the size of the battery is a slider. Water has no page of its own, and all features stand together. The magnifying glass shows red, green and blue dots. The new screens are built on what the lab already does well (`31-new-screens.md`).
 13. ✔ Every choice does something to the 3D phone: water rises, the SIM slides out, the chip drops onto the board. ✎ Only for a moment, and then it is gone.
 14. ★ Less text: a name, a price and one short line. Tap a small "i" for the rest. ✎ The Simple, Full and Expert switch goes, and everything is as in Full, which is what the player uses.
-15. ✎ The phone is bigger. **The bars that go up live while one chooses are in question:** the player finds them unrealistic. They are drawn with and without, and then talked through.
+15. ✎ The phone is bigger. **No bars that go up live while one chooses** (decided by the player on 2 January 2027, after seeing both). There are estimates in real units, with only a small tolerance, and for the battery by use: left alone, a normal day, flat out.
 16. ✎ **In the prototype phase,** and not while designing, you see if each part is behind, level with or ahead of the phones in the shops today.
 17. ✔ Big designs for the back. ★ Stone as a new material, such as marble.
 18. ✎ A logo for each line: flagship, standard and budget. The player picks which one each line has, from many designs that are all different and unique.
