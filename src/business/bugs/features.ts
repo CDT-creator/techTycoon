@@ -12,7 +12,7 @@ const opensBy =
     ids.includes(f.d.inside.unlock);
 const sealed = (f: Facts) => f.d.inside.water !== 'none';
 
-/** Bugs of the features wall: unlocking, water, sound, keys and extras. */
+/** Bugs of the features page: unlocking, water, sound, keys and extras. */
 // prettier-ignore
 export const features: BugRow[] = [
   ['codeTwice', 'features/unlock', 1, 'Asks twice', 'It asks for the code twice, as if it had not been listening.', opensBy('pin')],

@@ -30,18 +30,13 @@ export const stations: StationInfo[] = [
   { id: 'optics', name: 'Optics bench', short: 'Cameras', about: 'Lenses, front and back' },
   { id: 'core', name: 'Core bench', short: 'Chip', about: 'Chip, memory, radio and cooling' },
   { id: 'power', name: 'Power bench', short: 'Battery', about: 'Battery and charging' },
-  {
-    id: 'features',
-    name: 'Features wall',
-    short: 'Features',
-    about: 'Unlock, water, sound and keys',
-  },
+  { id: 'features', name: 'Features', short: 'Features', about: 'Unlock, water, sound and keys' },
   { id: 'software', name: 'Software desk', short: 'System', about: 'System and support promise' },
   { id: 'brand', name: 'Brand desk', short: 'Looks', about: 'Colour, pattern, logo and name' },
 ];
 export const stationBy = (id: StationId) => stations.find((s) => s.id === id)!;
 
-/** What the features wall decides about the insides, in the words of parts and problems. */
+/** What the features page decides about the insides, in the words of parts and problems. */
 const FEATURES =
   /water|unlock|finger|face|code|reader|speaker|ringer|stereo|buzz|taps|pay in|stylus|splash|FM radio/i;
 
